@@ -29,6 +29,7 @@ struct AccountView: View {
                 if let reminders = tracker.reminders { WaterReminderSettingsView(model: reminders) }
                 LaunchAtLoginSettings()
                 AppearanceSettings()
+                MacWidgetSettings()
             }
             .padding(.horizontal, Theme.Size.sectionHorizontal)
             .padding(.vertical, 10)

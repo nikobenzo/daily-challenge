@@ -58,8 +58,18 @@ swift build -c release
 BIN="$(swift build -c release --show-bin-path)"
 # Retain the bundle identifier and Keychain service, but give the functional app
 # its product name. The running older proof bundle is left untouched.
-APP="$ROOT/build/Daily Challenge.app"
-ZIP="$ROOT/build/DailyChallenge.zip"
+BUILD_OUTPUT_DIR="${BUILD_OUTPUT_DIR:-$ROOT/build}"
+APP="$BUILD_OUTPUT_DIR/Daily Challenge.app"
+ZIP="$BUILD_OUTPUT_DIR/DailyChallenge.zip"
+# Never remove the bundle of a running user app.
+python3 - "$APP" <<'PYGUARD'
+import subprocess, sys
+from pathlib import Path
+executable = str(Path(sys.argv[1]).resolve() / 'Contents/MacOS/DailyChallengeProof')
+commands = subprocess.check_output(['ps', '-axo', 'comm='], text=True).splitlines()
+if executable in [line.strip() for line in commands]:
+    raise SystemExit('This build destination is running. Choose a separate BUILD_OUTPUT_DIR; the app was left untouched.')
+PYGUARD
 # Start from a clean bundle so no stale signature or stapled ticket survives, and
 # never leave a shareable zip that does not match this build.
 rm -rf "$APP" "$ZIP"
@@ -74,6 +84,9 @@ otool -l "$APP/Contents/MacOS/DailyChallengeProof" | awk '$1 == "path" && $2 ~ /
 SPARKLE="$APP/Contents/Frameworks/Sparkle.framework"
 ditto "$BIN/Sparkle.framework" "$SPARKLE"
 rm -rf "$SPARKLE/XPCServices" "$SPARKLE/Versions/B/XPCServices"
+# WidgetKit reads only a presentation snapshot in the shared Mac group.
+WIDGET="$APP/Contents/PlugIns/DailyChallengeWidgets.appex"
+bash "$ROOT/scripts/build-mac-widget.sh" "$WIDGET"
 # Pack the committed iconset (regenerate it with scripts/make-app-icon.sh). Never ship without the icon.
 if ! iconutil -c icns "$ROOT/Resources/AppIcon.iconset" -o "$APP/Contents/Resources/AppIcon.icns"; then
   echo 'iconutil failed to pack Resources/AppIcon.iconset; refusing to build a bundle without the app icon.' >&2
@@ -116,6 +129,7 @@ info = {
     'LSMinimumSystemVersion': '14.0',
     'LSUIElement': True,
     'NSHighResolutionCapable': True,
+    'CFBundleURLTypes': [{'CFBundleURLName': 'Daily Challenge', 'CFBundleURLSchemes': ['dailychallenge']}],
 }
 feed, public_key = os.environ['SPARKLE_FEED_URL'], os.environ['SPARKLE_PUBLIC_ED_KEY']
 if feed:
@@ -138,20 +152,23 @@ PY
 SPARKLE_NESTED=("$SPARKLE/Versions/B/Autoupdate" "$SPARKLE/Versions/B/Updater.app" "$SPARKLE")
 if (( ADHOC )); then
   for nested in "${SPARKLE_NESTED[@]}"; do codesign --force --sign - "$nested"; done
-  codesign --force --sign - "$APP"
-  codesign --verify --strict "$APP"
+  codesign --force --sign - --entitlements "$ROOT/macOS/DailyChallengeWidgets/Widget.entitlements" "$WIDGET"
+  codesign --force --sign - --entitlements "$ROOT/macOS/App.entitlements" "$APP"
+  codesign --verify --strict --deep "$APP"
   printf '\nBuilt: %s\nLaunch: open "%s"\n' "$APP" "$APP"
   echo '!!! AD-HOC BUILD: for this Mac only, NOT shareable; Gatekeeper blocks it on other Macs. Omit --adhoc to build a notarized copy. !!!' >&2
   exit 0
 fi
 # Nested code first (Sparkle's helpers and framework, SwiftPM resource bundles), then
-# the app itself. No entitlements: the app uses no JIT, camera, microphone or sandbox.
+# the app itself. The host retains its non-sandboxed model; only the widget is sandboxed.
+# Both carry the shared Mac group, with no network entitlement in the widget.
 sign() { codesign --force --options runtime --timestamp --sign "$SIGNING_IDENTITY" "$1"; }
 for nested in "${SPARKLE_NESTED[@]}" "$APP"/Contents/Resources/*.bundle; do
   [[ -e "$nested" ]] || continue
   sign "$nested"
 done
-sign "$APP"
+codesign --force --options runtime --timestamp --sign "$SIGNING_IDENTITY"   --entitlements "$ROOT/macOS/DailyChallengeWidgets/Widget.entitlements" "$WIDGET"
+codesign --force --options runtime --timestamp --sign "$SIGNING_IDENTITY"   --entitlements "$ROOT/macOS/App.entitlements" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"
 if (( ! NOTARIZE )); then
   printf '\nBuilt (Developer ID signed, NOT notarized; do not share): %s\n' "$APP"
@@ -163,7 +180,7 @@ if ! xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null; t
   echo 'Or pass --skip-notarize to stop after signing.' >&2
   exit 1
 fi
-SUBMIT_ZIP="$ROOT/build/DailyChallenge-submit.zip"
+SUBMIT_ZIP="$BUILD_OUTPUT_DIR/DailyChallenge-submit.zip"
 rm -f "$SUBMIT_ZIP"
 ditto -c -k --keepParent "$APP" "$SUBMIT_ZIP"
 SUBMIT_LOG="$(mktemp)"

@@ -115,6 +115,10 @@ struct PopupProbe {
         defaults.removePersistentDomain(forName: Self.defaultsSuite)
         let appearance = AppAppearance(defaults: defaults)
         appearance.preference = self.appearance
+        if let value = ProcessInfo.processInfo.environment["DAILY_CHALLENGE_POPUP_PROBE_COLOR"],
+           let hex = Int(value, radix: 16) {
+            appearance.customColor = AppColor(hex: hex)
+        }
         return (auth, tracker, appearance, defaults, data)
     }
 

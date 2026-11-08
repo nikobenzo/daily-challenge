@@ -22,7 +22,7 @@ for arg in "$@"; do
     *) echo "Unknown option: $arg (expected --docs)" >&2; exit 2 ;;
   esac
 done
-SOURCE="$ROOT/build/Daily Challenge.app"
+SOURCE="${BUILD_OUTPUT_DIR:-$ROOT/build}/Daily Challenge.app"
 [[ -d "$SOURCE" ]] || { echo "Missing $SOURCE; run scripts/build-proof.sh --adhoc --skip-notarize first." >&2; exit 1; }
 WORK="$ROOT/.build/real-popup-probe"
 APP="$WORK/Daily Challenge PROBE.app"
@@ -32,10 +32,12 @@ rm -rf "$WORK"
 mkdir -p "$OUT"
 ditto "$SOURCE" "$APP"
 rm -f "$APP/Contents/Resources/Configuration.json"
+rm -rf "$APP/Contents/PlugIns"
 plist="$APP/Contents/Info.plist"
 /usr/bin/plutil -replace CFBundleIdentifier -string "$BUNDLE_ID" "$plist"
 /usr/bin/plutil -replace CFBundleName -string 'Daily Challenge PROBE' "$plist"
 /usr/bin/plutil -replace CFBundleDisplayName -string 'Daily Challenge PROBE' "$plist"
+/usr/bin/plutil -remove CFBundleURLTypes "$plist" 2>/dev/null || true
 /usr/bin/plutil -remove SUFeedURL "$plist" 2>/dev/null || true
 /usr/bin/plutil -remove SUPublicEDKey "$plist" 2>/dev/null || true
 codesign --force --sign - "$APP" 2>/dev/null

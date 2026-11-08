@@ -152,7 +152,7 @@ struct AppearanceTests {
                 #expect(model.addExtra("Stretch for ten minutes") == nil)
                 RunLoop.main.run(until: Date().addingTimeInterval(0.3))
                 let list = host.fittingSize.height
-                #expect(list < editor && list > without + 30, "The checklist replaces the editor (\(without), \(editor), \(list))")
+                #expect(list > without + 60, "The checklist retains a quick-add field (\(without), \(editor), \(list))")
                 #expect(model.archiveExtra(model.activeExtras[0].id) == nil)
                 RunLoop.main.run(until: Date().addingTimeInterval(0.3))
                 #expect(host.fittingSize.height == without, "Archiving the last extra returns the collapsed row")

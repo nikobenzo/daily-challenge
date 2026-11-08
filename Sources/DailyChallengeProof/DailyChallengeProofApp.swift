@@ -1,11 +1,13 @@
 import AppKit
 import ChallengeSyncKit
 import SwiftUI
+import MacWidgetData
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var popup: PopupController?
     private var welcome: WelcomeController?
+    private var widgetPublisher: MacWidgetPublisher?
     private var reminderLifecycle: MacReminderLifecycle?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -38,10 +40,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         lifecycle.start { [weak tracker] in tracker?.refreshReminders() }
         reminderLifecycle = lifecycle
         auth.attachTracker(tracker)
+        let appearance = AppAppearance()
+        if let directory = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: MacWidgetSnapshot.group) {
+            widgetPublisher = MacWidgetPublisher(directory: directory, tracker: tracker, auth: auth, appearance: appearance)
+        }
         auth.start()
         // The app's single Sparkle updater; it checks daily once started.
         let updates = SoftwareUpdates()
-        let popup = PopupController(content: TrackerPopup(model: tracker, auth: auth, appearance: AppAppearance())
+        let popup = PopupController(content: TrackerPopup(model: tracker, auth: auth, appearance: appearance)
             .environment(updates))
         self.popup = popup
         // First launch: a welcome window with the steps, until signed in with a challenge.
@@ -49,6 +55,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                     hasLocalHistory: FirstRunStore.hasLocalHistory(in: TrackerModel.defaultDirectory))
         welcome?.start()
     }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard urls.contains(where: { $0.scheme == "dailychallenge" && $0.host == "today" }) else { return }
+        if welcome?.bringToFront() != true { popup?.open() }
+        NotificationCenter.default.post(name: Self.showToday, object: nil)
+    }
+    static let showToday = Notification.Name("DailyChallengeShowToday")
 
     /// Opening the app again while it runs (Finder, Spotlight, `open`) shows where it lives:
     /// the welcome window while it is up, otherwise the popup under the menu-bar item.

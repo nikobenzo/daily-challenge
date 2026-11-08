@@ -7,6 +7,7 @@ import SwiftUI
 /// Reduce Transparency drops the blur and uses the tint at full opacity; Increase
 /// Contrast strengthens the border.
 struct GlassBackground: View {
+    @Environment(\.appColor) private var appColor
     var cornerRadius: CGFloat = Theme.Size.sheetRadius
     /// .circular when the radius is half the height (the footer capsule): macOS 27 draws
     /// continuous corners at that radius with flattened ends and stray stroke segments.
@@ -19,11 +20,11 @@ struct GlassBackground: View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: style)
         ZStack {
             if reduceTransparency {
-                shape.fill(Theme.solidGlass)
+                shape.fill(appColor?.surface(dark: scheme == .dark) ?? Theme.solidGlass)
             } else {
                 VisualEffectBlur(material: scheme == .dark ? .hudWindow : .popover)
                     .clipShape(shape)
-                shape.fill(Theme.glass)
+                shape.fill(appColor.map { $0.surface(dark: scheme == .dark).opacity(0.90) } ?? Theme.glass)
             }
         }
         .overlay {

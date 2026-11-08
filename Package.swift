@@ -16,6 +16,7 @@ let package = Package(
     ],
     targets: [
         .target(name: "ProbeCore"),
+        .target(name: "MacWidgetData"),
         .target(name: "ChallengeCore"),
         // Platform-neutral auth, transport and sync coordinator shared by the Mac and iPhone apps.
         .target(
@@ -25,7 +26,7 @@ let package = Package(
         .executableTarget(
             name: "DailyChallengeProof",
             dependencies: [
-                "ProbeCore", "ChallengeCore", "ChallengeSyncKit",
+                "ProbeCore", "ChallengeCore", "ChallengeSyncKit", "MacWidgetData",
                 .product(name: "Supabase", package: "supabase-swift"),
                 .product(name: "Sparkle", package: "Sparkle")
             ],
@@ -38,7 +39,7 @@ let package = Package(
             name: "ChallengeSyncKitTests",
             dependencies: ["ChallengeSyncKit", "ChallengeCore", .product(name: "Supabase", package: "supabase-swift")]
         ),
-        .testTarget(name: "TrackerInterfaceTests", dependencies: ["DailyChallengeProof", "ChallengeCore", "ChallengeSyncKit"]),
+        .testTarget(name: "TrackerInterfaceTests", dependencies: ["DailyChallengeProof", "ChallengeCore", "ChallengeSyncKit", "MacWidgetData"]),
         .testTarget(
             name: "ProofAuthTests",
             dependencies: ["DailyChallengeProof", "ChallengeCore", "ChallengeSyncKit",

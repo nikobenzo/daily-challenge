@@ -1,5 +1,12 @@
 > Developer, status and owner-step notes for Daily Challenge, moved here unchanged from the repository README. The public overview is the [README](../README.md).
 
+Mac customization update (7 November 2026): Account now offers a custom glass colour
+picker/reset and desktop-widget guidance; Today keeps quick-add available; Manage extras
+offers repeat choices at creation. The build embeds a read-only Mac widget. See
+[colours, extras and widget verification](mac-customization-and-widget.md) for isolated
+build commands, evidence and signed-installation acceptance.
+
+
 # Daily Challenge
 
 A personal native macOS menu-bar challenge tracker, with an iPhone companion app for TestFlight. The agreed product plan is in [PLAN.md](../PLAN.md).

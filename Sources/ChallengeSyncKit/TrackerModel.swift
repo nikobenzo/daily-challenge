@@ -498,7 +498,15 @@ extension TrackerModel {
     }
 
     /// Each returns nil once saved, otherwise the reason nothing was saved.
-    public func addExtra(_ title: String) -> String? { defineExtra(id: UUID(), title: title) }
+    public func addExtra(_ title: String, schedule: Challenge.ExtraSchedule = .once) -> String? {
+        guard let title = Challenge.extraTitle(title) else { return ChallengeError.invalidExtraTitle.localizedDescription }
+        if schedule == .once { return defineExtra(id: UUID(), title: title) }
+        refresh()
+        let id = UUID()
+        // Definition and first repeat rule are one durable transaction: never leave a
+        // one-off to-do behind if the schedule fails validation or the disk write fails.
+        return recordSettings([.defineExtra(id: id, title: title), schedule.action(for: id)])
+    }
 
     public func renameExtra(_ id: UUID, to title: String) -> String? {
         return defineExtra(id: id, title: title)

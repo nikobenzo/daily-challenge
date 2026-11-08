@@ -1,6 +1,36 @@
 # Daily Challenge — Agent Handoff
 
-Updated: 12 October 2026. Project: the owner's clone of this repository.
+Updated: 7 November 2026. Project: the owner's clone of this repository.
+
+## Mac customization and widget (7 November 2026)
+
+Custom glass colour picker with local persistence/reset; Today keeps quick-add available;
+Manage extras creates Once / Every day / Weekdays items atomically. A read-only WidgetKit
+Today widget ships in small/medium/large sizes, backed only by an atomic presentation
+snapshot in the team-prefixed Mac App Group. Legacy history and auth identities are unchanged.
+Builds embed/sign the extension; `BUILD_OUTPUT_DIR` supports isolated packaging and the
+script refuses to overwrite a running bundle. See [implementation and acceptance](docs/mac-customization-and-widget.md).
+At the owner’s explicit request, version 1.1 (12) was Developer ID signed, notarized,
+stapled and installed at `/Applications/Daily Challenge.app` on 7 November. The prior
+app and local records were backed up under `~/Library/Application Support/DailyChallengeBackups/20261107-143451/`.
+The running app shows the new colour controls and the existing signed-in, synced account;
+macOS registered the installed widget extension. Actual desktop placement/refresh acceptance
+remains unverified. No public release or update feed was published. The existing recurring-extra
+server migration remains required before release.
+
+**Colour-picker follow-up:** build **1.1 (13)** is now the installed signed/notarized Mac
+copy. The SwiftUI colour well did not open a chooser in the production popup; an explicit
+palette button and retained native panel presenter now handle activation, window level and
+colour changes. Computer reproduced the original failure, then verified the same click
+opens the native App colour window after installation. Reset's programmatic callback is
+guarded; all 251 tests pass. See the [fix evidence](docs/mac-customization-and-widget.md#colour-picker-presentation-fix-build-13).
+
+**Native widget follow-up:** installed build **1.1 (14)** corrects the macOS extension
+entry point (`_NSExtensionMain`). Build 13 registered but crashed before descriptor discovery,
+leaving only From iPhone widgets in the gallery. Computer now verifies all native sizes
+under **Today · This Mac**; native snapshots/timelines succeed and the URL resolves to the
+installed Mac app. Physical placement/tap was not independently verified; see
+[discovery evidence](docs/mac-customization-and-widget.md#native-widget-discovery-fix-build-14).
 
 ## Start here: production sync implemented; owner deployment and two-Mac acceptance next
 

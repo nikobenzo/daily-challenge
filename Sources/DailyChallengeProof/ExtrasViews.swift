@@ -6,7 +6,7 @@ import SwiftUI
 /// (header badge, chevron and the Manage extras pencil). With none it is one slim row,
 /// "Extras · Add your own to-dos", that drops the add field down inline, so the first
 /// extra can be added from the main screen rather than Account › Extras. The moment one
-/// exists the editor cross-fades into the checklist while the glass height animates
+/// exists the checklist appears above the retained quick-add field while the glass height animates
 /// (`AnimatedPopupStack`). Extras never count toward the five (`isComplete`).
 struct ExtrasSection: View {
     @Bindable var model: TrackerModel
@@ -75,13 +75,20 @@ struct ExtrasSection: View {
             // The clip keeps the editor's drop-down under the header; 4 pt of room for the field's focus halo.
             VStack(spacing: 0) {
                 if expanded {
-                    ZStack(alignment: .top) {
+                    VStack(spacing: 6) {
                         if hasExtras {
-                            ExtrasChecklist(model: model)
-                                .padding(.bottom, 6)
-                                .transition(.opacity)
-                        } else {
+                            ScrollView {
+                                ExtrasChecklist(model: model)
+                            }
+                            .frame(height: CGFloat(min(total, 5)) * 32)
+                            .transition(.opacity)
+                        }
+                        if model.canAddExtra {
                             editor.transition(.opacity)
+                        } else {
+                            Text("10 open extras. Archive one in Manage extras to add another.")
+                                .font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
+                                .padding(.bottom, 10)
                         }
                     }
                     .transition(reduceMotion || hasExtras ? .opacity : .move(edge: .top).combined(with: .opacity))
@@ -101,9 +108,11 @@ struct ExtrasSection: View {
     /// Caption, the "New extra" field and its plus button, as in Manage extras.
     private var editor: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(ManageExtrasView.caption)
-                .font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+            if !hasExtras {
+                Text(ManageExtrasView.caption)
+                    .font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             ExtrasAddRow(title: $newTitle, focus: $focus, equals: true, add: add)
             if let error { FieldError(text: error) }
         }
@@ -129,7 +138,7 @@ struct ExtrasSection: View {
     private func add() {
         guard Challenge.extraTitle(newTitle) != nil else { return }
         error = model.addExtra(newTitle)
-        if error == nil { newTitle = "" }
+        if error == nil { newTitle = ""; focus = true }
     }
 }
 
@@ -289,6 +298,7 @@ struct ManageExtrasView: View {
 
     @Bindable var model: TrackerModel
     @State var newTitle = ""
+    @State private var newRepeat = RepeatChoice.once
     /// The extra whose name and repeat are being edited.
     @State var renaming: UUID?
     @State var renameTitle = ""
@@ -338,15 +348,25 @@ struct ManageExtrasView: View {
                 .font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             if !extras.isEmpty {
-                VStack(spacing: 0) {
-                    ForEach(Array(extras.enumerated()), id: \.element.id) { index, extra in
-                        if index > 0 { Theme.hairline.frame(height: 1).accessibilityHidden(true) }
-                        row(extra)
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(Array(extras.enumerated()), id: \.element.id) { index, extra in
+                            if index > 0 { Theme.hairline.frame(height: 1).accessibilityHidden(true) }
+                            row(extra)
+                        }
                     }
                 }
+                .frame(height: min(340, CGFloat(extras.count) * 40 + (renaming != nil ? 310 : confirmingArchive != nil ? 80 : 0)))
             }
             if model.canAddExtra {
                 ExtrasAddRow(title: $newTitle, focus: $focus, equals: .new, add: add)
+                Picker("Repeat", selection: $newRepeat) {
+                    Text("Once").tag(RepeatChoice.once)
+                    Text("Every day").tag(RepeatChoice.everyDay)
+                    Text("Weekdays").tag(RepeatChoice.weekdays)
+                }
+                .pickerStyle(.segmented)
+                .help("For chosen weekdays or every N days, edit the extra after adding it.")
             } else {
                 // Replaces the 46 pt add field; a whole-point height keeps the popover's edges crisp.
                 Label("Up to \(Challenge.maximumActiveExtras) extras. Archive one to add another.", systemImage: "info.circle")
@@ -398,8 +418,10 @@ struct ManageExtrasView: View {
 
     private func add() {
         guard Challenge.extraTitle(newTitle) != nil else { return }
-        error = model.addExtra(newTitle)
-        if error == nil { newTitle = "" }
+        let schedule: Challenge.ExtraSchedule = newRepeat == .everyDay ? .every(1)
+            : newRepeat == .weekdays ? .weekdays([1, 2, 3, 4, 5]) : .once
+        error = model.addExtra(newTitle, schedule: schedule)
+        if error == nil { newTitle = ""; focus = .new }
     }
 
     /// Name, the repeat chips, then the weekday toggles or the N stepper when they apply.
