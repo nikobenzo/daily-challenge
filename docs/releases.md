@@ -2,7 +2,7 @@
 
 Daily Challenge updates itself with [Sparkle 2](https://sparkle-project.org) (pinned to 2.10.0 in `Package.swift`). Once a day the installed app reads an appcast (`appcast.xml`) from the feed URL built into it. When the appcast lists a higher `CFBundleVersion`, the app shows Sparkle's update window, and the friend clicks **Install Update**. Sparkle then downloads the zip, checks its EdDSA signature against the public key built into the app, checks that the new app has the same Developer ID signature, replaces the app and relaunches it. Friends can also use **Account › About › Check for updates** at any time.
 
-> **Open decision: where to host the feed.** The GitHub repository is private, so its release assets cannot be downloaded by friends. Nothing is uploaded until the owner chooses an HTTPS host for `appcast.xml` and the zips (for example GitHub Pages plus Releases on a public repository, or any static file host). That URL becomes `SPARKLE_FEED_URL`. Choosing and configuring the host, and publishing the first release, are separate steps from this setup.
+The public GitHub Releases host the feed and archives. Installed copies use `https://github.com/nikobenzo/daily-challenge/releases/latest/download/appcast.xml`; each enclosure points to its versioned release asset. Mac 1.1 (11) was published on 12 October 2026.
 
 ## One-time setup (owner)
 
@@ -27,12 +27,13 @@ Never change `SPARKLE_FEED_URL` or the key for builds friends already have unles
 
 ## Each release (owner)
 
-1. **Bump `VERSION`.** Raise `CFBundleShortVersionString` (for example `0.3.0`) and always raise `CFBundleVersion` (`2` → `3`). Sparkle compares `CFBundleVersion`, so it must only ever go up, and `scripts/release.sh` refuses to stage a number twice. The iPhone build (`scripts/ios-archive.sh`) reads the same two lines, so the Mac and iPhone share one public version (from 1.0 on) and one build counter: every Mac release or iPhone upload takes the next unused `CFBundleVersion`, and neither may lower the version the other already shipped. Mac 1.1 is build 11, so the next iPhone upload uses version 1.1 with build 12 or higher.
+1. **Bump `VERSION`.** Raise `CFBundleShortVersionString` (for example `0.3.0`) and always raise `CFBundleVersion` (`2` → `3`). Sparkle compares `CFBundleVersion`, so it must only ever go up, and `scripts/release.sh` refuses to stage a number twice. The iPhone build (`scripts/ios-archive.sh`) reads the same two lines, so the Mac and iPhone share one public version (from 1.0 on) and one build counter: every Mac release or iPhone upload takes the next unused `CFBundleVersion`, and neither may lower the version the other already shipped. Mac 1.2 is build 15, above local-only Mac builds 1.1 (12), (13) and (14). The next iPhone upload uses version 1.2 with build 16 or higher.
 2. **Build:** `bash scripts/build-proof.sh` (signed, notarized, stapled `build/DailyChallenge.zip`).
 3. **Stage:** `bash scripts/release.sh`. It checks that the zip holds the notarized app for `VERSION` with a feed, copies it to `releases/DailyChallenge-<version>-<build>.zip`, and runs Sparkle's `generate_appcast` over `releases/`. That tool reads the private key from your keychain (macOS may ask you to allow access; choose **Allow**) and signs the zip into `releases/appcast.xml`. It keeps the three newest versions in the appcast and moves older zips to `releases/old_updates/`. Delta updates are turned off, so each release is one zip. `releases/` is ignored by git; keep it between releases, because the next run updates the same `appcast.xml`.
+   - Start from the published appcast, archive and notes. Preserve its historical entries, and pin historical download and notes links to their original release tags so changing the latest release cannot break them. Check the generated appcast before uploading.
    - Enclosure URLs default to the folder of `SPARKLE_FEED_URL`. If the zips live somewhere else (for example on a GitHub release page), pass `--download-url-prefix https://<where the zip will be>/`.
    - Optional release notes: put `DailyChallenge-<version>-<build>.md` (or `.html`) next to the zip in `releases/` before running the script, and Sparkle shows it in the update window.
-4. **Upload** the two files the script names (`releases/appcast.xml` and the new zip) to the feed host. Upload the zip first, then the appcast, so no friend reads an appcast whose zip is missing. The script itself never uploads anything.
+4. **Upload** the new zip, its release notes `.md` (when present), then `releases/appcast.xml` to the versioned GitHub release. Publish it as the latest release so the stable feed URL serves the new appcast. Upload the zip first, then the notes, then the appcast, so no friend reads an appcast whose zip is missing. The script itself never uploads anything.
 5. **Check:** on a Mac with the previous version, click **Account › About › Check for updates**; Sparkle should offer the new version.
 
 ## How the app behaves

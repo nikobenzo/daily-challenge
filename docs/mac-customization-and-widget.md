@@ -27,8 +27,8 @@ chosen weekdays and every N days through Edit. Definition and initial schedule a
 atomically, so a rejected schedule cannot leave an unintended one-off behind. Its list also
 scrolls when long. Existing carry-over, history, archive and streak rules are unchanged.
 No new server action or migration was introduced; the existing custom-goals migration in
-[production sync](production-sync.md#custom-goals-update-owner-only-once) is still required
-before releasing repeating-extra editors.
+[production sync](production-sync.md#custom-goals-update-owner-only-once) was applied to the
+hosted project on 12 October 2026 and Mac 1.1 already shipped using it.
 
 ## Mac widget
 
@@ -203,3 +203,28 @@ not claimed as verified. Read-only Launch Services resolution of `dailychallenge
 returns `/Applications/Daily Challenge.app`. The gallery was left on the native choices.
 The app's Desktop widget help now explains which entry to choose. Other iPhone widgets and
 system iPhone-widget settings were left unchanged.
+
+## Mac 1.2 (15) release validation (8 November 2026)
+
+The public release candidate carries the owner's 7 November changes, including the colour
+panel fix from local build 13 and extension bootstrap fix from local build 14. All 38 carried
+files were byte-identical before the version and documentation updates; no files were excluded.
+
+- Full `swift test`: **251 tests passed** across five test products.
+- `bash scripts/build-proof.sh` compiled the release app and embedded widget, signed both
+  with Developer ID team `L644Y3WX5T`, and notarized with profile `dc-notary`.
+  Apple accepted submission `d43e662e-2e06-46b8-966b-9e80e8d934ee`; stapling and validation passed.
+- `spctl -a -vv` accepted the app with `source=Notarized Developer ID`;
+  `codesign --verify --deep --strict` passed.
+- Host and widget both carry App Group `L644Y3WX5T.app.daily-challenge.mac`;
+  only the widget is sandboxed. Both are version 1.2 (15), arm64, minimum macOS 14.0.
+- `SUFeedURL`, `SUPublicEDKey` and the host bundle identifier match the published 1.1 app.
+  Both the old and new archive signatures verified against that same public key.
+- Staging began with the published 1.1 appcast, archive and notes. The new appcast retains
+  all four historical entries and pins their archive/notes links to the original tags.
+  The 1.2 archive and notes use the versioned `v1.2` download path.
+
+This verifies packaging and update compatibility. Placed-widget refresh, App Group runtime
+access and the remaining installation checks above remain separate owner acceptance.
+This release preparation did not launch an app, touch the installed copy, read real records,
+or change the owner clone. The real public configuration was copied read-only and is ignored.

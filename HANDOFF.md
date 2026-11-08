@@ -1,6 +1,15 @@
 # Daily Challenge — Agent Handoff
 
-Updated: 7 November 2026. Project: the owner's clone of this repository.
+Updated: 8 November 2026. Project: the owner's clone of this repository.
+
+## Mac 1.2 (15) release preparation (8 November 2026)
+
+The release candidate includes the colour picker and native Today widget fixes from local
+builds 12 to 14. All 251 Swift tests pass; the release app and embedded widget are Developer ID
+signed, notarized, stapled and Gatekeeper accepted. The minimum remains macOS 14 on Apple silicon,
+with the existing Sparkle feed/key and legacy identities. Publication follows the firstmate
+land-and-publish gate. See [release validation](docs/mac-customization-and-widget.md#mac-12-15-release-validation-8-november-2026)
+and [release steps](docs/releases.md). The next iPhone upload uses 1.2 (16) or higher.
 
 ## Mac customization and widget (7 November 2026)
 
@@ -15,10 +24,9 @@ stapled and installed at `/Applications/Daily Challenge.app` on 7 November. The 
 app and local records were backed up under `~/Library/Application Support/DailyChallengeBackups/20261107-143451/`.
 The running app shows the new colour controls and the existing signed-in, synced account;
 macOS registered the installed widget extension. Actual desktop placement/refresh acceptance
-remains unverified. No public release or update feed was published. The existing recurring-extra
-server migration remains required before release.
+remains unverified. No public release or update feed was published. The custom-goals server migration was applied on 12 October 2026 and Mac 1.1 shipped using it; do not rerun it.
 
-**Colour-picker follow-up:** build **1.1 (13)** is now the installed signed/notarized Mac
+**Colour-picker follow-up:** build **1.1 (13)** was installed as a signed/notarized Mac
 copy. The SwiftUI colour well did not open a chooser in the production popup; an explicit
 palette button and retained native panel presenter now handle activation, window level and
 colour changes. Computer reproduced the original failure, then verified the same click
@@ -78,7 +86,7 @@ Verification (worker): `scripts/test-sync-security.sh` on disposable local Postg
 
 Phases P1a and P1b of the custom goals plan; the captain took all eleven recommendations (R1 to R11) on 12 October: five fixed slots with renameable activities and reading, a water goal of 1 to 5 L plus a glass size, changes from today, recurring extras without carry-over, readers before editors. **Rules only, no UI:** `ChallengeCore` and the Android core gained `setTarget`, `setWater` and `scheduleExtra`, per-day targets (`Challenge.targets(on:)`, `DailySummary.targets`, the water rule against that day's goal), atomic setup with targets (`ChallengeStore.start(on:timeZone:targets:at:)`), recurring-extra day rules and the cap, backups v4, the reminder planner's per-day goal and new skipped-rows wording on all three clients. Screens still show the standard five, except the iPhone and Android water widgets: + pours the tap day's stored glass size (read inside the lock, never from the drawing) and the jug, totals, Lock Screen ring and spoken value follow that day's goal, unchanged at the defaults. The Mac welcome window names the standard five, which every new user starts with until setup offers targets (P4 updates it). The Activity audit lists the new kinds with neutral text so the apps compile. Rules, wire format and old-client behaviour: [custom daily targets and recurring extras](docs/tracker-interface.md#custom-daily-targets-and-recurring-extras-shared-rules); terms in `CONTEXT.md`.
 
-**Owner step:** apply `20261012000100_custom_targets_action_kinds.sql` once, after account deletion and **before releasing any build that writes these kinds** (P4 editors, P5 repeat picker); the P2 reader release does not need it ([custom goals update](docs/production-sync.md#custom-goals-update-owner-only-once)). Until then such an upload is rejected (`23514`) and holds its batch, with nothing lost.
+**Hosted status:** `20261012000100_custom_targets_action_kinds.sql` was applied on 12 October 2026, before Mac 1.1 shipped. Do not rerun it; new deployments apply it once after account deletion and before writing these kinds ([custom goals update](docs/production-sync.md#custom-goals-update-owner-only-once)). Until then such an upload is rejected (`23514`) and holds its batch, with nothing lost.
 
 **Compatibility (proved):** iPhone 1.0, Mac 1.0 and Android phase 1 skip the three kinds and keep syncing (`OldClientCompatibilityTests` feeds a new client's real upload to a frozen copy of the 1.0 decoder); they judge water against 4,000 ml and show standard labels until updated. The avoided designs are pinned by the same tests: a new definition kind would stop their sync on the first tick (`unknownExtra`), and a repeat key inside `defineExtra` would be dropped by their next rename. Out-of-range rows are unreadable to every decoder (skipped, never a merge failure), and the server checks are never stricter than the clients.
 
@@ -88,11 +96,11 @@ Verification (worker): `swift test`, `./gradlew :core:test` and `:app:compileDeb
 
 Phases P2, P4 and P5 on the Mac, built together at the captain's request (branch `fm/dc-goals-mac`, not pushed). Today, History, the jug, the + button and the Activity audit follow each day's targets; setup's **Your daily five** rows open popover editors with the plan's presets and limits (defaults are still one click, writing nothing new); **Account › Daily goals** changes them from today; Manage extras gains the repeat picker and Today's checklist captions repeating extras; the welcome window's steps and celebration name the chosen goals. A server without the custom goals update refuses a goal or schedule upload with a clear message and keeps the batch pending. [Behaviour](docs/tracker-interface.md#custom-daily-goals-and-repeating-extras-on-the-mac), [evidence](docs/mac-custom-goals-evidence.md).
 
-**Owner order:** this Mac build contains the editors, so apply the [custom goals update](docs/production-sync.md#custom-goals-update-owner-only-once) before releasing it through Sparkle. Public text (App Store, README, site, friends guide) still describes the standard five (P6).
+**Hosted status:** the [custom goals update](docs/production-sync.md#custom-goals-update-owner-only-once) was applied on 12 October 2026 and these Mac editors shipped in 1.1. Public text (App Store, README, site, friends guide) still describes the standard five (P6).
 
 ## Custom daily goals and repeating extras on the iPhone (12 October)
 
-Phases P2, P4 and P5 on the iPhone (branch `fm/dc-goals-iphone`, on top of the Mac branch, not pushed): the iPhone app, widgets and intents show each day's targets everywhere the standard ones appeared (rings, pills, totals, jug, + glass, VoiceOver, History audit, Daily requirements widget, repeat captions in Today, History and the Extras widget); Setup offers the daily five as rows with editors (one tap still accepts the standard five); **Account › Daily goals** changes targets from today; Manage extras sets how an extra repeats. Gallery descriptions and the pour intent title no longer name 450 ml or 4,000 ml; App Store listing text is P6. It uses the Mac branch's shared pieces (`todayTargets`, `setTargets`, `scheduleExtra`, `addWater()` pouring the day's glass, the jug's goal, the ring label width, `serverNeedsCustomGoalsUpdate`); a refused upload stays saved on the phone, nothing lost. Details: [iPhone daily goals](docs/tracker-interface.md#custom-daily-goals-and-repeating-extras-on-the-iphone); [evidence](docs/ios-custom-goals-evidence.md). Simulator and fixtures only; the editors need the owner migration before release.
+Phases P2, P4 and P5 on the iPhone (branch `fm/dc-goals-iphone`, on top of the Mac branch, not pushed): the iPhone app, widgets and intents show each day's targets everywhere the standard ones appeared (rings, pills, totals, jug, + glass, VoiceOver, History audit, Daily requirements widget, repeat captions in Today, History and the Extras widget); Setup offers the daily five as rows with editors (one tap still accepts the standard five); **Account › Daily goals** changes targets from today; Manage extras sets how an extra repeats. Gallery descriptions and the pour intent title no longer name 450 ml or 4,000 ml; App Store listing text is P6. It uses the Mac branch's shared pieces (`todayTargets`, `setTargets`, `scheduleExtra`, `addWater()` pouring the day's glass, the jug's goal, the ring label width, `serverNeedsCustomGoalsUpdate`); a refused upload stays saved on the phone, nothing lost. Details: [iPhone daily goals](docs/tracker-interface.md#custom-daily-goals-and-repeating-extras-on-the-iphone); [evidence](docs/ios-custom-goals-evidence.md). Simulator and fixtures only; the hosted custom-goals migration was applied on 12 October 2026.
 
 ## Daily checklist extras (9 October)
 
@@ -118,7 +126,7 @@ Each challenge now has an immutable IANA timezone, chosen at setup next to the s
 
 Sparkle 2.10.0 (pinned) gives installed copies daily update checks and in-app installs; **Account › About › Check for updates** checks on demand. `SoftwareUpdates.swift` owns the single `SPUStandardUpdaterController`, activates the Dock-less app before Sparkle shows a window, and leaves later background finds in About ("Version X is available", **Install update**) rather than taking focus. It never starts when Info.plist lacks `SUFeedURL`/`SUPublicEDKey`. `scripts/build-proof.sh` writes those from `.env.local` `SPARKLE_FEED_URL`/`SPARKLE_PUBLIC_ED_KEY` (required unless `--adhoc`), embeds `Sparkle.framework` without the sandbox-only XPC services, strips SwiftPM's build-folder rpaths and signs Sparkle's nested code explicitly before the app. `scripts/release.sh` stages `releases/appcast.xml` plus the version-named zip for upload and uploads nothing. [Owner steps](docs/releases.md); [evidence](docs/update-verification.md).
 
-**Open owner decisions and steps:** choose the HTTPS feed host (the repository is private), run `generate_keys` once (the private key stays in the login keychain), put the feed URL and public key in `.env.local`, and hand-install the first update-capable build on every Mac (0.2.0 has no updater). The worker used only a throwaway file key and a 127.0.0.1 feed; **no key was added to any keychain, nothing was uploaded except to Apple's notary service, and the running app was not touched.**
+**Distribution status:** GitHub Releases now hosts the public feed and archives; 1.1 (11) was published on 12 October. Preserve the existing feed and signing key. Copies at 0.2.0 or earlier still need a manual install because they have no updater. The worker used only a throwaway file key and a 127.0.0.1 feed; **no key was added to any keychain, nothing was uploaded except to Apple's notary service, and the running app was not touched.**
 
 ## Self sign-up and password reset (8 October)
 
