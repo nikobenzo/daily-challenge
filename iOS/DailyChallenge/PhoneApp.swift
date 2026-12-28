@@ -47,6 +47,8 @@ final class PhoneApp {
     }
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let schedulesRefresh: Bool
+    /// The first-run welcome: its place and choices, kept in the same defaults (Welcome/WelcomeFlow.swift).
+    let welcome: WelcomeFlow
 
     init(auth: AuthModel, tracker: TrackerModel, reminders: WaterReminderController?,
          defaults: UserDefaults, schedulesRefresh: Bool) {
@@ -54,6 +56,7 @@ final class PhoneApp {
         self.tracker = tracker
         self.reminders = reminders
         self.defaults = defaults
+        welcome = WelcomeFlow(defaults: defaults)
         self.schedulesRefresh = schedulesRefresh
         appearance = AppearancePreference(rawValue: defaults.string(forKey: Self.appearanceKey) ?? "") ?? .system
         tracker.reminders = reminders

@@ -102,6 +102,8 @@ import WidgetKit
         if let variant = value(after: "-widget-fixture", in: arguments) {
             return widgetApp(variant: variant)
         }
+        // `-fixture welcome`: the first-run welcome (Welcome/WelcomeFixtures.swift).
+        if let welcome = WelcomeFixtures.app(arguments: arguments) { return welcome }
         let screen: Screen
         if let index = arguments.firstIndex(of: "-fixture"), index + 1 < arguments.count,
            let requested = Screen(rawValue: arguments[index + 1]) {
@@ -129,6 +131,9 @@ import WidgetKit
 
     static func make(_ screen: Screen, defaults: UserDefaults, directory: URL? = nil) -> PhoneApp {
         let owner = UUID(uuidString: "6F1C2A43-0B55-4B5E-9F3D-2C1A7E9B4D10")!
+        // These fixtures open their own screens: the signed-out ones show the auth screens,
+        // not the first-run welcome (`-fixture welcome` opens that).
+        defaults.set(true, forKey: WelcomeFlow.doneKey)
         let directory = directory ?? FileManager.default.temporaryDirectory
             .appendingPathComponent("daily-challenge-fixture-\(UUID().uuidString)", isDirectory: true)
         if screen == .sharedToday || screen == .storageRecovery {
