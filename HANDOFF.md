@@ -1,6 +1,15 @@
 # Daily Challenge — Agent Handoff
 
-Updated: 8 November 2026. Project: the owner's clone of this repository.
+Updated: 28 December 2026. Project: the owner's clone of this repository.
+
+## iPhone 3D jug on Today (28 December 2026)
+
+Branch `jug-3d-today`, not merged and nothing uploaded: on the iPhone's Today screen the jug is a
+RealityKit character ([the jug character](docs/jug-character.md)); the Mac and the widgets keep the
+flat jug. It builds, the whole iPhone suite passes, and it was checked in the simulator in Light and
+Dark ([simulator acceptance](docs/jug-character.md#simulator-acceptance-28-december-2026)).
+**Open:** acceptance on a real iPhone, and the points listed there. `VERSION` is at build 16 for the
+next iPhone upload; the public Mac release stays 1.2 (15).
 
 ## Mac 1.2 (15) release preparation (8 November 2026)
 

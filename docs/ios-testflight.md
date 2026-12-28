@@ -43,11 +43,15 @@ build refuses.
 The Xcode project is generated from `iOS/project.yml` with XcodeGen and committed, so building
 never needs XcodeGen. After editing `project.yml`, or adding or removing a source file in
 `iOS/` or `Sources/DailyChallengeProof/Shared/`, run `cd iOS && xcodegen generate` and commit
-both.
+both. XcodeGen writes the name of the checkout's folder into the project, so run it in a folder
+named `daily-challenge`; in a git worktree with another name, run it through a symbolic link of
+that name, or the diff renames the project's root group and package reference.
 
 Debug builds accept `-fixture <screen>` (and `-appearance light|dark`) as launch arguments to
 open on offline fixture data for UI tests and screenshots; Release builds do not contain the
-fixtures.
+fixtures. On the Today fixtures, `-fixture-water <ml>` sets the day's water and
+`-jug-pose <move>:<seconds>` holds the 3D jug still at one moment of a move
+([the jug character](jug-character.md)).
 
 ## Extras and widgets
 
