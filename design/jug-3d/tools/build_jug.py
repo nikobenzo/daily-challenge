@@ -38,8 +38,11 @@ col = common.new_collection("Jug")
 arm, objects = rigbase.build_rig(col, [body, eyes, boots])
 clipkit.remember_rest(objects.values())
 
-for problem in clips.check_axes(arm):
+axis_problems = clips.check_axes(arm)
+for problem in axis_problems:
     print("AXIS CHECK FAILED:", problem)
+if axis_problems:
+    raise RuntimeError("the moves assume bone axes this rig does not have: " + "; ".join(axis_problems))
 
 # ---- numbers
 stats = {"objects": {}, "triangles": 0, "bones": len(arm.data.bones),
@@ -84,9 +87,10 @@ print("EXPORTED", glb, os.path.getsize(glb))
 
 # ---- manifest
 eye_c = spec.sphere_point(spec.FACE_YAW, spec.FACE_PITCH)
+built = [k for k in clips.MANIFEST_CLIPS if k in lengths]       # with --clips, only some of the moves
 manifest = {
     "fps": clipkit.FPS,
-    "defaultClip": "Idle",
+    "defaultClip": "Idle" if "Idle" in built else (built[0] if built else None),
     "clips": {k: dict(v, frames=lengths.get(k)) for k, v in clips.MANIFEST_CLIPS.items() if k in lengths},
     "expressions": ["Open"] + [e.capitalize() for e in clips.EXPRESSIONS],     # clips Face_<Name>
     "blinking": [e.capitalize() for e in clips.BLINKING],                      # clips Blink_<Name>

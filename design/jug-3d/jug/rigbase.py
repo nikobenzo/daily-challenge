@@ -103,9 +103,11 @@ def bind(arm, ob):
     return mod
 
 
-def build_rig(col, parts):
+def build_rig(col, parts, strict=True):
     """Build the given part modules into one rigged character.
-    Returns (armature object, {object name: object})."""
+    Returns (armature object, {object name: object}). A rig that breaks the part contract (see
+    `check`) raises, so that it never reaches an export; `strict=False` only prints the problems,
+    for looking at a part that is still being shaped."""
     objects = {}
     for part in parts:
         objects.update(part.build(col)["objects"])
@@ -129,6 +131,8 @@ def build_rig(col, parts):
     problems = check(arm, objects)
     for p in problems:
         print("RIG CHECK:", p)
+    if problems and strict:
+        raise RuntimeError("the rig breaks the part contract: " + "; ".join(problems))
     return arm, objects
 
 

@@ -12,7 +12,8 @@
   --out PREFIX       output prefix (default out/<parts>/preview)
   --save FILE.blend  also save the scene
 
-Prints RIG CHECK lines for any contract violation (see jug/rigbase.py).
+Prints RIG CHECK lines for any contract violation (see jug/rigbase.py) and renders all the same:
+this is the script for looking at a part that is not finished.
 """
 import argparse
 import importlib
@@ -43,7 +44,7 @@ col = common.new_collection("Jug")
 common.setup_studio()
 if args.standin:
     common.standin_body(col)
-arm, objects = rigbase.build_rig(col, parts)
+arm, objects = rigbase.build_rig(col, parts, strict=False)
 print("OBJECTS", sorted(objects))
 print("BONES", [b.name for b in arm.data.bones])
 

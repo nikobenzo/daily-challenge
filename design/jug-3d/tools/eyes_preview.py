@@ -8,10 +8,12 @@
           face | lids | around | diff
           (check and split print numbers only; diff compares renders with out/eyes/_work/before_split)
 Writes PNGs to <out>/<tag or set>_<name>.png (default out/eyes/_work) and prints numeric checks.
-A shot whose PNG is newer than this file and eyes.py is kept, so a run that was cut short can simply
-be started again; --fresh renders everything.
+A shot is kept when its PNG is newer than this file and everything in jug/, and was rendered with
+the same options (noted beside it in <name>.png.made), so a run that was cut short can simply be
+started again; --fresh renders everything.
 """
 import argparse
+import glob
 import math
 import os
 import sys
@@ -47,7 +49,9 @@ BODY = tuple(spec.BODY_C)
 tag = ""
 
 
-SOURCES = [os.path.abspath(__file__), os.path.abspath(eyes.__file__)]
+# Every file a picture can depend on: this script and the whole jug package (spec, common, the parts).
+SOURCES = [os.path.abspath(__file__)] + sorted(
+    glob.glob(os.path.join(os.path.dirname(os.path.abspath(common.__file__)), "**", "*.py"), recursive=True))
 
 
 def cam_point(view=None, target=FACE, distance=None):
@@ -67,12 +71,17 @@ def shot(name, view=None, target=FACE, distance=None, lens=None):
     path = f"{args.out}/{tag}_{name}.png"
     if args.only and name not in args.only.split(","):
         return
-    if not args.fresh and os.path.exists(path) and os.path.getmtime(path) > max(os.path.getmtime(s) for s in SOURCES):
-        print("KEPT", path)                 # rendered since the last code change: a re-run picks up where it stopped
+    options = dict(res=args.res, samples=args.samples, view=view or args.view, target=tuple(target),
+                   distance=distance or args.distance, clay=args.clay, lens=lens or args.lens)
+    made_with, note = repr(sorted(options.items())), path + ".made"
+    if (not args.fresh and os.path.exists(path) and os.path.exists(note) and open(note).read() == made_with
+            and os.path.getmtime(path) > max(os.path.getmtime(s) for s in SOURCES)):
+        print("KEPT", path)                 # same code, same options: a re-run picks up where it stopped
         return
     bpy.context.view_layer.update()
-    common.render(path, res=args.res, samples=args.samples, view=view or args.view, target=target,
-                  distance=distance or args.distance, clay=args.clay, lens=lens or args.lens)
+    common.render(path, **options)
+    with open(note, "w") as f:
+        f.write(made_with)
     print("WROTE", path)
 
 

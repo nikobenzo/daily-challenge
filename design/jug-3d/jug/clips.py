@@ -110,7 +110,11 @@ def apply(arm, p, water=True):
     body.set_drop(arm, stretch=p.drop_stretch, swing=D(p.drop_swing), fall=p.drop_fall)
     pb["drop"].scale = [s * max(p.drop_size, 0.001) for s in pb["drop"].scale]
     if water:
-        # the surface stays level in the world while the jug leans (undo the lean), plus the slosh
+        # the surface stays level in the world while the jug leans (undo the lean), plus the slosh.
+        # The slosh is given relative to the jug's heading (toward the spout, toward the side that
+        # faces the viewer), so the cog's `turn` carries its direction round with the jug; the shell
+        # axis below is in that same frame. Level water looks the same under any turn, and the moves
+        # turn the jug by 5 degrees at most, which shifts a slosh by less than half a degree.
         slosh = Matrix.Rotation(D(p.water_tip), 3, "Y") @ Matrix.Rotation(D(-p.water_lean), 3, "X")
         level = water_in_shell(slosh, tilt @ swing @ tip @ Vector((0.0, 0.0, 1.0)))
         _set_rot(pb["water"], _local(arm, "water", tilt.inverted() @ level))

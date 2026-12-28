@@ -4,6 +4,7 @@ Run:  bl -b -P check_usdz.py -- <file.usdz>
 
 Prints Pixar's own compliance report with the Apple (ARKit) rules switched on, then the plain
 facts an iPhone loader depends on: units, up axis, skeleton, animation, blend shapes, materials.
+Ends with exit code 1 when the report has errors or failed checks (warnings do not count).
 """
 import sys
 
@@ -76,3 +77,7 @@ for prim in stage.Traverse():
             print("FACT material:", prim.GetParent().GetName(), vals)
         else:
             print("FACT shader:", prim.GetPath(), ident)
+
+# The facts above are printed either way; a file that breaks the rules fails the command.
+if errors or failed:
+    raise SystemExit(1)

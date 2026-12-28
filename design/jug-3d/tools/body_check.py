@@ -278,3 +278,5 @@ report(act_a is not None and act_k is not None, "frame=... inserts keyframes on 
 print("RESULT: %d failed" % len(fails))
 for f in fails:
     print("   FAILED:", f)
+if fails:
+    raise SystemExit(1)

@@ -18,10 +18,13 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
 const canvas = $('jugCanvas');
-const state = { ready: false, body: null, expression: 'Open', follow: false, paused: false, frozen: false, controls: {} };
+// Someone who asked their device for less motion gets a still jug and a Play button.
+const calm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false;
+const state = { ready: false, body: null, expression: 'Open', follow: false, paused: calm, frozen: false, failed: false, controls: {} };
 window.__jug = state;
 
 function fail(message) {
+  state.failed = true;                    // frame() stops asking for the next frame
   $('stageFallback').hidden = false;
   $('stageFallbackText').textContent = message;
   canvas.hidden = true;
@@ -217,7 +220,9 @@ function faceStep() {
 function faceFinished() {
   if (face.step && face.step.reverse) face.shown = 'Open';
   face.blinking = false;
-  if (faceStep()) return;
+  // A step that is still playing will call back here when it ends. A held one never does (it is
+  // paused on its last frame), so an expression asked for during a blink is taken up now.
+  if (faceStep() && !face.step.hold) return;
   if (face.pending) { const p = face.pending; face.pending = null; setExpression(p); }
 }
 
@@ -372,6 +377,7 @@ function buildUI() {
     $('toneToggle').textContent = stage.dataset.tone === 'dark' ? 'Light stage' : 'Dark stage';
     applyStageColour();
   });
+  $('pauseToggle').textContent = state.paused ? 'Play' : 'Pause';
   $('pauseToggle').addEventListener('click', () => {
     state.paused = !state.paused;
     $('pauseToggle').textContent = state.paused ? 'Play' : 'Pause';
@@ -412,7 +418,9 @@ Promise.all([
   mixer.addEventListener('finished', (e) => {
     if (e.action === face.action) face.done = true;
     if (e.action === state.bodyAction && !state.frozen) {
-      const then = ((manifest.clips || {})[state.body] || {}).then || manifest.defaultClip;
+      // A build of a few moves only (build_jug.py --clips) may lack the move this one hands over to.
+      const wanted = ((manifest.clips || {})[state.body] || {}).then;
+      const then = clips[wanted] ? wanted : manifest.defaultClip;
       if (then && then !== state.body) playBody(then);
     }
   });
@@ -484,6 +492,7 @@ Promise.all([
 
 const clock = new THREE.Clock();
 function frame() {
+  if (state.failed) return;               // nothing to draw behind the fallback: stop for good
   requestAnimationFrame(frame);
   if (state.hold) return;                 // tests stop drawing while they take a screenshot
   const dt = Math.min(clock.getDelta(), 0.05);
