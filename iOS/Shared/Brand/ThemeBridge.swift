@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// The Mac's flat jug and completion effect (Sources/DailyChallengeProof/Shared: `JugDrawing`,
-/// `WaterJugView`, `CompletionEffect`) are compiled into the iPhone app and its widgets unchanged,
-/// and read their colours from `Theme`. On the iPhone `Theme` is only this bridge, which hands
+/// The flat `JugDrawing` used by widget views reads its colours from `Theme`.
+/// On the iPhone `Theme` is only this bridge, which hands
 /// them brand colours; the Mac keeps its own `Theme` (Sources/DailyChallengeProof/Shared/Theme.swift,
 /// which the iPhone targets no longer compile).
 ///

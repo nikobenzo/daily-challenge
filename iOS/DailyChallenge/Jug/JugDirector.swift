@@ -1,5 +1,32 @@
 import Foundation
 
+/// The jug's body moves, by the names the moves file gives them. `idle` is where every move that
+/// ends hands back to; `walk`, `dance`, `sleep` and `thirsty` loop until another move is asked for.
+enum JugMove: String, CaseIterable, Sendable {
+    case idle = "Idle", walk = "Walk", dance = "Dance", jump = "Jump", hello = "Hello", cheer = "Cheer"
+    case pour = "Pour", bounce = "Boing", sleep = "Sleep", thirsty = "Thirsty"
+}
+
+/// What the jug's face wears while no move brings an expression of its own.
+enum JugExpression: String, CaseIterable, Sendable {
+    case open = "Open", happy = "Happy", asleep = "Asleep", sleepy = "Sleepy", wide = "Wide", sad = "Sad"
+    case focus = "Focus"
+}
+
+/// A move asked for from outside. Every cue is a new value, so handing one to `JugCharacterView`
+/// starts its move, also when it is the same move as the last one.
+struct JugCue: Equatable, Sendable {
+    var move: JugMove
+    /// The move to go on with once `move` has ended (a looping one stays). Nil: idle.
+    var then: JugMove?
+    private var id = UUID()
+
+    init(_ move: JugMove, then: JugMove? = nil) {
+        self.move = move
+        self.then = then
+    }
+}
+
 /// Decides what the jug is doing from moment to moment: which move its body plays, what its face
 /// wears, where its eyes look and how full it is. Tell it what happened and how much time has
 /// passed; it answers with a pose. It knows nothing about drawing, so it runs the same in tests.
@@ -24,7 +51,14 @@ struct JugDirector: Sendable {
 
     let library: JugClipLibrary
     /// The expression worn while no move asks for one.
-    var mood = JugDirector.open
+    var mood = JugDirector.open {
+        didSet { if reduceMotion { settle() } }
+    }
+    /// Where the eyes look instead of glancing about: x toward the viewer's right, y up, each -1...1
+    /// (the edge of the eye; anything further is pulled back onto that circle). Nil: the idle glance.
+    var gaze: SIMD2<Float>? {
+        didSet { if reduceMotion { settle() } }
+    }
     /// With reduced motion the jug stands still. The level and the expression still change, at once.
     var reduceMotion = false {
         didSet { if reduceMotion { settle() } }
@@ -36,6 +70,8 @@ struct JugDirector: Sendable {
     }
 
     private var move: Playing
+    /// The move that follows the one playing, instead of idle.
+    private var following: String?
     /// The move being left, still fading out under the new one.
     private var leaving: Playing?
     private var blend: Float = 1
@@ -45,6 +81,10 @@ struct JugDirector: Sendable {
     /// Seconds into a blink, while one runs.
     private var blink: Float?
     private var gazeTime: Float = 0
+    /// Where the eyes are turned to while a gaze is asked for, and how much of it shows (0: the
+    /// idle glance alone, 1: the asked direction alone).
+    private var aim = SIMD2<Float>.zero
+    private var aimed: Float = 0
     private(set) var fill: Float
     private var targetFill: Float
     private var sloshAge: Float?
@@ -53,6 +93,10 @@ struct JugDirector: Sendable {
 
     /// Seconds for one move to give way to the next.
     private static let crossfade: Float = 0.18
+    /// The eyes: seconds to turn to an asked direction, to follow it as it moves, and to let go of it.
+    private static let aimOn: Float = 0.14, aimFollow: Float = 0.06, aimOff: Float = 0.3
+    /// How far the pupils turn at the edge of the eye, in radians (the model's `LOOK_YAW`, `LOOK_PITCH`).
+    private static let lookYaw: Float = 45 * .pi / 180, lookPitch: Float = 42 * .pi / 180
     /// A stalled frame may not skip through a move: time advances by at most this much at once.
     private static let longestStep: Float = 0.1
 
@@ -71,6 +115,8 @@ struct JugDirector: Sendable {
     }
 
     var currentMove: String { move.clip.name }
+    /// Seconds into the move that is playing.
+    var moveTime: Float { move.time }
     var currentExpression: String { expression }
     var isBlinking: Bool { blink != nil }
 
@@ -96,9 +142,10 @@ struct JugDirector: Sendable {
         targetFill = target
     }
 
-    /// Starts a body move. A move that does not loop hands back to idle when it ends.
-    mutating func play(_ name: String) {
+    /// Starts a body move. A move that does not loop hands on to `next` when it ends, or back to idle.
+    mutating func play(_ name: String, then next: String? = nil) {
         guard !reduceMotion, let clip = library.clips[name], clip.layer == .body else { return }
+        following = next
         if clip.loops, clip.name == move.clip.name { return }
         leaving = move
         move = Playing(clip: clip, time: 0)
@@ -121,7 +168,7 @@ struct JugDirector: Sendable {
     private mutating func advanceBody(_ step: Float) {
         move.time += step
         if !move.clip.loops, move.time >= library.duration(of: move.clip), move.clip.name != Self.idle {
-            play(Self.idle)
+            play(following ?? Self.idle)
         }
         guard leaving != nil else { return }
         leaving?.time += step
@@ -185,6 +232,26 @@ struct JugDirector: Sendable {
         }
         if passed { startBlink() }
         gazeTime = after.truncatingRemainder(dividingBy: length)
+        if let gaze {
+            // The first turn comes in over the glance; after that the eyes follow the point.
+            aim = aimed > 0 ? aim + (Self.onCircle(gaze) - aim) * (1 - exp(-step / Self.aimFollow)) : Self.onCircle(gaze)
+            aimed = min(1, aimed + step / Self.aimOn)
+        } else {
+            aimed = max(0, aimed - step / Self.aimOff)
+        }
+    }
+
+    private static func onCircle(_ direction: SIMD2<Float>) -> SIMD2<Float> {
+        let length = (direction * direction).sum().squareRoot()
+        return length > 1 ? direction / length : direction
+    }
+
+    /// The turn of a pupil's aim joint that looks `direction` (x right, y up, inside the unit circle):
+    /// the model's own gaze, a yaw about the joint's z axis after a pitch about its x axis.
+    static func look(_ direction: SIMD2<Float>) -> SIMD4<Float> {
+        let aim = onCircle(direction)
+        let yaw = aim.x * lookYaw / 2, pitch = aim.y * lookPitch / 2
+        return SIMD4(cos(yaw) * sin(pitch), sin(yaw) * sin(pitch), sin(yaw) * cos(pitch), cos(yaw) * cos(pitch))
     }
 
     // MARK: Water
@@ -213,14 +280,23 @@ struct JugDirector: Sendable {
     /// Stands the jug still: idle, the wanted expression fully on, eyes ahead, water at its level.
     private mutating func settle() {
         if let idle = library.clips[Self.idle] { move = Playing(clip: idle, time: 0) }
+        following = nil
         leaving = nil
         blend = 1
+        gazeTime = 0
+        settleFace()
+        fill = targetFill
+        sloshAge = nil
+    }
+
+    /// Puts the wanted expression fully on and the eyes where they are asked to look, at once, and
+    /// leaves the body as it is: for a pose that is held still.
+    mutating func settleFace() {
         expression = wanted
         worn = 1
         blink = nil
-        gazeTime = 0
-        fill = targetFill
-        sloshAge = nil
+        aim = gaze.map(Self.onCircle) ?? .zero
+        aimed = gaze == nil ? 0 : 1
     }
 
     private func frame() -> Frame {
@@ -239,6 +315,14 @@ struct JugDirector: Sendable {
         }
         if let clip = library.clips[library.gazeClip] {
             library.sample(clip, at: gazeTime, into: &pose)
+        }
+        if aimed > 0 {
+            let turn = Self.look(aim), amount = aimed * aimed * (3 - 2 * aimed)
+            for joint in library.joints(of: .gaze) {
+                var asked = library.rest[joint]
+                asked.rotation = turn
+                pose[joint] = pose[joint].mixed(with: asked, amount)
+            }
         }
         return Frame(joints: pose, water: library.water.weights(fill: fill, slosh: slosh, ripple: ripple))
     }

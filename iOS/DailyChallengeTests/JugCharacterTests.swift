@@ -338,3 +338,179 @@ private func run(_ director: inout JugDirector, seconds: Float, each: (JugDirect
     }
     #expect(frames == 3_600)
 }
+
+// MARK: Asked for from outside
+
+@Test func everyMoveAndExpressionAScreenCanAskForIsInTheBundledMoves() throws {
+    let moves = try bundledMoves()
+    let bodies = moves.clips.values.filter { $0.layer == .body }.map(\.name)
+    #expect(Set(JugMove.allCases.map(\.rawValue)) == Set(bodies))
+    #expect(Set(JugExpression.allCases.map(\.rawValue)) == Set(moves.expressions))
+    for expression in JugExpression.allCases {
+        #expect(moves.clips["Face_\(expression.rawValue)"]?.layer == .face, "\(expression)")
+    }
+    #expect(JugMove.bounce.rawValue == JugDirector.glassMove)
+    #expect(JugMove.cheer.rawValue == JugDirector.goalMove)
+    #expect(JugMove.hello.rawValue == JugDirector.tapMove)
+    // A cue is a new value every time, so the same move can be asked for twice in a row.
+    let cue = JugCue(.hello)
+    #expect(cue == cue)
+    #expect(cue != JugCue(.hello))
+}
+
+@Test func aMoveAskedForPlaysThenHandsBackToIdleOrOnToTheNextOne() throws {
+    let moves = try bundledMoves()
+    var director = try #require(JugDirector(library: moves, progress: 0.5))
+    director.play(JugMove.jump.rawValue)
+    #expect(director.currentMove == "Jump")
+    var highest: Float = 0
+    let carrier = try #require(moves.jointNames.firstIndex(of: "cog"))
+    run(&director, seconds: 1.6) { _, frame in highest = max(highest, frame.joints[carrier].translation.y) }
+    // The jump leaves the floor by about five centimetres.
+    #expect(highest - moves.rest[carrier].translation.y > 0.04)
+    #expect(director.currentMove == JugDirector.idle)
+
+    director.play(JugMove.cheer.rawValue, then: JugMove.dance.rawValue)
+    run(&director, seconds: 2.4)
+    #expect(director.currentMove == "Dance")
+    // A looping move stays until another is asked for.
+    run(&director, seconds: 5)
+    #expect(director.currentMove == "Dance")
+    director.play(JugMove.idle.rawValue)
+    #expect(director.currentMove == JugDirector.idle)
+    // A move that was to follow is forgotten when another move is asked for first.
+    director.play(JugMove.hello.rawValue, then: JugMove.sleep.rawValue)
+    director.play(JugMove.bounce.rawValue)
+    run(&director, seconds: 3)
+    #expect(director.currentMove == JugDirector.idle)
+}
+
+@Test func theExpressionAskedForIsWornWheneverNoMoveBringsItsOwn() throws {
+    let moves = try bundledMoves()
+    var director = try #require(JugDirector(library: moves, progress: 0.5))
+    director.mood = JugExpression.sleepy.rawValue
+    run(&director, seconds: 0.6)
+    #expect(director.currentExpression == "Sleepy")
+    director.play(JugMove.cheer.rawValue)
+    run(&director, seconds: 0.8)
+    #expect(director.currentExpression == "Happy")
+    run(&director, seconds: 3)
+    #expect(director.currentMove == JugDirector.idle)
+    #expect(director.currentExpression == "Sleepy")
+    // With Reduce Motion the face changes at once and nothing else moves.
+    director.reduceMotion = true
+    let before = director.advance(by: 0)
+    director.mood = JugExpression.happy.rawValue
+    #expect(director.currentExpression == "Happy")
+    let after = director.advance(by: 1)
+    let face = Set(moves.joints(of: .face))
+    #expect(face.contains { after.joints[$0] != before.joints[$0] })
+    for joint in moves.jointNames.indices where !face.contains(joint) {
+        #expect(after.joints[joint] == before.joints[joint])
+    }
+}
+
+@Test func theEyesTurnToWhereTheyAreAskedToLookAndThenGlanceAboutAgain() throws {
+    let moves = try bundledMoves()
+    // The model's own gaze: 45 degrees about the aim joint's z at the right edge, 42 about its x at the top.
+    #expect(sameTurn(JugDirector.look(SIMD2(1, 0)), SIMD4(0, 0, sin(.pi / 8), cos(.pi / 8))))
+    #expect(sameTurn(JugDirector.look(SIMD2(0, 1)), SIMD4(sin(21 * .pi / 180), 0, 0, cos(21 * .pi / 180))))
+    #expect(sameTurn(JugDirector.look(.zero), SIMD4(0, 0, 0, 1)))
+    // A point beyond the edge of the eye is pulled back onto it.
+    #expect(JugDirector.look(SIMD2(3, 4)) == JugDirector.look(SIMD2(0.6, 0.8)))
+
+    let aims = moves.joints(of: .gaze)
+    var director = try #require(JugDirector(library: moves, progress: 0.5))
+    var glancing = director
+    director.gaze = SIMD2(0.5, -0.8)
+    var frame = run(&director, seconds: 0.5)
+    var other = run(&glancing, seconds: 0.5)
+    for joint in aims {
+        #expect(sameTurn(frame.joints[joint].rotation, JugDirector.look(SIMD2(0.5, -0.8))), "\(moves.jointNames[joint])")
+        #expect(frame.joints[joint].translation == moves.rest[joint].translation)
+    }
+    // Only the eyes' aim differs from a jug left to itself.
+    for joint in moves.jointNames.indices where !aims.contains(joint) {
+        #expect(frame.joints[joint] == other.joints[joint])
+    }
+    // A moving point is followed.
+    director.gaze = SIMD2(-1, 0)
+    frame = run(&director, seconds: 0.5)
+    other = run(&glancing, seconds: 0.5)
+    for joint in aims { #expect(sameTurn(frame.joints[joint].rotation, JugDirector.look(SIMD2(-1, 0)), 1e-3)) }
+    // Let go, the eyes are back in the idle glance, exactly where it is by now.
+    director.gaze = nil
+    frame = run(&director, seconds: 0.5)
+    other = run(&glancing, seconds: 0.5)
+    #expect(frame == other)
+    // With Reduce Motion the eyes are there at once.
+    director.reduceMotion = true
+    director.gaze = SIMD2(0, 1)
+    for joint in aims {
+        #expect(sameTurn(director.advance(by: 0).joints[joint].rotation, JugDirector.look(SIMD2(0, 1))))
+    }
+}
+
+// MARK: Size and the still stand-in
+
+@Test func theJugsLayoutScalesWithTheHeightOfItsSlot() {
+    let standard = JugCharacterView.Layout(height: JugCharacterView.slot.height)
+    #expect(standard.scale == 1)
+    #expect(standard.slot == CGSize(width: 128, height: 140))
+    #expect(standard.view == JugStage.viewSize)
+    #expect(standard.shadow.width == JugStage.shadowWidth)
+
+    for height in [190.0, 300.0, 340.0] as [CGFloat] {
+        let layout = JugCharacterView.Layout(height: height)
+        #expect(layout.slot.height == height)
+        #expect(abs(layout.slot.width / layout.slot.height - 128.0 / 140) < 1e-9)
+        #expect(abs(layout.view.width / layout.slot.width - 176.0 / 128) < 1e-9)
+        #expect(abs(layout.view.height / layout.slot.height - 196.0 / 140) < 1e-9)
+        #expect(abs(layout.shadow.width / layout.slot.width - standard.shadow.width / 128) < 1e-9)
+        #expect(abs(layout.shadowOffset.height / height - standard.shadowOffset.height / 140) < 1e-9)
+        #expect(abs(layout.eyes.x / height - standard.eyes.x / 140) < 1e-9)
+        // The still is as wide as the slot and keeps the shape of the pictures (960 x 1240).
+        #expect(layout.still.width == layout.slot.width)
+        #expect(abs(layout.still.width / layout.still.height - 960.0 / 1_240) < 1e-9)
+        // It covers the model's drawn area from 224 pixels below its top to 0.8 points above its
+        // bottom, at 7.5 pixels a point: where the stills were cut from this stage.
+        let top = layout.view.height - layout.stillLift - layout.still.height
+        #expect(abs(top / layout.scale - 224 / 7.5) < 1e-6)
+    }
+    // A slot without a height is still a layout.
+    #expect(JugCharacterView.Layout(height: 0).scale > 0)
+}
+
+@Test func aPointToLookAtBecomesADirectionFromTheEyes() {
+    let layout = JugCharacterView.Layout(height: 280)
+    let eyes = layout.eyes
+    #expect(JugCharacterView.gaze(toward: eyes, in: layout) == .zero)
+    // To the right of the jug and far away: as far right as the eyes go, and no further.
+    let right = JugCharacterView.gaze(toward: CGPoint(x: eyes.x + 2_000, y: eyes.y), in: layout)
+    #expect(abs(right.x - JugCharacterView.farthestLook) < 1e-5 && abs(right.y) < 1e-5)
+    // Below the jug (the rows under it on Today): the screen's y grows downward, the eyes' y upward.
+    let below = JugCharacterView.gaze(toward: CGPoint(x: eyes.x, y: eyes.y + 280), in: layout)
+    #expect(abs(below.y + JugCharacterView.farthestLook) < 1e-5 && abs(below.x) < 1e-5)
+    // A near point turns them part of the way.
+    let near = JugCharacterView.gaze(toward: CGPoint(x: eyes.x - 70, y: eyes.y), in: layout)
+    #expect(abs(near.x + 0.25 * JugCharacterView.farthestLook) < 1e-5)
+}
+
+@Test func theStandInPictureFollowsTheWaterInEighthsOfTheGoal() {
+    func name(_ millilitres: Int, _ goal: Int = 4_000) -> String {
+        JugCharacterView.Still.name(millilitres: millilitres, goal: goal)
+    }
+    #expect(name(0) == "JugFill0")
+    // Any water at all is drawn, and only a reached goal is drawn full.
+    #expect(name(1) == "JugFill1")
+    #expect(name(450) == "JugFill1")
+    #expect(name(2_000) == "JugFill4")
+    #expect(name(2_250) == "JugFill5")
+    #expect(name(3_150) == "JugFill6")
+    #expect(name(3_999) == "JugFill7")
+    #expect(name(4_000) == "JugFill8")
+    #expect(name(5_000) == "JugFill8")
+    #expect(name(1_500, 3_000) == "JugFill4")
+    #expect(name(-5) == "JugFill0")
+    #expect(name(100, 0) == "JugFill0")
+}

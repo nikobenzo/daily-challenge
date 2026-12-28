@@ -4,7 +4,7 @@ import XCTest
 final class TodayScreenUITests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
-    private func launch(_ fixture: String, _ extra: [String] = []) -> XCUIApplication {
+    @MainActor private func launch(_ fixture: String, _ extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-fixture", fixture] + extra
         app.launch()
@@ -26,15 +26,18 @@ final class TodayScreenUITests: XCTestCase {
         XCTAssertTrue(recovery.buttons["Try again"].exists)
     }
 
-    @MainActor func testTodayShowsTheFiveRingsJugAndStreak() {
-        let app = launch("today")
+    @MainActor func testTodayShowsTheFiveRowsJugAndStreak() {
+        let app = launch("todayStreak")
         for ring in ["ring-water", "ring-workout", "ring-walk", "ring-diet", "ring-bibleReading"] {
             XCTAssertTrue(app.descendants(matching: .any)[ring].waitForExistence(timeout: 5), ring)
         }
-        XCTAssertEqual(app.descendants(matching: .any)["ring-water"].value as? String, "2,250 of 4,000 millilitres")
+        XCTAssertEqual(app.descendants(matching: .any)["ring-water"].value as? String, "3,150 of 4,000 millilitres")
         XCTAssertTrue(app.descendants(matching: .any)["water-jug"].exists)
-        XCTAssertEqual(app.descendants(matching: .any)["streak-current"].label, "Current streak: 6 days. Goal: 75 days.")
-        XCTAssertTrue(app.staticTexts["Day 12"].exists || app.descendants(matching: .any)["Day 12, 2 of 5 done"].exists)
+        XCTAssertEqual(app.descendants(matching: .any)["streak-current"].label, "Current streak: 11 days. Goal: 75 days.")
+        XCTAssertEqual(app.descendants(matching: .any)["today-day"].label, "Day 12 of 75, 2 of 5 done")
+        XCTAssertEqual(app.staticTexts["today-next-up"].label, "Next up: Water · 2 glasses to go")
+        XCTAssertEqual(app.staticTexts["today-badge-line"].label, "3 days to your 14-day badge")
+        XCTAssertTrue(app.buttons["sync-status"].exists)
     }
 
     @MainActor func testTheJugTakesATapAndFollowsTheWater() {
@@ -85,13 +88,67 @@ final class TodayScreenUITests: XCTestCase {
         XCTAssertEqual(walk.value as? String, "Not complete")
     }
 
-    @MainActor func testCompletingAllFiveShowsTheBand() {
-        let app = launch("today")
-        XCTAssertTrue(app.buttons["ring-walk"].waitForExistence(timeout: 5))
-        app.buttons["ring-walk"].tap()
-        app.buttons["ring-bibleReading"].tap()
-        for _ in 0..<4 { app.buttons["water-add"].tap() }
-        XCTAssertTrue(app.staticTexts["All five complete!"].waitForExistence(timeout: 5))
+    @MainActor func testLastTickShowsDayDoneOnceAndReplayClosesWithATap() {
+        let app = launch("todayAlmost", ["-fixture-scroll-to", "today-goals", "-day-ending", "0"])
+        let reading = app.buttons["ring-bibleReading"]
+        XCTAssertTrue(reading.waitForExistence(timeout: 10))
+        reading.tap()
+        let close = app.buttons["day-done-close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 10))
+        let headline = app.descendants(matching: .any)["day-done-headline"]
+        XCTAssertTrue(headline.label.hasPrefix("Day 12 is done. 12-day streak"))
+        XCTAssertEqual(app.staticTexts["day-done-next"].label, "2 more days to your 14-day badge")
+        close.tap()
+        let replay = app.buttons["day-done-replay"]
+        XCTAssertTrue(replay.waitForExistence(timeout: 5))
+        reading.tap()
+        XCTAssertFalse(replay.exists)
+        reading.tap()
+        XCTAssertFalse(close.waitForExistence(timeout: 2))
+        replay.tap()
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        XCTAssertTrue(headline.waitForExistence(timeout: 5))
+        headline.tap()
+        XCTAssertTrue(replay.waitForExistence(timeout: 5))
+    }
+
+    @MainActor func testReducedMotionBadgeHasAnAccessibleCloseAtTheLargestTextSize() {
+        let app = launch("todayBadge", ["-day-done", "-reduce-motion", "-UIPreferredContentSizeCategoryName",
+                                        "UICTContentSizeCategoryAccessibilityXXXL"])
+        let close = app.buttons["day-done-close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 10))
+        XCTAssertTrue(close.isHittable)
+        XCTAssertEqual(app.staticTexts["day-done-earned"].label, "Your 14-day badge")
+        close.tap()
+        XCTAssertTrue(app.buttons["day-done-replay"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor func testDietAnswersAndTakingBackEitherAnswer() {
+        let app = launch("todayEmpty", ["-fixture-scroll-to", "today-goals"])
+        let no = app.buttons["diet-no"]
+        let yes = app.buttons["diet-yes"]
+        let diet = app.buttons["ring-diet"]
+        XCTAssertTrue(no.waitForExistence(timeout: 10))
+        XCTAssertEqual(no.label, "Not today")
+        XCTAssertEqual(yes.label, "Yes, I ate well")
+        no.tap()
+        XCTAssertEqual(diet.value as? String, "Not today")
+        app.buttons["diet-change"].tap()
+        XCTAssertEqual(diet.value as? String, "Not yet answered")
+        yes.tap()
+        XCTAssertEqual(diet.value as? String, "Yes, I ate well")
+        diet.tap()
+        XCTAssertTrue(yes.exists && no.exists)
+    }
+
+    @MainActor func testTheNoteAfterAMissCanBePutAway() {
+        let app = launch("todayAfterMiss")
+        let dismiss = app.buttons["today-after-miss-dismiss"]
+        XCTAssertTrue(dismiss.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Day 11 slipped.")).firstMatch.exists)
+        dismiss.tap()
+        XCTAssertFalse(dismiss.exists)
+        XCTAssertTrue(app.buttons["water-add"].isHittable)
     }
 
     @MainActor func testHistoryNeedsTheEditUnlockBeforeALateEntry() {

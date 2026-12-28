@@ -5,6 +5,7 @@ import SwiftUI
 /// Optional to-dos that carry over until done; their count comes from the selected day's summary.
 struct PhoneExtrasSection: View {
     @Bindable var tracker: TrackerModel
+    let feel: TodayFeel
     @State private var managing = false
 
     var body: some View {
@@ -29,7 +30,7 @@ struct PhoneExtrasSection: View {
                         .buttonStyle(IconButtonStyle(size: 44))
                         .accessibilityLabel("Manage extras").accessibilityIdentifier("extras-manage")
                 }
-                PhoneExtrasChecklist(tracker: tracker)
+                PhoneExtrasChecklist(tracker: tracker, feel: feel)
             }
         }
         .padding(.vertical, 6)
@@ -59,6 +60,8 @@ struct PhoneExtrasHeading: View {
 /// that day.
 struct PhoneExtrasChecklist: View {
     @Bindable var tracker: TrackerModel
+    /// History keeps its compact checklist. Today shares its feedback and trailing ticks with the five.
+    var feel: TodayFeel?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -66,18 +69,36 @@ struct PhoneExtrasChecklist: View {
                 let done = tracker.summary?.completedExtras.contains(extra.id) == true
                 let late = tracker.summary?.isLate(extra) == true
                 let repeats = tracker.summary.flatMap { GoalWords.repeatCaption(extra.schedule(on: $0.interval.start)) }
-                Button { tracker.toggleExtra(extra.id) } label: {
+                Button {
+                    if let feel { feel.perform(on: tracker) { tracker.toggleExtra(extra.id) } }
+                    else { tracker.toggleExtra(extra.id) }
+                } label: {
                     HStack(spacing: 12) {
-                        GoalStateMark(state: done ? .done : .empty, size: 26)
-                        Text(extra.title).brandText(.body)
-                            .foregroundStyle(done ? Brand.textSecondary : Brand.text)
+                        if feel != nil {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(extra.title).brandText(.bodyStrong)
+                                    .foregroundStyle(done ? Brand.textSecondary : Brand.text)
+                                if late { LateMarker() }
+                                if let repeats {
+                                    Text(repeats).brandText(.footnote).foregroundStyle(Brand.textSecondary)
+                                }
+                            }
                             .fixedSize(horizontal: false, vertical: true)
-                        if late { LateMarker() }
-                        if let repeats {
-                            Text(repeats).brandText(.footnote).foregroundStyle(Brand.textSecondary)
+                            .padding(.vertical, 6)
+                            Spacer(minLength: 0)
+                            GoalStateMark(state: done ? .done : .empty)
+                        } else {
+                            GoalStateMark(state: done ? .done : .empty, size: 26)
+                            Text(extra.title).brandText(.body)
+                                .foregroundStyle(done ? Brand.textSecondary : Brand.text)
                                 .fixedSize(horizontal: false, vertical: true)
+                            if late { LateMarker() }
+                            if let repeats {
+                                Text(repeats).brandText(.footnote).foregroundStyle(Brand.textSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: 0)
                         }
-                        Spacer(minLength: 0)
                     }
                     .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                     .contentShape(Rectangle())

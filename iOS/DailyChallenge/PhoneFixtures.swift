@@ -17,6 +17,8 @@ import WidgetKit
         case todayGoals, historyGoals, historyGoalsBefore, accountGoals, goalsUnmigrated
         /// Repeating extras beside a late to-do.
         case todayRecurring
+        /// The redesigned Today and "Day is done" (Today/TodayFixtures.swift lists what each shows).
+        case todayStreak, todayEmpty, todayAlmost, todayDone, todayAfterMiss, todayBeforeStart, todayBadge, todayDay75, todayAfter75
     }
 
     static var isFixtureLaunch: Bool { ProcessInfo.processInfo.arguments.contains("-fixture") }
@@ -215,6 +217,8 @@ import WidgetKit
         case .todayRecurring:
             seed(tracker, complete: false)
             seedRecurring(tracker, clock: clock)
+        case let scene where todayScenes.contains(scene):
+            seedToday(scene, tracker: tracker, directory: directory)
         default:
             break
         }
