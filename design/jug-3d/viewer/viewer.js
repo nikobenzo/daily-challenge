@@ -504,7 +504,8 @@ function frame() {
       gaze.y += (gaze.ty - gaze.y) * Math.min(1, dt * 14);
       setControl('LookX', gaze.x);
       setControl('LookY', gaze.y);
-      if (!state.frozen) blinkSometimes(now);
+      // Not while paused: a blink started then could not play, and would hold up every expression after it.
+      if (!state.frozen && !state.paused) blinkSometimes(now);
     }
     if (state.ready) syncEyes(state.paused || state.frozen ? 0 : dt);
     tick(state.paused || state.frozen ? 0 : dt);
