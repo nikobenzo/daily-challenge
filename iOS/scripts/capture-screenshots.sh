@@ -3,12 +3,14 @@
 # docs/screenshots/ios/. The app runs on Debug fixtures (-fixture): no account,
 # Keychain, network or notification permission is used.
 #   DEVICE   simulator name (default "iPhone 17")
-#   CAPTURE_WAIT   settling seconds after each launch (default 3)
+#   CAPTURE_WAIT   settling seconds after each launch (default 5: the 3D jug on Today is drawn
+#                  about 3 seconds after a launch; until then the flat jug stands in)
 #   CAPTURE_PHASE2_ONLY=1   capture shared Today + recovery only
 #   CAPTURE_PHASE5_ONLY=1   capture the Manage extras screens only (design field fill)
 #   CAPTURE_EXTRAS_ONLY=1   capture the extras screens only (carry-over fixtures)
 #   CAPTURE_DELETION_ONLY=1   capture Delete account (both confirmation steps) only
 #   CAPTURE_GOALS_ONLY=1   capture custom daily goals and repeating extras only
+#   CAPTURE_JUG_ONLY=1   capture the close-ups of the 3D jug only (today-jug-…)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
@@ -43,12 +45,37 @@ capture() { # name fixture appearance [extra launch arguments…]
   local name="$1" fixture="$2" appearance="$3"
   shift 3
   xcrun simctl ui "$udid" appearance "$appearance"
+  # The 3D jug on Today never stands still. `-jug-pose` holds one moment of a move, so a capture
+  # is the same on every run; a later `-jug-pose` among the extra arguments replaces this one.
   xcrun simctl launch --terminate-running-process "$udid" "$BUNDLE_ID" \
-    -fixture "$fixture" -appearance "$appearance" "$@" >/dev/null
-  sleep "${CAPTURE_WAIT:-3}"
+    -fixture "$fixture" -appearance "$appearance" -jug-pose Idle:1 "$@" >/dev/null
+  sleep "${CAPTURE_WAIT:-5}"
   xcrun simctl io "$udid" screenshot --type=png "$OUT/$name-$appearance.png" >/dev/null 2>&1
   echo "captured $name-$appearance"
 }
+
+# Close-ups of the 3D jug: Today cut down to the jug (the cut is measured on the default iPhone 17).
+capture_jug() { # state appearance top height fixture [extra launch arguments…]
+  local state="$1" appearance="$2" top="$3" height="$4" fixture="$5"
+  shift 5
+  capture "today-jug-$state" "$fixture" "$appearance" "$@"
+  sips -c "$height" 480 --cropOffset "$top" 56 "$OUT/today-jug-$state-$appearance.png" >/dev/null
+}
+capture_jugs() {
+  capture_jug idle "$1" 866 500 today
+  capture_jug wave "$1" 866 500 today -jug-pose Hello:0.9
+  capture_jug bounce "$1" 866 500 today -jug-pose Boing:0.25
+  capture_jug empty "$1" 866 500 today -fixture-water 0
+  capture_jug half "$1" 866 500 today -fixture-water 2000
+  capture_jug goal "$1" 1020 520 todayComplete -jug-pose Cheer:0.75
+}
+if [[ "${CAPTURE_JUG_ONLY:-0}" == 1 ]]; then
+  for appearance in light dark; do capture_jugs "$appearance"; done
+  xcrun simctl status_bar "$udid" clear
+  xcrun simctl terminate "$udid" "$BUNDLE_ID" 2>/dev/null || true
+  echo "Jug close-ups: $OUT"
+  exit 0
+fi
 
 # Phase 2 review evidence can be refreshed without recapturing prior phases.
 if [[ "${CAPTURE_PHASE2_ONLY:-0}" == 1 ]]; then
@@ -127,6 +154,7 @@ for appearance in light dark; do
     for screen in sharedToday storageRecovery signIn createAccount confirmCode forgotPassword resetPassword checking setup today todayComplete history account; do
       capture "$screen" "$screen" "$appearance"
     done
+    capture_jugs "$appearance"
   fi
   for screen in todayExtras extrasCap accountExtras; do
     capture "$screen" "$screen" "$appearance"
