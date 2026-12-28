@@ -1,0 +1,76 @@
+{
+  "title": "The jug, four ways",
+  "lede": "You picked the jug. Here it is in four finishes that trade the hand-painted look for something more polished. The words and layouts are the same in all four, so what you are comparing is the finish. Select any image to enlarge it.",
+  "search": "Round 2 of visual directions for the Daily Challenge 75-day habit tracker iPhone app: the jug character from round 1 redrawn in four premium finishes (flat vector, dark first, soft 3D glass, soft grain) for the owner to choose from. Each has an app icon, a logo and palette, three phone screens, a character sheet of twelve poses and a jump, milestone badges, a notification with widgets and the Dynamic Island, and a starter design system in light and dark. Includes a recommendation and a short form to record the pick. Also a moodboard, mascot options or art direction review.",
+  "credits": "Artwork generated with OpenAI's image model by four GPT 6.3 Astra designers, each working from a brief I wrote and the round 1 jug. Notes and recommendation are mine. These are direction sketches: spacing inside the images is not final, widget and Dynamic Island sizes are illustrative, and every screen would be rebuilt as real interface before it ships. iPhone only, as you asked.",
+  "recommendation": [
+    "I would take 2, Midnight, as the system, and borrow the glass badges from 3 as the things you collect.",
+    "Everything you said you like about the jug is something it does: walk, point its spout, jump, catch drops. A flat jug is where that is cheap enough to do dozens of times, because each pose is a few shapes that the app itself can drive. That rules in 1, 2 and 4 for the living character. Of those, Midnight is the one that looks premium the way Phantom does. The dark ground makes one flat colour glow, and it comes with an ivory light version, so the app can follow each person's phone setting.",
+    "1 and 2 are the same jug in different colours. If you like the drawing but want the deep blue and red of round 1, pick 1 and you lose nothing in the build. 4 is the pick if Midnight feels too much like a finance app and you want warmth. It has the most personal voice of the four.",
+    "3 is the most striking picture here, and I would not build the whole app on it. A glass jug that walks and turns its spout needs a real 3D model, and the stills already show the jug changing shape between screens. But pictures that sit still are cheap in that style, and badges sit still. So Midnight's flat jug with Soft 3D's glass badges would give you a character that moves and trophies that feel like objects. I have not seen the two side by side yet. That would be the first test of round 3.",
+    "Two caveats. Nothing here has been animated, so the build notes are my estimates. And the badge shapes repeat in all four directions because every designer started from the round 1 badge sheet, so compare the material of the badges and not their shapes.",
+    "Whichever you pick, round 3 takes it through the whole app: the first-run scenes, Today in every state, the 75-day journey, and a real moving prototype of the jug walking, jumping and pointing its spout."
+  ],
+  "directions": {
+    "clean-cut": {
+      "name": "Clean cut",
+      "short": "Flat, bold, three colours",
+      "idea": "The round 1 jug drawn with a compass: flat blue, red boots, heavy black type on white, and nothing else.",
+      "fit": "It is the most confident of the four at small sizes. The jug still reads as a jug in the Dynamic Island and at Settings size, and the heavy type gives every screen one clear thing to look at. It shares Phantom's restraint: one flat character, one bright colour and a lot of empty space.",
+      "risk": "It is the least surprising. Bold blue and red on white is a look many apps already have, so it depends on how the jug behaves to feel like yours. Flat shapes also give the least sense of a physical object, which is the quality your reference page celebrates.",
+      "build": "The cheapest and fastest to make move. Every pose is a handful of flat shapes, so the jug can be rebuilt once as a rig and then driven by the app: the spout follows a finger, the waterline tracks the real total, the eyes follow a falling drop. Rive is the usual tool for this, and it is what Duolingo uses for its characters.",
+      "moves": [
+        "Each + 450 ml tap raises the waterline and the ring together. The wave rocks once and settles.",
+        "A finished goal sends one drop from its tick to the jug, and the spout turns to catch it.",
+        "At five wins the jug crouches, springs up and fans out five drops, then lands as the streak goes up."
+      ],
+      "type": "A heavy grotesque such as Inter Tight ExtraBold for headlines, the iPhone system font for everything else.",
+      "flaws": "The water ring on Today is much larger than the other goal circles. On the finished-day screen the five flying drops plus the usual drop at the spout read as six."
+    },
+    "midnight": {
+      "name": "Midnight",
+      "short": "Dark, one glowing colour",
+      "idea": "A near-black screen with the jug as the one bright thing on it: cyan water, coral boots, ivory type.",
+      "fit": "This is the closest to what you named. Phantom's look rests on the same three things: a dark ground, one luminous colour and a flat character with a lot of room around it. The jug glows against the black, the coral boots stop it feeling cold, and ivory in place of pure white keeps the type warm. It also comes with a light version on ivory that holds up, so it is a full system and not only a dark theme.",
+      "risk": "Dark with one neon colour is also the look of many finance and crypto apps, so it leans tech and adult. A ten-year-old or an eighty-year-old may find it less inviting than the lighter options. Cyan is a long way from the deep blue of the jug you liked in round 1. On the light version cyan is too pale for small text, which is why the palette carries a darker teal.",
+      "build": "The same as Clean cut. It is the same flat jug in different colours, so one rig serves both. The app would follow the phone's light or dark setting, so nobody is forced into the dark version.",
+      "moves": [
+        "On the first screen the eyes follow a falling drop. It lands on the spout and sends a wave through the jug.",
+        "As each goal closes, its ring turns into a tick and the jug takes one step.",
+        "On the fifth tick the jug crouches, leaps and throws five drops. The ripple where it lands closes around today's date."
+      ],
+      "type": "Manrope ExtraBold for headlines, the iPhone system font for everything else.",
+      "flaws": "In the wave pose the handle grows a small hand, which breaks the rule that the jug has no arms. The legs on the first screen are longer than on the pose sheet. The jump strip has no dividing line, so it runs into the poses above it."
+    },
+    "soft-3d": {
+      "name": "Soft 3D",
+      "short": "A glass jug you could pick up",
+      "idea": "The jug becomes a small frosted-glass object in red rubber boots, and the water inside it is your day.",
+      "fit": "It is the one that makes you stop. The glass turns the app's main number into something you can see: the jug is as full as you are. It is the closest of the four to the tactile, object-like quality of your Design Spells reference, and the badges look like things worth collecting. The interface around it stays flat and uses Apple's own type, so the jug is the only rich thing on screen.",
+      "risk": "It costs the most to make move, and stills hide that. These pictures are renders, not a model: the jug on the first screen is a different shape from the one on Today, and the full jug on the finished-day screen has lost its glass. A real 3D model fixes both, but someone has to build it. Glossy 3D mascots are also fashionable right now, so this look may date sooner than flat colour.",
+      "build": "Two routes. The full route is a real 3D model with a simple skeleton, shown live on the iPhone, which lets the jug turn its spout anywhere. The cheaper route keeps this look for fixed moments (icon, first run, day finished, badges) as pre-rendered clips, and uses a simpler layered drawing with soft shading for the jug on Today. I would start with the cheaper route.",
+      "moves": [
+        "Tap + 450 ml and the counter rolls as the water rises, rocks once and settles.",
+        "On the fifth tick the boots crouch, launch and land with a soft tap you can feel, and five drops arc into the streak count.",
+        "In the Dynamic Island the jug peeks up when the count changes."
+      ],
+      "type": "Apple's system font (SF Pro) throughout, bold for headlines.",
+      "flaws": "The jug's shape and material are not consistent across the three screens. Today's header sits too close to the status bar. The 3 and 21 badges are both crown shapes and easy to confuse."
+    },
+    "soft-grain": {
+      "name": "Soft grain",
+      "short": "The mix: clean but warm",
+      "idea": "Controlled shapes with a fine grain and soft shading on a pale mint ground, with a serif for the big words.",
+      "fit": "This is the mix you described. The shapes are as controlled as Clean cut, but the grain, the warmer orange boots and the serif headlines give it a voice of its own. The mint ground and the serif set it apart from the white-and-blue look most fitness apps share, and the gold kept for milestones makes a reward feel different from everyday progress.",
+      "risk": "It is the strongest taste call. Mint on every screen and a serif headline will read as calm and grown-up to some people and as a wellness brand to others, which is a step away from the Phantom kind of cool. The grain also disappears at small sizes, so the icon and the Dynamic Island end up looking like Clean cut in softer colours.",
+      "build": "Close to Clean cut. The shapes are flat underneath, so the same kind of rig works, with the grain and shading added as a texture on top. That texture needs care so it does not shimmer when the jug moves.",
+      "moves": [
+        "Each 450 ml tap sends a drop into the jug. The waterline rises, rocks once and settles.",
+        "Each finished goal gives the jug one marching step, and its heel lands as the tick appears.",
+        "On the fifth tick the jug crouches, launches, sprays drops and lands. One ripple under its boots reveals the new streak."
+      ],
+      "type": "Fraunces Bold for headlines and big numbers, the iPhone system font for everything else.",
+      "flaws": "The medium widget is crowded. The 79% inside the water ring is too small to read. The finished-day screen has only a small X as its way out."
+    }
+  }
+}

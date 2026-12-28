@@ -1,0 +1,60 @@
+## title
+Direction D · Stamp card
+
+## role
+design
+
+## mode
+async
+
+## isolation
+shared
+
+## target
+{"providerInstanceId": "codex", "model": "gpt-6.3-astra", "options": {"reasoningEffort": "xhigh"}}
+
+## task
+You are the lead visual designer and illustrator on an app redesign. Your output is ARTWORK (generated images), not code. Work to the standard of a named illustrator's portfolio piece.
+
+FIRST: confirm you can generate raster images with your own tools (use the best image-generation model you have, at its highest quality setting). If you cannot generate images, stop immediately and reply saying so. Do NOT substitute SVG, HTML/CSS, code-drawn or ASCII art.
+
+PRODUCT
+"Daily Challenge" is a phone app (also Android and a Mac menu bar app) for a 75-day challenge. Every day a person completes five goals: Water (4,000 ml, logged one 450 ml glass at a time), Workout (45 minutes), Walk (45 minutes), Eat well, and Read (10 pages). Finishing all five closes the day and extends the streak; a missed day restarts the streak. The audience is the general public aged 10 to 80, so it must be instantly readable and warm, never babyish and never clinical. The name stays "Daily Challenge". Everything else may change, including the logo and app icon.
+
+WHY THIS ROUND EXISTS
+The owner rejected the previous mock-ups as "AI slop". The faults they named: gradients and glow; frosted glass; generic shapes and icons with no hand behind them; every element sitting in a rounded card or pill; no personality ("could be any habit app"). They chose HAND-DRAWN ILLUSTRATION as the family and want it to look like a real graphic designer made it: unique, appealing to a mass audience, and memorable.
+The current app, to depart from and not imitate, is in directions/_reference/current-today.jpg and directions/_reference/current-icon.png (paths relative to the project root, which is your working directory and contains the folders directions/ and repo/; if you are elsewhere, locate it before starting).
+
+YOUR DIRECTION: "STAMP CARD" (print-shop look: rubber stamps, linocut, overprinted spot inks)
+- Hand: hand-cut and hand-printed. Shapes look carved from lino or rubber and pressed onto paper: slightly uneven ink coverage, visible paper grain, tiny misregistration where two inks overlap and make a third colour. Chunky, confident display lettering that looks cut by hand. Bold and graphic, like a poster you would pin up.
+- The ownable idea: the 75 days are a stamp card. Each finished day is an ink stamp pressed onto the card. Milestones are larger commemorative stamps, like postmarks or passport stamps. Pressing the stamp is the reward, and a half-filled card is something nobody wants to abandon.
+- On the Today screen the five goals are five stamps: done goals are inked, goals still to do are empty outlines waiting for ink. Water could be a row of nine glass stamps with seven inked, or a jug printed in two inks. Choose what reads fastest.
+- Starting palette, yours to change: two or three spot inks only (for example a deep blue, a hot coral and a yellow) on an off-white stock, with overprints making the darker tones. Strictly flat ink, no gradients.
+- No mascot. You are the designer: if you see a stronger version of this idea, push it, as long as it stays hand-printed and stamp-led.
+
+THREE OTHER DIRECTIONS are being made in parallel by other designers. Stay clearly different from them: (A) a painted cut-paper jug character in flat gouache colours; (B) ink line with watercolour wash where the day "paints itself"; (C) pencil-and-crayon sketchbook with stickers as rewards.
+
+DELIVERABLES: save exactly these files in directions/stamp-card/
+1. icon.png: the app icon. Square, full-bleed artwork. No rounded-corner mask, no drop shadow, no device or mock-up frame, no text. It must be recognisable at 60 px.
+2. logo.png: a brand sheet in one landscape image: the symbol, the wordmark "Daily Challenge" in lettering that fits the hand, and the palette as printed ink swatches including the overprint colours.
+3. today.png: the Today screen as a full-bleed phone screen, tall portrait (9:19.5 if your tool allows it, otherwise the tallest portrait size available). Flat and straight-on, edge to edge, as if exported from a design tool: no device frame, no hand, no perspective, no background behind the screen. It must show, spelled exactly: "Day 12" with "of 75"; an 11-day streak; a row for this week with days 8 9 10 11 12 13 14, where 8 to 11 are complete, 12 is today and 14 carries a badge, with the caption "3 days to your 14-day badge"; the five goals labelled Water, Workout, Walk, Eat well, Read, where Workout and Eat well are done, Water is in progress, and Walk and Read are still to do; the water amount "3,150 ml" with "of 4,000"; one primary button "+ 450 ml"; a small line "Next up: Water · 2 glasses to go"; bottom navigation with Today, Journey, Me. If it fits cleanly, also "112 drops · Level 4".
+4. hello.png: the first screen a new person ever sees, same format as today.png. Text exactly: "Hello." then "75 days. Five small wins a day." and one button "Let's go".
+5. rewards.png: the nine milestone rewards for days 1, 3, 7, 14, 21, 30, 45, 60 and 75 in a 3 by 3 arrangement, each showing its number, as commemorative stamps. Square.
+6. done.png: the moment a day is completed, same format as today.png. Text exactly: "Day 12 is done", "12-day streak", "2 more days to your 14-day badge". It should feel like a reward worth coming back for tomorrow.
+7. direction.json: {"name", "idea" (one sentence), "palette": [{"name","hex","role"}], "typography": {"display","text","note"} (suggest openly licensed typefaces), "illustration_rules": [3 to 5 short rules], "motion_idea": [2 or 3 short ideas for how it would animate], "model_used", "files": {"icon.png": {"attempts": n, "known_flaws": "..."}, ...}}
+
+RULES FOR THE SCREENS
+- Legible for a 10-year-old and an 80-year-old: large high-contrast text, one obvious primary action. Small text should be a clean typeface; the hand-cut lettering is for headlines and numbers.
+- Hierarchy comes from size, position and empty space, not from boxes. Avoid putting everything in rounded cards and pills.
+- No gradients, no glow, no glass, no glossy plastic 3D, no emoji, no stock icon set. Every icon is cut in the same hand as the illustrations.
+- All six images must obviously belong to one identity: same inks, same hand, same lettering.
+- Do not imitate any existing brand, app, mascot or a living illustrator's signature style. No other companies' logos.
+
+PROCESS
+- Establish the look with icon.png and logo.png first. If your tool accepts reference images, feed those in when generating the rest to keep the hand consistent.
+- Open and look at every image you generate. Reject and regenerate when: any text is misspelled or garbled; it shows a device frame or a perspective mock-up; it looks generic or like stock AI art (glossy, glowing, gradient-heavy); or it is inconsistent with your other images. Up to 4 attempts per image. Keep the best and record remaining flaws honestly in direction.json.
+- Save PNG files with exactly the names above. Put rejected attempts in directions/stamp-card/rejected/ or do not keep them.
+- Write only inside directions/stamp-card/. Do not edit, move or delete anything else, do not touch the repo/ folder, and do not run git commands.
+
+FINAL REPLY: one short paragraph naming the image tool or model you used, which image you are least satisfied with and why, and what you would push further with more time.
+

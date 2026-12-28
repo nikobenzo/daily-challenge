@@ -1,0 +1,4 @@
+[
+  {"name": "desk", "eval": "window.__jug.freeze('Idle', 0.5, 'Open'); window.__jug.setFollow(true, -0.3, 0.3)", "width": 1280, "height": 900, "frames": 3, "clip": "page"},
+  {"name": "phone", "eval": "1", "width": 390, "height": 844, "frames": 3, "clip": "page"}
+]

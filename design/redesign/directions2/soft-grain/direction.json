@@ -1,0 +1,105 @@
+{
+  "name": "Soft Grain",
+  "idea": "A blue jug in persimmon boots turns each glass into a rising waterline and celebrates the fifth win of the day with a leap.",
+  "palette": [
+    {
+      "name": "Celadon",
+      "hex": "#DEFAF4",
+      "role": "Light canvas and reversed text on ink."
+    },
+    {
+      "name": "Ink",
+      "hex": "#021E2B",
+      "role": "Headlines, body text, pupils and the dark canvas."
+    },
+    {
+      "name": "Marine",
+      "hex": "#0262C0",
+      "role": "Water, primary actions, selection and completed goals."
+    },
+    {
+      "name": "Sky",
+      "hex": "#9DD3FE",
+      "role": "The empty part of the jug and primary controls in dark mode."
+    },
+    {
+      "name": "Turquoise",
+      "hex": "#30CECB",
+      "role": "The fine wave at the waterline and ripples under the boots."
+    },
+    {
+      "name": "Persimmon",
+      "hex": "#F95C14",
+      "role": "Boots, streak flame and warm details on goal illustrations."
+    },
+    {
+      "name": "Saffron",
+      "hex": "#F6BE2B",
+      "role": "Reserved for milestones and reward glints."
+    }
+  ],
+  "typography": {
+    "display": "Fraunces Bold",
+    "text": "SF Pro Text",
+    "note": "Use Fraunces at weight 700 with optical size 144 for the wordmark, headlines and large numbers. Use the iOS system font with Dynamic Type for controls and supporting copy. The illustrations approximate these faces. Redraw the dot on the wordmark’s i as a single drop."
+  },
+  "character_rules": [
+    "Keep a round belly, a long tapered lip on the left and a generous loop on the right. Mirror the whole silhouette only to point the way.",
+    "Keep two close ivory eyes high under the spout. Use pupils and eyelids for expression and leave the face mouthless.",
+    "Give the jug two short legs, cuffed persimmon boots and dark red soles. Let one boot do the waving.",
+    "Place Marine below a single turquoise wave and Sky above. Add one narrow glint along the wave.",
+    "Shade inside smooth contours with fine stippled ink. Keep lettering and the ground clean.",
+    "Balance one drop near the spout at rest. Save the spray for movement and celebration."
+  ],
+  "motion_idea": [
+    "On launch, the pupils follow a falling drop. The first ripple and the blue period in Hello pulse together.",
+    "Each 450 ml tap sends a drop into the jug. The waterline rises, rocks once and settles with a light haptic.",
+    "Each completed goal gives the jug one marching step. Its heel lands as the check appears.",
+    "On the fifth check the jug crouches, launches, sprays seven drops, lands and settles. A single ripple reveals the new streak.",
+    "With Reduce Motion, crossfade between still fill levels and replace the jump with the closed-eye celebration pose."
+  ],
+  "system_growth": [
+    "Give each season a new reflection on the water and a different pattern of landing ripples. Keep the silhouette and boots fixed.",
+    "Build each new goal around one familiar object at the same visual weight as the drop, boot or book. Reuse the three goal states.",
+    "Add quiet rest, welcome-back and milestone poses through gaze, stance and water height. Keep missed days gentle."
+  ],
+  "model_used": "OpenAI ImageGen (built-in image_gen). The tool exposes no version or quality selector.",
+  "files": {
+    "icon.png": {
+      "attempts": 1,
+      "known_flaws": "The raised boot comes close to the left edge. The grain and water glint will be subtle at 60 px."
+    },
+    "logo.png": {
+      "attempts": 2,
+      "known_flaws": "The y descender sits close to the second l in Challenge. The lettering needs optical spacing before production."
+    },
+    "poses.png": {
+      "attempts": 1,
+      "known_flaws": "The three fill studies are smaller than the other poses. The jump frames are key poses and vary slightly in body size."
+    },
+    "today.png": {
+      "attempts": 3,
+      "known_flaws": "The 79% inside the ring is small. The optional drops and level line was omitted to leave space around the water action."
+    },
+    "hello.png": {
+      "attempts": 3,
+      "known_flaws": "The half-full jug illustrates the welcome moment. It does not represent a new user’s logged water. The button uses a typographic apostrophe."
+    },
+    "done.png": {
+      "attempts": 3,
+      "known_flaws": "The close symbol is the only dismissal cue. Its touch target cannot be verified from the still."
+    },
+    "rewards.png": {
+      "attempts": 1,
+      "known_flaws": "The crown and eyes on day 75 have less room than the simpler early badges and may lose detail at small sizes."
+    },
+    "ios.png": {
+      "attempts": 1,
+      "known_flaws": "The medium widget fits five labels tightly. The composition and Dynamic Island clearances are illustrative and need device-scale checks."
+    },
+    "system.png": {
+      "attempts": 1,
+      "known_flaws": "The swatches are unlabeled and the divider lines are stronger than on the final Today screen. Use the palette values in this file for implementation."
+    }
+  }
+}

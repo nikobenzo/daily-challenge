@@ -1,0 +1,3 @@
+[
+  {"name": "rest", "eval": "window.__jug.restPose(); window.__jug.view(-20, 10, 0.42)", "width": 900, "height": 900, "frames": 3}
+]

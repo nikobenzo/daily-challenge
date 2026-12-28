@@ -1,0 +1,58 @@
+[
+ {
+  "name": "Idle_0p5",
+  "eval": "window.__jug.setFollow(true, 0, 0); window.__jug.view(0, 6, 0.6); window.__jug.freeze('Idle', 0.5)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ },
+ {
+  "name": "Walk_0p1",
+  "eval": "window.__jug.freeze('Walk', 0.1)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ },
+ {
+  "name": "Walk_0p3",
+  "eval": "window.__jug.freeze('Walk', 0.3)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ },
+ {
+  "name": "Walk_0p5",
+  "eval": "window.__jug.freeze('Walk', 0.5)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ },
+ {
+  "name": "Jump_0p2",
+  "eval": "window.__jug.freeze('Jump', 0.2)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ },
+ {
+  "name": "Jump_0p6",
+  "eval": "window.__jug.freeze('Jump', 0.6)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ },
+ {
+  "name": "Hello_1p0",
+  "eval": "window.__jug.freeze('Hello', 1.0)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ },
+ {
+  "name": "Sleep_1p0",
+  "eval": "window.__jug.freeze('Sleep', 1.0)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ }
+]

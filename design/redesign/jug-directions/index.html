@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Challenge jug directions</title>
+<meta name="claude:search" content="Round 2 of visual directions for the Daily Challenge 75-day habit tracker iPhone app: the jug character from round 1 redrawn in four premium finishes (flat vector, dark first, soft 3D glass, soft grain) for the owner to choose from. Each has an app icon, a logo and palette, three phone screens, a character sheet of twelve poses and a jump, milestone badges, a notification with widgets and the Dynamic Island, and a starter design system in light and dark. Includes a recommendation and a short form to record the pick. Also a moodboard, mascot options or art direction review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a quiet gallery wall. Artwork carries all the colour; the page is neutral captions and space. */
+:root{
+  --wall:#e3e4e6; --plate:#f6f6f7; --ink:#14161b; --muted:#565c69; --line:rgba(20,22,27,.16); --accent:#1b43d0;
+  --font:"Schibsted Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--wall:#16171a; --plate:#212327; --ink:#eff0f2; --muted:#a3a9b5; --line:rgba(255,255,255,.16); --accent:#93abff; color-scheme:dark}
+}
+:root[data-theme="dark"]{--wall:#16171a; --plate:#212327; --ink:#eff0f2; --muted:#a3a9b5; --line:rgba(255,255,255,.16); --accent:#93abff; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--wall);color:var(--ink);font:400 1rem/1.55 var(--font);-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+.wrap{max-width:1240px;margin:0 auto;padding:56px 24px 96px}
+h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font:800 clamp(2.1rem,4.6vw,3.5rem)/1.02 var(--font)}
+h2{font:800 clamp(1.6rem,3vw,2.3rem)/1.08 var(--font)}
+h3{font:700 .8rem/1.2 var(--font);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+p{margin:0}
+.eyebrow{font:600 .8rem/1 var(--font);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.lede{max-width:62ch;margin-top:18px;font-size:1.14rem;color:var(--muted)}
+.letter{flex:none;display:grid;place-items:center;width:64px;height:64px;border:2px solid var(--ink);border-radius:50%;font:800 1.9rem/1 var(--font)}
+.letter.sm{width:34px;height:34px;font-size:1rem;border-width:1.5px}
+
+/* overview */
+.overview{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.overview a{display:grid;gap:12px;text-decoration:none;color:inherit}
+.overview{align-items:end}
+.ov-img{display:block;overflow:hidden;border-radius:18px;background:var(--plate);outline:1px solid var(--line);outline-offset:-1px}
+.ov-img img{width:100%;height:auto}
+.ov-cap{display:flex;gap:12px;align-items:center}
+.ov-cap b{display:block;font-weight:700;line-height:1.2}
+.ov-cap small{display:block;color:var(--muted);font-size:.86rem;line-height:1.3;margin-top:2px}
+.overview a:hover b,.overview a:focus-visible b{color:var(--accent)}
+
+/* a direction */
+.dir{margin-top:96px;padding-top:40px;border-top:2px solid var(--ink);scroll-margin-top:16px}
+.dir-head{display:flex;gap:20px;align-items:center}
+.idea{max-width:60ch;margin-top:8px;font-size:1.1rem;color:var(--muted)}
+.screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:36px;align-items:start}
+figure{margin:0}
+.screen{display:flex;flex-direction:column-reverse}
+.screen figcaption{margin:0 0 10px}
+.screen .zoom{border-radius:26px;overflow:hidden;outline:1px solid var(--line);outline-offset:-1px;background:var(--plate)}
+figcaption{margin-top:10px;font-size:.88rem;color:var(--muted)}
+.zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;color:inherit;font:inherit}
+.zoom img{width:100%}
+.zoom:focus-visible,.link:focus-visible,.primary:focus-visible,.lb-close:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.sheets{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr) minmax(0,1fr);gap:24px;margin-top:28px;align-items:start}
+.plate .zoom{border-radius:10px;overflow:hidden;outline:1px solid var(--line);outline-offset:-1px;background:var(--plate)}
+.plate.icons{background:var(--plate);border-radius:10px;outline:1px solid var(--line);outline-offset:-1px;padding:26px 20px 16px}
+.icon-row{display:flex;align-items:flex-end;justify-content:center;gap:16px}
+.icon-at{display:grid;justify-items:center;gap:8px}
+.icon-at small{font-size:.74rem;color:var(--muted)}
+.ico{display:block;border-radius:22.5%;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.ico img{width:100%;height:100%;object-fit:cover}
+.plate.icons figcaption{text-align:center;margin-top:16px}
+.link{padding:0;border:0;background:none;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.missing{display:grid;place-items:center;min-height:160px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:.9rem}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:36px}
+.notes p{margin-top:8px;max-width:44ch}
+.foot{display:grid;gap:10px;margin-top:28px;padding-top:18px;border-top:1px solid var(--line);font-size:.92rem;color:var(--muted)}
+.foot b{color:var(--ink);font-weight:600}
+.pal{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px}
+.pal li{display:flex;align-items:center;gap:8px}
+.pal i{width:18px;height:18px;border-radius:50%;outline:1px solid var(--line);outline-offset:-1px}
+
+/* recommendation and pick */
+.rec,.pick{margin-top:96px;padding-top:40px;border-top:2px solid var(--ink)}
+.rec p,.pick>p{max-width:66ch;margin-top:14px;font-size:1.06rem}
+.rec p:first-of-type{margin-top:18px;font:700 1.4rem/1.3 var(--font);letter-spacing:-.01em;max-width:34ch}
+#pickForm{display:grid;gap:14px;max-width:680px;margin-top:22px}
+fieldset{margin:0;padding:0;border:0;display:grid;gap:8px}
+legend{padding:0;margin-bottom:8px;font:700 .8rem/1.2 var(--font);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--plate);cursor:pointer}
+.opt input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.opt:has(input:checked){border-color:var(--ink)}
+#pickForm>label{font:700 .8rem/1.2 var(--font);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--plate);color:var(--ink);font:inherit;resize:vertical}
+.pick-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.primary{padding:12px 20px;border:0;border-radius:8px;background:var(--ink);color:var(--wall);font:700 1rem/1 var(--font);cursor:pointer}
+#pickStatus{font-size:.92rem;color:var(--muted)}
+.credits{margin-top:72px;padding-top:18px;border-top:1px solid var(--line);font-size:.88rem;color:var(--muted)}
+.credits p{max-width:80ch}
+
+/* enlarged image */
+dialog{padding:0;border:0;background:transparent;max-width:96vw;max-height:96vh;overflow:visible}
+dialog::backdrop{background:rgba(8,9,11,.86)}
+#lbImg{max-width:96vw;max-height:92vh;width:auto;height:auto;border-radius:6px;cursor:zoom-out}
+.lb-close{position:fixed;top:14px;right:14px;padding:10px 16px;border:0;border-radius:8px;background:#fff;color:#111;font:700 .95rem/1 var(--font);cursor:pointer}
+
+@media (max-width:900px){
+  .overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sheets{grid-template-columns:1fr}
+  .notes{grid-template-columns:1fr;gap:20px}
+}
+@media (max-width:640px){
+  .wrap{padding:36px 16px 72px}
+  .screens{grid-template-columns:1fr;max-width:380px;margin-inline:auto}
+  .dir,.rec,.pick{margin-top:64px}
+  .letter{width:52px;height:52px;font-size:1.5rem}
+}
+
+.wide{margin-top:28px}
+.two-up{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:28px;align-items:start}
+.moves{margin-top:28px}
+.moves ul{margin:8px 0 0;padding-left:1.1em;display:grid;gap:4px;max-width:70ch}
+@media (max-width:900px){.two-up{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <p class="eyebrow">Daily Challenge · visual directions · round 2</p>
+    <h1>The jug, four ways</h1>
+    <p class="lede">You picked the jug. Here it is in four finishes that trade the hand-painted look for something more polished. The words and layouts are the same in all four, so what you are comparing is the finish. Select any image to enlarge it.</p>
+  </header>
+  <ol class="overview">
+  <li><a href="#d1">
+    <span class="ov-img"><img src="img/clean-cut-today.jpg" alt="" width="646" height="1400"></span>
+    <span class="ov-cap"><span class="letter sm" aria-hidden="true">1</span><span><b>Clean cut</b><small>Flat, bold, three colours</small></span></span>
+  </a></li>
+  <li><a href="#d2">
+    <span class="ov-img"><img src="img/midnight-today.jpg" alt="" width="646" height="1400"></span>
+    <span class="ov-cap"><span class="letter sm" aria-hidden="true">2</span><span><b>Midnight</b><small>Dark, one glowing colour</small></span></span>
+  </a></li>
+  <li><a href="#d3">
+    <span class="ov-img"><img src="img/soft-3d-today.jpg" alt="" width="646" height="1400"></span>
+    <span class="ov-cap"><span class="letter sm" aria-hidden="true">3</span><span><b>Soft 3D</b><small>A glass jug you could pick up</small></span></span>
+  </a></li>
+  <li><a href="#d4">
+    <span class="ov-img"><img src="img/soft-grain-today.jpg" alt="" width="646" height="1400"></span>
+    <span class="ov-cap"><span class="letter sm" aria-hidden="true">4</span><span><b>Soft grain</b><small>The mix: clean but warm</small></span></span>
+  </a></li></ol>
+  
+<section class="dir" id="d1" aria-labelledby="h-1">
+  <header class="dir-head">
+    <span class="letter" aria-hidden="true">1</span>
+    <div>
+      <h2 id="h-1">Clean cut</h2>
+      <p class="idea">The round 1 jug drawn with a compass: flat blue, red boots, heavy black type on white, and nothing else.</p>
+    </div>
+  </header>
+  <div class="screens"><figure class="screen"><button class="zoom" type="button" data-full="img/clean-cut-hello.jpg" aria-label="Enlarge: Clean cut, first screen screen"><img src="img/clean-cut-hello.jpg" width="646" height="1400" alt="Clean cut, first screen screen" loading="lazy"></button><figcaption>First screen</figcaption></figure><figure class="screen"><button class="zoom" type="button" data-full="img/clean-cut-today.jpg" aria-label="Enlarge: Clean cut, today screen"><img src="img/clean-cut-today.jpg" width="646" height="1400" alt="Clean cut, today screen" loading="lazy"></button><figcaption>Today</figcaption></figure><figure class="screen"><button class="zoom" type="button" data-full="img/clean-cut-done.jpg" aria-label="Enlarge: Clean cut, day finished screen"><img src="img/clean-cut-done.jpg" width="646" height="1400" alt="Clean cut, day finished screen" loading="lazy"></button><figcaption>Day finished</figcaption></figure></div>
+  <div class="wide"><figure class="plate "><button class="zoom" type="button" data-full="img/clean-cut-poses.jpg" aria-label="Enlarge: Clean cut, character sheet"><img src="img/clean-cut-poses.jpg" width="1536" height="1024" alt="Clean cut, character sheet" loading="lazy"></button><figcaption>Character sheet: twelve poses and one jump</figcaption></figure></div>
+  <div class="sheets">
+    <figure class="plate icons">
+      <div class="icon-row"><div class="icon-at"><span class="ico" style="width:104px;height:104px"><img src="img/clean-cut-icon.jpg" alt="" width="104" height="104"></span><small>Large</small></div><div class="icon-at"><span class="ico" style="width:60px;height:60px"><img src="img/clean-cut-icon.jpg" alt="" width="60" height="60"></span><small>Home screen</small></div><div class="icon-at"><span class="ico" style="width:29px;height:29px"><img src="img/clean-cut-icon.jpg" alt="" width="29" height="29"></span><small>Settings</small></div></div>
+      <figcaption>App icon at three sizes · <button class="link" type="button" data-full="img/clean-cut-icon.jpg">enlarge</button></figcaption>
+    </figure>
+    <figure class="plate "><button class="zoom" type="button" data-full="img/clean-cut-logo.jpg" aria-label="Enlarge: Clean cut, logo and palette"><img src="img/clean-cut-logo.jpg" width="1536" height="1024" alt="Clean cut, logo and palette" loading="lazy"></button><figcaption>Logo and palette</figcaption></figure>
+    <figure class="plate "><button class="zoom" type="button" data-full="img/clean-cut-rewards.jpg" aria-label="Enlarge: Clean cut, milestone badges"><img src="img/clean-cut-rewards.jpg" width="1254" height="1254" alt="Clean cut, milestone badges" loading="lazy"></button><figcaption>Badges for days 1 to 75</figcaption></figure>
+  </div>
+  <div class="two-up"><figure class="plate "><button class="zoom" type="button" data-full="img/clean-cut-ios.jpg" aria-label="Enlarge: Clean cut, on iphone"><img src="img/clean-cut-ios.jpg" width="1536" height="1024" alt="Clean cut, on iphone" loading="lazy"></button><figcaption>Notification, widgets and Dynamic Island</figcaption></figure><figure class="plate "><button class="zoom" type="button" data-full="img/clean-cut-system.jpg" aria-label="Enlarge: Clean cut, design system"><img src="img/clean-cut-system.jpg" width="1536" height="1024" alt="Clean cut, design system" loading="lazy"></button><figcaption>Starter design system, light and dark</figcaption></figure></div>
+  <div class="notes">
+    <div><h3>Why it fits</h3><p>It is the most confident of the four at small sizes. The jug still reads as a jug in the Dynamic Island and at Settings size, and the heavy type gives every screen one clear thing to look at. It shares Phantom's restraint: one flat character, one bright colour and a lot of empty space.</p></div>
+    <div><h3>Where it could fail</h3><p>It is the least surprising. Bold blue and red on white is a look many apps already have, so it depends on how the jug behaves to feel like yours. Flat shapes also give the least sense of a physical object, which is the quality your reference page celebrates.</p></div>
+    <div><h3>What building it takes</h3><p>The cheapest and fastest to make move. Every pose is a handful of flat shapes, so the jug can be rebuilt once as a rig and then driven by the app: the spout follows a finger, the waterline tracks the real total, the eyes follow a falling drop. Rive is the usual tool for this, and it is what Duolingo uses for its characters.</p></div>
+  </div>
+  <div class="moves"><h3>How it would move</h3><ul><li>Each + 450 ml tap raises the waterline and the ring together. The wave rocks once and settles.</li><li>A finished goal sends one drop from its tick to the jug, and the spout turns to catch it.</li><li>At five wins the jug crouches, springs up and fans out five drops, then lands as the streak goes up.</li></ul></div>
+  <div class="foot">
+    <ul class="pal" aria-label="Palette"><li><i style="background:#003CF5"></i><span>Ultramarine</span></li><li><i style="background:#95D0FF"></i><span>Sky</span></li><li><i style="background:#FF3926"></i><span>Vermilion</span></li><li><i style="background:#FFFFFF"></i><span>White</span></li><li><i style="background:#0B0C10"></i><span>Ink</span></li></ul>
+    <p class="type"><b>Suggested type:</b> A heavy grotesque such as Inter Tight ExtraBold for headlines, the iPhone system font for everything else.</p>
+    <p class="flaws"><b>Flaws in these drafts:</b> The water ring on Today is much larger than the other goal circles. On the finished-day screen the five flying drops plus the usual drop at the spout read as six.</p>
+  </div>
+</section>
+
+<section class="dir" id="d2" aria-labelledby="h-2">
+  <header class="dir-head">
+    <span class="letter" aria-hidden="true">2</span>
+    <div>
+      <h2 id="h-2">Midnight</h2>
+      <p class="idea">A near-black screen with the jug as the one bright thing on it: cyan water, coral boots, ivory type.</p>
+    </div>
+  </header>
+  <div class="screens"><figure class="screen"><button class="zoom" type="button" data-full="img/midnight-hello.jpg" aria-label="Enlarge: Midnight, first screen screen"><img src="img/midnight-hello.jpg" width="646" height="1400" alt="Midnight, first screen screen" loading="lazy"></button><figcaption>First screen</figcaption></figure><figure class="screen"><button class="zoom" type="button" data-full="img/midnight-today.jpg" aria-label="Enlarge: Midnight, today screen"><img src="img/midnight-today.jpg" width="646" height="1400" alt="Midnight, today screen" loading="lazy"></button><figcaption>Today</figcaption></figure><figure class="screen"><button class="zoom" type="button" data-full="img/midnight-done.jpg" aria-label="Enlarge: Midnight, day finished screen"><img src="img/midnight-done.jpg" width="646" height="1400" alt="Midnight, day finished screen" loading="lazy"></button><figcaption>Day finished</figcaption></figure></div>
+  <div class="wide"><figure class="plate "><button class="zoom" type="button" data-full="img/midnight-poses.jpg" aria-label="Enlarge: Midnight, character sheet"><img src="img/midnight-poses.jpg" width="1536" height="1024" alt="Midnight, character sheet" loading="lazy"></button><figcaption>Character sheet: twelve poses and one jump</figcaption></figure></div>
+  <div class="sheets">
+    <figure class="plate icons">
+      <div class="icon-row"><div class="icon-at"><span class="ico" style="width:104px;height:104px"><img src="img/midnight-icon.jpg" alt="" width="104" height="104"></span><small>Large</small></div><div class="icon-at"><span class="ico" style="width:60px;height:60px"><img src="img/midnight-icon.jpg" alt="" width="60" height="60"></span><small>Home screen</small></div><div class="icon-at"><span class="ico" style="width:29px;height:29px"><img src="img/midnight-icon.jpg" alt="" width="29" height="29"></span><small>Settings</small></div></div>
+      <figcaption>App icon at three sizes · <button class="link" type="button" data-full="img/midnight-icon.jpg">enlarge</button></figcaption>
+    </figure>
+    <figure class="plate "><button class="zoom" type="button" data-full="img/midnight-logo.jpg" aria-label="Enlarge: Midnight, logo and palette"><img src="img/midnight-logo.jpg" width="1536" height="1024" alt="Midnight, logo and palette" loading="lazy"></button><figcaption>Logo and palette</figcaption></figure>
+    <figure class="plate "><button class="zoom" type="button" data-full="img/midnight-rewards.jpg" aria-label="Enlarge: Midnight, milestone badges"><img src="img/midnight-rewards.jpg" width="1254" height="1254" alt="Midnight, milestone badges" loading="lazy"></button><figcaption>Badges for days 1 to 75</figcaption></figure>
+  </div>
+  <div class="two-up"><figure class="plate "><button class="zoom" type="button" data-full="img/midnight-ios.jpg" aria-label="Enlarge: Midnight, on iphone"><img src="img/midnight-ios.jpg" width="1536" height="1024" alt="Midnight, on iphone" loading="lazy"></button><figcaption>Notification, widgets and Dynamic Island</figcaption></figure><figure class="plate "><button class="zoom" type="button" data-full="img/midnight-system.jpg" aria-label="Enlarge: Midnight, design system"><img src="img/midnight-system.jpg" width="1536" height="1024" alt="Midnight, design system" loading="lazy"></button><figcaption>Starter design system, light and dark</figcaption></figure></div>
+  <div class="notes">
+    <div><h3>Why it fits</h3><p>This is the closest to what you named. Phantom's look rests on the same three things: a dark ground, one luminous colour and a flat character with a lot of room around it. The jug glows against the black, the coral boots stop it feeling cold, and ivory in place of pure white keeps the type warm. It also comes with a light version on ivory that holds up, so it is a full system and not only a dark theme.</p></div>
+    <div><h3>Where it could fail</h3><p>Dark with one neon colour is also the look of many finance and crypto apps, so it leans tech and adult. A ten-year-old or an eighty-year-old may find it less inviting than the lighter options. Cyan is a long way from the deep blue of the jug you liked in round 1. On the light version cyan is too pale for small text, which is why the palette carries a darker teal.</p></div>
+    <div><h3>What building it takes</h3><p>The same as Clean cut. It is the same flat jug in different colours, so one rig serves both. The app would follow the phone's light or dark setting, so nobody is forced into the dark version.</p></div>
+  </div>
+  <div class="moves"><h3>How it would move</h3><ul><li>On the first screen the eyes follow a falling drop. It lands on the spout and sends a wave through the jug.</li><li>As each goal closes, its ring turns into a tick and the jug takes one step.</li><li>On the fifth tick the jug crouches, leaps and throws five drops. The ripple where it lands closes around today's date.</li></ul></div>
+  <div class="foot">
+    <ul class="pal" aria-label="Palette"><li><i style="background:#030810"></i><span>Midnight</span></li><li><i style="background:#85898F"></i><span>Slate</span></li><li><i style="background:#00D0FF"></i><span>Pool</span></li><li><i style="background:#97F2FF"></i><span>Ice</span></li><li><i style="background:#FF6045"></i><span>Coral</span></li><li><i style="background:#FFFAF0"></i><span>Ivory</span></li><li><i style="background:#006579"></i><span>Deep pool</span></li></ul>
+    <p class="type"><b>Suggested type:</b> Manrope ExtraBold for headlines, the iPhone system font for everything else.</p>
+    <p class="flaws"><b>Flaws in these drafts:</b> In the wave pose the handle grows a small hand, which breaks the rule that the jug has no arms. The legs on the first screen are longer than on the pose sheet. The jump strip has no dividing line, so it runs into the poses above it.</p>
+  </div>
+</section>
+
+<section class="dir" id="d3" aria-labelledby="h-3">
+  <header class="dir-head">
+    <span class="letter" aria-hidden="true">3</span>
+    <div>
+      <h2 id="h-3">Soft 3D</h2>
+      <p class="idea">The jug becomes a small frosted-glass object in red rubber boots, and the water inside it is your day.</p>
+    </div>
+  </header>
+  <div class="screens"><figure class="screen"><button class="zoom" type="button" data-full="img/soft-3d-hello.jpg" aria-label="Enlarge: Soft 3D, first screen screen"><img src="img/soft-3d-hello.jpg" width="646" height="1400" alt="Soft 3D, first screen screen" loading="lazy"></button><figcaption>First screen</figcaption></figure><figure class="screen"><button class="zoom" type="button" data-full="img/soft-3d-today.jpg" aria-label="Enlarge: Soft 3D, today screen"><img src="img/soft-3d-today.jpg" width="646" height="1400" alt="Soft 3D, today screen" loading="lazy"></button><figcaption>Today</figcaption></figure><figure class="screen"><button class="zoom" type="button" data-full="img/soft-3d-done.jpg" aria-label="Enlarge: Soft 3D, day finished screen"><img src="img/soft-3d-done.jpg" width="646" height="1400" alt="Soft 3D, day finished screen" loading="lazy"></button><figcaption>Day finished</figcaption></figure></div>
+  <div class="wide"><figure class="plate "><button class="zoom" type="button" data-full="img/soft-3d-poses.jpg" aria-label="Enlarge: Soft 3D, character sheet"><img src="img/soft-3d-poses.jpg" width="1536" height="1024" alt="Soft 3D, character sheet" loading="lazy"></button><figcaption>Character sheet: twelve poses and one jump</figcaption></figure></div>
+  <div class="sheets">
+    <figure class="plate icons">
+      <div class="icon-row"><div class="icon-at"><span class="ico" style="width:104px;height:104px"><img src="img/soft-3d-icon.jpg" alt="" width="104" height="104"></span><small>Large</small></div><div class="icon-at"><span class="ico" style="width:60px;height:60px"><img src="img/soft-3d-icon.jpg" alt="" width="60" height="60"></span><small>Home screen</small></div><div class="icon-at"><span class="ico" style="width:29px;height:29px"><img src="img/soft-3d-icon.jpg" alt="" width="29" height="29"></span><small>Settings</small></div></div>
+      <figcaption>App icon at three sizes · <button class="link" type="button" data-full="img/soft-3d-icon.jpg">enlarge</button></figcaption>
+    </figure>
+    <figure class="plate "><button class="zoom" type="button" data-full="img/soft-3d-logo.jpg" aria-label="Enlarge: Soft 3D, logo and palette"><img src="img/soft-3d-logo.jpg" width="1536" height="1024" alt="Soft 3D, logo and palette" loading="lazy"></button><figcaption>Logo and palette</figcaption></figure>
+    <figure class="plate "><button class="zoom" type="button" data-full="img/soft-3d-rewards.jpg" aria-label="Enlarge: Soft 3D, milestone badges"><img src="img/soft-3d-rewards.jpg" width="1254" height="1254" alt="Soft 3D, milestone badges" loading="lazy"></button><figcaption>Badges for days 1 to 75</figcaption></figure>
+  </div>
+  <div class="two-up"><figure class="plate "><button class="zoom" type="button" data-full="img/soft-3d-ios.jpg" aria-label="Enlarge: Soft 3D, on iphone"><img src="img/soft-3d-ios.jpg" width="1536" height="1024" alt="Soft 3D, on iphone" loading="lazy"></button><figcaption>Notification, widgets and Dynamic Island</figcaption></figure><figure class="plate "><button class="zoom" type="button" data-full="img/soft-3d-system.jpg" aria-label="Enlarge: Soft 3D, design system"><img src="img/soft-3d-system.jpg" width="1536" height="1024" alt="Soft 3D, design system" loading="lazy"></button><figcaption>Starter design system, light and dark</figcaption></figure></div>
+  <div class="notes">
+    <div><h3>Why it fits</h3><p>It is the one that makes you stop. The glass turns the app's main number into something you can see: the jug is as full as you are. It is the closest of the four to the tactile, object-like quality of your Design Spells reference, and the badges look like things worth collecting. The interface around it stays flat and uses Apple's own type, so the jug is the only rich thing on screen.</p></div>
+    <div><h3>Where it could fail</h3><p>It costs the most to make move, and stills hide that. These pictures are renders, not a model: the jug on the first screen is a different shape from the one on Today, and the full jug on the finished-day screen has lost its glass. A real 3D model fixes both, but someone has to build it. Glossy 3D mascots are also fashionable right now, so this look may date sooner than flat colour.</p></div>
+    <div><h3>What building it takes</h3><p>Two routes. The full route is a real 3D model with a simple skeleton, shown live on the iPhone, which lets the jug turn its spout anywhere. The cheaper route keeps this look for fixed moments (icon, first run, day finished, badges) as pre-rendered clips, and uses a simpler layered drawing with soft shading for the jug on Today. I would start with the cheaper route.</p></div>
+  </div>
+  <div class="moves"><h3>How it would move</h3><ul><li>Tap + 450 ml and the counter rolls as the water rises, rocks once and settles.</li><li>On the fifth tick the boots crouch, launch and land with a soft tap you can feel, and five drops arc into the streak count.</li><li>In the Dynamic Island the jug peeks up when the count changes.</li></ul></div>
+  <div class="foot">
+    <ul class="pal" aria-label="Palette"><li><i style="background:#101B34"></i><span>Ink</span></li><li><i style="background:#123CF0"></i><span>Cobalt</span></li><li><i style="background:#AACDFF"></i><span>Glacier</span></li><li><i style="background:#E8EDF5"></i><span>Mist</span></li><li><i style="background:#ED3827"></i><span>Vermilion</span></li><li><i style="background:#F8F9FC"></i><span>Pearl</span></li></ul>
+    <p class="type"><b>Suggested type:</b> Apple's system font (SF Pro) throughout, bold for headlines.</p>
+    <p class="flaws"><b>Flaws in these drafts:</b> The jug's shape and material are not consistent across the three screens. Today's header sits too close to the status bar. The 3 and 21 badges are both crown shapes and easy to confuse.</p>
+  </div>
+</section>
+
+<section class="dir" id="d4" aria-labelledby="h-4">
+  <header class="dir-head">
+    <span class="letter" aria-hidden="true">4</span>
+    <div>
+      <h2 id="h-4">Soft grain</h2>
+      <p class="idea">Controlled shapes with a fine grain and soft shading on a pale mint ground, with a serif for the big words.</p>
+    </div>
+  </header>
+  <div class="screens"><figure class="screen"><button class="zoom" type="button" data-full="img/soft-grain-hello.jpg" aria-label="Enlarge: Soft grain, first screen screen"><img src="img/soft-grain-hello.jpg" width="646" height="1400" alt="Soft grain, first screen screen" loading="lazy"></button><figcaption>First screen</figcaption></figure><figure class="screen"><button class="zoom" type="button" data-full="img/soft-grain-today.jpg" aria-label="Enlarge: Soft grain, today screen"><img src="img/soft-grain-today.jpg" width="646" height="1400" alt="Soft grain, today screen" loading="lazy"></button><figcaption>Today</figcaption></figure><figure class="screen"><button class="zoom" type="button" data-full="img/soft-grain-done.jpg" aria-label="Enlarge: Soft grain, day finished screen"><img src="img/soft-grain-done.jpg" width="646" height="1400" alt="Soft grain, day finished screen" loading="lazy"></button><figcaption>Day finished</figcaption></figure></div>
+  <div class="wide"><figure class="plate "><button class="zoom" type="button" data-full="img/soft-grain-poses.jpg" aria-label="Enlarge: Soft grain, character sheet"><img src="img/soft-grain-poses.jpg" width="1536" height="1024" alt="Soft grain, character sheet" loading="lazy"></button><figcaption>Character sheet: twelve poses and one jump</figcaption></figure></div>
+  <div class="sheets">
+    <figure class="plate icons">
+      <div class="icon-row"><div class="icon-at"><span class="ico" style="width:104px;height:104px"><img src="img/soft-grain-icon.jpg" alt="" width="104" height="104"></span><small>Large</small></div><div class="icon-at"><span class="ico" style="width:60px;height:60px"><img src="img/soft-grain-icon.jpg" alt="" width="60" height="60"></span><small>Home screen</small></div><div class="icon-at"><span class="ico" style="width:29px;height:29px"><img src="img/soft-grain-icon.jpg" alt="" width="29" height="29"></span><small>Settings</small></div></div>
+      <figcaption>App icon at three sizes · <button class="link" type="button" data-full="img/soft-grain-icon.jpg">enlarge</button></figcaption>
+    </figure>
+    <figure class="plate "><button class="zoom" type="button" data-full="img/soft-grain-logo.jpg" aria-label="Enlarge: Soft grain, logo and palette"><img src="img/soft-grain-logo.jpg" width="1536" height="1024" alt="Soft grain, logo and palette" loading="lazy"></button><figcaption>Logo and palette</figcaption></figure>
+    <figure class="plate "><button class="zoom" type="button" data-full="img/soft-grain-rewards.jpg" aria-label="Enlarge: Soft grain, milestone badges"><img src="img/soft-grain-rewards.jpg" width="1254" height="1254" alt="Soft grain, milestone badges" loading="lazy"></button><figcaption>Badges for days 1 to 75</figcaption></figure>
+  </div>
+  <div class="two-up"><figure class="plate "><button class="zoom" type="button" data-full="img/soft-grain-ios.jpg" aria-label="Enlarge: Soft grain, on iphone"><img src="img/soft-grain-ios.jpg" width="1536" height="1024" alt="Soft grain, on iphone" loading="lazy"></button><figcaption>Notification, widgets and Dynamic Island</figcaption></figure><figure class="plate "><button class="zoom" type="button" data-full="img/soft-grain-system.jpg" aria-label="Enlarge: Soft grain, design system"><img src="img/soft-grain-system.jpg" width="1536" height="1024" alt="Soft grain, design system" loading="lazy"></button><figcaption>Starter design system, light and dark</figcaption></figure></div>
+  <div class="notes">
+    <div><h3>Why it fits</h3><p>This is the mix you described. The shapes are as controlled as Clean cut, but the grain, the warmer orange boots and the serif headlines give it a voice of its own. The mint ground and the serif set it apart from the white-and-blue look most fitness apps share, and the gold kept for milestones makes a reward feel different from everyday progress.</p></div>
+    <div><h3>Where it could fail</h3><p>It is the strongest taste call. Mint on every screen and a serif headline will read as calm and grown-up to some people and as a wellness brand to others, which is a step away from the Phantom kind of cool. The grain also disappears at small sizes, so the icon and the Dynamic Island end up looking like Clean cut in softer colours.</p></div>
+    <div><h3>What building it takes</h3><p>Close to Clean cut. The shapes are flat underneath, so the same kind of rig works, with the grain and shading added as a texture on top. That texture needs care so it does not shimmer when the jug moves.</p></div>
+  </div>
+  <div class="moves"><h3>How it would move</h3><ul><li>Each 450 ml tap sends a drop into the jug. The waterline rises, rocks once and settles.</li><li>Each finished goal gives the jug one marching step, and its heel lands as the tick appears.</li><li>On the fifth tick the jug crouches, launches, sprays drops and lands. One ripple under its boots reveals the new streak.</li></ul></div>
+  <div class="foot">
+    <ul class="pal" aria-label="Palette"><li><i style="background:#DEFAF4"></i><span>Celadon</span></li><li><i style="background:#021E2B"></i><span>Ink</span></li><li><i style="background:#0262C0"></i><span>Marine</span></li><li><i style="background:#9DD3FE"></i><span>Sky</span></li><li><i style="background:#30CECB"></i><span>Turquoise</span></li><li><i style="background:#F95C14"></i><span>Persimmon</span></li><li><i style="background:#F6BE2B"></i><span>Saffron</span></li></ul>
+    <p class="type"><b>Suggested type:</b> Fraunces Bold for headlines and big numbers, the iPhone system font for everything else.</p>
+    <p class="flaws"><b>Flaws in these drafts:</b> The medium widget is crowded. The 79% inside the water ring is too small to read. The finished-day screen has only a small X as its way out.</p>
+  </div>
+</section>
+  <section class="rec" aria-labelledby="h-rec">
+    <h2 id="h-rec">My recommendation</h2>
+    <p>I would take 2, Midnight, as the system, and borrow the glass badges from 3 as the things you collect.</p>
+    <p>Everything you said you like about the jug is something it does: walk, point its spout, jump, catch drops. A flat jug is where that is cheap enough to do dozens of times, because each pose is a few shapes that the app itself can drive. That rules in 1, 2 and 4 for the living character. Of those, Midnight is the one that looks premium the way Phantom does. The dark ground makes one flat colour glow, and it comes with an ivory light version, so the app can follow each person's phone setting.</p>
+    <p>1 and 2 are the same jug in different colours. If you like the drawing but want the deep blue and red of round 1, pick 1 and you lose nothing in the build. 4 is the pick if Midnight feels too much like a finance app and you want warmth. It has the most personal voice of the four.</p>
+    <p>3 is the most striking picture here, and I would not build the whole app on it. A glass jug that walks and turns its spout needs a real 3D model, and the stills already show the jug changing shape between screens. But pictures that sit still are cheap in that style, and badges sit still. So Midnight's flat jug with Soft 3D's glass badges would give you a character that moves and trophies that feel like objects. I have not seen the two side by side yet. That would be the first test of round 3.</p>
+    <p>Two caveats. Nothing here has been animated, so the build notes are my estimates. And the badge shapes repeat in all four directions because every designer started from the round 1 badge sheet, so compare the material of the badges and not their shapes.</p>
+    <p>Whichever you pick, round 3 takes it through the whole app: the first-run scenes, Today in every state, the 75-day journey, and a real moving prototype of the jug walking, jumping and pointing its spout.</p>
+  </section>
+  <section class="pick" aria-labelledby="h-pick">
+    <h2 id="h-pick">Your pick</h2>
+    <p>Choose one, or say which parts to combine. Then copy the answer and paste it into our chat.</p>
+    <form id="pickForm">
+      <fieldset>
+        <legend>Direction</legend>
+        <label class="opt"><input type="radio" name="pick" id="pick-1" value="1 · Clean cut"><span><b>1</b> Clean cut</span></label>
+        <label class="opt"><input type="radio" name="pick" id="pick-2" value="2 · Midnight"><span><b>2</b> Midnight</span></label>
+        <label class="opt"><input type="radio" name="pick" id="pick-3" value="3 · Soft 3D"><span><b>3</b> Soft 3D</span></label>
+        <label class="opt"><input type="radio" name="pick" id="pick-4" value="4 · Soft grain"><span><b>4</b> Soft grain</span></label>
+        <label class="opt"><input type="radio" name="pick" id="pick-mix" value="A mix"><span>A mix of several</span></label>
+        <label class="opt"><input type="radio" name="pick" id="pick-none" value="None of these"><span>None of these</span></label>
+      </fieldset>
+      <label for="pickNotes">What would you change?</label>
+      <textarea id="pickNotes" rows="5" placeholder="For example: the character from 3 on the dark screens from 2, with warmer boots."></textarea>
+      <div class="pick-actions"><button type="submit" class="primary">Copy my answer</button><span id="pickStatus" role="status"></span></div>
+      <textarea id="pickOut" rows="4" readonly hidden aria-label="Your answer, ready to copy"></textarea>
+    </form>
+  </section>
+  <footer class="credits"><p>Artwork generated with OpenAI's image model by four GPT 6.3 Astra designers, each working from a brief I wrote and the round 1 jug. Notes and recommendation are mine. These are direction sketches: spacing inside the images is not final, widget and Dynamic Island sizes are illustrative, and every screen would be rebuilt as real interface before it ships. iPhone only, as you asked.</p></footer>
+</main>
+<dialog id="lb" aria-label="Enlarged image"><button type="button" id="lbClose" class="lb-close">Close</button><img id="lbImg" alt=""></dialog>
+<script>
+(function () {
+  var lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg');
+  function open(src, alt) {
+    lbImg.src = src; lbImg.alt = alt || '';
+    if (lb.showModal) lb.showModal(); else lb.setAttribute('open', '');
+  }
+  function close() { if (lb.close) lb.close(); else lb.removeAttribute('open'); }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-full]');
+    if (t) { var im = t.querySelector('img'); open(t.getAttribute('data-full'), im ? im.alt : 'App icon, enlarged'); return; }
+    if (e.target === lb || e.target === lbImg || e.target.id === 'lbClose') close();
+  });
+
+  var form = document.getElementById('pickForm'), out = document.getElementById('pickOut'), status = document.getElementById('pickStatus');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pick = form.querySelector('input[name="pick"]:checked');
+    var notes = document.getElementById('pickNotes').value.trim();
+    if (!pick && !notes) { status.textContent = 'Choose a direction or write a note first.'; return; }
+    var text = 'Visual direction: ' + (pick ? pick.value : 'not chosen yet') + (notes ? '\nChanges: ' + notes : '');
+    out.hidden = false; out.value = text;
+    function fallback() { out.focus(); out.select(); status.textContent = 'Copying is blocked here. The answer is selected below: copy it by hand.'; }
+    try {
+      navigator.clipboard.writeText(text).then(function () { status.textContent = 'Copied. Paste it into the chat.'; }, fallback);
+    } catch (err) { fallback(); }
+  });
+})();
+
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#pickNotes').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

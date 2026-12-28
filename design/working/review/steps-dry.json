@@ -1,0 +1,5 @@
+[
+  {"name": "idle", "eval": "window.__jug.setFollow(true, 0, 0); window.__jug.freeze('Idle', 0.5)"},
+  {"name": "jump", "eval": "window.__jug.freeze('Jump', 0.6)"},
+  {"name": "jump-q", "eval": "window.__jug.view(-45, 12)"}
+]

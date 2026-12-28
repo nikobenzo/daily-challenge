@@ -1,0 +1,3 @@
+[
+  {"name": "cdn", "eval": "window.__jug.freeze('Hello', 0.7); window.__jug.view(-20, 8, 0.8)", "width": 900, "height": 800, "frames": 3}
+]

@@ -1,0 +1,70 @@
+{
+  "name": "Stamp Card",
+  "idea": "Each finished day adds a postmark to a 75-day card, and nine illustrated stamps trace a journey from the first sunrise at sea to a swallow in flight.",
+  "palette": [
+    {
+      "name": "Ultramarine",
+      "hex": "#020C79",
+      "role": "First ink for lettering, completed goals, water glasses and the primary action."
+    },
+    {
+      "name": "Vermilion",
+      "hex": "#F51D02",
+      "role": "Second ink for the sun, today's date, streak flames and check marks."
+    },
+    {
+      "name": "Deep violet",
+      "hex": "#2C0751",
+      "role": "Overprint where the two inks meet."
+    },
+    {
+      "name": "Warm ivory",
+      "hex": "#FCF0D9",
+      "role": "Unprinted paper, carved highlights and reversed lettering."
+    }
+  ],
+  "typography": {
+    "display": "Bricolage Grotesque ExtraBold (800)",
+    "text": "Atkinson Hyperlegible Regular and Bold (400 and 700)",
+    "note": "Both are open-source suggestions for implementation. Keep the custom lettering in the wordmark. Start with Bricolage for changing day numbers and cut the terminals to match the swallow's wing. Use Atkinson for labels, captions and actions."
+  },
+  "illustration_rules": [
+    "Print two flat inks on ivory. Leave tiny gaps in the coverage along the edges of large solids.",
+    "Repeat the swallow's two long feather cuts in waves, leaves and highlights.",
+    "Leave unfinished goals open. Stamp completed goals in blue with an ivory symbol and a vermilion check.",
+    "Give ordinary days round postmarks and milestones perforated coastal scenes.",
+    "Keep grain and ink offsets away from small text."
+  ],
+  "motion_idea": [
+    "On each water tap, fill the next glass with one quick press of blue ink.",
+    "On the fifth goal, press the day's round seal onto the card and draw three cancellation lines out from the waves.",
+    "On milestone days, reveal the two ink layers in succession and settle the new stamp into its place on the sheet."
+  ],
+  "model_used": "OpenAI ImageGen (built-in image_gen.imagegen, automatic quality, model version and quality selector unavailable)",
+  "files": {
+    "icon.png": {
+      "attempts": 2,
+      "known_flaws": "The finer wing cuts soften at 60 px, though the swallow and sun remain distinct."
+    },
+    "logo.png": {
+      "attempts": 1,
+      "known_flaws": "The final e has little clearance from the right edge of the sheet."
+    },
+    "today.png": {
+      "attempts": 3,
+      "known_flaws": "The five goal labels are the tightest type on the screen. The optional drops and level line was omitted to preserve space."
+    },
+    "hello.png": {
+      "attempts": 1,
+      "known_flaws": "The lower right corner of the tilted stamp sits close to the screen edge."
+    },
+    "rewards.png": {
+      "attempts": 1,
+      "known_flaws": "The lighthouse lantern and the sea holly lose some fine cuts at thumbnail size."
+    },
+    "done.png": {
+      "attempts": 3,
+      "known_flaws": "The streak flame has a slightly different inner cut from its counterpart on Today."
+    }
+  }
+}

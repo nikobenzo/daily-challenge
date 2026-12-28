@@ -1,0 +1,288 @@
+{
+ "fps": 30,
+ "defaultClip": "Idle",
+ "clips": {
+  "Idle": {
+   "label": "Idle",
+   "loop": true,
+   "frames": 120
+  },
+  "Walk": {
+   "label": "Walk",
+   "loop": true,
+   "frames": 24
+  },
+  "Dance": {
+   "label": "Dance",
+   "loop": true,
+   "face": "Happy",
+   "frames": 32
+  },
+  "Jump": {
+   "label": "Jump",
+   "loop": false,
+   "then": "Idle",
+   "face": "Wide",
+   "frames": 42
+  },
+  "Hello": {
+   "label": "Hello",
+   "loop": false,
+   "then": "Idle",
+   "face": "Happy",
+   "frames": 60
+  },
+  "Cheer": {
+   "label": "Cheer",
+   "loop": false,
+   "then": "Idle",
+   "face": "Happy",
+   "frames": 64
+  },
+  "Pour": {
+   "label": "Pour a drop",
+   "loop": false,
+   "then": "Idle",
+   "face": "Focus",
+   "frames": 78
+  },
+  "Boing": {
+   "label": "Tap",
+   "loop": false,
+   "then": "Idle",
+   "face": "Wide",
+   "frames": 34
+  },
+  "Sleep": {
+   "label": "Sleep",
+   "loop": true,
+   "face": "Asleep",
+   "frames": 150
+  },
+  "Thirsty": {
+   "label": "Thirsty",
+   "loop": true,
+   "face": "Sad",
+   "frames": 120
+  }
+ },
+ "expressions": [
+  "Open",
+  "Happy",
+  "Asleep",
+  "Sleepy",
+  "Wide",
+  "Sad",
+  "Focus"
+ ],
+ "blinkWeight": {
+  "Open": 1.0,
+  "Happy": 0.0,
+  "Asleep": 0.0,
+  "Sleepy": 0.5,
+  "Wide": 1.0,
+  "Sad": 0.8,
+  "Focus": 0.8
+ },
+ "controls": {
+  "LookX": {
+   "clip": "Ctl_LookX",
+   "min": -1.0,
+   "max": 1.0,
+   "default": 0.0,
+   "unit": ""
+  },
+  "LookY": {
+   "clip": "Ctl_LookY",
+   "min": -1.0,
+   "max": 1.0,
+   "default": 0.0,
+   "unit": ""
+  },
+  "Swing": {
+   "clip": "Ctl_Swing",
+   "min": -180.0,
+   "max": 180.0,
+   "default": 0.0,
+   "unit": "deg"
+  },
+  "TipUp": {
+   "clip": "Ctl_Tip",
+   "min": -35.0,
+   "max": 45.0,
+   "default": 0.0,
+   "unit": "deg"
+  },
+  "Fill": {
+   "clip": "Ctl_Fill",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.79,
+   "unit": "ml"
+  }
+ },
+ "controlOrder": [
+  "Swing",
+  "TipUp",
+  "Fill",
+  "LookX",
+  "LookY"
+ ],
+ "gazeClip": "Eyes_LookAround",
+ "blinkClip": "Eyes_Blink",
+ "layers": {
+  "body": [
+   "root",
+   "cog",
+   "spin",
+   "body",
+   "lip",
+   "drop",
+   "water",
+   "hip.L",
+   "leg.L",
+   "foot.L",
+   "toe.L",
+   "leg_ref.L",
+   "hip.R",
+   "leg.R",
+   "foot.R",
+   "toe.R",
+   "leg_ref.R",
+   "face"
+  ],
+  "eyes": [
+   "eye.L",
+   "eye_space.L",
+   "pupil.L",
+   "lid_up_1.L",
+   "lid_up_2.L",
+   "lid_up_3.L",
+   "lid_up_4.L",
+   "lash_up.L",
+   "edge_up.L",
+   "lid_lo_1.L",
+   "lid_lo_2.L",
+   "lid_lo_3.L",
+   "lid_lo_4.L",
+   "lash_lo.L",
+   "edge_lo.L",
+   "eye.R",
+   "eye_space.R",
+   "pupil.R",
+   "lid_up_1.R",
+   "lid_up_2.R",
+   "lid_up_3.R",
+   "lid_up_4.R",
+   "lash_up.R",
+   "edge_up.R",
+   "lid_lo_1.R",
+   "lid_lo_2.R",
+   "lid_lo_3.R",
+   "lid_lo_4.R",
+   "lash_lo.R",
+   "edge_lo.R"
+  ]
+ },
+ "eyeNodes": [
+  "eye.L",
+  "eye_space.L",
+  "pupil.L",
+  "lid_up_1.L",
+  "lid_up_2.L",
+  "lid_up_3.L",
+  "lid_up_4.L",
+  "lash_up.L",
+  "edge_up.L",
+  "lid_lo_1.L",
+  "lid_lo_2.L",
+  "lid_lo_3.L",
+  "lid_lo_4.L",
+  "lash_lo.L",
+  "edge_lo.L",
+  "eye.R",
+  "eye_space.R",
+  "pupil.R",
+  "lid_up_1.R",
+  "lid_up_2.R",
+  "lid_up_3.R",
+  "lid_up_4.R",
+  "lash_up.R",
+  "edge_up.R",
+  "lid_lo_1.R",
+  "lid_lo_2.R",
+  "lid_lo_3.R",
+  "lid_lo_4.R",
+  "lash_lo.R",
+  "edge_lo.R"
+ ],
+ "lidNodes": [],
+ "eyeCentre": [
+  -0.026423177312627086,
+  0.12983716831288877,
+  0.0476686737179837
+ ],
+ "fillMl": 4000,
+ "stats": {
+  "objects": {
+   "Boot_L": 8048,
+   "Boot_R": 8048,
+   "Eye_Lids.L": 624,
+   "Eye_Lids.R": 624,
+   "Eye_Pupil.L": 396,
+   "Eye_Pupil.R": 396,
+   "Eye_White.L": 1392,
+   "Eye_White.R": 1392,
+   "Jug_Drop": 528,
+   "Jug_Glass": 10512,
+   "Jug_Handle": 1920,
+   "Jug_Water": 2400,
+   "Leg_L": 984,
+   "Leg_R": 984
+  },
+  "triangles": 38248,
+  "bones": 48,
+  "deformBones": 43,
+  "shapeKeys": {
+   "Jug_Water": [
+    "Fill_012",
+    "Fill_025",
+    "Fill_037",
+    "Fill_050",
+    "Fill_062",
+    "Fill_075",
+    "Fill_087",
+    "Fill_100",
+    "Wave_Slosh",
+    "Wave_Slosh_Lean",
+    "Wave_Ripple",
+    "Wave_Ripple_Lean"
+   ]
+  }
+ },
+ "lengths": {
+  "Idle": 120,
+  "Walk": 24,
+  "Dance": 32,
+  "Jump": 42,
+  "Hello": 60,
+  "Cheer": 64,
+  "Pour": 78,
+  "Boing": 34,
+  "Sleep": 150,
+  "Thirsty": 120,
+  "Eyes_LookAround": 180,
+  "Eyes_Blink": 8,
+  "Face_Happy": 6,
+  "Face_Asleep": 6,
+  "Face_Sleepy": 6,
+  "Face_Wide": 6,
+  "Face_Sad": 6,
+  "Face_Focus": 6,
+  "Ctl_LookX": 40,
+  "Ctl_LookY": 40,
+  "Ctl_Swing": 40,
+  "Ctl_Tip": 40,
+  "Ctl_Fill": 40
+ }
+}

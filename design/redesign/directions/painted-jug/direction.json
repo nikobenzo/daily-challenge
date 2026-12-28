@@ -1,0 +1,56 @@
+{
+  "name": "Painted Jug",
+  "idea": "A little blue jug in red boots fills with each glass of water, takes a bigger stride as the day progresses and leaps for joy when all five goals are done.",
+  "palette": [
+    {"name": "Cobalt", "hex": "#0531C7", "role": "Water, the jug's handle and spout, primary actions, completed goals and the selected day"},
+    {"name": "Powder blue", "hex": "#9DC3F2", "role": "The space above the waterline, unfinished progress and pale cloth patches"},
+    {"name": "Tomato", "hex": "#F12816", "role": "Oversized boots, streak flame, ribbon tails and small painted objects"},
+    {"name": "Marigold", "hex": "#FAB004", "role": "Morning sun, milestones and celebratory stars"},
+    {"name": "Butter paper", "hex": "#FDF5D9", "role": "Paper ground, eyes and lettering reversed out of cobalt"},
+    {"name": "Ink", "hex": "#1A1815", "role": "Pupils, headings, labels, numerals and unselected navigation"}
+  ],
+  "typography": {
+    "display": "Lilita One Regular",
+    "text": "Atkinson Hyperlegible Next SemiBold and Bold",
+    "note": "Keep the hand-cut wordmark and its blue drop over the i as artwork. These openly licensed fonts are suggestions for live text. Use Lilita One for short headlines and Atkinson Hyperlegible Next for instructions, goals and small numbers."
+  },
+  "illustration_rules": [
+    "Keep the long spout on the left, the open loop on the right and both boots tomato red.",
+    "Give the jug two cream eyes and no mouth. Tell the story through its gaze, tilt and stride.",
+    "Let the cobalt water rise against powder blue in one broad, uneven wave.",
+    "Cut silhouettes from flat gouache colour. Leave the paper tooth visible and the edges slightly irregular.",
+    "Give each milestone its own silhouette, one bold number and a short running stitch around the edge."
+  ],
+  "motion_idea": [
+    "At dawn the jug lifts its spout to follow one hanging drop. At night its boots tuck in and its eyelids close.",
+    "Each 450 ml tap raises the waterline. A wave crosses the belly once as the jug takes a step.",
+    "On the fifth check the jug kicks both boots into the air, throws five drops overhead and lands wearing a stitched star."
+  ],
+  "model_used": "OpenAI ImageGen, built-in image_gen tool. The tool does not expose a model version or quality selector.",
+  "files": {
+    "icon.png": {
+      "attempts": 1,
+      "known_flaws": "The front boot is close to the left edge. The square silhouette reads at 60 px, but an aggressive circular launcher crop could clip a toe."
+    },
+    "logo.png": {
+      "attempts": 1,
+      "known_flaws": "The cream swatch is slightly darker than the paper so its edges stay visible. The palette uses the paper colour."
+    },
+    "today.png": {
+      "attempts": 4,
+      "known_flaws": "The 846 × 1859 export is about 1.4% taller in proportion than the other screens. The painted ring approximates 78.75%. The optional drops and level line was omitted to keep the five goals easy to scan."
+    },
+    "hello.png": {
+      "attempts": 2,
+      "known_flaws": "The apostrophe in Let's go is typeset as a curly apostrophe. The first two letters of Hello sit very close together."
+    },
+    "rewards.png": {
+      "attempts": 1,
+      "known_flaws": "The wings and crown have less breathing room than the early patches. Their fine stitches may disappear at navigation-icon size."
+    },
+    "done.png": {
+      "attempts": 3,
+      "known_flaws": "The lettering in the blue streak line is tight, especially between the two words. The lowest gold star sits close to it."
+    }
+  }
+}

@@ -1,0 +1,100 @@
+[
+ {
+  "name": "Walk_0",
+  "eval": "window.__jug.setFollow(true, 0, 0); window.__jug.view(-28, 10, 0.72); window.__jug.freeze('Walk', 0)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ },
+ {
+  "name": "Walk_0p2",
+  "eval": "window.__jug.freeze('Walk', 0.2)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ },
+ {
+  "name": "Walk_0p4",
+  "eval": "window.__jug.freeze('Walk', 0.4)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ },
+ {
+  "name": "Walk_0p6",
+  "eval": "window.__jug.freeze('Walk', 0.6)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ },
+ {
+  "name": "Jump_0p2",
+  "eval": "window.__jug.freeze('Jump', 0.2)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ },
+ {
+  "name": "Jump_0p4",
+  "eval": "window.__jug.freeze('Jump', 0.4)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ },
+ {
+  "name": "Jump_0p6",
+  "eval": "window.__jug.freeze('Jump', 0.6)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ },
+ {
+  "name": "Jump_0p85",
+  "eval": "window.__jug.freeze('Jump', 0.85)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ },
+ {
+  "name": "Jump_0p95",
+  "eval": "window.__jug.freeze('Jump', 0.95)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ },
+ {
+  "name": "Cheer_0p25",
+  "eval": "window.__jug.freeze('Cheer', 0.25)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ },
+ {
+  "name": "Cheer_0p5",
+  "eval": "window.__jug.freeze('Cheer', 0.5)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ },
+ {
+  "name": "Cheer_0p7",
+  "eval": "window.__jug.freeze('Cheer', 0.7)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ },
+ {
+  "name": "Cheer_0p95",
+  "eval": "window.__jug.freeze('Cheer', 0.95)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ },
+ {
+  "name": "Cheer_1p2",
+  "eval": "window.__jug.freeze('Cheer', 1.2)",
+  "width": 760,
+  "height": 900,
+  "frames": 3
+ }
+]

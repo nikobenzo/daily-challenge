@@ -1,0 +1,57 @@
+PASS  rig contract: 0 problems []
+      Jug_Drop      528 triangles   266 vertices, 252 quads of 276 faces
+      Jug_Glass   10512 triangles  5258 vertices, 5256 quads of 5256 faces
+      Jug_Handle   1920 triangles   962 vertices, 960 quads of 960 faces
+      Jug_Water    2400 triangles  1202 vertices, 1200 quads of 1200 faces
+PASS  triangle budget: 15360 of 25000
+      bones (armature space, mm):
+      body  parent spin deform 1 head (   0.00    0.00  110.00) tail (   0.00    0.00  149.00)  X ( 1.00  0.00  0.00) Y ( 0.00  1.00  0.00) Z ( 0.00  0.00  1.00)  mode XZY
+      lip   parent body deform 1 head ( -36.00    0.00  153.00) tail ( -70.76    0.00  187.14)  X ( 0.70  0.71  0.00) Y (-0.71  0.70  0.00) Z (-0.00 -0.00  1.00)  mode XYZ
+      drop  parent lip  deform 1 head ( -71.76    0.00  186.54) tail ( -71.76    0.00  166.54)  X (-0.70  0.71 -0.00) Y (-0.71 -0.70  0.00) Z (-0.00  0.00  1.00)  mode XYZ
+      water parent cog  deform 1 head (   0.00    0.00  110.00) tail (   0.00    0.00  134.00)  X ( 1.00  0.00  0.00) Y ( 0.00  1.00  0.00) Z ( 0.00  0.00  1.00)  mode XYZ
+PASS  glass at rest equals the generated vertices
+      glass tip vertex ( -70.76    0.00  187.14), spec tip ( -70.76    0.00  187.14); drop top ( -71.76   -0.00  186.54) bottom ( -71.76   -0.00  160.34)
+PASS  set_shell tip_up=30: spout elevation +30.00 deg, stays in the screen plane (y 0.000 mm)
+PASS  set_shell turns the shell about BODY_C
+PASS  set_shell toward_viewer=40: spout bearing +40.00 deg toward the camera, height unchanged
+PASS  set_shell tip_up=50 + toward_viewer=40: spout axis elevation +50.00, bearing +40.00, no roll (side axis z 0.0000)
+PASS  set_shell twist=20: rolls about the spout axis, the opening leans 20.00 deg toward the viewer
+PASS  the water does not follow the shell
+PASS  set_lip up=+25 side=+0: tip moves (  17.68   -0.00   11.49) mm, belly moves 0.0000 mm, 0 flipped faces, edge stretch 0.76..1.14
+PASS     the drop stays under the tip (distance changes 0.00 mm) and hangs straight down
+PASS  set_lip up=-25 side=+0: tip moves ( -11.17    0.00  -17.89) mm, belly moves 0.0000 mm, 0 flipped faces, edge stretch 0.90..1.26
+PASS     the drop stays under the tip (distance changes -0.00 mm) and hangs straight down
+PASS  set_lip up=+0 side=+25: tip moves (   3.26  -20.59   -3.20) mm, belly moves 0.0000 mm, 0 flipped faces, edge stretch 0.61..1.35
+PASS     the drop stays under the tip (distance changes 0.00 mm) and hangs straight down
+PASS  set_lip up=+0 side=-25: tip moves (   3.26   20.59   -3.20) mm, belly moves 0.0000 mm, 0 flipped faces, edge stretch 0.61..1.35
+PASS     the drop stays under the tip (distance changes 0.00 mm) and hangs straight down
+PASS  set_lip up=+25 side=+25: tip moves (  19.28  -20.59    7.22) mm, belly moves 0.0000 mm, 0 flipped faces, edge stretch 0.39..1.30
+PASS     the drop stays under the tip (distance changes -0.00 mm) and hangs straight down
+PASS  tipped shell: the drop follows the tip (0.000 mm) and still hangs straight down
+PASS  set_drop fall=0.010: the drop is 10 mm lower
+PASS  set_drop stretch=1.3: length x1.300, width x0.877, top stays put
+PASS  set_drop swing=20: the bottom of the drop swings -8.96 mm toward -X
+      water: 1202 vertices, 841 on the wall; glass normals point out of the glass: True
+PASS  upright, 11 fills x 7 wave settings: 0 vertices outside the jug (worst 0.000 mm), 0 with an air gap (worst 0.000 mm); the wall of the water stays at least 0.85 mm under the outer skin
+PASS  Wave_Slosh +1: surface 7.62 mm higher on the spout side than on the handle side
+      Wave_Ripple +1: waterline seen from the front, spout to handle, every 22.5 deg (mm): +1.8 -2.5 -5.8 -5.9 -2.8 +2.0 +5.8 +6.4 +3.7
+PASS  Wave_Ripple +1 is the S of the brand art: up at the spout, a trough of -6.3 mm under the eyes, a crest of 6.6 mm toward the handle
+      shell tipped up 50 deg and swung 40 deg toward the camera, water level:
+      fill 0.80 level:    0 wall vertices outside the jug (worst 0.00 mm),   48 with an air gap (worst 16.41 mm),   0 surface vertices outside
+PASS     the brief's claim: level water at fill 0.8 sits inside the glass tipped 50/40
+      fill 0.80 settled (water leans 32.8 deg with the shell):    0 wall vertices outside the jug (worst 0.00 mm),    0 with an air gap (worst 0.00 mm),   0 surface vertices outside
+PASS     water inside the tipped glass at fill 0.80 after settle_water
+      fill 0.60 level:    0 wall vertices outside the jug (worst 0.00 mm),   18 with an air gap (worst 2.92 mm),   0 surface vertices outside
+      fill 0.60 settled (water leans 16.0 deg with the shell):    0 wall vertices outside the jug (worst 0.00 mm),    0 with an air gap (worst 0.00 mm),   0 surface vertices outside
+PASS     water inside the tipped glass at fill 0.60 after settle_water
+      fill 0.45 level:    0 wall vertices outside the jug (worst 0.00 mm),    0 with an air gap (worst 0.00 mm),   0 surface vertices outside
+      fill 0.40 level:    0 wall vertices outside the jug (worst 0.00 mm),    0 with an air gap (worst 0.00 mm),   0 surface vertices outside
+PASS     water inside the tipped glass at fill 0.40
+      fill 0.30 level:    0 wall vertices outside the jug (worst 0.00 mm),    0 with an air gap (worst 0.00 mm),   0 surface vertices outside
+PASS     water inside the tipped glass at fill 0.30
+      max_level_fill: 0 deg -> 0.98, 10 deg -> 0.88, 20 deg -> 0.77, 30 deg -> 0.65, 40 deg -> 0.53, 50 deg -> 0.40, 60 deg -> 0.29
+PASS  frame=... inserts keyframes on the armature and on the shape keys
+RESULT: 0 failed
+Blender 4.5.18 LTS (hash 4b433dc91dcc built 2026-12-15 01:32:49)
+
+Blender quit

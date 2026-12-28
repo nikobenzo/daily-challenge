@@ -1,0 +1,67 @@
+## title
+Jug 3D · Eyes
+
+## role
+implementation
+
+## mode
+async
+
+## isolation
+shared
+
+## task
+You are a senior 3D character modeller and facial rigger working in Blender through Python. Build the EYES of "the jug", the mascot of a habit-tracking iPhone app: a small frosted-glass jug in red boots. The eyes carry all of its expression (it has no mouth), and the owner singled them out: they must close naturally, look in different directions with small lifelike movements, and feel alive. Two other specialists are building the glass body and the boots right now; an art director will assemble the parts and animate the whole character. Your part must be a clean, production-quality base that animators can keep using.
+
+## Where things are
+
+Project folder: /home/t3code/.t3/scratch/2026-12-27-https-github-com-nikobenzo-daily-af6f2a49/jug-3d
+
+Read these first, in this order:
+- jug/spec.py — axes, measurements, colours, naming. The jug faces the viewer (-Y); the spout points to -X (screen-left); the handle is on +X.
+- jug/rigbase.py — the part contract in its docstring (build / add_bones / setup_pose / control helpers) and the export rules. Follow it exactly.
+- jug/common.py — materials, studio lighting, cameras, render() with a fast clay mode, and standin_body() (a plain frosted sphere to preview your eyes on).
+- jug/parts/_example.py and tools/preview_part.py — a working minimal part and a preview script to copy from.
+
+Reference renders (approved concept art; AI renders, not consistent with each other, so build the intent, cleaned up):
+- ref/eyes.jpg — close-up: two glossy white enamel half-eggs, taller than wide, pressed together so they touch, with large flat ink-dark oval pupils looking up toward the spout. No iris, no painted glint.
+- ref/icon.jpg, ref/today-jug.jpg, ref/hello.jpg — the eyes on the jug
+- ref/done.jpg — happy closed eyes: white eggs each with one dark upward arc
+- ref/poses.jpg — twelve poses: asleep (downward arcs), sad, looking around
+
+## What you own
+
+Write jug/parts/eyes.py, your test scripts as tools/eyes_*.py, and renders under out/eyes/. Do not edit spec.py, common.py, rigbase.py or anyone else's files. If a measurement in spec.py looks wrong, keep to it and say so in your report.
+
+## What to build
+
+Geometry (object names start with Eye_): the two eye whites, the pupils and the eyelids, sized and placed from spec.py (EYE_W, EYE_H, EYE_BULGE, EYE_SPACING, FACE_YAW, FACE_PITCH). The eyes sit on the belly, which is an exact sphere of radius BODY_R about BODY_C. Their backs must follow that sphere and sink in by no more than about 0.5 mm, because the glass is see-through: no gap from any angle, and no hidden geometry inside the jug.
+
+Rig requirements:
+1. Face pivot. A bone "face" at BODY_C, child of "cog". Rotating it about any axis slides the whole eye group over the belly, so the eyes can keep facing the viewer while the glass shell turns underneath. Helper: set_face(arm, yaw=spec.FACE_YAW, pitch=spec.FACE_PITCH, tilt=0.0).
+2. Gaze. The pupils travel over the eye surface without floating above it or sinking into it, far enough to look clearly left, right, up and down. Helper: set_look(arm, x, y, cross=0.0) with x and y in -1..1 (x > 0 looks toward the character's left, which is screen-right; y > 0 looks up). Also set_pupil(arm, size=1.0) to dilate or shrink the pupils (about 0.7 to 1.3).
+3. Lids. An upper and a lower lid per eye, in the same white enamel as the eye, with a thin ink line on the leading edge, so that a closed eye reads as a white egg with one dark curved line, exactly like ref/done.jpg. Lids must be completely invisible when open, and their edge must travel over the dome surface as they close (no cutting through, no floating). One workable design: a lid is a strip of surface that is collapsed onto the eye's outline when open and unrolls over the dome, driven by shape keys with an in-between so the path follows the curve. Bones are fine too if the rest pose stays rigid (no rest scale). Helper: set_lids(arm, upper=0.0, lower=0.0, side="both", tilt=0.0) with 0 open and 1 fully closed; upper 1.0 meets lower 0.0 at the bottom edge, and any pair summing to 1 closes the eye, so the dark line can sit high (happy) or low (asleep). tilt slants the lid line for sad or stern looks if you can do it well.
+4. Expressions. set_expression(arm, name) for: "open", "happy" (ref/done.jpg), "asleep", "sleepy" (half lids), "wide" (surprised), "sad", "focus" (slightly narrowed).
+5. Motion, at 30 fps, as functions that insert keyframes from a start frame and return the end frame, so the art director can compose them:
+   - key_blink(arm, frame) — a natural blink: fast close (2 to 3 frames), a 1-frame hold, a slower eased opening (4 to 5 frames), the lower lid rising slightly, the pupils dipping a touch
+   - key_look_around(arm, frame, seconds=5.0, seed=1) — lifelike idle gaze: fixations of varied length, fast 2-frame saccades between them, tiny micro-movements during a fixation, and blinks that tend to land on the larger gaze shifts. It must loop cleanly.
+   - key_expression(arm, frame, name, frames=6) — eased transition into an expression
+   Use pose_bone.keyframe_insert(...) and key_block.keyframe_insert("value", frame=...) so the code is safe across Blender versions. Every control helper also takes an optional frame= argument that inserts keyframes.
+
+Materials (plain Principled BSDF with constant values only, so they export): glossy white enamel with a soft clearcoat (slightly warm white, as in ref/eyes.jpg), and ink (spec.INK) for pupils and the lid line, a little less glossy.
+
+Budget: at most 8,000 triangles for everything, with clean, even topology and no shading pinches. This will run in real time on a phone.
+
+## Working on this machine
+
+It has 2 CPU cores and 3 GB RAM, shared with the other two specialists. Run Blender only through ./bl from the project folder (for example ./bl -b -P tools/eyes_preview.py -- args). It queues every Blender run, so runs can wait a minute or two. Never start Blender in the background or in a loop. Judge shape first with common.render(..., clay=True) at res 384 (about 15 s), then materials at res 448, samples 24 (about 35 s). For close-ups use distance 0.26 to 0.30 and target the face (spec.sphere_point(spec.FACE_YAW, spec.FACE_PITCH)). Render several views or poses in one Blender run. Aim to finish within roughly 25 Blender runs. To look at several images at once, make a contact sheet:
+node /tmp/claude-1004/-home-t3code--t3-scratch-2026-12-27-https-github-com-nikobenzo-daily-af6f2a49/da5bba44-294f-4084-9ea6-b4cabfcc36b6/scratchpad/tools/grid.js <out.jpg> <columns> <cellWidth> <in1.png> <in2.png> ...
+
+Look at your renders critically against the references and iterate until a character designer would sign off: appeal first (these eyes should be charming), then clean contact with the belly, then lid and pupil motion with no artefacts at any in-between position. Write files with your file tools, not shell heredocs.
+
+## Done means
+
+- ./bl -b -P tools/preview_part.py -- eyes --standin --views front,quarter_r runs with no RIG CHECK lines
+- final renders in out/eyes/: a close-up from the front and from quarter_r; a contact sheet of the seven expressions; a contact sheet of a blink (every frame); a contact sheet of gaze extremes (left, right, up, down, crossed); the face pivot at yaw 0 and at +40 degrees to show the eyes sliding on the belly
+- a short final report: what you built, bone and shape key list with axes and safe ranges, helper signatures, triangle counts per object, known flaws, anything in spec.py you would change, and the paths of your final renders
+

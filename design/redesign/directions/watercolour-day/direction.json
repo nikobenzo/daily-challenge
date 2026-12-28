@@ -1,0 +1,80 @@
+{
+  "name": "Watercolour Day",
+  "idea": "Each glass fills the jug and each finished goal paints another part of the coast until 75 days make a wall of 75 little watercolours.",
+  "palette": [
+    {
+      "name": "Night indigo",
+      "hex": "#1B1853",
+      "role": "All text, pen contours and the swift in flight"
+    },
+    {
+      "name": "Ultramarine",
+      "hex": "#043ADE",
+      "role": "Primary action with white lettering, today's underline and deep water"
+    },
+    {
+      "name": "Cerulean",
+      "hex": "#1B99F4",
+      "role": "Water level, coastal shallows and sky"
+    },
+    {
+      "name": "Leaf green",
+      "hex": "#5E9F31",
+      "role": "Salad leaves, the grassy bank and headlands"
+    },
+    {
+      "name": "Marigold",
+      "hex": "#FCA601",
+      "role": "Sun, lettering accents, finished walking shoe and picture frames"
+    },
+    {
+      "name": "Wild rose",
+      "hex": "#EB576B",
+      "role": "Kettlebell, poppies, lighthouse stripes and milestone ribbons"
+    }
+  ],
+  "typography": {
+    "display": "Fraunces Bold",
+    "text": "DM Sans Medium and Bold",
+    "note": "Both families use the SIL Open Font License. These are suggested matches for the illustrated lettering. Keep the sun above the i in the wordmark. Use tabular figures for changing water totals and set labels in DM Sans Medium."
+  },
+  "illustration_rules": [
+    "Draw one seaside picnic in indigo on warm white paper. Keep each label next to the object it names.",
+    "Leave unfinished objects as open pen outlines. Float transparent colour just past the line when a goal is complete.",
+    "Let the waterline in the jug show partial progress. Reserve bare paper for reflections.",
+    "Draw the swift in two tapered strokes across a round marigold sun.",
+    "Change the view along the coast every day. Save the gold frame and rose ribbon for milestone paintings."
+  ],
+  "motion_idea": [
+    "Each tap raises the blue wash by one glass. A small wave crosses the jug and settles.",
+    "Colour spreads from the point of touch through the finished object, pooling at the edges.",
+    "On the fifth win the sun dips, a swift crosses the sky and the painting settles into the week's row."
+  ],
+  "model_used": "OpenAI ImageGen (built-in image_gen.imagegen, automatic quality, no model version or quality selector exposed)",
+  "files": {
+    "icon.png": {
+      "attempts": 2,
+      "known_flaws": "At 60 px the dry-brush gaps mostly disappear, though the drop, sun and swift remain distinct."
+    },
+    "logo.png": {
+      "attempts": 1,
+      "known_flaws": "The tail of the y sits close to the l below it. Allow more leading if the wordmark is reduced."
+    },
+    "today.png": {
+      "attempts": 4,
+      "known_flaws": "The jug's waterline is illustrative. The numeric total gives the exact progress. I left out the optional drops and level line to keep labels readable."
+    },
+    "hello.png": {
+      "attempts": 3,
+      "known_flaws": "The stream bends freely into the sea. Only the far headland hints at the unpainted state."
+    },
+    "rewards.png": {
+      "attempts": 1,
+      "known_flaws": "The last three scenes have fine detail that becomes difficult to see at the weekly strip's thumbnail size."
+    },
+    "done.png": {
+      "attempts": 2,
+      "known_flaws": "The sunset painting shifts the placement of the shoe and book slightly from Today. The upcoming lighthouse appears in full colour before it is earned."
+    }
+  }
+}

@@ -1,8 +1,4 @@
-# Everything the build writes. The two files the iPhone app ships are copied into
-# iOS/DailyChallenge/Jug/ and committed there.
-out/
-viewer/jug.glb
-viewer/jug.json
-viewer/lib/
-viewer/img/
+# On this branch the build's outputs (out/, viewer/jug.glb, viewer/jug.json, viewer/lib/,
+# viewer/img/) are kept, so that the built model and its pictures exist somewhere other than
+# the machine that made them. See design/README.md.
 __pycache__/

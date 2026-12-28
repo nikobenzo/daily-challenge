@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Challenge visual directions</title>
+<meta name="claude:search" content="Four visual directions for the Daily Challenge 75-day habit tracker app, shown side by side for the owner to choose from. Each direction has an app icon, a logo and palette sheet, three phone screens and a set of milestone rewards, all hand-drawn in a different style. A neutral gallery page with a short form to record the pick. Also a moodboard, style options or art direction review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a quiet gallery wall. Artwork carries all the colour; the page is neutral captions and space. */
+:root{
+  --wall:#e3e4e6; --plate:#f6f6f7; --ink:#14161b; --muted:#565c69; --line:rgba(20,22,27,.16); --accent:#1b43d0;
+  --font:"Schibsted Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--wall:#16171a; --plate:#212327; --ink:#eff0f2; --muted:#a3a9b5; --line:rgba(255,255,255,.16); --accent:#93abff; color-scheme:dark}
+}
+:root[data-theme="dark"]{--wall:#16171a; --plate:#212327; --ink:#eff0f2; --muted:#a3a9b5; --line:rgba(255,255,255,.16); --accent:#93abff; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--wall);color:var(--ink);font:400 1rem/1.55 var(--font);-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+.wrap{max-width:1240px;margin:0 auto;padding:56px 24px 96px}
+h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font:800 clamp(2.1rem,4.6vw,3.5rem)/1.02 var(--font)}
+h2{font:800 clamp(1.6rem,3vw,2.3rem)/1.08 var(--font)}
+h3{font:700 .8rem/1.2 var(--font);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+p{margin:0}
+.eyebrow{font:600 .8rem/1 var(--font);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.lede{max-width:62ch;margin-top:18px;font-size:1.14rem;color:var(--muted)}
+.letter{flex:none;display:grid;place-items:center;width:64px;height:64px;border:2px solid var(--ink);border-radius:50%;font:800 1.9rem/1 var(--font)}
+.letter.sm{width:34px;height:34px;font-size:1rem;border-width:1.5px}
+
+/* overview */
+.overview{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.overview a{display:grid;gap:12px;text-decoration:none;color:inherit}
+.overview{align-items:end}
+.ov-img{display:block;overflow:hidden;border-radius:18px;background:var(--plate);outline:1px solid var(--line);outline-offset:-1px}
+.ov-img img{width:100%;height:auto}
+.ov-cap{display:flex;gap:12px;align-items:center}
+.ov-cap b{display:block;font-weight:700;line-height:1.2}
+.ov-cap small{display:block;color:var(--muted);font-size:.86rem;line-height:1.3;margin-top:2px}
+.overview a:hover b,.overview a:focus-visible b{color:var(--accent)}
+
+/* a direction */
+.dir{margin-top:96px;padding-top:40px;border-top:2px solid var(--ink);scroll-margin-top:16px}
+.dir-head{display:flex;gap:20px;align-items:center}
+.idea{max-width:60ch;margin-top:8px;font-size:1.1rem;color:var(--muted)}
+.screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:36px;align-items:start}
+figure{margin:0}
+.screen{display:flex;flex-direction:column-reverse}
+.screen figcaption{margin:0 0 10px}
+.screen .zoom{border-radius:26px;overflow:hidden;outline:1px solid var(--line);outline-offset:-1px;background:var(--plate)}
+figcaption{margin-top:10px;font-size:.88rem;color:var(--muted)}
+.zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;color:inherit;font:inherit}
+.zoom img{width:100%}
+.zoom:focus-visible,.link:focus-visible,.primary:focus-visible,.lb-close:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.sheets{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr) minmax(0,1fr);gap:24px;margin-top:28px;align-items:start}
+.plate .zoom{border-radius:10px;overflow:hidden;outline:1px solid var(--line);outline-offset:-1px;background:var(--plate)}
+.plate.icons{background:var(--plate);border-radius:10px;outline:1px solid var(--line);outline-offset:-1px;padding:26px 20px 16px}
+.icon-row{display:flex;align-items:flex-end;justify-content:center;gap:16px}
+.icon-at{display:grid;justify-items:center;gap:8px}
+.icon-at small{font-size:.74rem;color:var(--muted)}
+.ico{display:block;border-radius:22.5%;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.ico img{width:100%;height:100%;object-fit:cover}
+.plate.icons figcaption{text-align:center;margin-top:16px}
+.link{padding:0;border:0;background:none;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.missing{display:grid;place-items:center;min-height:160px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:.9rem}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:36px}
+.notes p{margin-top:8px;max-width:44ch}
+.foot{display:grid;gap:10px;margin-top:28px;padding-top:18px;border-top:1px solid var(--line);font-size:.92rem;color:var(--muted)}
+.foot b{color:var(--ink);font-weight:600}
+.pal{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px}
+.pal li{display:flex;align-items:center;gap:8px}
+.pal i{width:18px;height:18px;border-radius:50%;outline:1px solid var(--line);outline-offset:-1px}
+
+/* recommendation and pick */
+.rec,.pick{margin-top:96px;padding-top:40px;border-top:2px solid var(--ink)}
+.rec p,.pick>p{max-width:66ch;margin-top:14px;font-size:1.06rem}
+.rec p:first-of-type{margin-top:18px;font:700 1.4rem/1.3 var(--font);letter-spacing:-.01em;max-width:34ch}
+#pickForm{display:grid;gap:14px;max-width:680px;margin-top:22px}
+fieldset{margin:0;padding:0;border:0;display:grid;gap:8px}
+legend{padding:0;margin-bottom:8px;font:700 .8rem/1.2 var(--font);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--plate);cursor:pointer}
+.opt input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.opt:has(input:checked){border-color:var(--ink)}
+#pickForm>label{font:700 .8rem/1.2 var(--font);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--plate);color:var(--ink);font:inherit;resize:vertical}
+.pick-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.primary{padding:12px 20px;border:0;border-radius:8px;background:var(--ink);color:var(--wall);font:700 1rem/1 var(--font);cursor:pointer}
+#pickStatus{font-size:.92rem;color:var(--muted)}
+.credits{margin-top:72px;padding-top:18px;border-top:1px solid var(--line);font-size:.88rem;color:var(--muted)}
+.credits p{max-width:80ch}
+
+/* enlarged image */
+dialog{padding:0;border:0;background:transparent;max-width:96vw;max-height:96vh;overflow:visible}
+dialog::backdrop{background:rgba(8,9,11,.86)}
+#lbImg{max-width:96vw;max-height:92vh;width:auto;height:auto;border-radius:6px;cursor:zoom-out}
+.lb-close{position:fixed;top:14px;right:14px;padding:10px 16px;border:0;border-radius:8px;background:#fff;color:#111;font:700 .95rem/1 var(--font);cursor:pointer}
+
+@media (max-width:900px){
+  .overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sheets{grid-template-columns:1fr}
+  .notes{grid-template-columns:1fr;gap:20px}
+}
+@media (max-width:640px){
+  .wrap{padding:36px 16px 72px}
+  .screens{grid-template-columns:1fr;max-width:380px;margin-inline:auto}
+  .dir,.rec,.pick{margin-top:64px}
+  .letter{width:52px;height:52px;font-size:1.5rem}
+}
+
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <p class="eyebrow">Daily Challenge · visual directions · round 1</p>
+    <h1>Four ways Daily Challenge could look</h1>
+    <p class="lede">Each direction shows the same six pieces with the same words, so the only thing that changes is the hand. Pick one, or tell me which parts to combine. Select any image to enlarge it.</p>
+  </header>
+  <ol class="overview">
+  <li><a href="#a">
+    <span class="ov-img"><img src="img/painted-jug-today.jpg" alt="" width="637" height="1400"></span>
+    <span class="ov-cap"><span class="letter sm" aria-hidden="true">A</span><span><b>Painted jug</b><small>A jug character in cut paper</small></span></span>
+  </a></li>
+  <li><a href="#b">
+    <span class="ov-img"><img src="img/watercolour-day-today.jpg" alt="" width="646" height="1400"></span>
+    <span class="ov-cap"><span class="letter sm" aria-hidden="true">B</span><span><b>Watercolour day</b><small>Ink and wash, the day paints itself</small></span></span>
+  </a></li>
+  <li><a href="#c">
+    <span class="ov-img"><img src="img/sticker-book-today.jpg" alt="" width="680" height="1400"></span>
+    <span class="ov-cap"><span class="letter sm" aria-hidden="true">C</span><span><b>Sticker book</b><small>Crayon notebook, a swallow, stickers</small></span></span>
+  </a></li>
+  <li><a href="#d">
+    <span class="ov-img"><img src="img/stamp-card-today.jpg" alt="" width="646" height="1400"></span>
+    <span class="ov-cap"><span class="letter sm" aria-hidden="true">D</span><span><b>Stamp card</b><small>Hand-printed, a stamp a day</small></span></span>
+  </a></li></ol>
+  
+<section class="dir" id="a" aria-labelledby="h-A">
+  <header class="dir-head">
+    <span class="letter" aria-hidden="true">A</span>
+    <div>
+      <h2 id="h-A">Painted jug</h2>
+      <p class="idea">A little blue jug in red boots fills with every glass, strides further as the day goes on, and jumps when all five goals are done.</p>
+    </div>
+  </header>
+  <div class="screens"><figure class="screen"><button class="zoom " type="button" data-full="img/painted-jug-hello.jpg" aria-label="Enlarge: Painted jug, first screen screen"><img src="img/painted-jug-hello.jpg" width="646" height="1400" alt="Painted jug, first screen screen" loading="lazy"></button><figcaption>First screen</figcaption></figure><figure class="screen"><button class="zoom " type="button" data-full="img/painted-jug-today.jpg" aria-label="Enlarge: Painted jug, today screen"><img src="img/painted-jug-today.jpg" width="637" height="1400" alt="Painted jug, today screen" loading="lazy"></button><figcaption>Today</figcaption></figure><figure class="screen"><button class="zoom " type="button" data-full="img/painted-jug-done.jpg" aria-label="Enlarge: Painted jug, day finished screen"><img src="img/painted-jug-done.jpg" width="646" height="1400" alt="Painted jug, day finished screen" loading="lazy"></button><figcaption>Day finished</figcaption></figure></div>
+  <div class="sheets">
+    <figure class="plate icons">
+      <div class="icon-row"><div class="icon-at"><span class="ico" style="width:104px;height:104px"><img src="img/painted-jug-icon.jpg" alt="" width="104" height="104"></span><small>Large</small></div><div class="icon-at"><span class="ico" style="width:60px;height:60px"><img src="img/painted-jug-icon.jpg" alt="" width="60" height="60"></span><small>Home screen</small></div><div class="icon-at"><span class="ico" style="width:29px;height:29px"><img src="img/painted-jug-icon.jpg" alt="" width="29" height="29"></span><small>Settings</small></div></div>
+      <figcaption>App icon at three sizes · <button class="link zoom-link" type="button" data-full="img/painted-jug-icon.jpg">enlarge</button></figcaption>
+    </figure>
+    <figure class="plate"><button class="zoom " type="button" data-full="img/painted-jug-logo.jpg" aria-label="Enlarge: Painted jug, logo and palette sheet"><img src="img/painted-jug-logo.jpg" width="1536" height="1024" alt="Painted jug, logo and palette sheet" loading="lazy"></button><figcaption>Logo and palette</figcaption></figure>
+    <figure class="plate"><button class="zoom " type="button" data-full="img/painted-jug-rewards.jpg" aria-label="Enlarge: Painted jug, nine milestone rewards"><img src="img/painted-jug-rewards.jpg" width="1254" height="1254" alt="Painted jug, nine milestone rewards" loading="lazy"></button><figcaption>Rewards for days 1 to 75</figcaption></figure>
+  </div>
+  <div class="notes">
+    <div><h3>Why it would stick</h3><p>It gives people a character they can name. The jug carries feeling that numbers cannot: hopeful on the first screen, mid-stride on Today, overjoyed when the day closes. It is also the simplest artwork of the four, so it reads at every size.</p></div>
+    <div><h3>Where it could fail</h3><p>It skews youngest. Friendly characters with boots are a familiar genre, so the jug needs strict drawing rules to stay its own. A mascot also needs many poses to stay fresh across 75 days.</p></div>
+    <div><h3>What building it takes</h3><p>The cheapest to build well. Every shape is flat colour, so the jug can be redrawn as vectors and animated natively: the waterline rises, the boots step, and the first-run scenes can change one shape into the next.</p></div>
+  </div>
+  <div class="foot">
+    <ul class="pal" aria-label="Palette"><li><i style="background:#0531C7"></i><span>Cobalt</span></li><li><i style="background:#9DC3F2"></i><span>Powder blue</span></li><li><i style="background:#F12816"></i><span>Tomato</span></li><li><i style="background:#FAB004"></i><span>Marigold</span></li><li><i style="background:#FDF5D9"></i><span>Butter paper</span></li><li><i style="background:#1A1815"></i><span>Ink</span></li></ul>
+    <p class="type"><b>Suggested type:</b> Lilita One for headlines, Atkinson Hyperlegible Next for text.</p>
+    <p class="flaws"><b>Flaws in these drafts:</b> The Today list still leans on ruled rows, the drops and level line was left out, and the streak line on the finished screen is tightly spaced.</p>
+  </div>
+</section>
+
+<section class="dir" id="b" aria-labelledby="h-B">
+  <header class="dir-head">
+    <span class="letter" aria-hidden="true">B</span>
+    <div>
+      <h2 id="h-B">Watercolour day</h2>
+      <p class="idea">Your five goals are objects in a small coastal scene. Each one you finish floods with colour, and 75 days become a wall of 75 little paintings.</p>
+    </div>
+  </header>
+  <div class="screens"><figure class="screen"><button class="zoom " type="button" data-full="img/watercolour-day-hello.jpg" aria-label="Enlarge: Watercolour day, first screen screen"><img src="img/watercolour-day-hello.jpg" width="646" height="1400" alt="Watercolour day, first screen screen" loading="lazy"></button><figcaption>First screen</figcaption></figure><figure class="screen"><button class="zoom " type="button" data-full="img/watercolour-day-today.jpg" aria-label="Enlarge: Watercolour day, today screen"><img src="img/watercolour-day-today.jpg" width="646" height="1400" alt="Watercolour day, today screen" loading="lazy"></button><figcaption>Today</figcaption></figure><figure class="screen"><button class="zoom " type="button" data-full="img/watercolour-day-done.jpg" aria-label="Enlarge: Watercolour day, day finished screen"><img src="img/watercolour-day-done.jpg" width="646" height="1400" alt="Watercolour day, day finished screen" loading="lazy"></button><figcaption>Day finished</figcaption></figure></div>
+  <div class="sheets">
+    <figure class="plate icons">
+      <div class="icon-row"><div class="icon-at"><span class="ico" style="width:104px;height:104px"><img src="img/watercolour-day-icon.jpg" alt="" width="104" height="104"></span><small>Large</small></div><div class="icon-at"><span class="ico" style="width:60px;height:60px"><img src="img/watercolour-day-icon.jpg" alt="" width="60" height="60"></span><small>Home screen</small></div><div class="icon-at"><span class="ico" style="width:29px;height:29px"><img src="img/watercolour-day-icon.jpg" alt="" width="29" height="29"></span><small>Settings</small></div></div>
+      <figcaption>App icon at three sizes · <button class="link zoom-link" type="button" data-full="img/watercolour-day-icon.jpg">enlarge</button></figcaption>
+    </figure>
+    <figure class="plate"><button class="zoom " type="button" data-full="img/watercolour-day-logo.jpg" aria-label="Enlarge: Watercolour day, logo and palette sheet"><img src="img/watercolour-day-logo.jpg" width="1536" height="1024" alt="Watercolour day, logo and palette sheet" loading="lazy"></button><figcaption>Logo and palette</figcaption></figure>
+    <figure class="plate"><button class="zoom " type="button" data-full="img/watercolour-day-rewards.jpg" aria-label="Enlarge: Watercolour day, nine milestone rewards"><img src="img/watercolour-day-rewards.jpg" width="1254" height="1254" alt="Watercolour day, nine milestone rewards" loading="lazy"></button><figcaption>Rewards for days 1 to 75</figcaption></figure>
+  </div>
+  <div class="notes">
+    <div><h3>Why it would stick</h3><p>It has the cleverest working idea. You can see what is done because it is painted, and what is left because it is still a pen line. A finished day is a picture you made. It is also the calmest and most grown-up of the four.</p></div>
+    <div><h3>Where it could fail</h3><p>Watercolour landscapes are where generated art is easiest to spot, so this is the direction most likely to earn the same criticism again once there are 75 of them. The icon is the least distinctive: a drop holding a sun and waves could belong to many wellness apps.</p></div>
+    <div><h3>What building it takes</h3><p>The most expensive. Every scene is a painting, each object needs a line state and a painted state, and none of it redraws as vectors. Colour flooding into an object is a lovely animation, but it has to be made object by object.</p></div>
+  </div>
+  <div class="foot">
+    <ul class="pal" aria-label="Palette"><li><i style="background:#1B1853"></i><span>Night indigo</span></li><li><i style="background:#043ADE"></i><span>Ultramarine</span></li><li><i style="background:#1B99F4"></i><span>Cerulean</span></li><li><i style="background:#5E9F31"></i><span>Leaf green</span></li><li><i style="background:#FCA601"></i><span>Marigold</span></li><li><i style="background:#EB576B"></i><span>Wild rose</span></li></ul>
+    <p class="type"><b>Suggested type:</b> Fraunces Bold for headlines, DM Sans for text.</p>
+    <p class="flaws"><b>Flaws in these drafts:</b> The jug's level is approximate. On the finished screen the shoe and the book have moved, and the day 14 lighthouse appears in colour before it is earned. The drops and level line was left out.</p>
+  </div>
+</section>
+
+<section class="dir" id="c" aria-labelledby="h-C">
+  <header class="dir-head">
+    <span class="letter" aria-hidden="true">C</span>
+    <div>
+      <h2 id="h-C">Sticker book</h2>
+      <p class="idea">Each day is a page in a pocket notebook. Tick off all five goals and a blue swallow delivers a sticker for your collection.</p>
+    </div>
+  </header>
+  <div class="screens"><figure class="screen"><button class="zoom " type="button" data-full="img/sticker-book-hello.jpg" aria-label="Enlarge: Sticker book, first screen screen"><img src="img/sticker-book-hello.jpg" width="689" height="1400" alt="Sticker book, first screen screen" loading="lazy"></button><figcaption>First screen</figcaption></figure><figure class="screen"><button class="zoom " type="button" data-full="img/sticker-book-today.jpg" aria-label="Enlarge: Sticker book, today screen"><img src="img/sticker-book-today.jpg" width="680" height="1400" alt="Sticker book, today screen" loading="lazy"></button><figcaption>Today</figcaption></figure><figure class="screen"><button class="zoom " type="button" data-full="img/sticker-book-done.jpg" aria-label="Enlarge: Sticker book, day finished screen"><img src="img/sticker-book-done.jpg" width="689" height="1400" alt="Sticker book, day finished screen" loading="lazy"></button><figcaption>Day finished</figcaption></figure></div>
+  <div class="sheets">
+    <figure class="plate icons">
+      <div class="icon-row"><div class="icon-at"><span class="ico" style="width:104px;height:104px"><img src="img/sticker-book-icon.jpg" alt="" width="104" height="104"></span><small>Large</small></div><div class="icon-at"><span class="ico" style="width:60px;height:60px"><img src="img/sticker-book-icon.jpg" alt="" width="60" height="60"></span><small>Home screen</small></div><div class="icon-at"><span class="ico" style="width:29px;height:29px"><img src="img/sticker-book-icon.jpg" alt="" width="29" height="29"></span><small>Settings</small></div></div>
+      <figcaption>App icon at three sizes · <button class="link zoom-link" type="button" data-full="img/sticker-book-icon.jpg">enlarge</button></figcaption>
+    </figure>
+    <figure class="plate"><button class="zoom " type="button" data-full="img/sticker-book-logo.jpg" aria-label="Enlarge: Sticker book, logo and palette sheet"><img src="img/sticker-book-logo.jpg" width="1536" height="1024" alt="Sticker book, logo and palette sheet" loading="lazy"></button><figcaption>Logo and palette</figcaption></figure>
+    <figure class="plate"><button class="zoom " type="button" data-full="img/sticker-book-rewards.jpg" aria-label="Enlarge: Sticker book, nine milestone rewards"><img src="img/sticker-book-rewards.jpg" width="1254" height="1254" alt="Sticker book, nine milestone rewards" loading="lazy"></button><figcaption>Rewards for days 1 to 75</figcaption></figure>
+  </div>
+  <div class="notes">
+    <div><h3>Why it would stick</h3><p>Stickers are a reward every age already understands, and the nine milestones make a set people will want to complete. The swallow with the red pencil works as an icon on its own.</p></div>
+    <div><h3>Where it could fail</h3><p>It is the most hand-made and informal, so an adult doing a hard challenge may find it too cute. A blue bird as a logo also invites comparison with the old Twitter mark.</p></div>
+    <div><h3>What building it takes</h3><p>The swallow and the stickers ship as artwork. Lettering, glasses and ticks are redrawn as vectors so the crayon can fill and the tick can be drawn in motion. Crayon texture is the hardest of the four to keep convincing in live interface.</p></div>
+  </div>
+  <div class="foot">
+    <ul class="pal" aria-label="Palette"><li><i style="background:#FDF7E5"></i><span>Notebook ivory</span></li><li><i style="background:#3B3936"></i><span>Graphite</span></li><li><i style="background:#043DCC"></i><span>Swallow blue</span></li><li><i style="background:#FD340C"></i><span>Vermilion</span></li><li><i style="background:#FDD20A"></i><span>Sunflower</span></li><li><i style="background:#E2B67F"></i><span>Kraft</span></li></ul>
+    <p class="type"><b>Suggested type:</b> Kalam Bold for headlines and numbers, DM Sans for text.</p>
+    <p class="flaws"><b>Flaws in these drafts:</b> The Today checklist is dense and the drops and level line was left out. The screens are a little shorter than a real phone.</p>
+  </div>
+</section>
+
+<section class="dir" id="d" aria-labelledby="h-D">
+  <header class="dir-head">
+    <span class="letter" aria-hidden="true">D</span>
+    <div>
+      <h2 id="h-D">Stamp card</h2>
+      <p class="idea">Each finished day adds a postmark to a 75-day card. Nine illustrated stamps trace a journey from the first sunrise at sea to a swallow in flight.</p>
+    </div>
+  </header>
+  <div class="screens"><figure class="screen"><button class="zoom " type="button" data-full="img/stamp-card-hello.jpg" aria-label="Enlarge: Stamp card, first screen screen"><img src="img/stamp-card-hello.jpg" width="646" height="1400" alt="Stamp card, first screen screen" loading="lazy"></button><figcaption>First screen</figcaption></figure><figure class="screen"><button class="zoom " type="button" data-full="img/stamp-card-today.jpg" aria-label="Enlarge: Stamp card, today screen"><img src="img/stamp-card-today.jpg" width="646" height="1400" alt="Stamp card, today screen" loading="lazy"></button><figcaption>Today</figcaption></figure><figure class="screen"><button class="zoom " type="button" data-full="img/stamp-card-done.jpg" aria-label="Enlarge: Stamp card, day finished screen"><img src="img/stamp-card-done.jpg" width="646" height="1400" alt="Stamp card, day finished screen" loading="lazy"></button><figcaption>Day finished</figcaption></figure></div>
+  <div class="sheets">
+    <figure class="plate icons">
+      <div class="icon-row"><div class="icon-at"><span class="ico" style="width:104px;height:104px"><img src="img/stamp-card-icon.jpg" alt="" width="104" height="104"></span><small>Large</small></div><div class="icon-at"><span class="ico" style="width:60px;height:60px"><img src="img/stamp-card-icon.jpg" alt="" width="60" height="60"></span><small>Home screen</small></div><div class="icon-at"><span class="ico" style="width:29px;height:29px"><img src="img/stamp-card-icon.jpg" alt="" width="29" height="29"></span><small>Settings</small></div></div>
+      <figcaption>App icon at three sizes · <button class="link zoom-link" type="button" data-full="img/stamp-card-icon.jpg">enlarge</button></figcaption>
+    </figure>
+    <figure class="plate"><button class="zoom " type="button" data-full="img/stamp-card-logo.jpg" aria-label="Enlarge: Stamp card, logo and palette sheet"><img src="img/stamp-card-logo.jpg" width="1536" height="1024" alt="Stamp card, logo and palette sheet" loading="lazy"></button><figcaption>Logo and palette</figcaption></figure>
+    <figure class="plate"><button class="zoom " type="button" data-full="img/stamp-card-rewards.jpg" aria-label="Enlarge: Stamp card, nine milestone rewards"><img src="img/stamp-card-rewards.jpg" width="1254" height="1254" alt="Stamp card, nine milestone rewards" loading="lazy"></button><figcaption>Rewards for days 1 to 75</figcaption></figure>
+  </div>
+  <div class="notes">
+    <div><h3>Why it would stick</h3><p>It looks the least like an app and the most like something a designer printed, and it is the one adults will be proudest to show. The nine stamps are worth collecting, and a half-filled stamp card is hard to abandon. Two inks keep everything consistent.</p></div>
+    <div><h3>Where it could fail</h3><p>It is the coolest of the four: there is no character to grow fond of, and a ten-year-old may find it less inviting. The red sun and wave patterns borrow from woodblock printing, so check that association suits your audience. The whale on the finished screen appears nowhere else.</p></div>
+    <div><h3>What building it takes</h3><p>Goal marks, glasses and day seals are simple two-colour shapes that redraw cleanly as vectors, with the print grain added as a texture. The nine milestone stamps ship as artwork. Pressing a stamp is a natural animation to pair with a haptic tap.</p></div>
+  </div>
+  <div class="foot">
+    <ul class="pal" aria-label="Palette"><li><i style="background:#020C79"></i><span>Ultramarine</span></li><li><i style="background:#F51D02"></i><span>Vermilion</span></li><li><i style="background:#2C0751"></i><span>Deep violet</span></li><li><i style="background:#FCF0D9"></i><span>Warm ivory</span></li></ul>
+    <p class="type"><b>Suggested type:</b> Bricolage Grotesque ExtraBold for headlines, Atkinson Hyperlegible for text.</p>
+    <p class="flaws"><b>Flaws in these drafts:</b> The five goal labels on Today are small, and the drops and level line was left out.</p>
+  </div>
+</section>
+  <section class="rec" aria-labelledby="h-rec">
+    <h2 id="h-rec">My recommendation</h2>
+    <p>I would take D as the system and give it A's jug as its face.</p>
+    <p>D looks the most like a designer made it. Two inks, hand-cut lettering and stamps hold together on every screen, and a 75-day stamp card is the right picture for this challenge. Flat ink also redraws as real interface, so the animated first run you asked for stays possible. B and C depend on painted and crayoned texture that is much harder to keep convincing once it has to move.</p>
+    <p>I would not keep D's swallow as the symbol, though. Three of the four designers drew a swallow or a swift without being asked, two of them in front of a sun, and lighthouses, sailing boats and balloons turn up in more than one set. That tells me those motifs are the image model's habit and not an idea that belongs to your app. The jug does belong to you. It is already the centre of the app, and A shows it can carry feeling.</p>
+    <p>So round 2 would be the jug character cut and printed in D's two inks, with D's lettering and stamp card, and B's rule that a finished goal is inked in while an open one stays an outline. If you want the warmest option as it stands, pick A. If you want the most distinctive as it stands, pick D.</p>
+    <p>Whichever you choose, the next round takes that one direction through the whole app: the six first-run scenes, Today in every state, a notification, a widget, the 75-day journey, and light and dark.</p>
+  </section>
+  <section class="pick" aria-labelledby="h-pick">
+    <h2 id="h-pick">Your pick</h2>
+    <p>Choose one, or say which parts to combine. Then copy the answer and paste it into our chat.</p>
+    <form id="pickForm">
+      <fieldset>
+        <legend>Direction</legend>
+        <label class="opt"><input type="radio" name="pick" id="pick-A" value="A · Painted jug"><span><b>A</b> Painted jug</span></label>
+        <label class="opt"><input type="radio" name="pick" id="pick-B" value="B · Watercolour day"><span><b>B</b> Watercolour day</span></label>
+        <label class="opt"><input type="radio" name="pick" id="pick-C" value="C · Sticker book"><span><b>C</b> Sticker book</span></label>
+        <label class="opt"><input type="radio" name="pick" id="pick-D" value="D · Stamp card"><span><b>D</b> Stamp card</span></label>
+        <label class="opt"><input type="radio" name="pick" id="pick-mix" value="A mix"><span>A mix of several</span></label>
+        <label class="opt"><input type="radio" name="pick" id="pick-none" value="None of these"><span>None of these</span></label>
+      </fieldset>
+      <label for="pickNotes">What would you change?</label>
+      <textarea id="pickNotes" rows="5" placeholder="For example: the lettering from D with the character from A, and a calmer blue."></textarea>
+      <div class="pick-actions"><button type="submit" class="primary">Copy my answer</button><span id="pickStatus" role="status"></span></div>
+      <textarea id="pickOut" rows="4" readonly hidden aria-label="Your answer, ready to copy"></textarea>
+    </form>
+  </section>
+  <footer class="credits"><p>Artwork generated with OpenAI's image model by four GPT 6.3 Astra designers, each working from a brief I wrote. Notes and recommendation are mine. These are direction sketches: spacing inside the images is not final, and every screen would be rebuilt as real interface before it ships.</p></footer>
+</main>
+<dialog id="lb" aria-label="Enlarged image"><button type="button" id="lbClose" class="lb-close">Close</button><img id="lbImg" alt=""></dialog>
+<script>
+(function () {
+  var lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg');
+  function open(src, alt) {
+    lbImg.src = src; lbImg.alt = alt || '';
+    if (lb.showModal) lb.showModal(); else lb.setAttribute('open', '');
+  }
+  function close() { if (lb.close) lb.close(); else lb.removeAttribute('open'); }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-full]');
+    if (t) { var im = t.querySelector('img'); open(t.getAttribute('data-full'), im ? im.alt : 'App icon, enlarged'); return; }
+    if (e.target === lb || e.target === lbImg || e.target.id === 'lbClose') close();
+  });
+
+  var form = document.getElementById('pickForm'), out = document.getElementById('pickOut'), status = document.getElementById('pickStatus');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pick = form.querySelector('input[name="pick"]:checked');
+    var notes = document.getElementById('pickNotes').value.trim();
+    if (!pick && !notes) { status.textContent = 'Choose a direction or write a note first.'; return; }
+    var text = 'Visual direction: ' + (pick ? pick.value : 'not chosen yet') + (notes ? '\nChanges: ' + notes : '');
+    out.hidden = false; out.value = text;
+    function fallback() { out.focus(); out.select(); status.textContent = 'Copying is blocked here. The answer is selected below: copy it by hand.'; }
+    try {
+      navigator.clipboard.writeText(text).then(function () { status.textContent = 'Copied. Paste it into the chat.'; }, fallback);
+    } catch (err) { fallback(); }
+  });
+})();
+
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#pickNotes').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

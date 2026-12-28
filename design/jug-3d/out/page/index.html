@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Challenge jug in 3D</title>
+<meta name="claude:search" content="An interactive 3D viewer for the jug, the mascot of the Daily Challenge habit tracker: a frosted-glass jug in red boots, built as a rigged model. Turn it, play its moves, change its expression, make its eyes follow the pointer, fill it with water and point its spout. A neutral studio page with still renders and notes on what the model contains. Also a character turntable, rig demo or model viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer.css">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <p class="eyebrow">Daily Challenge · the jug in 3D · first build</p>
+    <h1>The jug, built</h1>
+    <p class="lede">This is the real model, running live in your browser, not a picture. Drag to turn it, then try its moves, its eyes and its water.</p>
+  </header>
+
+  <section class="studio" aria-label="Interactive model">
+    <div class="stage" id="stage" data-tone="light">
+      <canvas id="jugCanvas" aria-label="The jug, a frosted glass character in red boots. Drag to turn it."></canvas>
+      <div class="stage-loading">Loading the model…</div>
+      <div class="stage-fallback" id="stageFallback" hidden><p id="stageFallbackText"></p></div>
+      <p class="stage-hint" id="stageHint">Drag to turn · scroll or pinch to zoom</p>
+      <div class="stage-tools">
+        <button type="button" class="chip ghost" data-view="0,6">Front</button>
+        <button type="button" class="chip ghost" data-view="-55,10">Spout side</button>
+        <button type="button" class="chip ghost" data-view="55,10">Handle side</button>
+        <button type="button" class="chip ghost" data-view="180,10">Back</button>
+        <button type="button" class="chip ghost" id="toneToggle">Dark stage</button>
+        <button type="button" class="chip ghost" id="pauseToggle">Pause</button>
+      </div>
+    </div>
+
+    <aside class="panel" aria-label="Controls">
+      <div class="group">
+        <h3>Moves</h3>
+        <div class="chips" id="moves"></div>
+      </div>
+      <div class="group">
+        <h3>Eyes</h3>
+        <label class="switch"><input type="checkbox" id="followToggle"><span></span>Eyes follow the pointer</label>
+        <div class="chips" id="faces"></div>
+        <div class="chips"><button type="button" class="chip" id="blinkBtn" hidden>Blink</button></div>
+      </div>
+      <div class="group">
+        <h3>Water</h3>
+        <div class="field">
+          <div class="field-top"><label for="ctlFill">Level</label><output for="ctlFill"></output></div>
+          <input type="range" id="ctlFill" data-control="Fill">
+        </div>
+      </div>
+      <div class="group">
+        <h3>Spout</h3>
+        <div class="field">
+          <div class="field-top"><label for="ctlTip">Tip up or down</label><output for="ctlTip"></output></div>
+          <input type="range" id="ctlTip" data-control="TipUp">
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="ctlSwing">Turn the spout</label><output for="ctlSwing"></output></div>
+          <input type="range" id="ctlSwing" data-control="Swing">
+        </div>
+        <p class="note">The glass turns while the eyes and the boots stay where they are.</p>
+      </div>
+    </aside>
+  </section>
+
+  <section class="block" aria-labelledby="h-renders">
+    <h2 id="h-renders">Studio renders</h2>
+    <p>The live view above is what a phone can draw sixty times a second. These pictures are the same model, same materials, rendered slowly with ray tracing. They are the fair test of whether it matches the Soft 3D artwork you picked.</p>
+    <div class="stills hero">
+      <figure class="wide"><img src="img/hero.jpg" width="960" height="960" alt="The jug from the front: frosted glass body a little over half full of cobalt water with a wavy surface, two egg-shaped eyes looking up toward the spout, a drop hanging from the spout, red boots."><figcaption>The brand view. Spout to the left, handle to the right, as in the artwork.</figcaption></figure>
+      <figure><img src="img/turn_quarter_r.jpg" width="672" height="672" alt="The jug seen from its spout side."><figcaption>From the spout side</figcaption></figure>
+      <figure><img src="img/turn_quarter_l.jpg" width="672" height="672" alt="The jug seen from its handle side."><figcaption>From the handle side</figcaption></figure>
+      <figure><img src="img/turn_back.jpg" width="672" height="672" alt="The jug from behind, with no eyes visible."><figcaption>From behind</figcaption></figure>
+      <figure><img src="img/turn_side_r.jpg" width="672" height="672" alt="The jug seen straight down its spout."><figcaption>Straight down the spout</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-eyes">
+    <h2 id="h-eyes">The eyes</h2>
+    <p>You asked for eyes that close naturally and look around with small movements. Each eye is an enamel half-egg with a pupil and two real eyelids that slide over its surface. Nothing is a swapped picture, so every position in between exists too.</p>
+    <div class="strip" role="group" aria-label="One blink, frame by frame">
+      <figure><img src="img/blink_0.jpg" width="384" height="384" alt="Eyes open."><figcaption>Open</figcaption></figure>
+      <figure><img src="img/blink_1.jpg" width="384" height="384" alt="Upper lids half way down."><figcaption>1/30 s</figcaption></figure>
+      <figure><img src="img/blink_2.jpg" width="384" height="384" alt="Eyes shut, a dark lash line across each."><figcaption>Shut at 2/30 s</figcaption></figure>
+      <figure><img src="img/blink_3.jpg" width="384" height="384" alt="Lids rising again."><figcaption>Opening</figcaption></figure>
+      <figure><img src="img/blink_4.jpg" width="384" height="384" alt="Eyes almost open."><figcaption>Open again by 8/30 s</figcaption></figure>
+    </div>
+    <p>A blink closes in two frames and opens over five, with the lower lid rising a little to meet the upper one. While the jug idles its gaze holds, drifts slightly, then jumps to the next spot in two frames, and blinks tend to land on the bigger jumps. That is how real eyes move.</p>
+    <div class="stills four">
+      <figure><img src="img/face_open.jpg" width="384" height="384" alt="Eyes open, looking ahead."><figcaption>Open</figcaption></figure>
+      <figure><img src="img/face_happy.jpg" width="384" height="384" alt="Eyes closed into upward arcs."><figcaption>Happy</figcaption></figure>
+      <figure><img src="img/face_asleep.jpg" width="384" height="384" alt="Eyes closed into downward arcs."><figcaption>Asleep</figcaption></figure>
+      <figure><img src="img/face_sleepy.jpg" width="384" height="384" alt="Upper lids half lowered."><figcaption>Sleepy</figcaption></figure>
+      <figure><img src="img/face_wide.jpg" width="384" height="384" alt="Eyes wide with small pupils."><figcaption>Wide</figcaption></figure>
+      <figure><img src="img/face_sad.jpg" width="384" height="384" alt="Lids slanted down at the outer corners."><figcaption>Sad</figcaption></figure>
+      <figure><img src="img/face_focus.jpg" width="384" height="384" alt="Lids narrowed and slanted inward."><figcaption>Focus</figcaption></figure>
+      <figure><img src="img/look_right.jpg" width="384" height="384" alt="Both pupils turned to the side."><figcaption>Looking across</figcaption></figure>
+      <figure><img src="img/look_up.jpg" width="384" height="384" alt="Both pupils turned up."><figcaption>Looking up</figcaption></figure>
+      <figure><img src="img/look_down.jpg" width="384" height="384" alt="Both pupils turned down."><figcaption>Looking down</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-moves">
+    <h2 id="h-moves">Moves, and the feet under them</h2>
+    <p>Ten moves are built in. Each one was checked frame by frame by a small solver: a planted boot's lowest point sits exactly on the floor, a lifted boot never dips below it, and the glass belly never sinks into the rubber. The legs are short hoses that bend and stretch between hip and boot, as in the artwork.</p>
+    <div class="stills four">
+      <figure><img src="img/pose_walk.jpg" width="448" height="448" alt="Mid-step: one boot flat, the other peeling off its toe."><figcaption>Walk</figcaption></figure>
+      <figure><img src="img/pose_jump.jpg" width="448" height="448" alt="In the air with both boots tucked."><figcaption>Jump</figcaption></figure>
+      <figure><img src="img/pose_cheer.jpg" width="448" height="448" alt="A star jump with both boots kicked out."><figcaption>Cheer, for a reached goal</figcaption></figure>
+      <figure><img src="img/pose_hello.jpg" width="448" height="448" alt="Standing on one boot, the other lifted out to the side."><figcaption>Hello</figcaption></figure>
+      <figure><img src="img/pose_dance.jpg" width="448" height="448" alt="Weight on one boot, the other heel tapped out."><figcaption>Dance</figcaption></figure>
+      <figure><img src="img/pose_pour.jpg" width="448" height="448" alt="Tipped toward the spout, watching the drop."><figcaption>Pour</figcaption></figure>
+      <figure><img src="img/pose_sleep.jpg" width="448" height="448" alt="Sunk onto its boots, leaning, eyes closed."><figcaption>Sleep</figcaption></figure>
+      <figure><img src="img/pose_thirsty.jpg" width="448" height="448" alt="Nearly empty, slumped, toes turned in."><figcaption>Thirsty</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-water">
+    <h2 id="h-water">Water and spout</h2>
+    <p>The water is its own surface inside the glass, so the app can set the level to the day's progress. The glass turns about the middle of the belly while the eyes and the boots stay put, which is what lets the jug point its spout anywhere, even straight at you. The water stays level through small tips and leans with the glass on big ones, so it never cuts through the neck.</p>
+    <div class="stills four">
+      <figure><img src="img/fill_000.jpg" width="448" height="448" alt="The jug almost empty."><figcaption>Empty</figcaption></figure>
+      <figure><img src="img/fill_033.jpg" width="448" height="448" alt="The jug a third full."><figcaption>A third</figcaption></figure>
+      <figure><img src="img/fill_066.jpg" width="448" height="448" alt="The jug two thirds full."><figcaption>Two thirds</figcaption></figure>
+      <figure><img src="img/fill_100.jpg" width="448" height="448" alt="The jug full."><figcaption>Goal reached</figcaption></figure>
+      <figure><img src="img/spout_up.jpg" width="448" height="448" alt="Spout tipped high; the water leans with the glass."><figcaption>Spout up</figcaption></figure>
+      <figure><img src="img/spout_front.jpg" width="448" height="448" alt="Spout swung round toward the viewer."><figcaption>Spout toward you</figcaption></figure>
+      <figure><img src="img/spout_back.jpg" width="448" height="448" alt="Spout turned to the other side, eyes unmoved."><figcaption>Spout to the other side</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-inside">
+    <h2 id="h-inside">What is in the model</h2>
+    <ul class="numbers">
+      <li><b data-stat="triangles">38,248</b><span>triangles</span></li>
+      <li><b data-stat="bones">50</b><span>bones</span></li>
+      <li><b data-stat="moves">10</b><span>body moves</span></li>
+      <li><b data-stat="faces">7</b><span>expressions</span></li>
+      <li><b data-stat="clips">28</b><span>clips in all</span></li>
+      <li><b data-stat="size">1.8 MB</b><span>model file</span></li>
+    </ul>
+    <div class="facts">
+      <div>
+        <h3>Four layers that never collide</h3>
+        <p>Every clip only moves the bones it owns, so the app can mix them freely.</p>
+        <ul>
+          <li><strong>Body</strong>: the ten moves. Glass, water, legs.</li>
+          <li><strong>Face</strong>: eyelids, pupil size. One expression or blink at a time.</li>
+          <li><strong>Gaze</strong>: where the pupils point. Idle wander, or your finger.</li>
+          <li><strong>Sliders</strong>: water level, spout tip, spout turn.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Built from a recipe</h3>
+        <p>Nothing was sculpted by hand. Blender builds the whole character from one file of measurements and a script per part, so a change such as bigger boots or closer eyes is a number and a rebuild, and every move adapts.</p>
+      </div>
+      <div>
+        <h3>Files</h3>
+        <ul>
+          <li><code>jug.blend</code> the source scene</li>
+          <li><code>jug.glb</code> for web and most engines</li>
+          <li><code>jug.usdz</code> for iPhone</li>
+          <li><code>jug.json</code> clip list, layers, timings</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-honest">
+    <h2 id="h-honest">Checked, not checked, and rough edges</h2>
+    <div class="facts">
+      <div>
+        <h3>Checked here</h3>
+        <ul id="checkedList">
+          <li>The whole character builds from scratch with no rig errors.</li>
+          <li>Left and right boots are exact mirror images, and stand flat on the floor.</li>
+          <li>A blink from any open-eyed expression ends exactly on the pose it started from.</li>
+          <li>Each layer's clips contain only that layer's bones.</li>
+          <li>The model, its clips and its sliders load and play in a browser, which is the view above.</li>
+          <li>The iPhone file passes the standard format check with Apple's rules switched on, and its moves and eye poses play when that file is opened on its own.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Not checked yet</h3>
+        <ul>
+          <li>Nothing has run on a real iPhone. The iPhone file was written but never opened on a device.</li>
+          <li>Apple's 3D framework does not bend light through glass, so in the iPhone file the glass is see-through by plain transparency and will not distort what is behind it. How that looks on a real screen is the first thing to check.</li>
+          <li>The water level is meant to be set by the app in code. Whether the phone can also play it back from the file is unconfirmed.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Rough edges</h3>
+        <ul>
+          <li>Looking hard toward the spout, the far pupil slips half behind the curve of its eye when seen from the front.</li>
+          <li>Sleepy and focused eyes show a thin lower-lid line that the artwork does not have.</li>
+          <li>The handle's ends show through the glass as a blue patch inside the rim.</li>
+          <li>The drop overlaps the lip when the spout points steeply up.</li>
+          <li>No sound, and no lying-down sleep yet: the jug dozes on its feet.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <p class="credits">Built in Blender 4.5 from Python, rendered with Cycles. The live view uses three.js r170 (MIT licence). Colours and proportions follow the Soft 3D direction: ink, cobalt, glacier, vermilion and pearl.</p>
+</main>
+<script type="module" src="viewer.js"></script>
+</body>
+</html>

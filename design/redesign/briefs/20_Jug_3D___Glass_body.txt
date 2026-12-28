@@ -1,0 +1,72 @@
+## title
+Jug 3D · Glass body
+
+## role
+implementation
+
+## mode
+async
+
+## isolation
+shared
+
+## task
+You are a senior 3D character modeller working in Blender through Python. Build the GLASS BODY of "the jug", the mascot of a habit-tracking iPhone app: a small frosted-glass jug in red boots whose water level shows the user's progress. Two other specialists are building the eyes and the boots right now; an art director will assemble the parts, rig and animate them. Your part must be a clean, production-quality base that animators can keep using.
+
+## Where things are
+
+Project folder: /home/t3code/.t3/scratch/2026-12-27-https-github-com-nikobenzo-daily-af6f2a49/jug-3d
+
+Read these first, in this order:
+- jug/spec.py — axes, measurements, colours, naming. The jug faces the viewer (-Y); the spout points to -X; the handle is on +X.
+- jug/rigbase.py — the part contract in its docstring (build / add_bones / setup_pose / control helpers) and the export rules. Follow it exactly.
+- jug/common.py — materials, studio lighting, cameras, render() with a fast clay mode.
+- jug/parts/_example.py and tools/preview_part.py — a working minimal part and a preview script to copy from.
+
+Reference renders (approved concept art; they are AI renders and not consistent with each other, so build the intent, cleaned up):
+- ref/icon.jpg — the main reference for shape, glass and water
+- ref/today-jug.jpg, ref/hello.jpg (spout tipped up), ref/done.jpg (full jug), ref/poses.jpg (twelve poses, including empty-to-full studies)
+
+## What you own
+
+Write jug/parts/body.py, your test scripts as tools/body_*.py, and renders under out/body/. Do not edit spec.py, common.py, rigbase.py or anyone else's files. If a measurement in spec.py looks wrong, keep to it and say so in your report.
+
+## What to build
+
+Objects (names fixed):
+1. Jug_Glass — the shell with real wall thickness (spec.GLASS_T): outer and inner surface and a softly rounded rim. A spherical belly, a short neck that narrows slightly, a rim that flares, and a pouring lip that sweeps out and up to spec.SPOUT_TIP: an elegant, tapering beak with a U-shaped channel, the rim rising smoothly from the handle side to the tip (see ref/icon.jpg). The outer surface must be an exact sphere of radius BODY_R about BODY_C below latitude BODY_SPHERE_MAX_LAT, because the eyes and legs slide on it.
+2. Jug_Handle — a thick, glossy cobalt loop on +X (tube radius about spec.HANDLE_TUBE_R, reaching spec.HANDLE_REACH), flowing into the body at the top near the rim and at the lower belly with smooth blends, like the reference. No visible seams or intersecting creases.
+3. Jug_Water — the water inside, with shape keys:
+   - Fill: any level from 0 to 1 must be reachable (surface between spec.WATER_MIN_Z and spec.WATER_MAX_Z) with the water hugging the inside of the glass: no air gap, no poke-through, no z-fighting (let the water sit slightly inside the glass wall). One linear shape key cannot do this on a sphere, so use a small set of keys blended piecewise (for example a basis at 0 and keys at 12.5 % steps).
+   - Wave_Slosh: additive, the surface tilts toward the spout (one side up, the other down).
+   - Wave_Ripple: additive, the gentle S-shaped waterline of the reference.
+4. Jug_Drop — a glossy cobalt drop hanging just under the tip of the lip.
+
+Bones (add_bones): glass and handle follow "body". Add "lip" (child of body, head at the root of the spout, pointing to the tip) with smooth weights so the lip can flex about 25 degrees up, down and sideways while the belly stays rigid. Add "drop" (child of lip, at the tip) for the drop. Add "water" (child of cog, NOT body, at BODY_C): the water must stay level while the shell turns. Check that claim: with the shell rotated 50 degrees to tip the spout up (as in ref/hello.jpg) and 40 degrees toward the camera, the water at fill 0.8 must still sit inside the glass.
+
+Control helpers in body.py (each with an optional frame= argument that inserts keyframes):
+- set_fill(fill, slosh=0.0, ripple=0.0) — fill 0..1, sets the shape key values
+- set_shell(arm, tip_up=0.0, toward_viewer=0.0, twist=0.0) — radians; turns the shell about BODY_C. tip_up > 0 raises the spout in the screen plane; toward_viewer > 0 swings the spout toward the camera (-Y)
+- set_lip(arm, up=0.0, side=0.0)
+- set_drop(arm, stretch=1.0, swing=0.0, fall=0.0) — fall in metres below the lip
+
+Materials (plain Principled BSDF with constant values only, so they export):
+- frosted pale-blue glass: milky and luminous, see-through enough to show the waterline, darker and bluer at thick edges, as in ref/icon.jpg
+- cobalt for handle and drop: saturated, glossy
+- water: rich, bright, saturated cobalt when seen through the glass. Known pitfall: an opaque cobalt under tinted rough glass renders nearly black; some emission and a nearly untinted glass fixed that in my test (see common.standin_body).
+
+Budget: at most 25,000 triangles for all four objects together, with even, clean topology and no shading pinches. This will run in real time on a phone.
+
+## Working on this machine
+
+It has 2 CPU cores and 3 GB RAM, shared with the other two specialists. Run Blender only through ./bl from the project folder (for example ./bl -b -P tools/body_preview.py -- args). It queues every Blender run, so runs can wait a minute or two. Never start Blender in the background or in a loop. Judge shape first with common.render(..., clay=True) at res 384 (about 15 s), then materials at res 448, samples 24 (about 35 s). Render several views in one Blender run. Aim to finish within roughly 25 Blender runs. To look at several images at once, make a contact sheet:
+node /tmp/claude-1004/-home-t3code--t3-scratch-2026-12-27-https-github-com-nikobenzo-daily-af6f2a49/da5bba44-294f-4084-9ea6-b4cabfcc36b6/scratchpad/tools/grid.js <out.jpg> <columns> <cellWidth> <in1.png> <in2.png> ...
+
+Look at your renders critically against the references and iterate until a toy designer would sign off: silhouette, proportions, lip elegance, handle blends, glass and water look. Write files with your file tools, not shell heredocs.
+
+## Done means
+
+- ./bl -b -P tools/preview_part.py -- body --views front,quarter_r,quarter_l,back,top runs with no RIG CHECK lines
+- final renders in out/body/: the five views at fill 0.79; a front-view row at fill 0, 0.4, 0.79 and 1.0; the shell tipped up 50 degrees and swung 40 degrees toward the camera with level water; the lip flexed
+- a short final report: what you built, bone list with axes and safe ranges, helper signatures, triangle counts per object, known flaws, anything in spec.py you would change, and the paths of your final renders
+

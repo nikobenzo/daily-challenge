@@ -1,0 +1,68 @@
+## title
+Jug 3D · Boots and legs
+
+## role
+implementation
+
+## mode
+async
+
+## isolation
+shared
+
+## task
+You are a senior 3D character modeller and rigger working in Blender through Python. Build the BOOTS AND LEGS of "the jug", the mascot of a habit-tracking iPhone app: a small frosted-glass jug that walks, struts and jumps in chunky red rubber boots. The owner singled the feet out: they must be nicely aligned, well made and as convincing as a real designer toy. Two other specialists are building the glass body and the eyes right now; an art director will assemble the parts and animate the whole character. Your part must be a clean, production-quality base that animators can keep using.
+
+## Where things are
+
+Project folder: /home/t3code/.t3/scratch/2026-12-27-https-github-com-nikobenzo-daily-af6f2a49/jug-3d
+
+Read these first, in this order:
+- jug/spec.py — axes, measurements, colours, naming. The jug faces the viewer (-Y); toes point forward (-Y); left is +X.
+- jug/rigbase.py — the part contract in its docstring (build / add_bones / setup_pose / control helpers) and the export rules. Follow it exactly.
+- jug/common.py — materials, studio lighting, cameras, render() with a fast clay mode, and standin_body() (a plain frosted sphere standing in for the belly).
+- jug/parts/_example.py and tools/preview_part.py — a working minimal part and a preview script to copy from.
+
+Reference renders (approved concept art; AI renders, not consistent with each other, so build the intent, cleaned up):
+- ref/boots.jpg — close-up, the main reference: a bulbous round toe, a short shaft, a fat rolled cuff with the leg dropping into a real opening, a welt ridge above the sole, a thick sole with lug blocks around its edge, a distinct heel, and a moulded tread underneath
+- ref/icon.jpg, ref/hello.jpg (standing, seen from the front), ref/done.jpg (star jump, soles outward), ref/poses.jpg
+
+## What you own
+
+Write jug/parts/boots.py, your test scripts as tools/boots_*.py, and renders under out/boots/. Do not edit spec.py, common.py, rigbase.py or anyone else's files. If a measurement in spec.py looks wrong, keep to it and say so in your report.
+
+## What to build
+
+Geometry (object names start with Boot_ or Leg_; one mesh per side is fine): two boots and two legs, exact mirror images across X, sized and placed from spec.py. Rest pose: standing, soles flat on z = 0 and truly coplanar, ankles at ANKLE_Z, toes forward (-Y) and turned out by BOOT_TOE_OUT, hip pivots at (+/-HIP_X, 0, HIP_Z). Model the boot as a real moulded object: wall thickness visible at the cuff opening, crisp but soft bevels that catch light on the welt and the lugs, a tread pattern underneath that reads clearly when a sole faces the camera (it does in walks and jumps), no flat or faceted areas on the toe.
+
+The belly above is see-through frosted glass, so the leg may only end in a small ball (radius about LEG_R) around the hip pivot inside the glass; everything else stays outside it.
+
+Rig requirements. The legs are short rubber hoses, not jointed limbs, and they must stretch and bend without bone scale (scale does not export cleanly here):
+- "hip.L" / "hip.R": deform bones at the hip pivots, children of "cog".
+- "foot.L" / "foot.R": deform bones at the ankles, children of "root". They are both the control and the deformer: the animator moves and turns the foot directly and it stays exactly where it is put, so planted feet never slide.
+- "toe.L" / "toe.R": children of the foot, for a soft toe bend at the ball of the foot (about 25 degrees up).
+- The leg hose is skinned smoothly between hip and foot (add a mid bone if it needs one to keep its volume), so it stretches when the foot moves away and bends when the foot turns. It must hold up from 0.6 to 2.5 times its rest length and through 60 degrees of foot pitch without collapsing or showing a kink. The hip end should aim at the foot (a constraint is fine; it is baked on export).
+- The leg must slide inside the cuff opening believably when the foot pitches.
+
+Control helpers in boots.py (each with an optional frame= argument that inserts keyframes), with conventions that are the same for both sides:
+- set_foot(arm, side, dx=0.0, dy=0.0, dz=0.0, pitch=0.0, turn_out=0.0, roll=0.0, toe=0.0) — side is "L" or "R". dx, dy, dz: displacement of the ankle from its rest position along world axes, in metres. pitch > 0 lifts the toe. turn_out > 0 turns the toe further away from the midline. roll > 0 tilts the sole to face outward. toe > 0 bends the toe up. All angles in radians.
+- reset_feet(arm)
+Use pose_bone.keyframe_insert(...) so the code is safe across Blender versions.
+
+Materials (plain Principled BSDF with constant values only, so they export): matte vermilion rubber with a soft sheen (spec.VERMILION), like ref/boots.jpg; the legs in the same red.
+
+Budget: at most 24,000 triangles for both legs and boots together, with clean, even topology and no shading pinches. This will run in real time on a phone. Spend triangles where the silhouette and the tread need them.
+
+## Working on this machine
+
+It has 2 CPU cores and 3 GB RAM, shared with the other two specialists. Run Blender only through ./bl from the project folder (for example ./bl -b -P tools/boots_preview.py -- args). It queues every Blender run, so runs can wait a minute or two. Never start Blender in the background or in a loop. Judge shape first with common.render(..., clay=True) at res 384 (about 15 s), then materials at res 448, samples 24 (about 35 s). For close-ups use distance 0.30 to 0.36 and target around (0, 0, 0.03). Render several views or poses in one Blender run. Aim to finish within roughly 25 Blender runs. To look at several images at once, make a contact sheet:
+node /tmp/claude-1004/-home-t3code--t3-scratch-2026-12-27-https-github-com-nikobenzo-daily-af6f2a49/da5bba44-294f-4084-9ea6-b4cabfcc36b6/scratchpad/tools/grid.js <out.jpg> <columns> <cellWidth> <in1.png> <in2.png> ...
+
+Look at your renders critically against the references and iterate until a toy designer would sign off: the boot's silhouette and proportions first, then the sole and tread, then how the leg and cuff behave in motion. Write files with your file tools, not shell heredocs.
+
+## Done means
+
+- ./bl -b -P tools/preview_part.py -- boots --standin --views front,quarter_r,side_r,under runs with no RIG CHECK lines
+- final renders in out/boots/: the standing pose from front, quarter_r, side_r and under (tread visible); a stride seen from the side (one foot forward on its heel with the toe up, the other behind pushing off the toe); a star jump with both legs kicked out sideways and the soles facing outward as in ref/done.jpg; tiptoe; a leg stretched to 2.5 times its length
+- a short final report: what you built, bone list with axes and safe ranges, helper signatures, triangle counts per object, known flaws, anything in spec.py you would change, and the paths of your final renders
+

@@ -1,0 +1,116 @@
+Blender 4.5.18 LTS (hash 4b433dc91dcc built 2026-12-15 01:32:49)
+Fra:1 Mem:12.89M (Peak 12.89M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Standin_Glass
+Fra:1 Mem:12.89M (Peak 12.89M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Studio_Ground
+Fra:1 Mem:12.98M (Peak 12.98M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Top
+Fra:1 Mem:12.98M (Peak 12.98M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Rim
+Fra:1 Mem:13.14M (Peak 13.14M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Fill
+Fra:1 Mem:13.14M (Peak 13.14M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Key
+Fra:1 Mem:13.14M (Peak 13.14M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Leg_R
+Fra:1 Mem:13.21M (Peak 13.21M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Boot_R
+Fra:1 Mem:15.90M (Peak 15.90M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Standin_Water
+Fra:1 Mem:16.08M (Peak 16.08M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Boot_L
+Fra:1 Mem:16.76M (Peak 16.76M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Leg_L
+Fra:1 Mem:17.18M (Peak 17.18M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:14.76M (Peak 17.18M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:14.76M (Peak 17.18M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:14.76M (Peak 17.18M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:14.76M (Peak 17.18M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:14.84M (Peak 17.18M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:14.84M (Peak 17.18M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:14.84M (Peak 17.18M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:14.84M (Peak 17.18M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:14.84M (Peak 17.18M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:14.84M (Peak 17.18M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:14.84M (Peak 17.18M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:14.84M (Peak 17.18M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:14.84M (Peak 17.18M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:14.84M (Peak 17.18M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:14.84M (Peak 17.18M) | Time:00:00.03 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:15.01M (Peak 17.18M) | Time:00:00.03 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:15.01M (Peak 17.18M) | Time:00:00.03 | Mem:0.17M, Peak:0.17M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:15.01M (Peak 17.18M) | Time:00:00.03 | Mem:0.17M, Peak:0.17M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:15.01M (Peak 17.18M) | Time:00:00.03 | Mem:1.04M, Peak:1.04M | Scene, ViewLayer | Updating Scene BVH | Building BVH 0%
+Fra:1 Mem:15.01M (Peak 17.18M) | Time:00:00.05 | Mem:1.99M, Peak:2.85M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:15.01M (Peak 17.18M) | Time:00:00.05 | Mem:1.99M, Peak:2.85M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:15.78M (Peak 17.18M) | Time:00:00.05 | Mem:1.99M, Peak:2.85M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:15.78M (Peak 17.18M) | Time:00:00.05 | Mem:2.76M, Peak:2.85M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:15.78M (Peak 17.18M) | Time:00:00.05 | Mem:2.76M, Peak:2.85M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:15.78M (Peak 17.18M) | Time:00:00.05 | Mem:2.76M, Peak:2.85M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:15.78M (Peak 17.18M) | Time:00:00.05 | Mem:2.76M, Peak:2.85M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:15.78M (Peak 17.18M) | Time:00:00.05 | Mem:2.76M, Peak:2.85M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:15.78M (Peak 17.18M) | Time:00:00.05 | Mem:2.84M, Peak:2.85M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:15.78M (Peak 17.18M) | Time:00:00.05 | Mem:2.84M, Peak:2.85M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:15.78M (Peak 17.18M) | Time:00:00.05 | Mem:2.84M, Peak:2.85M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:15.78M (Peak 17.18M) | Time:00:00.05 | Mem:2.84M, Peak:2.85M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:15.79M (Peak 17.18M) | Time:00:00.05 | Mem:2.76M, Peak:2.85M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:15.79M (Peak 17.18M) | Time:00:00.05 | Mem:2.84M, Peak:2.85M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:15.79M (Peak 17.18M) | Time:00:00.05 | Mem:2.84M, Peak:2.85M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:15.79M (Peak 17.18M) | Time:00:00.05 | Mem:2.84M, Peak:2.85M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:15.79M (Peak 17.18M) | Time:00:00.05 | Mem:2.84M, Peak:2.85M | Scene, ViewLayer | Sample 0/4
+Fra:1 Mem:21.00M (Peak 21.00M) | Time:00:00.30 | Remaining:00:00.74 | Mem:8.03M, Peak:8.03M | Scene, ViewLayer | Sample 1/4
+Fra:1 Mem:22.23M (Peak 23.45M) | Time:00:03.25 | Mem:8.03M, Peak:8.03M | Scene, ViewLayer | Sample 4/4
+Fra:1 Mem:22.23M (Peak 23.45M) | Time:00:03.25 | Mem:8.03M, Peak:8.03M | Scene, ViewLayer | Finished
+Fra:1 Mem:14.84M (Peak 23.45M) | Time:00:03.25 | Compositing
+Saved: '/tmp/claude-1004/-home-t3code--t3-scratch-2026-12-27-https-github-com-nikobenzo-daily-af6f2a49/da5bba44-294f-4084-9ea6-b4cabfcc36b6/scratchpad/review/bootcheck_stand_front.png'
+Time: 00:03.52 (Saving: 00:00.26)
+
+OBJECTS ['Boot_L', 'Boot_R', 'Leg_L', 'Leg_R']
+BONES ['root', 'cog', 'spin', 'body', 'hip.L', 'leg.L', 'hip.R', 'leg.R', 'foot.L', 'toe.L', 'leg_ref.L', 'foot.R', 'toe.R', 'leg_ref.R']
+
+==== CHECK ====
+  Boot_L   verts  4225  faces  4048  triangles  8048
+  Boot_R   verts  4225  faces  4048  triangles  8048
+  Leg_L    verts   505  faces   504  triangles   984
+  Leg_R    verts   505  faces   504  triangles   984
+  TOTAL triangles 18064  (budget 24000)
+  mirror Boot: largest L/R difference 0.000000 mm
+  mirror Leg: largest L/R difference 0.000000 mm
+  Boot_L rest mesh: lowest z 0.000000000 mm, vertices with z == 0 exactly: 150, below: 0
+  Boot_R rest mesh: lowest z 0.000000000 mm, vertices with z == 0 exactly: 150, below: 0
+  Boot_L bounds mm: x 4.56..42.62  y -38.03..20.27  z 0.00..45.60
+  Leg_L: 131 of 505 vertices inside the belly sphere, at most 8.29 mm from the hip pivot
+  bones:
+    hip.L      parent cog     deform 1 head mm (  20.0    0.0   56.5)  X(+1.00 +0.00 +0.00) Y(+0.00 +0.00 -1.00) Z(-0.00 +1.00 +0.00)
+    leg.L      parent hip.L   deform 1 head mm (  20.0    0.0   49.6)  X(+1.00 +0.00 +0.00) Y(+0.00 +0.00 -1.00) Z(+0.00 +1.00 +0.00)
+    hip.R      parent cog     deform 1 head mm ( -20.0    0.0   56.5)  X(+1.00 +0.00 +0.00) Y(+0.00 +0.00 -1.00) Z(-0.00 +1.00 +0.00)
+    leg.R      parent hip.R   deform 1 head mm ( -20.0    0.0   49.6)  X(+1.00 +0.00 +0.00) Y(+0.00 +0.00 -1.00) Z(+0.00 +1.00 +0.00)
+    foot.L     parent root    deform 1 head mm (  20.0    0.0   34.2)  X(-0.97 -0.26 -0.00) Y(+0.26 -0.97 +0.00) Z(-0.00 -0.00 +1.00)
+    toe.L      parent foot.L  deform 1 head mm (  24.4  -16.5    0.0)  X(-0.97 -0.26 -0.00) Y(+0.26 -0.97 -0.00) Z(+0.00 -0.00 +1.00)
+    leg_ref.L  parent foot.L  deform 0 head mm (  20.0    0.0   56.5)  X(+1.00 -0.00 +0.00) Y(-0.00 +0.00 -1.00) Z(+0.00 +1.00 +0.00)
+    foot.R     parent root    deform 1 head mm ( -20.0    0.0   34.2)  X(-0.97 +0.26 +0.00) Y(-0.26 -0.97 +0.00) Z(+0.00 -0.00 +1.00)
+    toe.R      parent foot.R  deform 1 head mm ( -24.4  -16.5    0.0)  X(-0.97 +0.26 +0.00) Y(-0.26 -0.97 -0.00) Z(-0.00 -0.00 +1.00)
+    leg_ref.R  parent foot.R  deform 0 head mm ( -20.0    0.0   56.5)  X(+1.00 -0.00 -0.00) Y(+0.00 +0.00 -1.00) Z(+0.00 +1.00 +0.00)
+  set_foot L: ankle moved by (10.000, -20.000, 30.000) mm, asked for (10, -20, 30)
+  set_foot R: ankle moved by (10.000, -20.000, 30.000) mm, asked for (10, -20, 30)
+  pitch > 0 does the same on both sides: L ok, R ok
+  turn_out > 0 does the same on both sides: L ok, R ok
+  roll > 0 does the same on both sides: L ok, R ok
+  pivot_offset toe: point drifts L 0.0000 mm, R 0.0000 mm
+  pivot_offset ball: point drifts L 0.0000 mm, R 0.0000 mm
+  pivot_offset heel: point drifts L 0.0000 mm, R 0.0000 mm
+  pivot_offset toe with a bent toe: point drifts L 0.0000 mm, R 0.0000 mm
+  lowest point in stride: L 0.025 mm, R 0.068 mm
+  lowest point in tiptoe: L 0.032 mm, R 0.032 mm
+  lowest point in heelup: L -0.000 mm, R -0.000 mm
+  keyframes: at frame 6 of 1..11 the ankles are up 10.00 / 10.00 mm of 20, toes bent 0.150 / 0.150 of 0.3
+  hose in stand   : L len x1.00 thinnest 1.00 in cuff rubber 0.00 mm   R len x1.00 thinnest 1.00 in cuff rubber 0.00 mm
+  hose in stretch : L len x2.50 thinnest 1.00 in cuff rubber 0.00 mm   R len x2.50 thinnest 1.00 in cuff rubber 0.00 mm
+  hose in squash  : L len x0.60 thinnest 1.00 in cuff rubber 0.00 mm   R len x0.60 thinnest 1.00 in cuff rubber 0.00 mm
+  hose in pitch30 : L len x1.00 thinnest 0.94 in cuff rubber 0.00 mm   R len x1.00 thinnest 0.94 in cuff rubber 0.00 mm
+  hose in pitch60 : L len x1.18 thinnest 0.86 in cuff rubber 0.00 mm   R len x1.18 thinnest 0.86 in cuff rubber 0.00 mm
+  hose in tiptoe  : L len x1.32 thinnest 0.90 in cuff rubber 0.00 mm   R len x1.32 thinnest 0.90 in cuff rubber 0.00 mm
+  hose in stride  : L len x1.62 thinnest 0.96 in cuff rubber 0.00 mm   R len x1.43 thinnest 0.96 in cuff rubber 0.00 mm
+  hose in star    : L len x2.19 thinnest 0.91 in cuff rubber 0.00 mm   R len x2.19 thinnest 0.91 in cuff rubber 0.00 mm
+  hose in kick    : L len x1.19 thinnest 0.99 in cuff rubber 0.00 mm   R len x2.25 thinnest 0.96 in cuff rubber 0.00 mm
+  hose in wide    : L len x1.72 thinnest 0.92 in cuff rubber 0.00 mm   R len x1.64 thinnest 0.91 in cuff rubber 0.00 mm
+  ankle under hip, pitch only -> hose in cuff rubber (mm): -60: 0.00  -45: 0.00  -35: 0.00  -25: 0.00  -15: 0.00  +15: 0.00  +25: 0.00  +35: 0.00  +45: 0.00  +60: 0.00
+  ankle under hip, roll only -> hose in cuff rubber (mm): -60: 0.00  -45: 0.00  -35: 0.00  -25: 0.00  -15: 0.00  +15: 0.00  +25: 0.00  +35: 0.00  +45: 0.00  +60: 0.00
+  ankle under hip, turn_out only -> hose in cuff rubber (mm): -60: 0.00  -45: 0.00  -35: 0.00  -25: 0.00  -15: 0.00  +15: 0.00  +25: 0.00  +35: 0.00  +45: 0.00  +60: 0.00
+  body 6 mm higher, pitch only -> hose in cuff rubber (mm): -60: 0.00  -45: 0.00  -35: 0.00  +35: 0.00  +45: 0.00  +60: 0.00
+  body 12 mm higher, pitch only -> hose in cuff rubber (mm): -60: 0.00  -45: 0.00  -35: 0.00  +35: 0.00  +45: 0.00  +60: 0.00
+  body 22 mm higher, pitch only -> hose in cuff rubber (mm): -60: 0.00  -45: 0.00  -35: 0.00  +35: 0.00  +45: 0.00  +60: 0.00
+==== END CHECK ====
+
+WROTE /tmp/claude-1004/-home-t3code--t3-scratch-2026-12-27-https-github-com-nikobenzo-daily-af6f2a49/da5bba44-294f-4084-9ea6-b4cabfcc36b6/scratchpad/review/bootcheck_stand_front.png
+
+Blender quit

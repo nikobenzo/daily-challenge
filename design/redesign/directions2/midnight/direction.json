@@ -1,0 +1,105 @@
+{
+  "name": "Midnight",
+  "idea": "Against a near-black sky, a bright blue jug fills with every glass and sends five drops into the air when the day is done.",
+  "palette": [
+    {
+      "name": "Midnight",
+      "hex": "#030810",
+      "role": "Dark canvas, pupils, button text and light-mode type"
+    },
+    {
+      "name": "Slate",
+      "hex": "#85898F",
+      "role": "Open goal rings and inactive controls, lightened for text on dark surfaces"
+    },
+    {
+      "name": "Pool",
+      "hex": "#00D0FF",
+      "role": "Water, primary actions, selected day and completed goals"
+    },
+    {
+      "name": "Ice",
+      "hex": "#97F2FF",
+      "role": "Empty space above the waterline and pale badge shapes"
+    },
+    {
+      "name": "Coral",
+      "hex": "#FF6045",
+      "role": "Boots, streak flame and milestone accents"
+    },
+    {
+      "name": "Ivory",
+      "hex": "#FFFAF0",
+      "role": "Dark-mode type, eyes and light canvas"
+    },
+    {
+      "name": "Deep pool",
+      "hex": "#006579",
+      "role": "Small blue labels, ticks and progress strokes on ivory"
+    }
+  ],
+  "typography": {
+    "display": "Manrope ExtraBold",
+    "text": "SF Pro Text Medium",
+    "note": "Use close spacing for headlines, tabular figures for changing totals and Dynamic Type for labels. The generated lettering is a visual reference for these faces."
+  },
+  "character_rules": [
+    "Build the body from a round belly, a long left spout and a thick open loop on the right.",
+    "Let the spout lead each gesture. Turn the whole jug when it points right.",
+    "Set two ivory eyes close together under the spout. Keep the face mouthless.",
+    "Draw the water in Pool and the space above it in Ice, separated by one soft wave.",
+    "Give each short leg a solid coral boot with a generous rounded toe.",
+    "Keep one drop by the spout at rest. Save the spray of five for a completed day."
+  ],
+  "motion_idea": [
+    "On welcome, the eyes follow a falling drop. It lands on the spout and sends a wave through the jug.",
+    "Tap + 450 ml to raise the waterline, roll the digits and feel one light tap. Stop the fill at 4,000 ml.",
+    "As each goal closes, its ring turns into a check and the jug takes one step.",
+    "On the fifth check, the jug crouches, leaps and throws five drops. Its landing ripple closes around today's date.",
+    "In the Dynamic Island, the eyes peek up as the glass count changes. With Reduce Motion, update the count and pose in place."
+  ],
+  "system_growth": [
+    "Give each season a new badge silhouette while keeping the day number and action colour consistent.",
+    "Add goals with a single bold pictogram and reuse the empty ring, progress arc and check.",
+    "Let the jug point, doze or stand ready on return days. A missed day gets a quiet pose and a fresh start."
+  ],
+  "model_used": "OpenAI ImageGen via the built-in image_gen tool. The tool did not expose a model version or quality selector.",
+  "files": {
+    "icon.png": {
+      "attempts": 1,
+      "known_flaws": "The leading boot sits close to the left edge. The whole silhouette reads at 60 px."
+    },
+    "logo.png": {
+      "attempts": 1,
+      "known_flaws": "The gap between the y and the lower line is tight. The wordmark needs optical spacing checks at small sizes."
+    },
+    "poses.png": {
+      "attempts": 2,
+      "known_flaws": "The boots gain small cuffs at launch. The leap would read more clearly with a higher peak and a longer stretch at takeoff."
+    },
+    "today.png": {
+      "attempts": 3,
+      "known_flaws": "The wave suggests the fill level. The 79% ring gives the rounded value. The optional drops and level line was left out for space."
+    },
+    "hello.png": {
+      "attempts": 4,
+      "known_flaws": "The standing legs are a little longer than in the pose sheet. The button uses a typographic apostrophe."
+    },
+    "done.png": {
+      "attempts": 4,
+      "known_flaws": "The trailing boot is more tapered than the walking model. The two headline lines sit close together."
+    },
+    "rewards.png": {
+      "attempts": 1,
+      "known_flaws": "The digits in 45 nearly touch. The fine orbit and crown details may need simplification at calendar size."
+    },
+    "ios.png": {
+      "attempts": 2,
+      "known_flaws": "The widget proportions and notification typography are approximate. The small widget is a few pixels wider than it is tall."
+    },
+    "system.png": {
+      "attempts": 2,
+      "known_flaws": "Generated swatch colours vary slightly across the sheet. Use the palette hex values for implementation."
+    }
+  }
+}

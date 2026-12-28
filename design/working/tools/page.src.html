@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Challenge before and after</title>
+<meta name="claude:search" content="A product proposal for the Daily Challenge 75-day habit tracker app that compares the app today with a proposed version. Real screenshots sit next to playable phone mock-ups of a new first-run flow, smarter reminders and a rewards system, followed by a build plan. Styled in the app's own dark blue glass look. Also a UX review, redesign brief or gamification plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: one reading column of "Today / Proposed" spreads separated by hairlines.
+     The phones are the app's own night-glass world; the page around them follows the viewer's theme. */
+  color-scheme:light;
+  --bg:#e8effe; --glow:#c3d7ff;
+  --surface:#ffffff; --surface-2:#f1f5fe;
+  --ink:#0f172a; --ink-2:#3d475c; --ink-3:#5b6478;
+  --line:rgba(15,23,42,.12); --chip:rgba(15,23,42,.07);
+  --accent:#1f56e0; --accent-fill:#2e66f0; --accent-soft:rgba(31,86,224,.10); --on-accent:#ffffff;
+  --done:#15803d; --done-fill:#22c06a; --done-soft:rgba(34,192,106,.15);
+  --amber:#a54a06; --amber-fill:#f28c28; --amber-soft:rgba(242,140,40,.18);
+  --shadow:0 18px 44px rgba(30,40,90,.18);
+  --font-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --font-body:"Figtree","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0a0c2c; --glow:#22347c;
+    --surface:#1b1f58; --surface-2:#141745;
+    --ink:#ffffff; --ink-2:#c9cff5; --ink-3:#a9b1dc;
+    --line:rgba(255,255,255,.14); --chip:rgba(255,255,255,.12);
+    --accent:#8cc4ff; --accent-fill:#3f76f5; --accent-soft:rgba(140,196,255,.15); --on-accent:#ffffff;
+    --done:#8dffc6; --done-fill:#4df0a3; --done-soft:rgba(77,240,163,.16);
+    --amber:#ffc27a; --amber-fill:#ff9f3d; --amber-soft:rgba(255,178,74,.2);
+    --shadow:0 22px 54px rgba(4,6,30,.6);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0a0c2c; --glow:#22347c;
+  --surface:#1b1f58; --surface-2:#141745;
+  --ink:#ffffff; --ink-2:#c9cff5; --ink-3:#a9b1dc;
+  --line:rgba(255,255,255,.14); --chip:rgba(255,255,255,.12);
+  --accent:#8cc4ff; --accent-fill:#3f76f5; --accent-soft:rgba(140,196,255,.15); --on-accent:#ffffff;
+  --done:#8dffc6; --done-fill:#4df0a3; --done-soft:rgba(77,240,163,.16);
+  --amber:#ffc27a; --amber-fill:#ff9f3d; --amber-soft:rgba(255,178,74,.2);
+  --shadow:0 22px 54px rgba(4,6,30,.6);
+}
+@property --pct{syntax:'<number>';inherits:true;initial-value:0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background-color:var(--bg);background-image:radial-gradient(1100px 560px at 80% -140px,var(--glow),transparent 66%);background-repeat:no-repeat;color:var(--ink);font:400 1.0625rem/1.6 var(--font-body);-webkit-font-smoothing:antialiased}
+img{max-width:100%}
+a{color:var(--accent);text-underline-offset:3px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+code{font:500 .86em var(--font-mono);background:var(--chip);padding:.1em .4em;border-radius:6px;white-space:nowrap}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3,h4{font-family:var(--font-display);text-wrap:balance;margin:0}
+h1{font-weight:800;font-size:clamp(2.5rem,5.6vw,4.4rem);line-height:.98;letter-spacing:-.035em}
+h2{font-weight:800;font-size:clamp(1.8rem,3.4vw,2.7rem);line-height:1.04;letter-spacing:-.028em}
+h3{font-weight:700;font-size:1.22rem;line-height:1.2;letter-spacing:-.01em}
+p{margin:0}
+.kicker{font:700 .78rem/1 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.lede{font-size:1.2rem;line-height:1.5;color:var(--ink-2);max-width:62ch}
+.small{font-size:.9rem;line-height:1.5;color:var(--ink-3)}
+.measure{max-width:66ch}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;min-height:56px}
+.brand{display:flex;align-items:center;gap:10px;font:700 1rem var(--font-display);letter-spacing:-.01em;white-space:nowrap}
+.mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(180deg,#3d74ff,#1a3fa8);display:grid;place-items:center;color:#fff;flex:none}
+.mark svg{width:16px;height:16px}
+.top nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.top nav a{font:600 .88rem var(--font-body);color:var(--ink-2);text-decoration:none;padding:8px 10px;border-radius:999px;white-space:nowrap}
+.top nav a:hover{background:var(--chip);color:var(--ink)}
+
+/* hero */
+.hero{padding:56px 0 64px}
+.hero-head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:end}
+.hero-head .lede{margin-top:22px}
+.hero h1{margin-top:18px}
+.changes{list-style:none;margin:0;padding:0;display:grid;gap:0;border-top:1px solid var(--line)}
+.changes li{border-bottom:1px solid var(--line)}
+.changes a{display:grid;grid-template-columns:34px 1fr;gap:4px 10px;padding:13px 0;text-decoration:none;color:var(--ink)}
+.changes .n{grid-column:1;grid-row:1 / span 2;align-self:start;padding-top:1px;font:800 1.35rem/1 var(--font-display);color:var(--accent);font-variant-numeric:tabular-nums}
+.changes b{grid-column:2;font:700 1.02rem/1.25 var(--font-display)}
+.changes span:not(.n){grid-column:2;font-size:.92rem;line-height:1.4;color:var(--ink-2)}
+.changes a:hover b{color:var(--accent)}
+.hero-demo{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:28px;align-items:start;margin-top:52px}
+.col-phone{display:grid;gap:14px;justify-items:center}
+.tag{display:inline-flex;align-items:center;gap:8px;font:700 .74rem/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;padding:8px 12px;border-radius:999px;white-space:nowrap}
+.tag.before{background:var(--chip);color:var(--ink-2)}
+.tag.after{background:var(--accent-fill);color:var(--on-accent)}
+.tag small{font:600 .74rem/1 var(--font-body);letter-spacing:0;text-transform:none;opacity:.85}
+.notes{list-style:none;margin:36px 0 0;padding:0;display:grid;gap:0}
+.notes li{padding:14px 0;border-top:1px solid var(--line)}
+.notes li:last-child{border-bottom:1px solid var(--line)}
+.notes b{display:block;font:700 1.02rem/1.3 var(--font-display)}
+.notes span{font-size:.94rem;line-height:1.45;color:var(--ink-2)}
+.linkbtn{background:none;border:0;padding:6px 2px;color:var(--accent);font:600 .88rem var(--font-body);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* sections */
+.sec{padding:76px 0;border-top:1px solid var(--line)}
+.sec-head{display:grid;gap:14px;margin-bottom:40px}
+.block{margin-top:44px}
+.block-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-bottom:20px}
+.block-head p{color:var(--ink-2);font-size:.98rem}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.why{margin-top:44px}
+.why > div{border-top:2px solid var(--ink);padding-top:14px}
+.why h3{margin-bottom:6px}
+.why p{font-size:.97rem;line-height:1.55;color:var(--ink-2)}
+
+/* ledger */
+.table-scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.97rem;line-height:1.45}
+th{font:700 .74rem/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);text-align:left;padding:0 16px 12px 0;white-space:nowrap}
+td{padding:14px 16px 14px 0;border-top:1px solid var(--line);vertical-align:top;color:var(--ink-2)}
+td:first-child{font:700 1rem/1.3 var(--font-display);color:var(--ink);white-space:nowrap}
+td.num{color:var(--ink);font-variant-numeric:tabular-nums}
+.ledger{min-width:760px}
+.verdict{display:inline-flex;align-items:center;gap:7px;font:700 .82rem/1 var(--font-body);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.verdict i{width:10px;height:10px;border-radius:50%;border:2px solid currentColor;flex:none}
+.verdict.strong{background:var(--done-soft);color:var(--done)} .verdict.strong i{background:currentColor}
+.verdict.thin{background:var(--amber-soft);color:var(--amber)} .verdict.thin i{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.verdict.missing{background:var(--chip);color:var(--ink-2)}
+
+/* phones */
+.phone{width:280px;flex:none;border-radius:42px;padding:7px;background:#05061a;box-shadow:var(--shadow),inset 0 0 0 1.5px rgba(255,255,255,.16)}
+.screen{position:relative;border-radius:35px;overflow:hidden;aspect-ratio:390/848;background:linear-gradient(180deg,#24367f 0%,#141a52 30%,#0a0c2c 100%);color:#fff;font-family:var(--font-body);
+  --p-text2:#c9cff5;--p-text3:#a9b1dc;--p-glass:rgba(34,38,98,.7);--p-border:rgba(255,255,255,.16);--p-hair:rgba(255,255,255,.1);--p-water:#5ea8ff;--p-done:#4df0a3;--p-amber:#ff9f3d;--p-amber-text:#ffc27a;--p-track:rgba(255,255,255,.17);--p-primary:linear-gradient(180deg,#4a80ff,#2a5be8)}
+.screen img{display:block;width:100%;height:100%;object-fit:cover}
+.screen button{border:0;background:none;padding:0;margin:0;cursor:pointer;color:inherit;font-family:inherit}
+.phone.sm{width:100%;max-width:210px;border-radius:30px;padding:5px}
+.phone.sm .screen{border-radius:25px}
+.ic{width:18px;height:18px;display:block}
+
+/* ring gauge (shared by both mock-ups) */
+.ring{position:relative;display:grid;justify-items:center;gap:4px;--pct:0;--rc:var(--p-done);transition:--pct .6s ease}
+.ring-c{position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--p-text2)}
+.ring-c::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--rc) calc(var(--pct)*1%),var(--p-track) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4.2px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4.2px))}
+.ring-l{font:700 8.5px/1 var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--p-text2);white-space:nowrap}
+.ring.water{--rc:var(--p-water)} .ring.water .ring-c{color:#fff}
+.ring.done{--pct:100;--rc:var(--p-done)} .ring.done .ring-c{color:var(--p-done)} .ring.done .ring-l{color:#fff}
+.ring.pop .ring-c{animation:pop .45s ease}
+@keyframes pop{40%{transform:scale(1.16)}100%{transform:scale(1)}}
+.jug{display:block;overflow:visible}
+.jug .glass{fill:rgba(255,255,255,.12)}
+.jug .water{transform:translateY(calc((1 - var(--fill,0))*126px));transition:transform .9s cubic-bezier(.3,.9,.3,1)}
+.jug .outline{fill:none;stroke:#d5dafa;stroke-width:3.5;stroke-linejoin:round}
+.jug .cap{fill:#d5dafa}
+.jug .handle{fill:none;stroke:#d5dafa;stroke-width:7;stroke-linecap:round}
+.jug .shine{fill:rgba(255,255,255,.4)}
+.slosh{animation:slosh .6s ease}
+@keyframes slosh{25%{transform:rotate(-3deg)}60%{transform:rotate(2deg)}100%{transform:none}}
+
+/* proposed Today screen */
+.today{display:flex;flex-direction:column;gap:9px;padding:12px 12px 10px}
+.t-status{display:flex;justify-content:space-between;font:700 10px/1 var(--font-body);padding:2px 8px 0}
+.t-head{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 0}
+.t-day{font:800 24px/1 var(--font-display);letter-spacing:-.03em}
+.t-stage{font:600 10px/1.2 var(--font-body);color:var(--p-text2);margin-top:4px}
+.t-streak{display:flex;align-items:center;gap:4px;padding:6px 10px 6px 8px;border-radius:999px;background:rgba(255,159,61,.18);color:var(--p-amber-text);font:800 15px/1 var(--font-display)}
+.t-streak svg{width:15px;height:15px;color:var(--p-amber)}
+.glass{background:var(--p-glass);border:1px solid var(--p-border);border-radius:18px}
+.t-strip{padding:10px 12px 9px}
+.t-dots{display:flex;justify-content:space-between;align-items:center}
+.t-dots span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 9.5px/1 var(--font-body);color:var(--p-text3);border:1.5px solid var(--p-track)}
+.t-dots .done{background:var(--p-done);border-color:var(--p-done);color:#0b2a1c}
+.t-dots .now{border-color:#fff;color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.16)}
+.t-dots .badge{border-color:var(--p-amber);color:var(--p-amber)} .t-dots .badge svg{width:12px;height:12px}
+.t-next{font:600 10.5px/1.3 var(--font-body);color:var(--p-text2);margin-top:8px}
+.t-next b{color:var(--p-amber-text)}
+.t-card{padding:11px 10px 10px;display:grid;gap:10px}
+.t-up{display:flex;align-items:baseline;gap:8px;padding:0 4px;font:700 12.5px/1.25 var(--font-body)}
+.t-eyebrow{font:700 8px/1 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--p-water);flex:none}
+.t-rings{display:flex;justify-content:space-between}
+.t-rings .ring{width:44px}
+.t-hair{height:1px;background:var(--p-hair);margin:0 -10px}
+.t-water{display:flex;align-items:center;gap:14px;padding:0 6px;position:relative}
+.t-ml{font:800 23px/1 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.t-ml small{font:700 12px/1 var(--font-body);letter-spacing:0}
+.t-goal{font:600 10.5px/1 var(--font-body);color:var(--p-text2);margin-top:5px}
+.screen .t-pour{height:38px;border-radius:19px;background:var(--p-primary);font:700 13px/1 var(--font-body);color:#fff;box-shadow:0 8px 18px rgba(42,91,232,.45);width:100%}
+.screen .t-pour:active{transform:scale(.97)}
+.t-level{display:flex;align-items:center;gap:8px;font:600 10px/1 var(--font-body);color:var(--p-text2);padding:0 4px}
+.t-level .bar{flex:1;height:5px;border-radius:3px;background:var(--p-track);overflow:hidden}
+.t-level .bar i{display:block;height:100%;width:31%;border-radius:3px;background:var(--p-water);transition:width .6s ease}
+.t-level b{color:#fff}
+.t-tabs{margin-top:auto;display:flex;justify-content:space-around;padding:9px 6px;border-radius:999px;background:rgba(34,38,98,.8);border:1px solid var(--p-border);font:700 10px/1 var(--font-body);color:var(--p-text2)}
+.t-tabs .on{color:#8cc4ff}
+.float{position:absolute;font:800 12px/1 var(--font-display);color:var(--p-done);pointer-events:none;animation:floatup .9s ease-out forwards}
+@keyframes floatup{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-30px)}}
+.t-cele{position:absolute;inset:0;background:rgba(8,10,40,.78);display:grid;place-items:center;padding:20px;z-index:5;animation:fadein .35s ease}
+.t-cele[hidden]{display:none}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.cele-card{position:relative;text-align:center;display:grid;gap:8px;justify-items:center;padding:22px 16px 16px;border-radius:22px;background:#1d2264;border:1px solid var(--p-border);width:100%;animation:rise .5s cubic-bezier(.2,1.3,.4,1)}
+@keyframes rise{from{transform:translateY(18px) scale(.94)}to{transform:none}}
+.seal{width:58px;height:58px;border-radius:50%;background:var(--p-done);color:#0b2a1c;display:grid;place-items:center;box-shadow:0 8px 20px rgba(77,240,163,.4)}
+.seal svg{width:30px;height:30px}
+.cele-h{font:800 21px/1.1 var(--font-display);letter-spacing:-.02em}
+.cele-s{font:700 12px/1.3 var(--font-body);color:var(--p-amber-text)}
+.cele-n{font:500 11.5px/1.4 var(--font-body);color:var(--p-text2)}
+.screen .cele-b{margin-top:6px;height:36px;padding:0 20px;border-radius:18px;background:rgba(255,255,255,.14);font:700 12px/1 var(--font-body)}
+.cf{position:absolute;top:-8px;left:var(--x);width:7px;height:4px;border-radius:1px;background:var(--c);opacity:0;pointer-events:none}
+.t-cele:not([hidden]) .cf,.ob[data-step="6"] .cf{animation:fall 1.9s var(--d) ease-in forwards}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(420px) rotate(520deg)}}
+
+/* today's first run, real screenshots */
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.strip figure{margin:0;display:grid;gap:12px;justify-items:center;align-content:start}
+.strip figcaption{font-size:.9rem;line-height:1.45;color:var(--ink-2);text-align:left;width:100%}
+.strip figcaption b{display:block;font:700 1rem/1.3 var(--font-display);color:var(--ink)}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:26px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts div{font-size:.92rem;color:var(--ink-2)}
+.facts b{font:800 1.5rem/1 var(--font-display);color:var(--ink);margin-right:6px;font-variant-numeric:tabular-nums}
+
+/* proposed first run */
+.ob-wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:40px;align-items:start}
+.ob{--fill:0}
+.sky{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
+.s1{background:linear-gradient(180deg,#171a52 0%,#4a3f8f 34%,#c9737a 52%,#c9737a 100%)}
+.s2{background:linear-gradient(180deg,#1d2f86 0%,#3f6fd6 52%,#3f6fd6 100%)}
+.s3{background:linear-gradient(180deg,#1f49b8 0%,#4f8ef0 52%,#4f8ef0 100%)}
+.s4{background:linear-gradient(180deg,#2a2f85 0%,#8a5a78 34%,#c9743f 52%,#c9743f 100%)}
+.s5{background:linear-gradient(180deg,#17184f 0%,#53357f 52%,#53357f 100%)}
+.s6{background:linear-gradient(180deg,#24367f 0%,#141a52 30%,#0a0c2c 100%)}
+.ob[data-step="1"] .s1,.ob[data-step="2"] .s2,.ob[data-step="3"] .s3,.ob[data-step="4"] .s4,.ob[data-step="5"] .s5,.ob[data-step="6"] .s6{opacity:1}
+.ob-track{position:absolute;left:28px;right:28px;top:20px;height:2px;border-radius:2px;background:rgba(255,255,255,.28);z-index:2}
+.ob-track b{position:absolute;top:-2px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:rgba(255,255,255,.55)}
+.ob-sun{position:absolute;top:-7px;left:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#ffd98a;box-shadow:0 0 0 4px rgba(255,217,138,.25),0 0 18px rgba(255,217,138,.85);transition:left .8s cubic-bezier(.5,0,.2,1),background .8s,box-shadow .8s}
+.ob[data-step="2"] .ob-sun{left:20%} .ob[data-step="3"] .ob-sun{left:40%} .ob[data-step="4"] .ob-sun{left:60%;background:#ffb561} .ob[data-step="5"] .ob-sun{left:80%;background:#f5a07f}
+.ob[data-step="6"] .ob-sun{left:100%;background:#e3e9ff;box-shadow:0 0 0 4px rgba(227,233,255,.18),0 0 16px rgba(227,233,255,.7)}
+.ob-count{position:absolute;top:32px;left:0;right:0;text-align:center;font:700 9px/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8);z-index:2}
+.ob-stage{position:absolute;left:0;top:44px;width:266px;height:236px;z-index:2}
+.ob-stage > svg{position:absolute;inset:0;width:266px;height:236px;opacity:0;transition:opacity .6s ease}
+.ob[data-step="4"] .ob-arc{opacity:1}
+.ob[data-step="5"] .ob-path{opacity:1}
+.ob-path .road{fill:none;stroke:rgba(255,255,255,.4);stroke-width:6;stroke-linecap:round;stroke-dasharray:760;stroke-dashoffset:760}
+.ob[data-step="5"] .ob-path .road{stroke-dashoffset:0;transition:stroke-dashoffset 1.3s .25s ease}
+.ob-path circle{fill:#141a52;stroke:rgba(255,255,255,.7);stroke-width:1.5}
+.ob-path text{fill:#fff;font:700 9.5px var(--font-body);text-anchor:middle}
+.ob-path .first{fill:var(--p-water);stroke:#fff} .ob-path .last{fill:var(--p-amber);stroke:#fff} .ob-path .lastt{fill:#3a1c00}
+.ob-arc path{fill:none;stroke:rgba(255,255,255,.55);stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round}
+.ob-arc line{stroke:rgba(255,255,255,.35);stroke-width:1.5}
+.ob-arc text{fill:#fff;font:700 10px var(--font-body);text-anchor:middle}
+.ob-drop{position:absolute;left:87px;top:50px;width:92px;height:120px;transition:transform .8s cubic-bezier(.6,0,.4,1),opacity .35s .45s;filter:drop-shadow(0 10px 22px rgba(20,30,90,.45))}
+.ob:not([data-step="1"]) .ob-drop{transform:translate(0,40px) scale(.16);opacity:0}
+.ob[data-step="1"] .ob-drop{animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateY(-6px)}}
+.ob-jug{position:absolute;left:73px;top:34px;width:120px;height:156px;transform-origin:0 0;opacity:0;transform:translate(0,24px) scale(.92);transition:transform .8s cubic-bezier(.5,0,.2,1),opacity .5s}
+.ob[data-step="2"] .ob-jug{opacity:1;transform:none}
+.ob[data-step="3"] .ob-jug,.ob[data-step="4"] .ob-jug,.ob[data-step="5"] .ob-jug{opacity:0;transform:translate(-55px,47px) scale(.25)}
+.ob[data-step="6"] .ob-jug{opacity:1;transform:translate(-53px,50px) scale(.62);transition-delay:.25s}
+.ob-ring{position:absolute;left:0;top:0;width:42px;height:42px;display:block;opacity:0;transform:translate(var(--x),100px) scale(.6);transition:transform .8s cubic-bezier(.5,0,.2,1) var(--dl),opacity .5s var(--dl),--pct .6s ease;pointer-events:none}
+.ob-ring .ring-l{position:absolute;top:47px;left:50%;transform:translateX(-50%);opacity:0;transition:opacity .4s}
+.ob[data-step="3"] .ob-ring{opacity:1;transform:translate(var(--x),80px);pointer-events:auto}
+.ob[data-step="4"] .ob-ring{opacity:1;transform:translate(var(--ax),var(--ay)) scale(.8)}
+.ob[data-step="5"] .ob-ring{opacity:0;transform:translate(27px,169px) scale(.3)}
+.ob[data-step="6"] .ob-ring{opacity:1;transform:translate(var(--x),14px)}
+.ob[data-step="3"] .ob-ring .ring-l,.ob[data-step="6"] .ob-ring .ring-l{opacity:1}
+.ob[data-step="3"] .ob-ring.focus .ring-c{box-shadow:0 0 0 2.5px #fff,0 0 0 7px rgba(255,255,255,.2)}
+.ob-ring .ring-c{color:#fff;--p-track:rgba(255,255,255,.3)}
+.r1{--x:12px;--ax:13.3px;--ay:143.1px;--dl:0s}
+.r2{--x:62px;--ax:51.8px;--ay:93px;--dl:.05s}
+.r3{--x:112px;--ax:112px;--ay:74px;--dl:.1s}
+.r4{--x:162px;--ax:172.2px;--ay:93px;--dl:.15s}
+.r5{--x:212px;--ax:210.7px;--ay:143.1px;--dl:.2s}
+.ob-six{position:absolute;inset:0;opacity:0;transition:opacity .4s;pointer-events:none}
+.ob[data-step="6"] .ob-six{opacity:1;transition:opacity .5s .5s}
+.ob-six .tot{position:absolute;left:112px;top:108px}
+.ob-six .pill{position:absolute;left:20px;top:192px;width:226px;height:34px;border-radius:17px;background:var(--p-primary);display:grid;place-items:center;font:700 12px/1 var(--font-body);box-shadow:0 8px 18px rgba(42,91,232,.45)}
+.ob-sheet{position:absolute;left:0;right:0;bottom:0;height:292px;z-index:3;padding:16px 16px 6px;display:flex;flex-direction:column;background:rgba(13,16,56,.88);border-top:1px solid rgba(255,255,255,.18);border-radius:22px 22px 0 0}
+.ob-sheet h4{font:800 20px/1.12 var(--font-display);letter-spacing:-.02em;margin-bottom:6px}
+.ob-sheet p{font:500 12px/1.42 var(--font-body);color:var(--p-text2)}
+.ob-copy.swap,.ob-panel.swap{animation:fadein .5s ease}
+.ob-panel{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:6px 0}
+.ob-note{font:600 10.5px/1.4 var(--font-body) !important;color:var(--p-text3) !important}
+.ob-pourrow{display:flex;align-items:center;gap:14px}
+.screen .ob-pour{width:54px;height:54px;border-radius:50%;background:var(--p-primary);font:700 28px/1 var(--font-body);color:#fff;box-shadow:0 8px 18px rgba(42,91,232,.5);flex:none}
+.screen .ob-pour:active{transform:scale(.94)}
+.ob-ml{font:800 22px/1 var(--font-display);font-variant-numeric:tabular-nums}
+.ob-ml small{display:block;font:600 10px/1.3 var(--font-body);color:var(--p-text3);margin-top:5px}
+.ob-pickh{font:700 9px/1 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--p-text3)}
+.chips{display:flex;gap:6px}
+.screen .chip{flex:1;height:30px;border-radius:15px;background:rgba(255,255,255,.12);border:1.5px solid transparent;font:700 10.5px/1 var(--font-body);color:#fff;white-space:nowrap}
+.screen .chip.on{background:rgba(94,168,255,.28);border-color:#8cc4ff}
+.ob-date{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.1);font:700 11.5px/1.2 var(--font-body)}
+.ob-date span{color:var(--p-text2);font-weight:600}
+.ob-facts{display:flex;gap:6px}
+.ob-facts span{flex:1;text-align:center;padding:9px 4px;border-radius:12px;background:rgba(77,240,163,.16);color:#8dffc6;font:700 10px/1.2 var(--font-body)}
+.screen .ob-cta{height:42px;border-radius:21px;background:var(--p-primary);font:700 13.5px/1 var(--font-body);color:#fff;box-shadow:0 8px 18px rgba(42,91,232,.45)}
+.screen .ob-cta:active{transform:scale(.98)}
+.screen .ob-back{height:24px;font:600 10.5px/1 var(--font-body);color:var(--p-text2);margin-top:2px}
+.ob-back[disabled]{visibility:hidden}
+.ob-confetti{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.scenes{list-style:none;margin:0;padding:0;counter-reset:s;border-top:1px solid var(--line)}
+.scenes li{border-bottom:1px solid var(--line)}
+.scene{display:grid;grid-template-columns:40px minmax(0,1fr);gap:2px 8px;width:100%;text-align:left;background:none;border:0;padding:14px 10px 14px 6px;cursor:pointer;border-radius:12px}
+.scene .n{grid-row:span 3;font:800 1.5rem/1 var(--font-display);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.scene b{font:700 1.06rem/1.25 var(--font-display)}
+.scene span{font-size:.93rem;line-height:1.45;color:var(--ink-2)}
+.scene em{font-style:normal;font-size:.9rem;line-height:1.45;color:var(--accent);font-weight:600}
+.scene:hover{background:var(--chip)}
+.scene.on{background:var(--accent-soft)} .scene.on .n{color:var(--accent)}
+
+/* nudges */
+.tl-scroll{overflow-x:auto}
+.tl{min-width:680px;display:grid;grid-template-columns:96px minmax(0,1fr);row-gap:6px}
+.tl-name{font:700 .95rem/1.2 var(--font-display);align-self:center}
+.tl-name small{display:block;font:500 .78rem/1.3 var(--font-body);color:var(--ink-3);margin-top:3px}
+.tl-lane{position:relative;height:74px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+.tl-lane.tall{height:96px}
+.tl-axis{position:relative;height:22px;grid-column:2}
+.tl-axis span{position:absolute;transform:translateX(-50%);font:600 .74rem/1 var(--font-body);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.tl-band{position:absolute;top:6px;bottom:6px;border-radius:10px;background:var(--accent-soft);border:1px dashed color-mix(in srgb,var(--accent) 45%,transparent)}
+.tl-band span{position:absolute;top:6px;left:8px;font:700 .64rem/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.tl-dot{position:absolute;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:4px;transition:left .6s cubic-bezier(.3,1.3,.5,1),opacity .3s}
+.tl-lane.tall .tl-dot{top:58%}
+.tl-dot i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--chip);color:var(--ink-2);border:1.5px solid transparent}
+.tl-dot i svg{width:14px;height:14px}
+.tl-dot em{font:600 .7rem/1 var(--font-body);font-style:normal;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tl-dot.n i{background:var(--accent-fill);color:var(--on-accent)}
+.tl-dot.n em{color:var(--ink)}
+.tl-dot.saver i{background:transparent;border:1.5px dashed var(--amber-fill);color:var(--amber)}
+.tl-dot.skip i{background:transparent;border:1.5px dashed var(--ink-3);color:var(--ink-3)}
+.tl-dot.skip em{color:var(--ink-3)}
+.tl-dot.gone{opacity:0}
+.tl-dot.fin i{background:var(--done-fill);color:#06301a}
+.tl-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:21px;border:0;background:var(--accent-fill);color:var(--on-accent);font:700 .92rem var(--font-body);cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.check{display:inline-flex;align-items:center;gap:9px;font-size:.93rem;color:var(--ink-2);cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--accent-fill)}
+.msgs{align-items:start}
+.note{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:2px 12px;padding:14px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.note .mark{width:36px;height:36px;border-radius:9px;grid-row:span 3}
+.note .mark svg{width:19px;height:19px}
+.note b{font:700 .98rem/1.3 var(--font-body)}
+.note time{font:500 .8rem/1.4 var(--font-body);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.note p{grid-column:2 / -1;font-size:.93rem;line-height:1.45;color:var(--ink-2)}
+.note .acts{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.note .acts span{font:700 .8rem/1 var(--font-body);padding:8px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.note .cond{grid-column:2 / -1;font:600 .78rem/1.3 var(--font-body);color:var(--amber);margin-top:6px}
+.stack{display:grid;gap:10px}
+.stack .note:nth-child(2){opacity:.7} .stack .note:nth-child(3){opacity:.45}
+.seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--chip);gap:2px}
+.seg button{border:0;background:none;height:34px;padding:0 14px;border-radius:17px;font:700 .86rem var(--font-body);color:var(--ink-2);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(15,23,42,.18)}
+.rules{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;counter-reset:r}
+.rules li{counter-increment:r;display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 8px;padding:14px 0;border-top:1px solid var(--line);font-size:.96rem;line-height:1.5;color:var(--ink-2)}
+.rules li::before{content:counter(r);font:800 1.15rem/1.2 var(--font-display);color:var(--accent)}
+.rules b{color:var(--ink);font-weight:700}
+.aside{border-left:3px solid var(--accent-fill);padding:4px 0 4px 18px}
+.aside h3{font-size:1.05rem;margin-bottom:6px}
+.aside p{font-size:.95rem;line-height:1.55;color:var(--ink-2)}
+
+/* rewards */
+.slider{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-bottom:22px}
+.slider label{font:800 1.5rem/1 var(--font-display);font-variant-numeric:tabular-nums;min-width:5.2ch}
+.slider input{width:100%;height:28px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;--f:.3}
+.slider input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--accent-fill) calc(11px + (100% - 22px) * var(--f)),var(--line) calc(11px + (100% - 22px) * var(--f)))}
+.slider input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--accent-fill);border:3px solid var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.slider input::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+.slider input::-moz-range-progress{height:6px;border-radius:3px;background:var(--accent-fill)}
+.slider input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent-fill);border:3px solid var(--ink)}
+.slider input:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
+.grid75{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:3px;margin:16px 0 14px}
+.grid75 i{aspect-ratio:1;border-radius:4px;background:var(--chip);display:grid;place-items:center;font:700 8.5px/1 var(--font-body);font-style:normal;color:transparent;position:relative}
+.grid75 i.past{background:color-mix(in srgb,var(--ink-3) 55%,transparent)}
+.grid75 i.sel{outline:2.5px solid var(--ink);outline-offset:1px;z-index:1}
+.grid75 i.cup{background:var(--amber-fill);color:#3a1c00}
+.grid75.after i{background:color-mix(in srgb,var(--accent-fill) var(--t),transparent)}
+.grid75.after i.past{background:color-mix(in srgb,var(--accent-fill) var(--tp),transparent)}
+.grid75.after i.ms{background:var(--amber-soft);color:var(--amber);box-shadow:inset 0 0 0 1.5px var(--amber-fill)}
+.grid75.after i.ms.past{background:var(--amber-fill);color:#3a1c00}
+.grid75.after i.wk::after{content:"";position:absolute;left:25%;right:25%;bottom:-3px;height:2px;border-radius:1px;background:var(--done-fill)}
+.readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:0}
+.readout div{border-top:1px solid var(--line);padding-top:10px}
+.readout dt{font:700 .7rem/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.readout dd{margin:5px 0 0;font:700 1.08rem/1.25 var(--font-display);font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--ink-3)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.layers{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px}
+.layers li{border-top:2px solid var(--ink);padding-top:12px}
+.rules.block,.layers.block{margin-top:44px}
+.layers small{font:700 .72rem/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.layers b{display:block;font:700 1.08rem/1.25 var(--font-display);margin:6px 0 4px}
+.layers span{font-size:.92rem;line-height:1.5;color:var(--ink-2)}
+.miss{display:grid;gap:10px;align-content:start}
+.miss .big{font:800 2.6rem/1 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.miss .big small{font:600 1rem/1 var(--font-body);color:var(--ink-3);letter-spacing:0}
+.kept{display:flex;flex-wrap:wrap;gap:6px}
+.kept span{font:700 .82rem/1 var(--font-body);padding:8px 11px;border-radius:999px;background:var(--done-soft);color:var(--done)}
+
+/* ages + plan */
+.ages{min-width:720px}
+.ages td:nth-child(3){color:var(--ink)}
+.lists h3{margin-bottom:10px}
+.lists ul{margin:0;padding:0;list-style:none}
+.lists li{padding:9px 0 9px 26px;border-top:1px solid var(--line);font-size:.96rem;line-height:1.45;color:var(--ink-2);position:relative}
+.lists li::before{content:"";position:absolute;left:2px;top:15px;width:12px;height:12px;border-radius:50%}
+.lists .keep li::before{background:var(--done-fill)}
+.lists .drop li::before{border:2px solid var(--ink-3);width:8px;height:8px}
+.phases{display:grid;gap:0;counter-reset:ph}
+.phase{display:grid;grid-template-columns:54px minmax(0,2.2fr) minmax(0,3fr) minmax(0,2.6fr);gap:6px 22px;padding:22px 0;border-top:1px solid var(--line);align-items:start}
+.phase::before{counter-increment:ph;content:counter(ph);font:800 2.4rem/.9 var(--font-display);color:var(--accent)}
+.phase h3{margin-bottom:8px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font:700 .76rem/1 var(--font-body);padding:6px 10px;border-radius:999px;background:var(--chip);color:var(--ink-2);white-space:nowrap}
+.pill.ok{background:var(--done-soft);color:var(--done)} .pill.warn{background:var(--amber-soft);color:var(--amber)}
+.phase p{font-size:.95rem;line-height:1.5;color:var(--ink-2)}
+.phase .files{font:500 .8rem/1.7 var(--font-mono);color:var(--ink-3);overflow-wrap:anywhere}
+.decide{list-style:none;margin:0;padding:0;counter-reset:d}
+.decide li{counter-increment:d;display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 8px;padding:16px 0;border-top:1px solid var(--line)}
+.decide li::before{content:counter(d);grid-row:span 2;font:800 1.3rem/1.2 var(--font-display);color:var(--accent)}
+.decide b{font:700 1.04rem/1.3 var(--font-display)}
+.decide span{font-size:.95rem;line-height:1.5;color:var(--ink-2)}
+.decide span strong{color:var(--ink)}
+.sources{margin:0;padding-left:20px;font-size:.92rem;line-height:1.6;color:var(--ink-2)}
+footer{padding:36px 0 64px;border-top:1px solid var(--line)}
+
+@media (max-width:980px){
+  .hero-head{grid-template-columns:1fr;gap:32px;align-items:start}
+  .hero-demo{grid-template-columns:repeat(2,auto);justify-content:center}
+  .hero-demo .notes-col{grid-column:1 / -1}
+  .notes{margin-top:0}
+  .three{grid-template-columns:1fr}
+  .layers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .phase{grid-template-columns:44px minmax(0,1fr)}
+  .phase > *{grid-column:2}
+  .phase::before{grid-row:span 3}
+  .strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:700px){
+  .sec{padding:56px 0}
+  .hero-demo{grid-template-columns:1fr;justify-items:center}
+  .two,.ob-wrap,.rules{grid-template-columns:1fr}
+  .ob-wrap{justify-items:center}
+  .scenes{width:100%}
+  .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid75{grid-template-columns:repeat(15,minmax(0,1fr))}
+  .layers{grid-template-columns:1fr}
+  .top nav{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  html{scroll-behavior:auto}
+  .cf,.float{display:none}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-drop" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.6c3.7 4.5 6.2 7.8 6.2 11.2a6.2 6.2 0 1 1-12.4 0c0-3.4 2.5-6.7 6.2-11.2z"/></symbol>
+  <symbol id="i-gym" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" d="M3 9.5v5M6.5 7v10M17.5 7v10M21 9.5v5M6.5 12h11"/></symbol>
+  <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13.4" cy="4.3" r="2" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M12.6 8.3l-3.1 3.2 3.3 2.8.5 5.7M9.5 11.5l-1 4.2L6 20M12.6 8.3l2.9 3 3 .9"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M5.5 18.5C5 10.500 10 5.500 19 5c.5 9-4.500 14-13.500 13.500zM5 19.500c3-5 6-8 10-10"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M12 6.500C10 5.200 7.500 5 5 5.500v12.500c2.500-.5 5-.3 7 1 2-1.300 4.500-1.500 7-1V5.500c-2.500-.5-5-.3-7 1zM12 6.500V19"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12.800l4.400 4.400L19 7.600"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path fill="currentColor" d="M12.300 2c.9 3.600 5.200 5.600 5.200 10.800a5.500 5.500 0 0 1-11 0c0-2.100 1-3.500 2.100-4.600.3 1.700 1.200 2.500 2.100 2.700C10.200 8.300 10.800 4.800 12.300 2z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M6.500 16.500V11a5.500 5.500 0 0 1 11 0v5.500l1.500 2h-14zM10 20.500a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M8 4.500h8V9a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.500 19.500h7"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/></symbol>
+</svg>
+
+<div class="top">
+  <div class="wrap">
+    <div class="brand"><span class="mark"><svg><use href="#i-drop"/></svg></span>Daily Challenge <span style="color:var(--ink-3);font-weight:500">before and after</span></div>
+    <nav aria-label="Sections">
+      <a href="#app-today">The app today</a>
+      <a href="#first-run">First run</a>
+      <a href="#nudges">Nudges</a>
+      <a href="#rewards">Rewards</a>
+      <a href="#everyone">All ages</a>
+      <a href="#plan">Plan</a>
+    </nav>
+  </div>
+</div>
+
+<main>
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-head">
+      <div>
+        <p class="kicker">Product proposal · 27 December 2026</p>
+        <h1>Make every one of the 75 days feel like progress.</h1>
+        <p class="lede">Daily Challenge records a 75-day challenge accurately on Mac, iPhone and Android. It gives people little reason to open it again tomorrow. I read the whole repository and propose four changes. Each is shown here as it is today and as it could be.</p>
+      </div>
+      <ol class="changes">
+        <li><a href="#first-run"><span class="n">1</span><b>A first minute you can play with</b><span>Six scenes that turn into one another, with no typing before the first glass.</span></a></li>
+        <li><a href="#nudges"><span class="n">2</span><b>Reminders that know what is left</b><span>A few varied nudges for all five goals, at a different minute each day.</span></a></li>
+        <li><a href="#rewards"><span class="n">3</span><b>Progress that survives a bad day</b><span>Nine milestones, plus drops, levels and badges that never reset.</span></a></li>
+        <li><a href="#everyone"><span class="n">4</span><b>The same app at 10 and at 80</b><span>Plain words, safe defaults and no sign-up wall.</span></a></li>
+      </ol>
+    </div>
+
+    <div class="hero-demo">
+      <div class="col-phone">
+        <span class="tag before">Today <small>real screenshot</small></span>
+        <div class="phone"><div class="screen"><img src="{{img:today-dark}}" alt="The current Today screen: five rings for water, workout, walk, diet and Bible, a water jug at 2,250 of 4,000 ml, an extras row and a streak of 6 out of 75 days."></div></div>
+      </div>
+      <div class="col-phone">
+        <span class="tag after">Proposed <small>tap the rings and the + button</small></span>
+        <div class="phone">
+          <div class="screen today" id="todayDemo">
+            <div class="t-status"><span>9:41</span><span></span></div>
+            <div class="t-head">
+              <div><div class="t-day">Day 12</div><div class="t-stage">Stage 2 of 5 · Habit</div></div>
+              <div class="t-streak" id="tStreakWrap" aria-label="Streak"><svg aria-hidden="true"><use href="#i-flame"/></svg><span id="tStreak">11</span></div>
+            </div>
+            <div class="t-strip glass">
+              <div class="t-dots" aria-hidden="true"><span class="done">8</span><span class="done">9</span><span class="done">10</span><span class="done">11</span><span class="now" id="tNow">12</span><span>13</span><span class="badge"><svg><use href="#i-trophy"/></svg></span></div>
+              <div class="t-next" id="tBadge"><b>3 days</b> to your 14-day badge</div>
+            </div>
+            <div class="t-card glass">
+              <div class="t-up"><span class="t-eyebrow">Next up</span><span id="tUp">Water · 2 glasses to go</span></div>
+              <div class="t-rings">
+                <div class="ring water" id="tWaterRing" style="--pct:79"><span class="ring-c"><svg class="ic" aria-hidden="true"><use href="#i-drop"/></svg></span><span class="ring-l">Water</span></div>
+                <button class="ring done" data-k="gym" aria-pressed="true" aria-label="Workout"><span class="ring-c"><svg class="ic" aria-hidden="true"><use href="#i-gym"/></svg></span><span class="ring-l">Workout</span></button>
+                <button class="ring" data-k="walk" aria-pressed="false" aria-label="Walk"><span class="ring-c"><svg class="ic" aria-hidden="true"><use href="#i-walk"/></svg></span><span class="ring-l">Walk</span></button>
+                <button class="ring done" data-k="diet" aria-pressed="true" aria-label="Eat well"><span class="ring-c"><svg class="ic" aria-hidden="true"><use href="#i-leaf"/></svg></span><span class="ring-l">Eat well</span></button>
+                <button class="ring" data-k="read" aria-pressed="false" aria-label="Read"><span class="ring-c"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span><span class="ring-l">Read</span></button>
+              </div>
+              <div class="t-hair"></div>
+              <div class="t-water">
+                <svg class="jug" id="tJug" viewBox="0 0 120 156" width="58" height="75" style="--fill:.79" aria-hidden="true">
+                  <defs><clipPath id="jc1"><path d="M42 22V32C42 42 16 44 16 64V134a14 14 0 0 0 14 14H76a14 14 0 0 0 14-14V64C90 44 64 42 64 32V22Z"/></clipPath><linearGradient id="jw1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc4ff"/><stop offset="1" stop-color="#2e66f0"/></linearGradient></defs>
+                  <path class="glass" d="M42 22V32C42 42 16 44 16 64V134a14 14 0 0 0 14 14H76a14 14 0 0 0 14-14V64C90 44 64 42 64 32V22Z"/>
+                  <g clip-path="url(#jc1)"><rect class="water" x="14" y="22" width="78" height="130" fill="url(#jw1)"/><rect class="shine" x="24" y="66" width="5" height="62" rx="2.500"/></g>
+                  <path class="outline" d="M42 22V32C42 42 16 44 16 64V134a14 14 0 0 0 14 14H76a14 14 0 0 0 14-14V64C90 44 64 42 64 32V22Z"/>
+                  <rect class="cap" x="37" y="8" width="32" height="13" rx="4"/>
+                  <path class="handle" d="M92 72h8a9 9 0 0 1 9 9v20a9 9 0 0 1-9 9h-8"/>
+                </svg>
+                <div><div class="t-ml"><span id="tMl">3,150</span> <small>ml</small></div><div class="t-goal">of 4,000 today</div></div>
+              </div>
+              <button class="t-pour" id="tPour">+ 450 ml</button>
+              <div class="t-level"><span id="tDrops">112 drops</span><span class="bar"><i id="tBar"></i></span><span>Level <b id="tLvl">4</b></span></div>
+            </div>
+            <div class="t-tabs" aria-hidden="true"><span class="on">Today</span><span>Journey</span><span>Me</span></div>
+            <div class="t-cele" id="tCele" hidden>
+              <div class="cele-card">
+                <div class="seal"><svg aria-hidden="true"><use href="#i-check"/></svg></div>
+                <div class="cele-h">Day 12 is done</div>
+                <div class="cele-s">12-day streak · 5 bonus drops</div>
+                <div class="cele-n">Two more days and the 14-day badge is yours.</div>
+                <button class="cele-b" id="tAgain">Play it again</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="linkbtn" id="tReset">Reset this demo</button>
+      </div>
+      <div class="notes-col">
+        <ul class="notes">
+          <li><b>The header says where you are in the 75.</b><span>Day, stage and streak replace the app name and the sync chip.</span></li>
+          <li><b>The next badge is always in sight.</b><span>This week's seven days sit in a row. Today the only target on screen is 75.</span></li>
+          <li><b>One suggestion for right now.</b><span>"Next up" names the goal that makes sense at this hour.</span></li>
+          <li><b>Every tick earns a drop.</b><span>Drops add up to levels. A missed day never takes them away.</span></li>
+          <li><b>Finishing all five closes the day.</b><span>Tap the two open rings and pour two glasses to see it.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="sec" id="app-today">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Where the app stands</p>
+      <h2>What the code says today</h2>
+      <p class="lede">There are no usage numbers to study. The app collects none, as its privacy policy promises. So this review measures the product itself: 138 commits, the source on three platforms, the docs and the fixture screenshots.</p>
+    </div>
+    <div class="table-scroll">
+      <table class="ledger">
+        <thead><tr><th>Area</th><th>What exists</th><th>Measured in the repo</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr><td>Rules and sync</td><td>One rule set shared by Mac, iPhone and Android. Entries save on the device first and sync later.</td><td class="num">About 24,500 lines of app code, 12,300 lines of tests, 93 cross-platform parity cases</td><td><span class="verdict strong"><i></i>Strong</span></td></tr>
+          <tr><td>Logging a day</td><td>One tap per goal, a jug that fills, widgets that log from the Home Screen.</td><td class="num">5 goals · 3 widgets · 1 tap per goal</td><td><span class="verdict strong"><i></i>Strong</span></td></tr>
+          <tr><td>Accessibility</td><td>VoiceOver labels, layouts for large text, Reduce Motion, shapes as well as colour.</td><td class="num">Covered on every screen I read</td><td><span class="verdict strong"><i></i>Strong</span></td></tr>
+          <tr><td>Reminders</td><td>Water only. One sentence. A fixed grid of times. Off until you find it in Account.</td><td class="num">1 of 5 goals · 1 message · 9 fixed times a day</td><td><span class="verdict thin"><i></i>Thin</span></td></tr>
+          <tr><td>Rewards</td><td>The same 1.8-second sparkle for each finished day. One trophy, at day 75.</td><td class="num">74 days from the first day to the first milestone · 0 haptics on any platform</td><td><span class="verdict thin"><i></i>Thin</span></td></tr>
+          <tr><td>First run on phones</td><td>Sign in, create account, email code, setup form. The Mac has a welcome window with confetti. Phones have forms.</td><td class="num">5 screens · 4 typed fields · 1 trip to the mail app before the first glass</td><td><span class="verdict thin"><i></i>Thin</span></td></tr>
+          <tr><td>After a missed day</td><td>The streak returns to 0. No message and no next step.</td><td class="num">0 lines of copy for this moment</td><td><span class="verdict missing"><i></i>Missing</span></td></tr>
+          <tr><td>After day 75</td><td>"Tracking continues."</td><td class="num">No second chapter</td><td><span class="verdict missing"><i></i>Missing</span></td></tr>
+          <tr><td>Usage data</td><td>None, by design. The server holds only what sync needs.</td><td class="num">No baseline for retention</td><td><span class="verdict missing"><i></i>Missing</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="measure block" style="color:var(--ink-2)">The engine is finished. 136 of the 138 commits landed in six days in October, and they built a careful tracker. The loop that brings a person back each day has barely been started. Every proposal below builds on code that already exists.</p>
+  </div>
+</section>
+
+<section class="sec" id="first-run">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Change 1 of 4</p>
+      <h2>A first minute you can play with</h2>
+      <p class="lede">On a phone the first screen is a sign-in form. The first glass of water is five screens away, and each screen is a separate form with nothing carried from one to the next.</p>
+    </div>
+
+    <div class="block" style="margin-top:0">
+      <div class="block-head"><span class="tag before">Today <small>iPhone, real screenshots</small></span></div>
+      <div class="strip">
+        <figure><div class="phone sm"><div class="screen"><img src="{{img:signIn-dark}}" alt="Sign in form with email and password fields and an Appearance picker."></div></div><figcaption><b>1. Sign in</b>A new person's first screen asks for an account they do not have yet.</figcaption></figure>
+        <figure><div class="phone sm"><div class="screen"><img src="{{img:createAccount-dark}}" alt="Create account form with email, password and repeat password fields and four password rule chips."></div></div><figcaption><b>2. Create account</b>Email, then a password of 10 or more characters with a letter and a number, typed twice.</figcaption></figure>
+        <figure><div class="phone sm"><div class="screen"><img src="{{img:confirmCode-dark}}" alt="Enter the code screen asking for the code from the confirmation email."></div></div><figcaption><b>3. Enter the code</b>Leave the app, find the email, come back and type the code.</figcaption></figure>
+        <figure><div class="phone sm"><div class="screen"><img src="{{img:goals-setup-dark}}" alt="Setup screen listing five daily goals, a start date, a time zone, a Start challenge button and a paragraph of rules partly hidden by the tab bar."></div></div><figcaption><b>4. Setup</b>Five rows, a date, a time zone and 59 words of rules. The rules run under the tab bar.</figcaption></figure>
+        <figure><div class="phone sm"><div class="screen"><img src="{{img:today-dark}}" alt="The Today screen with five rings and the water jug."></div></div><figcaption><b>5. Today</b>The first thing to try arrives here. Reminders are never offered on the way.</figcaption></figure>
+      </div>
+      <div class="facts">
+        <div><b>5</b>screens before the first glass</div>
+        <div><b>4</b>typed fields</div>
+        <div><b>1</b>trip to the mail app</div>
+        <div><b>0</b>things to try on the way</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head"><span class="tag after">Proposed <small>play it on the phone</small></span><p>One day passes during the first minute: the sky moves from sunrise to the app's own night blue, and one object becomes the next.</p></div>
+      <div class="ob-wrap">
+        <div class="phone">
+          <div class="screen ob" id="ob" data-step="1">
+            <div class="sky s1"></div><div class="sky s2"></div><div class="sky s3"></div><div class="sky s4"></div><div class="sky s5"></div><div class="sky s6"></div>
+            <div class="ob-track" aria-hidden="true"><b style="left:0"></b><b style="left:20%"></b><b style="left:40%"></b><b style="left:60%"></b><b style="left:80%"></b><b style="left:100%"></b><i class="ob-sun"></i></div>
+            <div class="ob-count" id="obCount">Step 1 of 6</div>
+            <div class="ob-stage">
+              <svg class="ob-arc" viewBox="0 0 266 236" aria-hidden="true">
+                <line x1="14" y1="200" x2="252" y2="200"/>
+                <path d="M28 200A105 105 0 0 1 238 200"/>
+                <text x="34" y="220" id="obWake">8:00</text><text x="232" y="220" id="obSleep">22:00</text>
+              </svg>
+              <svg class="ob-path" viewBox="0 0 266 236" aria-hidden="true">
+                <path class="road" d="M48 190H218C252 190 252 120 218 120H48C14 120 14 50 48 50H218"/>
+                <circle class="first" cx="48" cy="190" r="14"/><text x="48" y="193.500">1</text>
+                <circle cx="133" cy="190" r="13"/><text x="133" y="193.500">3</text>
+                <circle cx="218" cy="190" r="13"/><text x="218" y="193.500">7</text>
+                <circle cx="218" cy="120" r="13"/><text x="218" y="123.500">14</text>
+                <circle cx="133" cy="120" r="13"/><text x="133" y="123.500">21</text>
+                <circle cx="48" cy="120" r="13"/><text x="48" y="123.500">30</text>
+                <circle cx="48" cy="50" r="13"/><text x="48" y="53.500">45</text>
+                <circle cx="133" cy="50" r="13"/><text x="133" y="53.500">60</text>
+                <circle class="last" cx="218" cy="50" r="15"/><text class="lastt" x="218" y="53.500">75</text>
+              </svg>
+              <div class="ob-drop" aria-hidden="true">
+                <svg viewBox="0 0 92 120" width="92" height="120"><defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#8cc4ff"/></linearGradient></defs><path fill="url(#dg)" d="M46 4C46 4 8 52 8 78a38 38 0 0 0 76 0C84 52 46 4 46 4z"/><path fill="none" stroke="rgba(255,255,255,.9)" stroke-width="5" stroke-linecap="round" d="M26 80a20 20 0 0 0 14 19"/></svg>
+              </div>
+              <div class="ob-jug" aria-hidden="true">
+                <svg class="jug" id="obJug" viewBox="0 0 120 156" width="120" height="156">
+                  <defs><clipPath id="jc2"><path d="M42 22V32C42 42 16 44 16 64V134a14 14 0 0 0 14 14H76a14 14 0 0 0 14-14V64C90 44 64 42 64 32V22Z"/></clipPath><linearGradient id="jw2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7ebff"/><stop offset="1" stop-color="#8cc4ff"/></linearGradient></defs>
+                  <path class="glass" d="M42 22V32C42 42 16 44 16 64V134a14 14 0 0 0 14 14H76a14 14 0 0 0 14-14V64C90 44 64 42 64 32V22Z"/>
+                  <g clip-path="url(#jc2)"><rect class="water" x="14" y="22" width="78" height="130" fill="url(#jw2)"/><rect class="shine" x="24" y="66" width="5" height="62" rx="2.500"/></g>
+                  <path class="outline" d="M42 22V32C42 42 16 44 16 64V134a14 14 0 0 0 14 14H76a14 14 0 0 0 14-14V64C90 44 64 42 64 32V22Z"/>
+                  <rect class="cap" x="37" y="8" width="32" height="13" rx="4"/>
+                  <path class="handle" d="M92 72h8a9 9 0 0 1 9 9v20a9 9 0 0 1-9 9h-8"/>
+                </svg>
+              </div>
+              <button class="ring water ob-ring r1" data-i="0" tabindex="-1" aria-label="Water"><span class="ring-c"><svg class="ic" aria-hidden="true"><use href="#i-drop"/></svg></span><span class="ring-l">Water</span></button>
+              <button class="ring ob-ring r2" data-i="1" tabindex="-1" aria-label="Second goal"><span class="ring-c"><svg class="ic" aria-hidden="true"><use href="#i-gym"/></svg></span><span class="ring-l">Workout</span></button>
+              <button class="ring ob-ring r3" data-i="2" tabindex="-1" aria-label="Third goal"><span class="ring-c"><svg class="ic" aria-hidden="true"><use href="#i-walk"/></svg></span><span class="ring-l">Walk</span></button>
+              <button class="ring ob-ring r4" data-i="3" tabindex="-1" aria-label="Fourth goal"><span class="ring-c"><svg class="ic" aria-hidden="true"><use href="#i-leaf"/></svg></span><span class="ring-l">Eat well</span></button>
+              <button class="ring ob-ring r5" data-i="4" tabindex="-1" aria-label="Fifth goal"><span class="ring-c"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span><span class="ring-l">Read</span></button>
+              <div class="ob-six" aria-hidden="true">
+                <div class="tot"><div class="t-ml"><span id="obSixMl">0</span> <small>ml</small></div><div class="t-goal" id="obSixGoal">of 4,000 today</div></div>
+                <div class="pill">+ 450 ml</div>
+              </div>
+            </div>
+            <div class="ob-sheet">
+              <div class="ob-copy" id="obCopy" aria-live="polite"><h4 id="obTitle">Hello.</h4><p id="obText">75 days. Five small wins a day. Setting up takes about a minute.</p></div>
+              <div class="ob-panel" id="obPanel"><p class="ob-note">No typing. No account yet.</p></div>
+              <button class="ob-cta" id="obNext">Let's go</button>
+              <button class="ob-back" id="obBack" disabled>Back</button>
+            </div>
+            <div class="ob-confetti" id="obConfetti" aria-hidden="true"></div>
+          </div>
+        </div>
+        <ol class="scenes" id="scenes">
+          <li><button class="scene on" data-go="1"><span class="n">1</span><b>Hello</b><span>One drop, one sentence, one button.</span><em>Carries over: the drop falls and becomes the first water in the jug.</em></button></li>
+          <li><button class="scene" data-go="2"><span class="n">2</span><b>Pour a glass</b><span>The person logs water before reading a single rule.</span><em>Carries over: the jug shrinks into the first of five rings, and the water stays in it.</em></button></li>
+          <li><button class="scene" data-go="3"><span class="n">3</span><b>Pick your five</b><span>Tap a ring and choose from three options. The classic five are already set.</span><em>Carries over: the five rings rise onto the arc of the day.</em></button></li>
+          <li><button class="scene" data-go="4"><span class="n">4</span><b>Your day</b><span>Choose when you are awake. Nudges are offered here, with the reason in view.</span><em>Carries over: the arc unrolls into a 75-day path and the rings land on step 1.</em></button></li>
+          <li><button class="scene" data-go="5"><span class="n">5</span><b>Your 75</b><span>Nine milestones on one path. Day 1 is today unless you change it.</span><em>Carries over: the path folds away as the sky reaches the app's night blue.</em></button></li>
+          <li><button class="scene" data-go="6"><span class="n">6</span><b>Day 1</b><span>The real Today screen, with the first glass already counted.</span><em>Later: "Keep your streak safe" offers an account after the first finished day.</em></button></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="three why">
+      <div><h3>The first glass comes before the paperwork</h3><p>The account moves to the end of day 1, when there is a streak worth saving. Duolingo moved sign-up to after the first lesson and reported about 20% more daily active users.</p></div>
+      <div><h3>Each scene hands something to the next</h3><p>Drop, jug, ring, arc, path, Today. The same object changes shape, so nobody has to work out where they are. With Reduce Motion the scenes cross-fade.</p></div>
+      <div><h3>It works at 10 and at 80</h3><p>One sentence and one button per scene, always in the same place. Taps only. Back is always there. No timer and no text smaller than the system setting.</p></div>
+    </div>
+    <p class="small measure block">Build notes: SwiftUI's <code>matchedGeometryEffect</code> and Compose shared-element transitions do the morphs, and <code>TrackerMotion</code> already animates the jug. Starting without an account needs one rule change, because <code>TrackerModel.canStartChallenge</code> waits for a server check today.</p>
+  </div>
+</section>
+
+<section class="sec" id="nudges">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Change 2 of 4</p>
+      <h2>Reminders that know what is left</h2>
+      <p class="lede">Today's reminder is a clock. It sends one sentence at the same nine times every day, for water only, and it stays off until you find the switch in Account.</p>
+    </div>
+
+    <div class="panel">
+      <div class="tl-scroll">
+        <div class="tl">
+          <div></div><div class="tl-axis" id="tlAxis"></div>
+          <div class="tl-name">Today<small>every 90 min</small></div><div class="tl-lane" id="tlBefore"></div>
+          <div class="tl-name">Proposed<small>4 windows</small></div><div class="tl-lane tall" id="tlAfter"></div>
+        </div>
+      </div>
+      <div class="tl-ctl">
+        <button class="btn" id="tlShuffle">Show another day</button>
+        <label class="check"><input type="checkbox" id="tlAhead"> Ahead on water by noon</label>
+        <label class="check"><input type="checkbox" id="tlDone"> All five done by 18:00</label>
+        <span class="small" id="tlSay" aria-live="polite">Four nudges, plus a streak saver only if the day is still open.</span>
+      </div>
+    </div>
+
+    <div class="two msgs block">
+      <div>
+        <div class="block-head"><span class="tag before">Today <small>the only message</small></span></div>
+        <div class="stack">
+          <div class="note"><span class="mark"><svg><use href="#i-drop"/></svg></span><b>Water check-in</b><time>9:00</time><p>Time for some water. Drink only what you still need toward today's goal.</p></div>
+          <div class="note"><span class="mark"><svg><use href="#i-drop"/></svg></span><b>Water check-in</b><time>10:30</time><p>Time for some water. Drink only what you still need toward today's goal.</p></div>
+          <div class="note"><span class="mark"><svg><use href="#i-drop"/></svg></span><b>Water check-in</b><time>12:00</time><p>Time for some water. Drink only what you still need toward today's goal.</p></div>
+        </div>
+        <p class="small" style="margin-top:14px">Six more follow, word for word. To log, you open the app. The other four goals never get a mention.</p>
+      </div>
+      <div>
+        <div class="block-head"><span class="tag after">Proposed</span>
+          <div class="seg" role="group" aria-label="Tone of voice"><button data-tone="calm" aria-pressed="true">Calm</button><button data-tone="cheer" aria-pressed="false">Cheerful</button><button data-tone="facts" aria-pressed="false">Just facts</button></div>
+        </div>
+        <div class="stack2" id="msgs" style="display:grid;gap:10px"></div>
+      </div>
+    </div>
+
+    <ol class="rules block">
+      <li><span><b>Windows replace the grid.</b> Morning, midday, afternoon, evening. One nudge per window at most.</span></li>
+      <li><span><b>A different minute every day.</b> The minute comes from a generator seeded by challenge and date, so re-planning never moves it. The app already has one in <code>Confetti.swift</code>.</span></li>
+      <li><span><b>Only what is still open.</b> Water follows a pace: the goal times the share of your day that has passed. Ahead of pace means silence.</span></li>
+      <li><span><b>Five goals, one budget.</b> Quiet is 2 a day, Balanced is 4, Keen is 6. The person picks once.</span></li>
+      <li><span><b>Log from the notification.</b> "+ 450 ml", "Done" and "Later" reuse the actions the widgets already have in <code>WidgetActions.swift</code>.</span></li>
+      <li><span><b>One streak saver.</b> In the evening, only while the day is open, with the time left until midnight.</span></li>
+      <li><span><b>Words that change.</b> About 40 lines in three tones. No line repeats inside a week.</span></li>
+      <li><span><b>The good rules stay.</b> Nothing outside your hours, no burst after sleep, silence once the day is done.</span></li>
+    </ol>
+
+    <div class="two block">
+      <div class="aside"><h3>What the platform allows</h3><p>iPhone reminders are queued up to 48 hours ahead, because a suspended app cannot schedule the next one (<code>ReminderPolicy.queued</code>). A queued nudge cannot read live progress when it fires. So the app rewrites the queue whenever it learns a new total, as it does now, and each line is written to stay true if nothing changed. At six a day the queue uses 12 of the 64 slots iOS gives an app.</p></div>
+      <div class="aside"><h3>Does random timing work?</h3><p>I found no trial showing that random times beat fixed ones. Trials do show that a nudge lifts use for about an hour, and that a message tied to the person's situation beats a generic one. So this plan spends its effort on relevance and uses randomness only so the app stops sounding like an alarm clock.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="rewards">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Change 3 of 4</p>
+      <h2>Progress that survives a bad day</h2>
+      <p class="lede">The streak is the only score. One missed day returns it to zero, and the first milestone sits 75 days away. Drag the day to compare what each version gives back.</p>
+    </div>
+
+    <div class="slider"><label for="daySlider" id="dayLabel">Day 23</label><input type="range" id="daySlider" min="1" max="75" value="23" aria-describedby="dayLabel"></div>
+    <div class="two">
+      <div class="panel">
+        <span class="tag before">Today</span>
+        <div class="grid75" id="gBefore" aria-hidden="true"></div>
+        <dl class="readout">
+          <div><dt>Score</dt><dd id="bScore">Streak 23 of 75</dd></div>
+          <div><dt>Next milestone</dt><dd id="bNext">in 52 days</dd></div>
+          <div><dt>Celebrations so far</dt><dd id="bCele">23, all the same</dd></div>
+          <div><dt>Kept after a missed day</dt><dd>A "best streak" number</dd></div>
+        </dl>
+      </div>
+      <div class="panel">
+        <span class="tag after">Proposed</span>
+        <div class="grid75 after" id="gAfter" aria-hidden="true"></div>
+        <dl class="readout">
+          <div><dt>Stage</dt><dd id="aStage">3 of 5 · Grit</dd></div>
+          <div><dt>Next milestone</dt><dd id="aNext">30-day badge in 7 days</dd></div>
+          <div><dt>Level and drops</dt><dd id="aLevel">Level 5 · 230 drops</dd></div>
+          <div><dt>Kept after a missed day</dt><dd id="aKept">23 finished days, 5 badges, level 5</dd></div>
+        </dl>
+        <div class="legend" style="margin-top:14px"><span><i style="background:var(--amber-fill)"></i>Milestone badge</span><span><i style="background:var(--done-fill);height:3px"></i>Weekly recap</span><span><i style="background:color-mix(in srgb,var(--accent-fill) 60%,transparent)"></i>Five stages, light to dark</span></div>
+      </div>
+    </div>
+
+    <ul class="layers block">
+      <li><small>Each tap</small><b>A tick you can feel</b><span>A haptic tap, a ring that snaps shut and one drop earned. No platform has haptics today.</span></li>
+      <li><small>Each day</small><b>The day closes</b><span>Eight different endings, so day 9 does not look like day 10.</span></li>
+      <li><small>Each week</small><b>A recap worth sharing</b><span>Litres, minutes and pages in one card, and a new jug colour to unlock.</span></li>
+      <li><small>The 75</small><b>A map in five stages</b><span>Spark, Habit, Grit, Stride, Summit. Badges at 1, 3, 7, 14, 21, 30, 45, 60 and 75.</span></li>
+      <li><small>For good</small><b>Things that never reset</b><span>Drops, level, badges and the count of finished days.</span></li>
+    </ul>
+
+    <div class="two block">
+      <div class="panel miss">
+        <span class="tag before" style="justify-self:start">Today <small>the morning after a miss</small></span>
+        <div class="big">0 <small>/ 75 days</small></div>
+        <p style="color:var(--ink-2)">The streak row shows zero. Nothing explains what happened or what to do next. Twenty-two finished days are still in History, three taps away.</p>
+      </div>
+      <div class="panel miss">
+        <span class="tag after" style="justify-self:start">Proposed</span>
+        <h3 style="font-size:1.5rem">Day 23 slipped. Round 2 starts today.</h3>
+        <p style="color:var(--ink-2)">The rule stays: a missed day restarts the streak. Everything else you earned stays on your map. Finish three days in a row to earn the Comeback badge.</p>
+        <div class="kept"><span>22 finished days kept</span><span>Level 5 kept</span><span>5 badges kept</span><span>Best streak to beat: 22</span></div>
+      </div>
+    </div>
+
+    <div class="three why">
+      <div><h3>After day 75</h3><p>Round 2 with the same five or one of them raised. A lighter Keeper mode of five days in seven. A yearly recap. Today the app only says tracking continues.</p></div>
+      <div><h3>No new tables</h3><p>Stages, drops, levels and badges are all computed from the history the app already syncs. One new pure function in <code>ChallengeCore</code>, mirrored in Kotlin and locked by the parity vectors.</p></div>
+      <div><h3>Why streaks deserve the work</h3><p>Duolingo reports that learners who reach a 7-day streak are 2.4 times as likely to return the next day. That is their own data and a correlation, so treat it as a direction.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="everyone">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Change 4 of 4</p>
+      <h2>The same app at 10 and at 80</h2>
+      <p class="lede">The base is good. VoiceOver labels, large-text layouts and Reduce Motion are already in the code. The gaps are in the words, the defaults and the sign-up wall.</p>
+    </div>
+    <div class="table-scroll">
+      <table class="ages">
+        <thead><tr><th>Detail</th><th>Today</th><th>Proposed</th></tr></thead>
+        <tbody>
+          <tr><td>First screen</td><td>A sign-in form</td><td>A drop, one sentence and one button</td></tr>
+          <tr><td>Account</td><td>Password of 10+ characters typed twice, then an emailed code, before anything else</td><td>Start without one. Add Apple, Google or email sign-in after day 1</td></tr>
+          <tr><td>Smallest text</td><td>10 pt ring labels and 12 pt captions at the default size</td><td>15 pt floor, still scaling with the system text size</td></tr>
+          <tr><td>Words</td><td>"Time zone", "pending", "midnight to midnight", "sync"</td><td>"Where you live", "not yet", "each day ends at bedtime", "saved"</td></tr>
+          <tr><td>Water goal</td><td>4,000 ml for everyone, a number from an adult challenge</td><td>Ask the age band once. Start children and older adults lower, with a line to check with a parent or doctor</td></tr>
+          <tr><td>Diet ring</td><td>Taps cycle pending, clean, missed. A long press opens a menu</td><td>Two labelled buttons: "Yes, I ate well" and "Not today"</td></tr>
+          <tr><td>Under-13s</td><td>An email account is required</td><td>Device-only mode with no account, unless a parent adds one</td></tr>
+          <tr><td>Motion and sound</td><td>Reduce Motion respected. No sound, no haptics</td><td>Every animation keeps a still version. Haptics on, sound off by default</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="two lists block">
+      <div class="keep"><h3>Borrowed from Duolingo</h3><ul><li>A streak you can see from the first screen</li><li>Small milestones early, larger ones later</li><li>Rewards that vary from day to day</li><li>Trying the product before signing up</li><li>Nudges written in a voice, with the next step attached</li></ul></div>
+      <div class="drop"><h3>Left behind on purpose</h3><ul><li>Guilt in notifications</li><li>Hearts or energy that block you from using the app</li><li>Paying to repair a streak</li><li>Leaderboards against strangers</li><li>Countdown pressure aimed at children</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="plan">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Build order</p>
+      <h2>Five phases, smallest risk first</h2>
+      <p class="lede">The first two phases improve the day of every current user and need no server change. Phase 3 matters most for new people, so it should ship before you point an audience at the app.</p>
+    </div>
+    <div class="phases">
+      <div class="phase"><div><h3>Feel</h3><div class="pills"><span class="pill">Small</span><span class="pill ok">No server change</span></div></div><p>Haptics on every tick and pour. Eight day endings. Badges at 1, 3, 7, 14, 21, 30, 45 and 60. A kind screen after a missed day. A plain-words pass on every label.</p><p class="files">Challenge.swift · streaks()<br>TrackerMotion.swift · Celebration.kt<br>CompletionEffect.swift · TodayScreen<br>test-vectors/challenge-rules.json</p></div>
+      <div class="phase"><div><h3>Nudges</h3><div class="pills"><span class="pill">Medium</span><span class="pill ok">No server change</span></div></div><p>Planner with windows, seeded jitter, pace and a daily budget. All five goals. Buttons on the notification. Three tones. Still off until the person says yes.</p><p class="files">WaterReminders.swift and .kt<br>WaterReminderController.swift<br>Platform.kt · WidgetActions.swift<br>AccountScreen · reminder settings</p></div>
+      <div class="phase"><div><h3>First run</h3><div class="pills"><span class="pill">Medium to large</span><span class="pill warn">Sign-in providers, one sync rule</span></div></div><p>The six scenes on iPhone and Android. Starting without an account. Apple and Google sign-in. Age-band presets for water and activity.</p><p class="files">new Onboarding views, both platforms<br>RootView.swift · SetupScreen<br>TrackerModel.canStartChallenge<br>AuthModel · Supabase auth settings</p></div>
+      <div class="phase"><div><h3>Journey</h3><div class="pills"><span class="pill">Large</span><span class="pill ok">No server change</span></div></div><p>The 75-step map as a tab. Drops and levels. A badge shelf. The weekly recap card. Jug colours to unlock, which the Mac can already draw.</p><p class="files">new Progress in ChallengeCore and core/<br>HistoryScreen becomes Journey<br>CustomColor.swift · parity vectors</p></div>
+      <div class="phase"><div><h3>Together, and after 75</h3><div class="pills"><span class="pill">Large, later</span><span class="pill warn">New server rules</span></div></div><p>A buddy who sees your five rings and can send a cheer, by invitation only. Round 2 and Keeper mode. An optional rest pass, if you decide to allow one.</p><p class="files">supabase/migrations · row-level security<br>Challenge rules on both ports<br>privacy.html</p></div>
+    </div>
+
+    <div class="two block">
+      <div>
+        <h3 style="margin-bottom:6px">Four decisions I need from you</h3>
+        <ol class="decide">
+          <li><b>Does a missed day always restart the streak?</b><span>The README promises it. <strong>My pick:</strong> keep it, soften the landing with phases 1 and 4, and revisit a rest pass once there is data.</span></li>
+          <li><b>May people start without an account?</b><span>It removes the sign-up wall and solves the under-13 problem. It costs one merge rule in sync. <strong>My pick:</strong> yes.</span></li>
+          <li><b>Is 10 really the youngest user?</b><span>If so, age-band defaults and a device-only mode are required, and children's privacy rules apply. Get qualified advice before launch.</span></li>
+          <li><b>May the app count anonymous totals?</b><span>Retention can be computed from the events sync already stores, with one added sentence in the privacy policy. <strong>My pick:</strong> yes, totals only.</span></li>
+        </ol>
+      </div>
+      <div>
+        <h3 style="margin-bottom:6px">How we will know it worked</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Measure</th><th>Read from</th></tr></thead>
+            <tbody>
+              <tr><td>Finished day 1</td><td>Accounts whose first challenge day has all five goals met</td></tr>
+              <tr><td>Still logging on day 7 and day 30</td><td>Any event on that challenge day, per account</td></tr>
+              <tr><td>Longest streak</td><td>Median across accounts, from the same rule the app uses</td></tr>
+              <tr><td>Back after a miss</td><td>An event within three days of a missed day</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small" style="margin-top:14px">All four come from <code>challenge_events</code>, which already holds a day and a timestamp per action. Run the queries once before phase 1 ships. That is the baseline every later phase is compared against.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h3 style="margin-bottom:10px">Sources and method</h3>
+    <ul class="sources">
+      <li>Repository <code>daily-challenge</code> at commit <code>c645db9</code>, 8 November 2026: Mac 1.2 (15) is public, iPhone 1.1 (11) was with App Review and Android was prepared for a Play closed test at the last handoff note.</li>
+      <li>Streak figures: Duolingo's own posts, <a href="https://blog.duolingo.com/how-duolingo-streak-builds-habit">How the streak builds habit</a> and <a href="https://blog.duolingo.com/improving-the-streak">Improving the streak</a>.</li>
+      <li>Sign-up after the first lesson: <a href="https://review.firstround.com/the-tenets-of-a-b-testing-from-duolingos-master-growth-hacker">First Round Review interview with Duolingo's former growth lead</a>.</li>
+      <li>Notification timing and content: <a href="https://mhealth.jmir.org/2023/1/e38342">Bell and others, JMIR mHealth 2023</a>, and <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6293241/">Bidargaddi and others, JMIR mHealth 2018</a>.</li>
+      <li>The "today" phones are fixture screenshots from <code>docs/screenshots/ios</code>. The "proposed" phones are mock-ups drawn at 68% of iPhone size, so their text is smaller than it would be on a device.</li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  var fmt=function(n){return n.toLocaleString('en-GB')};
+  var icon=function(id){return '<svg aria-hidden="true"><use href="#i-'+id+'"/></svg>'};
+  var COLORS=['#5ea8ff','#4df0a3','#ff9f3d','#4a80ff','#8cc4ff','#8dffc6'];
+  function confetti(host,count){
+    for(var i=0;i<count;i++){
+      var c=document.createElement('i');c.className='cf';
+      c.style.setProperty('--x',(4+Math.random()*92).toFixed(1)+'%');
+      c.style.setProperty('--d',(Math.random()*0.5).toFixed(2)+'s');
+      c.style.setProperty('--c',COLORS[i%COLORS.length]);
+      host.appendChild(c);
+    }
+  }
+
+  /* ---------- Proposed Today screen ---------- */
+  (function(){
+    var root=$('#todayDemo'); if(!root) return;
+    var GOAL=4000,GLASS=450,s,timer;
+    var NAMES={gym:'Workout',walk:'Your walk · 45 minutes',diet:'Eat well',read:'Reading · 10 pages'};
+    function fresh(){return {ml:3150,gym:true,walk:false,diet:true,read:false,shown:false}}
+    function all(){return s.ml>=GOAL&&s.gym&&s.walk&&s.diet&&s.read}
+    function count(){return (s.ml>=GOAL?1:0)+(s.gym?1:0)+(s.walk?1:0)+(s.diet?1:0)+(s.read?1:0)}
+    function render(){
+      var pct=Math.min(100,Math.round(s.ml/GOAL*100)),wr=$('#tWaterRing',root);
+      wr.style.setProperty('--pct',pct);wr.classList.toggle('done',s.ml>=GOAL);
+      $('#tJug',root).style.setProperty('--fill',Math.min(1,s.ml/GOAL));
+      $('#tMl',root).textContent=fmt(s.ml);
+      $$('.ring[data-k]',root).forEach(function(b){var on=s[b.dataset.k];b.classList.toggle('done',on);b.setAttribute('aria-pressed',on)});
+      var left=Math.ceil((GOAL-s.ml)/GLASS),up;
+      if(s.ml<GOAL) up='Water · '+left+(left===1?' glass':' glasses')+' to go';
+      else if(!s.gym) up=NAMES.gym; else if(!s.walk) up=NAMES.walk; else if(!s.diet) up=NAMES.diet; else if(!s.read) up=NAMES.read;
+      else up='All five done. See you tomorrow.';
+      $('#tUp',root).textContent=up;
+      var done=all(),drops=110+count()+(done?5:0),lvl=Math.floor(Math.sqrt(drops/10))+1;
+      var lo=10*(lvl-1)*(lvl-1),hi=10*lvl*lvl;
+      $('#tDrops',root).textContent=drops+' drops';$('#tLvl',root).textContent=lvl;
+      $('#tBar',root).style.width=Math.round((drops-lo)/(hi-lo)*100)+'%';
+      $('#tStreak',root).textContent=done?12:11;
+      $('#tNow',root).className=done?'done':'now';
+      $('#tBadge',root).innerHTML=done?'<b>2 days</b> to your 14-day badge':'<b>3 days</b> to your 14-day badge';
+      if(done&&!s.shown){s.shown=true;clearTimeout(timer);timer=setTimeout(function(){$('#tCele',root).hidden=false},650)}
+    }
+    function float(el,text){var f=document.createElement('span');f.className='float';f.textContent=text;var r=el.getBoundingClientRect(),p=root.getBoundingClientRect();f.style.left=(r.left-p.left+r.width/2-10)+'px';f.style.top=(r.top-p.top-6)+'px';root.appendChild(f);setTimeout(function(){f.remove()},950)}
+    function pop(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+    $$('.ring[data-k]',root).forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.k;s[k]=!s[k];if(s[k]){pop(b);float(b,'+1')}render()})});
+    $('#tPour',root).addEventListener('click',function(){
+      if(s.ml>=GOAL+GLASS) return;
+      var was=s.ml>=GOAL;s.ml+=GLASS;
+      var j=$('#tJug',root);j.classList.remove('slosh');void j.getBoundingClientRect();j.classList.add('slosh');
+      if(!was&&s.ml>=GOAL){pop($('#tWaterRing',root));float($('#tWaterRing',root),'+1')}
+      render();
+    });
+    function reset(){clearTimeout(timer);s=fresh();$('#tCele',root).hidden=true;render()}
+    $('#tAgain',root).addEventListener('click',reset);
+    $('#tReset').addEventListener('click',reset);
+    confetti($('#tCele',root),18);
+    s=fresh();render();
+  })();
+
+  /* ---------- Proposed first run ---------- */
+  (function(){
+    var ob=$('#ob'); if(!ob) return;
+    var st={step:1,glasses:0,goal:4000,focus:1,pick:[2,0,0,0,0],rhythm:1};
+    var OPT=[['2 litres','3 litres','4 litres'],['Workout','Yoga','Swim'],['Walk','Run','Cycle'],['Eat well','No sugar','My rules'],['Read','Bible','Audiobook']];
+    var GOALS=[2000,3000,4000];
+    var RHY=[['Early bird','6:00','21:00'],['Daytime','8:00','22:00'],['Night owl','10:00','24:00']];
+    var STEPS=[
+      {t:'Hello.',p:'75 days. Five small wins a day. Setting up takes about a minute.',c:"Let's go"},
+      {t:'Pour your first glass.',p:'Tap + each time you drink a glass of water. Try it now.',c:'Next'},
+      {t:'Pick your five.',p:'Water is one. Tap a ring to change the other four, or keep these.',c:'These are my five'},
+      {t:'When is your day?',p:'A few gentle nudges while you are awake. Never at night.',c:'Turn on nudges'},
+      {t:'Your 75 days.',p:'Finish all five each day to light the next step on the path.',c:'Start day 1'},
+      {t:'Day 1 has begun.',p:'',c:'Play it again'}
+    ];
+    var rings=$$('.ob-ring',ob);
+    function water(){
+      var ml=st.glasses*450;
+      ob.style.setProperty('--fill',Math.min(1,(st.step>1?0.04:0)+ml/st.goal));
+      rings[0].style.setProperty('--pct',Math.min(100,ml/st.goal*100));
+      $('#obSixMl').textContent=fmt(ml);$('#obSixGoal').textContent='of '+fmt(st.goal)+' today';
+      var m=$('#obMl');if(m) m.textContent=fmt(ml);
+    }
+    function panel(){
+      var h='';
+      if(st.step===1) h='<p class="ob-note">No typing. No account yet.</p>';
+      if(st.step===2) h='<div class="ob-pourrow"><button class="ob-pour" id="obPour" aria-label="Pour one glass">+</button><div class="ob-ml"><span id="obMl">'+fmt(st.glasses*450)+'</span> ml<small>One tap is one glass, 450 ml</small></div></div>';
+      if(st.step===3) h='<div class="ob-pickh">Ring '+(st.focus+1)+' of 5</div><div class="chips">'+OPT[st.focus].map(function(o,i){return '<button class="chip'+(st.pick[st.focus]===i?' on':'')+'" data-o="'+i+'">'+o+'</button>'}).join('')+'</div>';
+      if(st.step===4) h='<div class="chips">'+RHY.map(function(r,i){return '<button class="chip'+(st.rhythm===i?' on':'')+'" data-r="'+i+'">'+r[0]+'</button>'}).join('')+'</div><p class="ob-note">About 4 nudges a day, between '+RHY[st.rhythm][1]+' and '+RHY[st.rhythm][2]+'. Change it any time.</p>';
+      if(st.step===5) h='<div class="ob-date"><b>Day 1 is today</b><span>Sunday 27 December</span></div><p class="ob-note">You can pick another start date.</p>';
+      if(st.step===6) h='<div class="ob-facts"><span>'+(st.glasses?st.glasses+(st.glasses===1?' glass in':' glasses in'):'Jug ready')+'</span><span>Day 1 of 75</span><span>Nudges on</span></div>';
+      var p=$('#obPanel');p.innerHTML=h;p.classList.remove('swap');void p.offsetWidth;p.classList.add('swap');
+    }
+    function labels(){
+      rings.forEach(function(r,i){if(i>0) $('.ring-l',r).textContent=OPT[i][st.pick[i]];r.classList.toggle('focus',i===st.focus)});
+      $('#obWake').textContent=RHY[st.rhythm][1];$('#obSleep').textContent=RHY[st.rhythm][2];
+    }
+    function go(n){
+      st.step=n;ob.dataset.step=n;
+      var S=STEPS[n-1],text=S.p;
+      if(n===6) text=st.glasses?('Your first '+(st.glasses===1?'glass already counts.':st.glasses+' glasses already count.')):'Your jug is ready for the first glass.';
+      $('#obTitle').textContent=S.t;$('#obText').textContent=text;$('#obNext').textContent=S.c;
+      $('#obCount').textContent='Step '+n+' of 6';
+      $('#obBack').disabled=(n===1||n===6);
+      var c=$('#obCopy');c.classList.remove('swap');void c.offsetWidth;c.classList.add('swap');
+      rings.forEach(function(r){r.tabIndex=n===3?0:-1});
+      $$('.scene').forEach(function(b){b.classList.toggle('on',+b.dataset.go===n)});
+      labels();panel();water();
+    }
+    $('#obNext').addEventListener('click',function(){if(st.step<6) go(st.step+1); else {st.glasses=0;go(1)}});
+    $('#obBack').addEventListener('click',function(){if(st.step>1) go(st.step-1)});
+    $$('.scene').forEach(function(b){b.addEventListener('click',function(){go(+b.dataset.go)})});
+    rings.forEach(function(r,i){r.addEventListener('click',function(){if(st.step!==3) return;st.focus=i;labels();panel()})});
+    $('#obPanel').addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b) return;
+      if(b.id==='obPour'){if(st.glasses*450<st.goal) st.glasses++;var j=$('#obJug');j.classList.remove('slosh');void j.getBoundingClientRect();j.classList.add('slosh');water();return}
+      if(b.dataset.o){st.pick[st.focus]=+b.dataset.o;if(st.focus===0) st.goal=GOALS[+b.dataset.o];labels();panel();water();return}
+      if(b.dataset.r){st.rhythm=+b.dataset.r;labels();panel()}
+    });
+    confetti($('#obConfetti'),22);
+    labels();water();
+  })();
+
+  /* ---------- Nudge timeline ---------- */
+  (function(){
+    var after=$('#tlAfter'); if(!after) return;
+    var H0=6*60,H1=23*60;
+    var pos=function(m){return ((m-H0)/(H1-H0)*100).toFixed(2)+'%'};
+    var clock=function(m){return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+    var axis=$('#tlAxis');
+    for(var h=6;h<=23;h+=1){if(h%3===0&&h>6){var a=document.createElement('span');a.style.left=pos(h*60);a.textContent=h+':00';axis.appendChild(a)}}
+    var before=$('#tlBefore');
+    for(var m=9*60;m<=21*60;m+=90){var d=document.createElement('div');d.className='tl-dot';d.style.left=pos(m);d.innerHTML='<i>'+icon('bell')+'</i><em>'+clock(m)+'</em>';before.appendChild(d)}
+    var BANDS=[{n:'Morning',a:420,b:540,i:'sun'},{n:'Midday',a:690,b:810,i:'drop'},{n:'Afternoon',a:900,b:1020,i:'walk'},{n:'Evening',a:1140,b:1230,i:'book'}];
+    BANDS.forEach(function(b){var e=document.createElement('div');e.className='tl-band';e.style.left=pos(b.a);e.style.width=((b.b-b.a)/(H1-H0)*100).toFixed(2)+'%';e.innerHTML='<span>'+b.n+'</span>';after.appendChild(e)});
+    var times=[462,738,951,1176],saver=1285,dots=[];
+    BANDS.forEach(function(b){var e=document.createElement('div');e.className='tl-dot n';e.innerHTML='<i>'+icon(b.i)+'</i><em></em>';after.appendChild(e);dots.push(e)});
+    var sv=document.createElement('div');sv.className='tl-dot saver';sv.innerHTML='<i>'+icon('flame')+'</i><em></em>';after.appendChild(sv);
+    var fin=document.createElement('div');fin.className='tl-dot fin gone';fin.style.left=pos(18*60);fin.innerHTML='<i>'+icon('check')+'</i><em>done</em>';after.appendChild(fin);
+    function draw(){
+      var ahead=$('#tlAhead').checked,done=$('#tlDone').checked,n=0;
+      dots.forEach(function(e,i){
+        e.style.left=pos(times[i]);
+        var skip=(i===1&&ahead),gone=(i===3&&done);
+        e.classList.toggle('skip',skip);e.classList.toggle('n',!skip);e.classList.toggle('gone',gone);
+        $('em',e).textContent=skip?'skipped':clock(times[i]);
+        if(!skip&&!gone) n++;
+      });
+      sv.style.left=pos(saver);$('em',sv).textContent=clock(saver);sv.classList.toggle('gone',done);
+      fin.classList.toggle('gone',!done);
+      var say=n+(n===1?' nudge':' nudges');
+      if(done) say+='. The day closed at 18:00, so the evening stays silent.';
+      else say+=', plus a streak saver only if the day is still open.';
+      if(ahead) say+=' Midday is skipped because water is ahead of pace.';
+      $('#tlSay').textContent=say;
+    }
+    $('#tlShuffle').addEventListener('click',function(){
+      times=BANDS.map(function(b){return Math.round(b.a+12+Math.random()*(b.b-b.a-24))});
+      saver=Math.round(1280+Math.random()*20);draw();
+    });
+    $('#tlAhead').addEventListener('change',draw);$('#tlDone').addEventListener('change',draw);
+    draw();
+
+    var MSG={
+      calm:[['7:42','Good morning. Day 12.','Yesterday you finished all five. A glass of water starts today.',['+ 450 ml','Later']],
+            ['12:18','Water check','2 glasses in. One now puts you back on pace.',['+ 450 ml']],
+            ['15:51','A good time for your walk','45 minutes outside and you are at 4 of 5.',['Done','In 1 hour']],
+            ['19:36','One thing left','Reading closes day 12. Ten pages.',['Done']],
+            ['21:25','Day 12 is still open','Walk and reading are left. Midnight is in 2 h 35 min.',['Open today']]],
+      cheer:[['7:42','Day 12, here we go!','Five for five yesterday. First glass of the day?',['+ 450 ml','Later']],
+            ['12:18','Glass number three?','You are 2 in. One more and you are back on pace.',['+ 450 ml']],
+            ['15:51','Walk o\u2019clock','Shoes on. 45 minutes and you are at 4 of 5.',['Done','In 1 hour']],
+            ['19:36','So close','Ten pages and day 12 is yours.',['Done']],
+            ['21:25','Day 12 wants a finish','Two to go, and there is still time before midnight.',['Open today']]],
+      facts:[['7:42','Day 12','Yesterday: 5 of 5. Today: 0 of 5.',['+ 450 ml','Later']],
+            ['12:18','Water: 900 of 4,000 ml','On pace is about 1,200 ml by now.',['+ 450 ml']],
+            ['15:51','Walk: not logged','3 of 5 done.',['Done','In 1 hour']],
+            ['19:36','Reading: not logged','4 of 5 done.',['Done']],
+            ['21:25','Day 12: 3 of 5','Open: walk, reading. The day ends at 0:00.',['Open today']]]
+    };
+    var ICON=['sun','drop','walk','book','flame'];
+    function msgs(tone){
+      $('#msgs').innerHTML=MSG[tone].map(function(x,i){
+        return '<div class="note"><span class="mark">'+icon(ICON[i])+'</span><b>'+x[1]+'</b><time>'+x[0]+'</time><p>'+x[2]+'</p><div class="acts">'+x[3].map(function(a){return '<span>'+a+'</span>'}).join('')+'</div>'+(i===4?'<div class="cond">Sent only if the day is still open</div>':'')+'</div>';
+      }).join('');
+    }
+    $$('.seg button').forEach(function(b){b.addEventListener('click',function(){$$('.seg button').forEach(function(o){o.setAttribute('aria-pressed',o===b)});msgs(b.dataset.tone)})});
+    msgs('calm');
+  })();
+
+  /* ---------- 75-day comparison ---------- */
+  (function(){
+    var gB=$('#gBefore'),gA=$('#gAfter'); if(!gB) return;
+    var MS=[1,3,7,14,21,30,45,60,75];
+    var ST=[[1,7,'Spark'],[8,21,'Habit'],[22,45,'Grit'],[46,60,'Stride'],[61,75,'Summit']];
+    var stageOf=function(d){for(var i=0;i<ST.length;i++) if(d<=ST[i][1]) return i;return 4};
+    for(var d=1;d<=75;d++){
+      var b=document.createElement('i');if(d===75){b.className='cup';b.textContent='75'}gB.appendChild(b);
+      var a=document.createElement('i');a.style.setProperty('--t',(12+stageOf(d)*9)+'%');a.style.setProperty('--tp',(46+stageOf(d)*12)+'%');
+      if(MS.indexOf(d)>-1){a.classList.add('ms');a.textContent=d}
+      if(d%7===0) a.classList.add('wk');
+      gA.appendChild(a);
+    }
+    var cb=$$('i',gB),ca=$$('i',gA),sl=$('#daySlider');
+    function set(n){
+      $('#dayLabel').textContent='Day '+n;sl.style.setProperty('--f',((n-1)/74).toFixed(4));
+      cb.forEach(function(c,i){c.classList.toggle('past',i<n&&i!==74);c.classList.toggle('sel',i===n-1)});
+      ca.forEach(function(c,i){c.classList.toggle('past',i<n);c.classList.toggle('sel',i===n-1)});
+      $('#bScore').textContent='Streak '+n+' of 75';
+      $('#bNext').textContent=n<75?'in '+(75-n)+(75-n===1?' day':' days'):'reached today';
+      $('#bCele').textContent=n+(n>1?', all the same':'');
+      var s=stageOf(n),badges=MS.filter(function(m){return m<=n}).length,next=MS.filter(function(m){return m>n})[0],lvl=Math.floor(Math.sqrt(n))+1;
+      $('#aStage').textContent=(s+1)+' of 5 · '+ST[s][2];
+      $('#aNext').textContent=next?next+'-day badge in '+(next-n)+(next-n===1?' day':' days'):'All nine earned. Round 2 is ready';
+      $('#aLevel').textContent='Level '+lvl+' · '+fmt(n*10)+' drops';
+      $('#aKept').textContent=n+(n===1?' finished day, ':' finished days, ')+badges+(badges===1?' badge':' badges')+', level '+lvl;
+    }
+    sl.addEventListener('input',function(){set(+sl.value)});set(+sl.value);
+  })();
+})();
+</script>
+</body>
+</html>

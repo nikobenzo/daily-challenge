@@ -1,0 +1,100 @@
+{
+  "name": "Soft 3D",
+  "idea": "Each glass of water fills a little frosted jug in red boots, and the fifth daily win sends it leaping into the air.",
+  "palette": [
+    {
+      "name": "Ink",
+      "hex": "#101B34",
+      "role": "Primary text and pictograms in light mode, ground in dark mode."
+    },
+    {
+      "name": "Cobalt",
+      "hex": "#123CF0",
+      "role": "Water, selected dates, progress and the primary action on light backgrounds."
+    },
+    {
+      "name": "Glacier",
+      "hex": "#AACDFF",
+      "role": "Empty glass, the next milestone and active controls on dark backgrounds."
+    },
+    {
+      "name": "Mist",
+      "hex": "#E8EDF5",
+      "role": "Unfilled tracks, separators and the neutral ground behind widgets."
+    },
+    {
+      "name": "Vermilion",
+      "hex": "#ED3827",
+      "role": "Boots, streak flame and small details on earned badges."
+    },
+    {
+      "name": "Pearl",
+      "hex": "#F8F9FC",
+      "role": "Light ground, eye enamel and primary text in dark mode."
+    }
+  ],
+  "typography": {
+    "display": "SF Pro Display Bold",
+    "text": "SF Pro Text Medium and Semibold",
+    "note": "Use Apple system type with Dynamic Type. Keep the unit smaller on the number baseline and use tabular figures for changing counts. At accessibility sizes, stack the amount and action below the jug."
+  },
+  "character_rules": [
+    "Pull the long left lip straight from the round belly. A thick cobalt loop balances it on the right.",
+    "Keep two oval enamel eyes close together under the lip. Use gaze and tilt for expression, with no mouth or arms.",
+    "Give each short red leg a matte rubber boot with a rolled cuff and a treaded sole.",
+    "Show one continuous cobalt waterline through pale frosted glass. At rest, the fill tracks the logged volume up to 4,000 ml.",
+    "Hang one drop from the lip at rest. Save the five-drop arc for completing all five goals.",
+    "Light the glass softly from above left and anchor the boots with a faint shadow. Keep controls flat."
+  ],
+  "motion_idea": [
+    "On first open, the pupils follow one falling drop. The spout tips up to catch it.",
+    "Tap + 450 ml and the counter rolls as the water rises, rocks once and settles. Cap the visible fill at the rim.",
+    "When a goal closes, its ring becomes a check. The jug takes one step and looks toward the next goal.",
+    "On the fifth check, the boots crouch, launch, split and land with a soft haptic. Five drops arc into the streak count.",
+    "In the Dynamic Island, the jug peeks up when the count changes. With Reduce Motion, crossfade between settled states throughout the app."
+  ],
+  "system_growth": [
+    "Give each season a new collectible glass silhouette while preserving the blue water and red rubber accents.",
+    "Add goals with a single solid pictogram and the same empty, partial and checked states. Reserve the jug fill for hydration.",
+    "Extend the pose library with a sleepy evening lean, a quiet missed day and a first step back."
+  ],
+  "model_used": "OpenAI ImageGen (built-in image_gen.imagegen, automatic model and quality selection, exact version undisclosed)",
+  "files": {
+    "icon.png": {
+      "attempts": 1,
+      "known_flaws": "The silhouette reads at 60 px, though the raised boot tread and glass texture mostly disappear."
+    },
+    "logo.png": {
+      "attempts": 1,
+      "known_flaws": "The wordmark is a raster study. The y in Daily sits very close to the l below it."
+    },
+    "poses.png": {
+      "attempts": 1,
+      "known_flaws": "The greeting uses a boot wave to keep the jug armless. The three fill studies are small, and the fullest one retains some headroom."
+    },
+    "today.png": {
+      "attempts": 4,
+      "known_flaws": "The header sits close to the status bar, with more space than needed between the level and the week strip."
+    },
+    "hello.png": {
+      "attempts": 4,
+      "known_flaws": "The large greeting sits high in the safe area. The low waterline illustrates the first fill before any logging."
+    },
+    "done.png": {
+      "attempts": 2,
+      "known_flaws": "The streak line is tightly spaced. The five airborne drops appear in addition to the usual drop on the lip."
+    },
+    "rewards.png": {
+      "attempts": 1,
+      "known_flaws": "The crown on 75 and the raised details on 30 will need simplifying at calendar size."
+    },
+    "ios.png": {
+      "attempts": 2,
+      "known_flaws": "The small widget is slightly taller than square. The five-column widget labels need a large-type layout on smaller phones."
+    },
+    "system.png": {
+      "attempts": 1,
+      "known_flaws": "The ring and bar lengths are visual approximations of 79%. The calendar uses a simplified flat rosette."
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "name": "Sticker Book",
+  "idea": "Each day has a page in your pocket notebook, and when you tick off all five goals, a blue swallow delivers a sticker for your 75-day collection.",
+  "palette": [
+    {
+      "name": "Notebook ivory",
+      "hex": "#FDF7E5",
+      "role": "The paper behind every screen and the sticker sheet"
+    },
+    {
+      "name": "Graphite",
+      "hex": "#3B3936",
+      "role": "Text, contours, rules and empty checkboxes"
+    },
+    {
+      "name": "Swallow blue",
+      "hex": "#043DCC",
+      "role": "Wings, headlines, water, today's circle and the primary action"
+    },
+    {
+      "name": "Vermilion",
+      "hex": "#FD340C",
+      "role": "The pencil, its flight path, underlines and completed ticks"
+    },
+    {
+      "name": "Sunflower",
+      "hex": "#FDD20A",
+      "role": "The icon field, milestone details and highlighter strokes"
+    },
+    {
+      "name": "Kraft",
+      "hex": "#E2B67F",
+      "role": "Sticker edges, pencil wood and a faint tint for the dot grid"
+    }
+  ],
+  "typography": {
+    "display": "Kalam Bold for changing headlines and numbers, with custom lettering for the wordmark.",
+    "text": "DM Sans Medium for captions and navigation, Bold for goals and actions.",
+    "note": "These are suggested production fonts. The artwork has drawn lettering. Keep the yellow dot over the i in Daily and the red pencil stroke under Challenge. Both [Kalam](https://raw.githubusercontent.com/google/fonts/main/ofl/kalam/OFL.txt) and [DM Sans](https://raw.githubusercontent.com/google/fonts/main/ofl/dmsans/OFL.txt) use the SIL Open Font License 1.1."
+  },
+  "illustration_rules": [
+    "Leave the dot grid visible between groups. Separate them with space or a single pencil rule.",
+    "Draw a few confident graphite contours and let the paper show through broad strokes of wax crayon.",
+    "Give each sticker a white cut edge and a small tilt. Keep the surface matte.",
+    "Keep the swallow's forked tail, cream cheek, orange throat and straight red pencil recognizable at every size.",
+    "Build the milestone collection around flight, from the first feather to the day 75 sun."
+  ],
+  "motion_idea": [
+    "A tap fills the next glass with three quick blue strokes from the bottom up.",
+    "Draw a red tick in two strokes, letting the long stroke escape the checkbox.",
+    "On the fifth tick, the swallow delivers the day's sticker. Its curled corner presses flat, then the sticker settles into the Journey sheet."
+  ],
+  "model_used": "OpenAI ImageGen (built-in image_gen tool, automatic model and quality selection)",
+  "files": {
+    "icon.png": {
+      "attempts": 2,
+      "known_flaws": "The pencil point and tail tips are fine enough to lose detail in a small menu bar icon."
+    },
+    "logo.png": {
+      "attempts": 1,
+      "known_flaws": "The pencil tip just overlaps the C. Allow more clearance if the lockup is reduced."
+    },
+    "today.png": {
+      "attempts": 2,
+      "known_flaws": "The checklist is still fairly dense. The optional drops and level line was omitted for space. The generated screen is 874 × 1799, slightly shorter in proportion than 9:19.5."
+    },
+    "hello.png": {
+      "attempts": 1,
+      "known_flaws": "The red trail breaks between a couple of the goal stickers. The generated screen is 880 × 1787, slightly shorter in proportion than 9:19.5."
+    },
+    "rewards.png": {
+      "attempts": 1,
+      "known_flaws": "The outer margins are tight, particularly above the kite and below the swallow. The three little stars beside the moon have separate cut edges."
+    },
+    "done.png": {
+      "attempts": 1,
+      "known_flaws": "The continue action is an arrow alone to keep the requested copy exact. It will need an accessible label in production. The generated screen is 880 × 1787."
+    }
+  }
+}

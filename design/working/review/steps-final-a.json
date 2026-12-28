@@ -1,0 +1,14 @@
+[
+  {"name": "a5_happy", "eval": "window.__jug.setFollow(true, 0, 0); window.__jug.freeze('Idle', 0.5, 'Happy'); window.__jug.view(-18, 6, 0.5)", "width": 800, "height": 800, "frames": 3},
+  {"name": "a6_sleepy", "eval": "window.__jug.freeze('Idle', 0.5, 'Sleepy')", "width": 800, "height": 800, "frames": 3},
+  {"name": "a7_asleep", "eval": "window.__jug.freeze('Idle', 0.5, 'Asleep')", "width": 800, "height": 800, "frames": 3},
+  {"name": "a8_wide", "eval": "window.__jug.freeze('Idle', 0.5, 'Wide'); window.__jug.setFollow(true, 0.7, -0.5)", "width": 800, "height": 800, "frames": 3},
+  {"name": "a9_reopen", "eval": "window.__jug.freeze('Idle', 0.5, 'Open'); window.__jug.setFollow(true, 0, 0)", "width": 800, "height": 800, "frames": 3},
+  {"name": "b1_walk", "eval": "window.__jug.freeze('Walk', 0.3); window.__jug.view(-25, 8, 0.82)", "width": 800, "height": 800, "frames": 3},
+  {"name": "b2_jump", "eval": "window.__jug.freeze('Jump', 0.55)", "width": 800, "height": 800, "frames": 3},
+  {"name": "b3_hello", "eval": "window.__jug.freeze('Hello', 0.7)", "width": 800, "height": 800, "frames": 3},
+  {"name": "b4_sleep", "eval": "window.__jug.freeze('Sleep', 1.0)", "width": 800, "height": 800, "frames": 3},
+  {"name": "b5_thirsty", "eval": "window.__jug.freeze('Thirsty', 1.0)", "width": 800, "height": 800, "frames": 3},
+  {"name": "b6_pour", "eval": "window.__jug.freeze('Pour', 1.0)", "width": 800, "height": 800, "frames": 3},
+  {"name": "b7_back", "eval": "window.__jug.freeze('Idle', 0.5); window.__jug.view(150, 10, 0.82)", "width": 800, "height": 800, "frames": 3}
+]

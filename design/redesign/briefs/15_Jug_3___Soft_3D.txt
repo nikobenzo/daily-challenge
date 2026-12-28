@@ -1,0 +1,66 @@
+## title
+Jug 3 · Soft 3D
+
+## role
+design
+
+## mode
+async
+
+## isolation
+shared
+
+## target
+{"providerInstanceId": "codex", "model": "gpt-6.3-astra", "options": {"reasoningEffort": "xhigh"}}
+
+## task
+You are the lead brand and product designer on an iPhone app redesign. Your output is ARTWORK (generated images), not code. Work to the standard of a top product-design studio's case study.
+
+FIRST: confirm you can generate raster images with your own tools (use the best image-generation model you have, at its highest quality setting). If you cannot, stop immediately and say so. Do NOT substitute SVG, HTML/CSS, code-drawn or ASCII art.
+
+PRODUCT
+"Daily Challenge" is an iPhone app for a 75-day challenge (iPhone is the only platform that matters in this round). Every day a person completes five goals: Water (4,000 ml, logged one 450 ml glass at a time), Workout (45 minutes), Walk (45 minutes), Eat well, and Read (10 pages). Finishing all five closes the day and extends the streak. Audience: the general public aged 10 to 80. The name stays "Daily Challenge".
+
+WHERE WE ARE
+In round 1 the owner chose a character-led direction: a little blue water jug with a long spout, a loop handle, two eyes, no mouth, and red boots. That artwork is in directions2/_reference/ (jug-icon.png, jug-logo.png, jug-hello.png, jug-today.png, jug-done.png, jug-rewards.png; paths are relative to the project root, which is your working directory and contains directions2/). Look at all six before you start.
+The owner's feedback, in their words: they like the jug "because there is a bunch of things we can do with the jug animation and the drops, and the jug can walk around and you can point the top of the mouth in different directions and jump". But they want it "not particularly hand-drawn", "actually premium looking", "something that can be looking really cool like Phantom wallet". They want "a design system where we can grow and we can make the app feel more alive". Their reference for the quality bar is the Design Spells collection of delightful app details (for example the Ghost Pass animation in the Aave app, tagged skeuomorphic, and details from Family, Opal and Phantom): tactile, precise, alive.
+So: KEEP THE CHARACTER, CHANGE THE FINISH. Someone who liked the round 1 jug must recognise it at once: spout on the left with a drop, loop handle on the right, two eyes and no mouth, two legs with boots. You may refine proportions and details to suit your finish.
+Phantom and Aave both use a ghost mascot. Do not draw a ghost, do not use Phantom's lilac or purple as the brand colour, and do not copy either app's layouts. Take their quality bar, not their look.
+
+YOUR DIRECTION: "SOFT 3D" (the jug as a real object you want to pick up)
+- Finish: the jug is a three-dimensional character, rendered like a beautifully made designer toy. Choose the material that makes it most desirable and most itself: translucent coloured glass with real water visibly moving inside, glazed ceramic, or smooth matte vinyl. Soft studio lighting, gentle contact shadow, believable materials. The water level inside the jug is the progress indicator, so it must read clearly.
+- World: light first and calm. A clean neutral ground, so the 3D character is the only dimensional thing on screen. Interface elements are flat, crisp and minimal, with a restrained palette taken from the character. A dark version must also work.
+- Type: a refined modern sans, medium to bold, large numerals. Nothing decorative.
+- Interface: lots of space, one hero object. Icons for the five goals may be small matching 3D objects (a kettlebell, a trainer, an apple, a book) made of the same materials, or flat glyphs if that reads better: your call.
+- The feeling: tactile and expensive, like something Apple would feature. This direction leans most on the skeuomorphic side of the owner's reference.
+- Avoid: the generic "3D icon pack" look, glossy plastic, floating blobs, purple or pink gradient backgrounds, lens flares and glow.
+- You are the designer. Push the idea if you see a stronger version, as long as the jug stays a believable 3D object.
+
+THREE OTHER DIRECTIONS are being made in parallel. Stay clearly different: (1) "Clean cut", precise flat vector on a white ground with blue, red and black; (2) "Midnight", dark first, near-black interface with the jug as one luminous flat colour; (4) "Soft grain", a hybrid that keeps a trace of the hand through subtle grain and soft shading.
+
+DELIVERABLES: save exactly these files in directions2/soft-3d/
+1. icon.png: the app icon. Square, full-bleed. No rounded-corner mask, no device frame, no text. Recognisable at 60 px.
+2. logo.png: brand sheet, landscape: the mascot, the wordmark "Daily Challenge", the palette as swatches, and a short type sample.
+3. poses.png: character sheet, landscape, on a plain ground. A grid of twelve poses: standing; walking; running; jumping with both boots off the ground; spout pointing straight up at a falling drop; spout pointing to the right as if showing the way; tipping forward to pour; waving; cheering with drops flying; asleep; empty and a little sad after a missed day; and the same jug shown empty, half full and full. Below the grid, a five-frame strip of one jump: crouch, launch, peak with drops flying, land, settle. No labels needed.
+4. today.png: the Today screen as a full-bleed iPhone screen, tall portrait (9:19.5 if your tool allows, otherwise the tallest portrait available). Flat and straight-on, edge to edge, as if exported from a design tool: no device frame, no hand, no perspective. Leave room for the iPhone status bar at the top and the home indicator at the bottom. It must show, spelled exactly: "Day 12" with "of 75"; an 11-day streak; this week's days 8 9 10 11 12 13 14, where 8 to 11 are complete, 12 is today and 14 carries a badge, with the caption "3 days to your 14-day badge"; the five goals Water, Workout, Walk, Eat well, Read, where Workout and Eat well are done, Water is in progress, Walk and Read are still to do; "3,150 ml" with "of 4,000"; one primary button "+ 450 ml"; a small line "Next up: Water · 2 glasses to go"; a tab bar with Today, Journey, Me. The jug must be on this screen and show the water level. If it fits cleanly, also "112 drops · Level 4".
+5. hello.png: the first screen a new person sees, same format. Text exactly: "Hello." then "75 days. Five small wins a day." and one button "Let's go".
+6. done.png: the moment a day is completed, same format. Text exactly: "Day 12 is done", "12-day streak", "2 more days to your 14-day badge". It should feel like a reward worth coming back for.
+7. rewards.png: the nine milestone badges for days 1, 3, 7, 14, 21, 30, 45, 60 and 75, in a 3 by 3 arrangement, each showing its number, as collectible objects in the same materials. Square.
+8. ios.png: "the app on iPhone" sheet, landscape, on a neutral ground: a lock-screen notification banner reading "Water check" and "2 glasses in. One now puts you back on pace."; a small square Home Screen widget with the jug and "3,150 ml"; a medium widget showing the five goals; and a Dynamic Island pill with the jug peeking in and "7 of 9".
+9. system.png: a design-system sheet, landscape, half light and half dark: primary and secondary button; a goal row in three states (to do, in progress, done); the week strip; a progress indicator; the tab bar; the colour tokens; and a type sample with a headline, a number and body text.
+10. direction.json: {"name", "idea" (one sentence), "palette": [{"name","hex","role"}], "typography": {"display","text","note"} (openly licensed or Apple system typefaces), "character_rules": [4 to 6 short rules that keep the jug consistent], "motion_idea": [5 short ideas for how the jug and the interface move on iPhone], "system_growth": [3 short notes on how this system can grow: seasons, new goals, new characters or states], "model_used", "files": {"icon.png": {"attempts": n, "known_flaws": "..."}, ...}}
+
+RULES
+- Legible for a 10-year-old and an 80-year-old: large high-contrast text, one obvious primary action per screen.
+- No stock icon set, no emoji, no everything-in-rounded-cards layout.
+- All nine images must obviously belong to one identity: same character model, same materials, same palette, same type.
+- Do not imitate any existing brand, app or mascot. No other companies' logos.
+
+PROCESS
+- Settle the character first (icon.png, logo.png, poses.png). If your tool accepts reference images, feed those in for everything else so the jug stays the same.
+- Open and look at every image you generate. Reject and regenerate when text is misspelled or garbled, when it shows a device frame or perspective mock-up, when the jug is off-model, or when it looks generic. Up to 4 attempts per image. Keep the best and record remaining flaws honestly in direction.json.
+- Save PNG files with exactly the names above. Rejected attempts go in directions2/soft-3d/rejected/ or are not kept.
+- Write only inside directions2/soft-3d/. Do not edit, move or delete anything else, and do not run git commands.
+
+FINAL REPLY: one short paragraph: the image tool you used, the image you are least satisfied with and why, and what you would push further.
+

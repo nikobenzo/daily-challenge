@@ -1,0 +1,290 @@
+STATS {"objects": {"Boot_L": 8048, "Boot_R": 8048, "Eye_Lids.L": 624, "Eye_Lids.R": 624, "Eye_Pupil.L": 396, "Eye_Pupil.R": 396, "Eye_White.L": 1392, "Eye_White.R": 1392, "Jug_Drop": 528, "Jug_Glass": 10512, "Jug_Handle": 1920, "Jug_Water": 2400, "Leg_L": 984, "Leg_R": 984}, "triangles": 38248, "bones": 50, "deformBones": 45, "shapeKeys": {"Jug_Water": ["Fill_012", "Fill_025", "Fill_037", "Fill_050", "Fill_062", "Fill_075", "Fill_087", "Fill_100", "Wave_Slosh", "Wave_Slosh_Lean", "Wave_Ripple", "Wave_Ripple_Lean"]}}
+LAYERS {"body": ["root", "cog", "spin", "body", "lip", "drop", "water", "hip.L", "leg.L", "foot.L", "toe.L", "leg_ref.L", "hip.R", "leg.R", "foot.R", "toe.R", "leg_ref.R", "face"], "gaze": ["pupil_aim.L", "pupil_aim.R"], "face": ["eye.L", "eye_space.L", "pupil.L", "lid_up_1.L", "lid_up_2.L", "lid_up_3.L", "lid_up_4.L", "lash_up.L", "edge_up.L", "lid_lo_1.L", "lid_lo_2.L", "lid_lo_3.L", "lid_lo_4.L", "lash_lo.L", "edge_lo.L", "eye.R", "eye_space.R", "pupil.R", "lid_up_1.R", "lid_up_2.R", "lid_up_3.R", "lid_up_4.R", "lash_up.R", "edge_up.R", "lid_lo_1.R", "lid_lo_2.R", "lid_lo_3.R", "lid_lo_4.R", "lash_lo.R", "edge_lo.R"]}
+PART_BONES {"core": ["root", "cog", "spin", "body"], "body": ["lip", "drop", "water"], "eyes": ["face", "eye.L", "eye_space.L", "pupil_aim.L", "pupil.L", "lid_up_1.L", "lid_up_2.L", "lid_up_3.L", "lid_up_4.L", "lash_up.L", "edge_up.L", "lid_lo_1.L", "lid_lo_2.L", "lid_lo_3.L", "lid_lo_4.L", "lash_lo.L", "edge_lo.L", "eye.R", "eye_space.R", "pupil_aim.R", "pupil.R", "lid_up_1.R", "lid_up_2.R", "lid_up_3.R", "lid_up_4.R", "lash_up.R", "edge_up.R", "lid_lo_1.R", "lid_lo_2.R", "lid_lo_3.R", "lid_lo_4.R", "lash_lo.R", "edge_lo.R"], "boots": ["hip.L", "leg.L", "foot.L", "toe.L", "leg_ref.L", "hip.R", "leg.R", "foot.R", "toe.R", "leg_ref.R"]}
+ROOM above the boots: standing 6.58 mm, sitting 6.82 mm
+LIFTED Walk: the belly was raised off the boots by up to 0.5 mm
+LIFTED Jump: the belly was raised off the boots by up to 2.2 mm
+LIFTED Cheer: the belly was raised off the boots by up to 0.4 mm
+BODY CLIPS 12.5 s
+ALL CLIPS 12.8 s {"Idle": 120, "Walk": 24, "Dance": 32, "Jump": 42, "Hello": 60, "Cheer": 64, "Pour": 78, "Boing": 34, "Sleep": 150, "Thirsty": 120, "Eyes_LookAround": 180, "Face_Open": 1, "Face_Happy": 6, "Face_Asleep": 6, "Face_Sleepy": 6, "Face_Wide": 6, "Face_Sad": 6, "Face_Focus": 6, "Blink_Open": 8, "Blink_Sleepy": 8, "Blink_Wide": 8, "Blink_Sad": 8, "Blink_Focus": 8, "Ctl_LookX": 40, "Ctl_LookY": 40, "Ctl_Swing": 40, "Ctl_Tip": 40, "Ctl_Fill": 40}
+Info: Saved as "jug.blend"
+SAVED /home/t3code/.t3/scratch/2026-12-27-https-github-com-nikobenzo-daily-af6f2a49/jug-3d/out/jug/jug.blend
+INFO Draco mesh compression is available, use library at /tmp/claude-1004/-home-t3code--t3-scratch-2026-12-27-https-github-com-nikobenzo-daily-af6f2a49/da5bba44-294f-4084-9ea6-b4cabfcc36b6/scratchpad/blender/blender-4.5.18-linux-x64/4.5/scripts/addons_core/io_scene_gltf2/libextern_draco.so
+21:35:21 | INFO: Starting glTF 2.0 export
+21:35:21 | INFO: Extracting primitive: Boot_L
+21:35:21 | INFO: Primitives created: 1
+21:35:21 | INFO: Extracting primitive: Boot_R
+21:35:21 | INFO: Primitives created: 1
+21:35:21 | INFO: Extracting primitive: Eye_Lids.L
+21:35:21 | INFO: Primitives created: 2
+21:35:21 | INFO: Extracting primitive: Eye_Lids.R
+21:35:21 | INFO: Primitives created: 2
+21:35:21 | INFO: Extracting primitive: Eye_Pupil.L
+21:35:21 | INFO: Primitives created: 1
+21:35:21 | INFO: Extracting primitive: Eye_Pupil.R
+21:35:21 | INFO: Primitives created: 1
+21:35:21 | INFO: Extracting primitive: Eye_White.L
+21:35:21 | INFO: Primitives created: 1
+21:35:21 | INFO: Extracting primitive: Eye_White.R
+21:35:22 | INFO: Primitives created: 1
+21:35:22 | INFO: Extracting primitive: Jug_Drop
+21:35:22 | INFO: Primitives created: 1
+21:35:22 | INFO: Extracting primitive: Jug_Glass
+21:35:22 | INFO: Primitives created: 1
+21:35:22 | INFO: Extracting primitive: Jug_Handle
+21:35:22 | INFO: Primitives created: 1
+21:35:22 | INFO: Extracting primitive: Jug_Water
+21:35:22 | INFO: Primitives created: 1
+21:35:22 | INFO: Extracting primitive: Leg_L
+21:35:22 | INFO: Primitives created: 1
+21:35:22 | INFO: Extracting primitive: Leg_R
+21:35:22 | INFO: Primitives created: 1
+21:35:25 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:25 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:25 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:25 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:25 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:25 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:25 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:25 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:25 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:25 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:25 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:25 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:26 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:29 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:29 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:29 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:29 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:29 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:29 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:29 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:29 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:29 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:29 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:29 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:29 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:30 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:30 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:30 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:30 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:30 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:30 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:30 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:30 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:30 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:30 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:30 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:30 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:35 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:35 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:35 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:35 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:35 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:35 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:35 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:35 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:35 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:35 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:35 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:35 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:36 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:37 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:38 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:39 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:40 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:42 | WARNING: Baking animation because of unsupported constraints acting on the bone
+21:35:43 | INFO: Finished glTF 2.0 export in 21.574011087417603 s
+
+EXPORTED /home/t3code/.t3/scratch/2026-12-27-https-github-com-nikobenzo-daily-af6f2a49/jug-3d/viewer/jug.glb 1933020
+EXPORTED /home/t3code/.t3/scratch/2026-12-27-https-github-com-nikobenzo-daily-af6f2a49/jug-3d/out/jug/jug.usdz 2576421
+DONE 38.3 s
+Blender 4.5.18 LTS (hash 4b433dc91dcc built 2026-12-15 01:32:49)
+USD export of '/home/t3code/.t3/scratch/2026-12-27-https-github-com-nikobenzo-daily-af6f2a49/jug-3d/out/jug/jug.usdz' took 3742.25 ms
+
+Blender quit

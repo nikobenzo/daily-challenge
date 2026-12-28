@@ -1,0 +1,95 @@
+{
+  "name": "Clean Cut",
+  "idea": "Each glass lifts a blue wave inside the jug, and each finished goal earns one of the five drops that fly from its spout when the day closes.",
+  "palette": [
+    {
+      "name": "Ultramarine",
+      "hex": "#003CF5",
+      "role": "Water, primary buttons, active dates and completed goals."
+    },
+    {
+      "name": "Sky",
+      "hex": "#95D0FF",
+      "role": "Empty space above the waterline, unfinished progress on white and active details on dark."
+    },
+    {
+      "name": "Vermilion",
+      "hex": "#FF3926",
+      "role": "Boots, streak flame, milestone seal and the smallest bursts of motion."
+    },
+    {
+      "name": "White",
+      "hex": "#FFFFFF",
+      "role": "Light canvas, eyes, reversed button labels and dark mode text."
+    },
+    {
+      "name": "Ink",
+      "hex": "#0B0C10",
+      "role": "Headlines, body copy, pupils and dark canvas."
+    }
+  ],
+  "typography": {
+    "display": "Inter Tight ExtraBold",
+    "text": "SF Pro Text Regular and Semibold",
+    "note": "Use tabular figures for changing totals and Dynamic Type for labels. Keep the droplet over the i exclusive to the wordmark. The generated lettering approximates these typefaces."
+  },
+  "character_rules": [
+    "Start with a round belly, a long rising lip on the left and an open loop on the right.",
+    "Turn the whole jug to point right. Keep the handle opposite the lip.",
+    "Let two white oval eyes follow the drop. Express emotion through the lids and posture, with no mouth.",
+    "Join each short red leg to a round-toed boot. Wave with one boot instead of adding arms.",
+    "Use one shallow wave to divide ultramarine water from the sky-blue empty space.",
+    "Keep the silhouette clear at icon size. Use flat fills and clean edges throughout."
+  ],
+  "motion_idea": [
+    "On the first hello, the jug lifts one boot in greeting and follows the falling blue period with its eyes.",
+    "Each + 450 ml tap raises the waterline and the ring together. The wave rocks once and settles with a light tap.",
+    "A completed goal sends one drop from its checkmark to the jug. The spout turns to catch it.",
+    "At five wins the jug crouches, springs up, fans out five drops, lands and settles as the streak advances.",
+    "With Reduce Motion on, crossfade between still poses and update the fill, ticks and streak immediately."
+  ],
+  "system_growth": [
+    "Give each season a new arrangement of drops around the same numbered seal.",
+    "Build new goal icons from the curves of the spout, loop and boot. Reuse the same three row states.",
+    "Add quiet, returning and milestone poses through gaze, water level and stance while preserving the silhouette."
+  ],
+  "model_used": "OpenAI ImageGen (built-in image_gen.imagegen, automatic quality, no model version or quality selector exposed)",
+  "files": {
+    "icon.png": {
+      "attempts": 2,
+      "known_flaws": "Colour varies slightly within the generated fills at high magnification."
+    },
+    "logo.png": {
+      "attempts": 2,
+      "known_flaws": "The two lines are slightly offset on the left. The swatches and lettering approximate the target palette and fonts."
+    },
+    "poses.png": {
+      "attempts": 1,
+      "known_flaws": "The three fill studies are small, and the full jug retains a narrow pale rim. The jump frames vary a little in scale."
+    },
+    "today.png": {
+      "attempts": 2,
+      "known_flaws": "The progress ring is larger than the other state circles. The optional drops and level line was omitted to keep the primary action clear."
+    },
+    "hello.png": {
+      "attempts": 2,
+      "known_flaws": "The button lettering is heavier and larger than on Today. The apostrophe is typographic."
+    },
+    "done.png": {
+      "attempts": 2,
+      "known_flaws": "The five flying drops appear alongside the usual drop under the spout, which can make the total look like six."
+    },
+    "rewards.png": {
+      "attempts": 1,
+      "known_flaws": "The 45 boot has a smaller number and a softer silhouette than the neighbouring badges."
+    },
+    "ios.png": {
+      "attempts": 2,
+      "known_flaws": "The small widget is slightly taller than square. Widget and Dynamic Island proportions are illustrative."
+    },
+    "system.png": {
+      "attempts": 3,
+      "known_flaws": "The three state circles vary slightly in diameter. The generated blue and red swatches differ slightly from the brand sheet."
+    }
+  }
+}
