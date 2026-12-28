@@ -45,8 +45,9 @@ VoiceOver reads the same label and value as the flat jug. The accessibility iden
   model's own materials (made for the Blender scene) as milky white glass over lavender water. So
   the stage gives the jug a key light and a small studio light of its own (a grey gradient, so
   nothing of the room around the phone tints it), paints water, handle and drop in the brand's
-  cobalt, and draws the glass as one see-through layer tinted for the card behind it: blue on the
-  light card, pale on the dark one. It finds these parts by name (`Jug_Glass`, `Jug_Water`,
+  cobalt, and draws the glass as one see-through layer tinted for the ground behind it: blue on the
+  light ground (Pearl), a lighter blue on the dark one (Ink; a pale tint read as grey there). It
+  finds these parts by name (`Jug_Glass`, `Jug_Water`,
   `Jug_Handle`, `Jug_Drop`).
 
 The model and both files are built by the scripts in [design/jug-3d](../design/jug-3d/README.md).

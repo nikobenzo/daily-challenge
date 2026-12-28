@@ -2,6 +2,17 @@
 
 Updated: 28 December 2026. Project: the owner's clone of this repository.
 
+## iPhone Soft 3D brand foundation (28 December 2026)
+
+Branch `redesign-soft-3d` (on top of `jug-3d-today`), not merged and nothing uploaded: every
+iPhone screen and the widgets draw in the approved "Soft 3D" brand ([iPhone brand](docs/brand.md)):
+six colours, flat rows and pills, a flat tab bar named Today, Journey and Me, new goal pictograms,
+a new app icon and logo. The brand layer is `iOS/Shared/Brand/`; the iPhone targets no longer
+compile the Mac's `Theme.swift` and `SharedComponents.swift`, and nothing under `Sources/` changed,
+so the Mac draws as before. Presentation only: behaviour, sync, identifiers and spoken labels are
+unchanged. **Open:** the first-run welcome, the new Today layout, the day-is-done screen, the
+Journey map with badges and new widget layouts are later steps of the redesign.
+
 ## iPhone 3D jug on Today (28 December 2026)
 
 Branch `jug-3d-today`, not merged and nothing uploaded: on the iPhone's Today screen the jug is a
@@ -178,7 +189,7 @@ Fixture tests cover validation, round trips, undo, derived recalculation, backup
 | `Sources/ChallengeCore/ChallengeStore.swift` | Account-scoped atomic history + pending queue, v1 backup/migration, exact acknowledgment; corrupt files throw rather than reset |
 | `Sources/ChallengeCore/ChallengeSync.swift` | Immutable challenge settings/event wire records and injected transport seam |
 | `Sources/ChallengeSyncKit/` | Platform-neutral library shared by the Mac and iPhone apps (depends on `ChallengeCore` and `supabase-swift` only); tests in `Tests/ChallengeSyncKitTests/` |
-| `Sources/DailyChallengeProof/Shared/` | Design tokens and components compiled into both the Mac target and the iPhone app (no AppKit/UIKit beyond Theme's colour and font helpers) |
+| `Sources/DailyChallengeProof/Shared/` | The Mac's design tokens and components. The iPhone app compiles only its drawings (`JugDrawing`, `WaterJugView`, `CompletionEffect`, `TrackerEnvironment`) and the widgets only `JugDrawing`; their tokens and components are `iOS/Shared/Brand/` ([iPhone brand](docs/brand.md)) |
 | `iOS/` | The iPhone app: `project.yml` (XcodeGen) and the committed `DailyChallenge.xcodeproj`, sources, unit/UI tests, `scripts/bundle-configuration.sh` and `scripts/capture-screenshots.sh` ([iPhone app](docs/ios-testflight.md)) |
 | `android/` | The Android app (`core` JVM library ported from `ChallengeCore`/`ChallengeSyncKit`, `app` Compose UI); parity vectors in `test-vectors/` ([Android app](docs/android.md)) |
 | `Sources/ChallengeSyncKit/SupabaseChallengeTransport.swift` | Authenticated insert-ignore batches, owner-scoped paginated reads; proof-style transport |

@@ -7,9 +7,9 @@ in that file too). The code is the source of truth for values:
 
 | What | Where |
 | --- | --- |
-| Tokens: dark/light palette, type scale, spacing, radii, sizes, motion | `Sources/DailyChallengeProof/Shared/Theme.swift` (shared with the iPhone app, whose type scale follows Dynamic Type) |
-| Shared components | `Sources/DailyChallengeProof/Shared/SharedComponents.swift` (also in the iPhone app), Mac-only ones in `Components.swift` |
-| iPhone screens | `iOS/DailyChallenge/` ([iPhone app](ios-testflight.md)): full-screen glass cards on a backdrop and a tab bar instead of the icon switcher |
+| Tokens: dark/light palette, type scale, spacing, radii, sizes, motion | `Sources/DailyChallengeProof/Shared/Theme.swift` |
+| Shared components | `Sources/DailyChallengeProof/Shared/SharedComponents.swift`, Mac-only ones in `Components.swift` |
+| iPhone screens | Not this system: since 28 December 2026 the iPhone app and its widgets have their own brand, tokens and components ([iPhone brand](brand.md)) |
 | The status item, the popup panel and the animated height | `Sources/DailyChallengeProof/PopupWindow.swift` |
 | Screens | `TrackerView.swift` (root, header, footer, setup), `TodayView.swift`, `HistoryTrackerView.swift`, `AccountView.swift`, `AuthView.swift` |
 

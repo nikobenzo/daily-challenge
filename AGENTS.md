@@ -5,6 +5,7 @@
 - Real records exist. Tests must inject temporary directories/accounts and avoid production Keychain; see fixture initializers and `Tests/TrackerInterfaceTests/`. Preserve the legacy identity identifiers documented in `HANDOFF.md`.
 - For sync/storage work, read `docs/production-sync.md` for migration and conflict policies. Hosted migrations are owner-only; verify RLS with `scripts/test-sync-security.sh` on disposable local PostgreSQL.
 - For appearance work, read `docs/appearance-verification.md`: isolated renders with a test-added backing can hide defects in the real popup. Use the production root regression and distinguish in-process renders from real-popup acceptance.
+- For iPhone screens and widgets, read `docs/brand.md`: they use the `Brand` layer in `iOS/Shared/Brand/`, never the Mac's `Theme`; `docs/design-system.md` describes the Mac only.
 - `scripts/build-proof.sh` needs local public configuration. A placeholder configuration validates packaging only, not a usable authenticated app. Never replace a running user app as part of automated testing.
 
 ## Maintaining this file
