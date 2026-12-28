@@ -11,11 +11,11 @@ build commands, evidence and signed-installation acceptance.
 
 A personal native macOS menu-bar challenge tracker, with an iPhone companion app for TestFlight. The agreed product plan is in [PLAN.md](../PLAN.md).
 
-**iPhone app:** `iOS/DailyChallenge.xcodeproj` (generated from `iOS/project.yml`, committed) builds a SwiftUI iPhone app sharing `ChallengeCore` and `ChallengeSyncKit` with the Mac: the same account, sync, conflict rules and reminders planner, with Today, History, Account, setup and the sign-in flow. It reaches family through TestFlight internal testing. Build, test, screenshot and TestFlight owner steps: [iPhone app](ios-testflight.md); screenshots in `docs/screenshots/ios/`.
+**iPhone app.** `iOS/DailyChallenge.xcodeproj` (generated from `iOS/project.yml`, committed) builds a SwiftUI app sharing `ChallengeCore` and `ChallengeSyncKit` with the Mac. It uses the [Soft 3D brand](brand.md) across the welcome, Today, Journey and Me. See the [iPhone guide](ios-testflight.md) for building, testing and distributing it to family through internal TestFlight.
 
 **Android app:** `android/` is a native Kotlin and Jetpack Compose app with the same account, sync, rules, reminders and three home-screen widgets, built with `./gradlew assembleDebug`. Build, install, tests, fixtures and owner steps: [Android app](android.md); screenshots in `docs/screenshots/android/`.
 
-**iPhone extras and widgets.** Extras are optional daily to-dos that never count toward the five or the streak: on Today, tap **Extras · Add your own to-dos** (or Account → Extras) to open Manage extras, add up to 10 one-line titles, rename or archive them, and tick them on Today. To add a widget, touch and hold the Home Screen, tap **Edit → Add Widget**, search **Daily Challenge** and pick **Water** (small or medium: + 450 ml and − to undo today's latest pour), **Daily requirements** (workout, walk, diet and Bible rings; the diet toggles pending ↔ clean) or **Extras** (medium or large, tap a row to tick it). For the Lock Screen, customise it and add the read-only Water ring, which iOS hides while the phone is locked. Widget taps work with the app closed and offline; they are saved on the phone and upload the next time the app runs.
+**iPhone extras and widgets.** Extras are optional to-dos that never count towards the five or the streak. Open **Me → Extras** to manage up to ten items, then tick them on Today. To add a widget, touch and hold the Home Screen, tap **Edit → Add Widget**, search **Daily Challenge** and choose **Water**, **Daily requirements** or **Extras**. The Lock Screen also offers a read-only Water jug. [Widget actions](ios-widgets-look.md) work with the app closed and offline. They sync when the app next runs.
 
 ## Current state: functional tracker with production sync
 
@@ -69,7 +69,7 @@ For local development, `bash scripts/build-proof.sh --adhoc` keeps the old ad-ho
 
 The first launch after switching between an ad-hoc and a Developer ID build (or the reverse) changes the app's code identity, so macOS may ask once whether Daily Challenge may use its saved Keychain item; choose **Always Allow**, or sign in again if the session does not restore. The Keychain identifiers themselves are unchanged.
 
-The output is now `build/Daily Challenge.app` (version 1.2, build 16; the public Mac release is 1.2 (15)). The executable target, bundle identifier, Keychain service, and proof caches retain their old names to preserve identity. Quit the older proof before opening this app; do not run both. Old `Daily Challenge Proof.app` / `DailyChallengeProof.zip` artifacts are legacy proof builds.
+The output is `build/Daily Challenge.app` and takes its version from `VERSION`. The public Mac release is 1.2 (15). The executable target, bundle identifier, Keychain service, and proof caches retain their old names to preserve identity. Quit the older proof before opening this app. Old `Daily Challenge Proof.app` / `DailyChallengeProof.zip` artifacts are legacy proof builds.
 
 ## First-Mac tracker checks
 

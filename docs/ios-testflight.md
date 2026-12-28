@@ -4,6 +4,20 @@ The iPhone app (`iOS/`) shares the challenge rules (`ChallengeCore`) and the aut
 reminder code (`ChallengeSyncKit`) with the Mac app, so both clients read and write the same
 events. Family members get it through **TestFlight internal testing**, not the App Store.
 
+## Testing Soft 3D in 1.2 (17)
+
+Check the version at the bottom of **Me**. If you are already signed in, open
+**Me → Play the welcome again** to see [all six scenes](ios-welcome.md). Pours and choices
+in replay leave your history, goals and reminders unchanged. A new user sees the welcome
+before signing in. An existing account keeps its challenge.
+
+On [Today](ios-today.md), check the jug, pour and undo controls, five goals and completion
+animation. [Journey](ios-journey.md) includes the calendar and corrections alongside the
+path, weekly recap and badges. Check the [widgets](ios-widgets-look.md) on the Home Screen
+in Light, Dark, Tinted and Clear. Screenshots from earlier releases show the previous design.
+
+## App identity and configuration
+
 - Bundle identifier `app.daily-challenge.ios`, team `L644Y3WX5T`, automatic signing.
 - Deployment target iOS 26. Sparkle is not linked (the Mac target alone depends on it).
 - **Privacy manifests:** `iOS/DailyChallenge/PrivacyInfo.xcprivacy` and `iOS/DailyChallengeWidgets/PrivacyInfo.xcprivacy`
@@ -248,7 +262,7 @@ listing text, privacy answers and screenshots are drafted in [app-store-listing.
 - **External testing** (up to 10,000 people, invitation or public link) requires Beta App Review
   of the first build of each version, test information and a privacy policy, and is judged
   against the App Review Guidelines, which include in-app account deletion for apps that
-  create accounts (guideline 5.1.1(v)). The app offers it (Account › Delete account); apply the
+  create accounts (guideline 5.1.1(v)). The app offers it (Me › Delete account). Apply the
   [account deletion migration](production-sync.md#account-deletion-owner-only-once-before-app-review)
   before external testing or App Review, or the reviewer's deletion fails.
 - App Store release is out of scope.
@@ -264,28 +278,29 @@ transports. On a real iPhone, after installing from TestFlight:
    Mac; bring the iPhone app to the foreground and it appears.
 3. Airplane mode: add water and tick a habit, quit the app, reopen, turn the network back on;
    both entries sync and the Mac shows them.
-4. History › a past day › Edit this day › add a late entry; streaks recalculate on both devices.
-5. Account › Water reminders on: allow notifications when asked; leave the app; a reminder
-   arrives at the next slot. Meet 4,000 ml and no more reminders arrive that day.
-6. VoiceOver reads the rings ("Water, 2,250 of 4,000 millilitres") and the jug; Larger Text,
-   Reduce Motion and Reduce Transparency behave as in Settings › Accessibility.
+4. In Journey, open a past day and tap **Edit this day**. Check that a correction updates
+   both devices and that Today’s controls work after returning through Me.
+5. In Me, turn on water reminders and allow notifications. Leave the app and check for a
+   reminder in the next slot. Reach your water goal in the app and check that reminders stop.
+6. Check that VoiceOver reads the goal states, water total and jug. Try Larger Text,
+   Reduce Motion and Reduce Transparency under Settings › Accessibility.
 7. Sign out on this iPhone; the Mac stays signed in.
 
 8. Before real extras sync acceptance, confirm the existing [extras action-kind migration](production-sync.md#extras-update-owner-only-once)
    is deployed; no new migration accompanies the phone UI. From Today’s empty Extras row and
-   Account → Extras, open Manage extras; add, rename, cancel an archive, then confirm an archive.
+   Me → Extras, open Manage extras and try adding, renaming, cancelling and confirming an archive.
    At 10 open extras the inline cap explains how to add another. Blank, multiline and >40-character
    titles cannot save. Ticks and management leave complete days and streaks unchanged.
-9. History shows extras archived after the selected day. Its ticks remain disabled until
+9. Journey shows extras archived after the selected day. Its ticks remain disabled until
    Edit this day; choosing a different day exits correction mode. Check explicit extras activity
    wording, Light/Dark, VoiceOver and accessibility text sizes on the real phone.
 10. Carry-over ([day rules](tracker-interface.md#which-days-an-extra-shows)): the day after adding two
-   extras and ticking one, Today, History and the Extras widget show only the open one, with a small
+   extras and ticking one, Today, Journey and the Extras widget show only the open one, with a small
    "Late" caption that VoiceOver reads as "late"; the Mac shows the same.
 11. Delete account, **with a disposable account only** (never the real one), after the
    [account deletion migration](production-sync.md#account-deletion-owner-only-once-before-app-review):
    create it on the iPhone, start a challenge, add water and place a widget. In Airplane mode,
-   Account › Delete account › Delete account… › Delete account reports that nothing was deleted,
+   Me › Delete account › Delete account… › Delete account reports that nothing was deleted,
    and the account, entries and widget are unchanged. Back online, repeat: the app returns to
    sign-in saying the account was deleted, the widget shows the signed-out state, signing in
    with it fails, and the dashboard no longer lists the user. Check the sheet and alert in Light,

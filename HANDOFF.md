@@ -2,30 +2,27 @@
 
 Updated: 28 December 2026. Project: the owner's clone of this repository.
 
-## iPhone Soft 3D brand foundation (28 December 2026)
+## iPhone Soft 3D 1.2 (17) · 28 December 2026
 
-Branch `redesign-soft-3d` (on top of `main` at `5471808`, which has the 3D jug), not merged and
-nothing uploaded: every iPhone screen and the widgets draw in the approved "Soft 3D" brand
-([iPhone brand](docs/brand.md)): six colours, flat rows and pills, a flat tab bar named Today,
-Journey and Me, new goal pictograms, a new app icon and logo. The brand layer is
-`iOS/Shared/Brand/`; the iPhone targets no longer compile the Mac's `Theme.swift` and
-`SharedComponents.swift`, and nothing under `Sources/` changed, so the Mac draws as before.
-Presentation only: behaviour, sync and identifiers are unchanged. Words changed only where two
-tabs were renamed: History is Journey and Account is Me, in the tab bar, the screen titles and the
-setup hints that pointed to Account. **Open:** the first-run welcome, the new Today layout, the
-day-is-done screen, the Journey map with badges and new widget layouts are later steps of the
-redesign.
+Available to the **Family** internal TestFlight group. App Store Connect confirmed
+`VALID` and `IN_BETA_TESTING`, group membership and the en-GB testing notes.
+The uploaded app came from `e1858d8` on local branch `redesign-soft-3d`, based on
+`main` at `5471808`. The next iPhone upload needs at least 18 in `VERSION`.
+The public Mac release stays 1.2 (15).
 
-## iPhone 3D jug on Today (28 December 2026)
+Build 16 introduced the [RealityKit jug](docs/jug-character.md). Build 17 adds the
+[brand and app icon](docs/brand.md), [six welcome scenes](docs/ios-welcome.md),
+[Today and Day is done](docs/ios-today.md), [Journey](docs/ios-journey.md) with
+[progress and badges](docs/progress-rules.md), and [widgets](docs/ios-widgets-look.md).
+Signed-in testers can use **Me → Play the welcome again** without changing records or
+reminder settings. Account and server checks still apply. No new migration is needed.
 
-Merged to `main` from branch `jug-3d-today` (pull request #1): on the iPhone's Today screen the jug
-is a RealityKit character ([the jug character](docs/jug-character.md)); the Mac and the widgets keep
-the flat jug. It builds, the whole iPhone suite passes, and it was checked in the simulator in Light
-and Dark ([simulator acceptance](docs/jug-character.md#simulator-acceptance-28-december-2026)).
-iPhone build 1.2 (16) is on TestFlight for internal testing; it was made just before the review
-fixes, which change nothing that is drawn. **Open:** acceptance on a real iPhone, and the points
-listed there. Build number 16 is used, so the next iPhone upload needs `VERSION` at 17; the public
-Mac release stays 1.2 (15). The model's build scripts and viewer page are in `design/jug-3d/`.
+Across the suite and focused reruns, 275 package tests, 145 iPhone unit tests and 45 UI
+tests passed. Eight capture-only tests require opt-in. Integration fixed controls that
+stayed disabled after leaving Journey and the tab bar covering the last rows. Verified
+the distribution-signed app and widget, App Group, configuration, artwork and jug files
+in the exported IPA. See the [iPhone test guide](docs/ios-testflight.md) for the remaining
+real-device checks, including rendering, haptics, notification delivery and sync.
 
 ## Mac 1.2 (15) release preparation (8 November 2026)
 
@@ -34,7 +31,7 @@ builds 12 to 14. All 251 Swift tests pass; the release app and embedded widget a
 signed, notarized, stapled and Gatekeeper accepted. The minimum remains macOS 14 on Apple silicon,
 with the existing Sparkle feed/key and legacy identities. Publication follows the firstmate
 land-and-publish gate. See [release validation](docs/mac-customization-and-widget.md#mac-12-15-release-validation-8-november-2026)
-and [release steps](docs/releases.md). The next iPhone upload uses 1.2 (16) or higher.
+and [release steps](docs/releases.md).
 
 ## Mac customization and widget (7 November 2026)
 
