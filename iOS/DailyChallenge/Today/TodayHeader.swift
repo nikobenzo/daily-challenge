@@ -2,8 +2,8 @@ import ChallengeCore
 import ChallengeSyncKit
 import SwiftUI
 
-/// The top of Today: "Day 12 of 75" with the streak beside it, and the date on a quiet line of its
-/// own. Nothing here changes when a goal is ticked or a glass is poured: drops, level and badges
+/// The top of Today: "Day 12 of 75" with the streak beside it (from day 1 on), and the date on a
+/// quiet line of its own. Nothing here changes when a goal is ticked or a glass is poured: drops, level and badges
 /// are Journey's, and the sync state is Me's (docs/ios-today.md).
 struct TodayHeader: View {
     let tracker: TrackerModel
@@ -16,17 +16,22 @@ struct TodayHeader: View {
             // Side by side; at large text sizes the streak moves under the day instead of being cut.
             // The gap is the spacer's alone, so "Day 12 of 75" and its streak still share a line
             // on a 375-point screen.
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 0) {
-                    day.fixedSize()
-                    Spacer(minLength: 12)
-                    streak.fixedSize()
+            if TodayWords.showsStreak(progress) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 0) {
+                        day.fixedSize()
+                        Spacer(minLength: 12)
+                        streak.fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 6) {
+                        day
+                        streak
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                VStack(alignment: .leading, spacing: 6) {
-                    day
-                    streak
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                // Before the start: "Starts in 3 days" alone. There is no streak to speak of yet.
+                day
             }
             date
         }

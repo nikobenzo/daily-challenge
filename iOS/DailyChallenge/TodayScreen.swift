@@ -76,10 +76,13 @@ struct TodayScreen: View {
                     TodayGoalRows(tracker: tracker, feel: feel)
                     SectionSeparator()
                     PhoneExtrasSection(tracker: tracker, feel: feel).id("fixture-extras")
-                    SectionSeparator()
-                    TodayFoot(best: progress.bestStreak, milestones: progress.bestStreak >= progress.length
-                              ? tracker.streaks?.milestones.count ?? 0 : 0)
-                        .padding(.vertical, 14)
+                    // No streak, current or best, before day 1.
+                    if TodayWords.showsStreak(progress) {
+                        SectionSeparator()
+                        TodayFoot(best: progress.bestStreak, milestones: progress.bestStreak >= progress.length
+                                  ? tracker.streaks?.milestones.count ?? 0 : 0)
+                            .padding(.vertical, 14)
+                    }
                 }
             }
             #if DEBUG

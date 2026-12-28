@@ -82,6 +82,10 @@ final class TodayScreenUITests: XCTestCase {
         XCTAssertTrue(line.waitForExistence(timeout: 10))
         XCTAssertEqual(line.label, "Day 1 is Monday 12 October.")
         XCTAssertEqual(app.descendants(matching: .any)["today-day"].label, "Starts in 3 days")
+        XCTAssertEqual(app.staticTexts["today-date"].label, "Friday 9 October")
+        // No streak before day 1: "No streak yet" would mean nothing.
+        XCTAssertFalse(app.descendants(matching: .any)["streak-current"].exists)
+        XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'streak'")).count, 0)
         XCTAssertFalse(app.descendants(matching: .any)["sync-status"].exists)
         XCTAssertFalse(app.descendants(matching: .any)["today-drops"].exists)
     }

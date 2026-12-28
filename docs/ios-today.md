@@ -8,7 +8,8 @@ sets the date. Before day one the controls are locked. After day 75 the day numb
 From the top, Today shows:
 
 1. **The day and the streak**: "Day 12 of 75" with "11-day streak" beside it. Past day 75 it is
-   "Day 82"; with no streak, "No streak yet"; before the start, "Starts in 3 days".
+   "Day 82"; with no streak, "No streak yet". Before the start it is "Starts in 3 days" alone:
+   no streak is shown until day 1, here or at the foot.
 2. **The date**, on a quiet line of its own.
 3. **The week strip.** It is one button that opens Journey. Before the start, one line under it
    says when day 1 is.

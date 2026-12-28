@@ -25,6 +25,9 @@ enum TodayWords {
     /// "11-day streak"; "No streak yet" stands in for a streak of nothing.
     static func streak(_ count: Int) -> String { count > 0 ? "\(count)-day streak" : "No streak yet" }
 
+    /// The streak is shown from day 1 on. Before the start, "No streak yet" would mean nothing.
+    static func showsStreak(_ progress: Challenge.Progress) -> Bool { progress.day > 0 }
+
     /// The header as VoiceOver reads its day: "Day 12 of 75, 2 of 5 done".
     static func spokenDay(_ progress: Challenge.Progress, startsIn: Int) -> String {
         guard progress.day > 0 else { return dayTitle(progress, startsIn: startsIn) }

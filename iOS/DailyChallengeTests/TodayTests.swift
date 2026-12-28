@@ -75,6 +75,8 @@ import Testing
             #expect(TodayWords.dayTitle(progress, startsIn: 3) == "Starts in 3 days")
             #expect(TodayWords.dayOutOf(progress) == nil)
             #expect(TodayWords.startLine(progress, firstDay: "Monday") == "Day 1 is Monday.")
+            // No streak is shown before day 1: "No streak yet" would mean nothing.
+            #expect(!TodayWords.showsStreak(progress))
             #expect(TodayWords.spokenWeek(progress) == "This week, days 1 to 7. Still to come.")
             #expect(TodayWords.nextUp(progress).contains("day 1"))
         }
@@ -92,6 +94,7 @@ import Testing
     @Test func pastDay75WithNoStreakTodaySaysOnlyTheDayAndTheStreak() throws {
         try withPhone(.todayDay82) { tracker, progress in
             #expect(TodayWords.spokenDay(progress, startsIn: 0) == "Day 82, 2 of 5 done")
+            #expect(TodayWords.showsStreak(progress))
             #expect(TodayWords.streak(progress.currentStreak) == "No streak yet")
             #expect(TodayWords.startLine(progress, firstDay: "") == nil)
             #expect(tracker.summary?.waterMillilitres == 3_150)
