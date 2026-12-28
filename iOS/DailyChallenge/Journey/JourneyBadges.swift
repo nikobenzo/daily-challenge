@@ -264,7 +264,16 @@ struct JourneyBadgeShelf: View {
             .multilineTextAlignment(centred ? .center : .leading)
             .fixedSize(horizontal: false, vertical: true)
         if facts.state == .next {
-            Chip(text: facts.caption, tone: .accent)
+            // A chip never wraps, and at the largest text sizes it is wider than the screen, which
+            // pushed the whole of Journey past both edges. The same words then wrap on the same ground.
+            ViewThatFits(in: .horizontal) {
+                Chip(text: facts.caption, tone: .accent)
+                Text(facts.caption).brandText(.label).foregroundStyle(Brand.onAccent)
+                    .multilineTextAlignment(centred ? .center : .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Brand.accent))
+            }
         } else {
             Text(facts.caption).brandText(.footnote).foregroundStyle(Brand.textSecondary)
                 .multilineTextAlignment(centred ? .center : .leading)
