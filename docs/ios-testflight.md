@@ -131,7 +131,9 @@ Completing, undoing, late entries and conflicts follow the same rules as the Mac
 - **Sync** runs at launch, when the app comes to the foreground, every 30 seconds while it is
   open, on reconnect, after each edit, and in a background app refresh (`BGAppRefreshTask`,
   `app.daily-challenge.ios.refresh`) at times iOS chooses. Entries made offline wait in the
-  same durable queue as on the Mac. Nothing else runs in the background.
+  same durable queue as on the Mac. Nothing else runs in the background. Its state shows on
+  **Me** ("Synced at 19:27", with **Sync now**). Today says nothing while sync works and shows
+  one line once a retry has failed too ([Today](ios-today.md#sync-quiet-on-today-at-home-in-me)).
 - **Water reminders** are off until turned on in Account, and notification permission is asked
   only then. Unlike the Mac (one request a minute ahead while the app runs), the iPhone queues
   every remaining slot of today and tomorrow (`ReminderPolicy.queued`), because a suspended
