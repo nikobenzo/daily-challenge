@@ -1,0 +1,323 @@
+{
+  "canvas": [
+    960,
+    1240
+  ],
+  "pixelsPerPoint": 7.5,
+  "goalMillilitres": 4000,
+  "stills": {
+    "jug-fill-0.png": {
+      "look": "light",
+      "box": [
+        71,
+        303,
+        889,
+        1209
+      ],
+      "millilitres": 0
+    },
+    "jug-fill-1.png": {
+      "look": "light",
+      "box": [
+        71,
+        303,
+        889,
+        1209
+      ],
+      "millilitres": 500
+    },
+    "jug-fill-2.png": {
+      "look": "light",
+      "box": [
+        71,
+        303,
+        889,
+        1209
+      ],
+      "millilitres": 1000
+    },
+    "jug-fill-3.png": {
+      "look": "light",
+      "box": [
+        71,
+        303,
+        889,
+        1209
+      ],
+      "millilitres": 1500
+    },
+    "jug-fill-4.png": {
+      "look": "light",
+      "box": [
+        71,
+        303,
+        889,
+        1209
+      ],
+      "millilitres": 2000
+    },
+    "jug-fill-5.png": {
+      "look": "light",
+      "box": [
+        71,
+        303,
+        889,
+        1209
+      ],
+      "millilitres": 2500
+    },
+    "jug-fill-6.png": {
+      "look": "light",
+      "box": [
+        71,
+        303,
+        889,
+        1209
+      ],
+      "millilitres": 3000
+    },
+    "jug-fill-7.png": {
+      "look": "light",
+      "box": [
+        71,
+        303,
+        889,
+        1209
+      ],
+      "millilitres": 3500
+    },
+    "jug-fill-8.png": {
+      "look": "light",
+      "box": [
+        71,
+        303,
+        889,
+        1209
+      ],
+      "millilitres": 4000
+    },
+    "jug-hello.png": {
+      "look": "light",
+      "box": [
+        58,
+        176,
+        914,
+        1209
+      ],
+      "millilitres": 3500,
+      "move": "Hello",
+      "time": 0.5
+    },
+    "jug-cheer.png": {
+      "look": "light",
+      "box": [
+        158,
+        140,
+        818,
+        1108
+      ],
+      "millilitres": 4000,
+      "move": "Cheer",
+      "time": 0.4
+    },
+    "jug-jump.png": {
+      "look": "light",
+      "box": [
+        127,
+        28,
+        894,
+        1010
+      ],
+      "millilitres": 4000,
+      "move": "Jump",
+      "time": 0.6167
+    },
+    "jug-happy.png": {
+      "look": "light",
+      "box": [
+        71,
+        303,
+        889,
+        1209
+      ],
+      "millilitres": 4000,
+      "face": "Happy"
+    },
+    "jug-sleep.png": {
+      "look": "light",
+      "box": [
+        74,
+        343,
+        905,
+        1208
+      ],
+      "millilitres": 3500,
+      "move": "Sleep",
+      "time": 0.0
+    },
+    "jug-fill-0-dark.png": {
+      "look": "dark",
+      "box": [
+        71,
+        303,
+        889,
+        1209
+      ],
+      "millilitres": 0
+    },
+    "jug-fill-1-dark.png": {
+      "look": "dark",
+      "box": [
+        71,
+        303,
+        889,
+        1209
+      ],
+      "millilitres": 500
+    },
+    "jug-fill-2-dark.png": {
+      "look": "dark",
+      "box": [
+        71,
+        303,
+        889,
+        1209
+      ],
+      "millilitres": 1000
+    },
+    "jug-fill-3-dark.png": {
+      "look": "dark",
+      "box": [
+        71,
+        303,
+        889,
+        1209
+      ],
+      "millilitres": 1500
+    },
+    "jug-fill-4-dark.png": {
+      "look": "dark",
+      "box": [
+        71,
+        303,
+        889,
+        1209
+      ],
+      "millilitres": 2000
+    },
+    "jug-fill-5-dark.png": {
+      "look": "dark",
+      "box": [
+        71,
+        303,
+        889,
+        1209
+      ],
+      "millilitres": 2500
+    },
+    "jug-fill-6-dark.png": {
+      "look": "dark",
+      "box": [
+        71,
+        303,
+        889,
+        1209
+      ],
+      "millilitres": 3000
+    },
+    "jug-fill-7-dark.png": {
+      "look": "dark",
+      "box": [
+        71,
+        303,
+        889,
+        1209
+      ],
+      "millilitres": 3500
+    },
+    "jug-fill-8-dark.png": {
+      "look": "dark",
+      "box": [
+        71,
+        303,
+        889,
+        1209
+      ],
+      "millilitres": 4000
+    },
+    "jug-hello-dark.png": {
+      "look": "dark",
+      "box": [
+        58,
+        175,
+        914,
+        1209
+      ],
+      "millilitres": 3500,
+      "move": "Hello",
+      "time": 0.5
+    },
+    "jug-cheer-dark.png": {
+      "look": "dark",
+      "box": [
+        158,
+        139,
+        818,
+        1108
+      ],
+      "millilitres": 4000,
+      "move": "Cheer",
+      "time": 0.4
+    },
+    "jug-jump-dark.png": {
+      "look": "dark",
+      "box": [
+        127,
+        27,
+        895,
+        1010
+      ],
+      "millilitres": 4000,
+      "move": "Jump",
+      "time": 0.6167
+    },
+    "jug-happy-dark.png": {
+      "look": "dark",
+      "box": [
+        71,
+        303,
+        889,
+        1209
+      ],
+      "millilitres": 4000,
+      "face": "Happy"
+    },
+    "jug-sleep-dark.png": {
+      "look": "dark",
+      "box": [
+        74,
+        342,
+        905,
+        1208
+      ],
+      "millilitres": 3500,
+      "move": "Sleep",
+      "time": 0.0
+    }
+  },
+  "groundLine": 1209,
+  "floorLine": 1178.5,
+  "centreX": 480.0,
+  "standingHeight": 906,
+  "appShadow": {
+    "centre": [
+      440.15625,
+      1178.5
+    ],
+    "size": [
+      412.5,
+      52.5
+    ],
+    "blur": 26.25
+  }
+}
