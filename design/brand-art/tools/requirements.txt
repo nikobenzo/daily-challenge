@@ -1,0 +1,9 @@
+# For cut_badges.py and jug_stills.py. The versions the committed pictures were made with
+# (Python 3.14 on macOS 27).
+numpy==2.5.5
+pillow==13.0.0
+scipy==1.18.1
+# cut_badges.py only (brings numba with it):
+pymatting==1.1.16
+# Optional: jug_stills.py writes PNG files about 8% smaller with it (same pixels).
+zopfli==0.4.3
