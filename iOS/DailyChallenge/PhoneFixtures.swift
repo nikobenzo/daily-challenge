@@ -12,6 +12,8 @@ import WidgetKit
         case signIn, createAccount, forgotPassword, confirmCode, resetPassword
         case checking, setup, today, todayComplete, history, account, sharedToday, storageRecovery
         case todayExtras, extrasCap, historyExtras, historyExtrasEditing, accountExtras, historyCarryOver
+        /// The Journey tab at chosen moments of the 75 days (Journey/JourneyFixtures.swift).
+        case journeyDay1, journeyDay12, journeyAfterMiss, journeyDay40, journeyDay75, journeyAfter75, journeyEmpty, journeyGoals
         /// Custom goals: changed today (Yoga, Audiobook, 3,000 ml in 330 ml glasses) after
         /// eleven days on the standard five; `goalsUnmigrated` adds a server without the update.
         case todayGoals, historyGoals, historyGoalsBefore, accountGoals, goalsUnmigrated
@@ -209,6 +211,9 @@ import WidgetKit
                 app.tab = .account
                 reminders.update(.init(enabled: true))
             }
+        case .journeyDay1, .journeyDay12, .journeyAfterMiss, .journeyDay40, .journeyDay75, .journeyAfter75, .journeyEmpty,
+             .journeyGoals:
+            seedJourney(screen, tracker: tracker, app: app, directory: directory)
         case .todayGoals, .historyGoals, .historyGoalsBefore, .accountGoals, .goalsUnmigrated:
             seed(tracker, complete: false)
             _ = tracker.setTargets(customTargets)

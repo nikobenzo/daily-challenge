@@ -24,7 +24,7 @@ targets:
     type: application
     platform: iOS
     sources:
-      - path: DailyChallenge # Includes the phone-only welcome, extras views and Debug fixtures.
+      - path: DailyChallenge # Includes Welcome, Today, Journey, extras and Debug fixtures.
       # Shared with the widget extension: the brand layer (Shared/Brand: tokens, components,
       # logo, pictograms) and its pictures (Shared/Brand.xcassets). See docs/brand.md.
       - path: Shared
