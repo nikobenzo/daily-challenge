@@ -24,6 +24,8 @@ built:
 
 - `out/jug/jug.blend` is the Blender scene, `out/jug/jug.usdz` the model with every move on one
   timeline, `out/jug/stills/` and `out/jug/sheets/` the rendered pictures.
+- `out/jug/jug-rebuild-2026-12-28.blend` is a later rebuild of the scene, made during the review of
+  pull request #1. The app's `Jug.usdz` is from the earlier build, the one `jug.blend` belongs to.
 - `out/app/` holds the two files the app ships, the values its tests check, and a sheet of the
   poses the app's code produces.
 - `out/body/`, `out/eyes/`, `out/boots/` and `out/_example/` are the previews made while each part
