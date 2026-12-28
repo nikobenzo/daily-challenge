@@ -6,6 +6,8 @@ import SwiftUI
 struct AuthScreen: View {
     @Bindable var auth: AuthModel
     let app: PhoneApp
+    /// Entered from the first-run welcome: one sentence on why an account is asked for.
+    var intro: String?
     @FocusState private var focus: Field?
 
     enum Field: Hashable { case email, password, confirmation, code, newPassword }
@@ -16,6 +18,9 @@ struct AuthScreen: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 20)
             VStack(alignment: .leading, spacing: 16) {
+                if let intro, auth.authStep == .createAccount || auth.authStep == .signIn {
+                    WelcomeAccountIntro(text: intro)
+                }
                 hero
                 if let notice = auth.notice {
                     Label(notice, systemImage: auth.authStep.isCode ? "envelope.badge" : "info.circle")

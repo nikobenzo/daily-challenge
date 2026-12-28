@@ -1,8 +1,8 @@
 import ChallengeSyncKit
 import SwiftUI
 
-/// Signed out: the auth screens. Signed in: the flat tab bar (Today, Journey, Me) in place
-/// of the Mac's icon switcher; Me (the account) stays reachable before a challenge exists.
+/// Signed out, the welcome or account screens. Signed in, the flat tab bar with Today,
+/// Journey and Me. Me stays reachable before a challenge exists.
 struct RootView: View {
     @Bindable var app: PhoneApp
     @Environment(\.scenePhase) private var phase
@@ -16,9 +16,10 @@ struct RootView: View {
                                detail: app.auth.errorMessage ?? "This build cannot reach the server.") { EmptyView() }
                 }
             } else if app.auth.ownerID == nil {
-                AuthScreen(auth: app.auth, app: app)
+                // The first-run welcome on an iPhone never signed in; otherwise the auth screens.
+                WelcomeSignedOut(app: app)
             } else {
-                tabs
+                tabs.modifier(WelcomeSignedIn(app: app))
             }
         }
         .tint(Brand.accent)

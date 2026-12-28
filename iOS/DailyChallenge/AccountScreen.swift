@@ -51,6 +51,14 @@ struct AccountScreen: View {
                 .accessibilityIdentifier("account-extras")
                 .id("fixture-account-extras")
                 SectionSeparator()
+                Button { app.welcome.startReplay() } label: {
+                    SettingRow(symbol: "play.circle", title: "Play the welcome again") { RowChevron() }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Replays the first-run scenes. Nothing is changed.")
+                .accessibilityIdentifier("account-welcome-replay")
+                SectionSeparator()
                 signOut
                 if let signOutError {
                     FieldError(text: "Couldn't sign out. \(signOutError)")
