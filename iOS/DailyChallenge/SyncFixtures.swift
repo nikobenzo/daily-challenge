@@ -96,7 +96,9 @@ extension PhoneFixtures {
         try await Task.sleep(for: delay)
         if failuresLeft > 0 {
             failuresLeft -= 1
-            throw URLError(.notConnectedToInternet)
+            // What iOS itself says with no connection; an error made by hand carries only a code.
+            throw URLError(.notConnectedToInternet,
+                           userInfo: [NSLocalizedDescriptionKey: "The Internet connection appears to be offline."])
         }
         return record?.ownerID == ownerID ? record : nil
     }

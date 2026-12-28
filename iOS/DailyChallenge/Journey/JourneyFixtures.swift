@@ -7,7 +7,7 @@ import Foundation
 ///   -journey-day <number>      opens that challenge day
 ///   -journey-badge <milestone> opens that badge large (1, 3, 7, 14, 21, 30, 45, 60, 75 or comeback)
 ///   -journey-calendar          shows the calendar in place of the path
-///   -journey-guide             opens "How progress works"
+///   -journey-guide             opens "How progress works"; -journey-guide-end opens it at its last entries
 ///   -fixture-scroll-to <id>    journey-standing, journey-map, journey-week or journey-badges
 /// The History fixtures (`history`, `historyExtras`, …) open on the day they select.
 @MainActor enum JourneyFixtureArguments {
@@ -31,7 +31,9 @@ import Foundation
 
     static var showsCalendar: Bool { arguments.contains("-fixture") && arguments.contains("-journey-calendar") }
 
-    static var showsGuide: Bool { arguments.contains("-fixture") && arguments.contains("-journey-guide") }
+    static var showsGuide: Bool { arguments.contains("-fixture") && arguments.contains("-journey-guide") || showsGuideEnd }
+
+    static var showsGuideEnd: Bool { arguments.contains("-fixture") && arguments.contains("-journey-guide-end") }
 
     static var opensSelectedDay: Bool { value(after: "-fixture")?.hasPrefix("history") == true }
 }

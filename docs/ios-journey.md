@@ -42,6 +42,6 @@ Launch with `-fixture journeyDay12 -appearance light` or substitute any fixture 
 | `journeyEmpty` | Day 4 with no entries |
 | `journeyGoals` | Day 12 with new goals and a 330 ml glass from today |
 
-Use `-journey-calendar`, `-journey-day 9`, `-journey-badge 14`, `-journey-badge comeback` or `-journey-guide` for a specific view. Use `-fixture-scroll-to` with `journey-standing`, `journey-map`, `journey-week` or `journey-badges` for a section. The previous `history`, `historyExtras`, `historyExtrasEditing`, `historyCarryOver`, `historyGoals` and `historyGoalsBefore` fixtures open their selected day directly.
+Use `-journey-calendar`, `-journey-day 9`, `-journey-badge 14`, `-journey-badge comeback` or `-journey-guide` for a specific view (`-journey-guide-end` opens the guide at its last entries). Use `-fixture-scroll-to` with `journey-standing`, `journey-map`, `journey-week` or `journey-badges` for a section. The previous `history`, `historyExtras`, `historyExtrasEditing`, `historyCarryOver`, `historyGoals` and `historyGoalsBefore` fixtures open their selected day directly.
 
 No sharing, buddies, colour unlocks, yearly recap, new round or keeper mode after day 75.

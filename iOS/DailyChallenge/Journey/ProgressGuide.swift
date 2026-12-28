@@ -162,6 +162,22 @@ struct ProgressGuideSheet: View {
 
     var body: some View {
         let guide = ProgressGuide(progress)
+        #if DEBUG
+        ScrollViewReader { proxy in
+            sheet(guide).task {
+                // `-journey-guide-end`: a capture of the entries below the first screen.
+                if JourneyFixtureArguments.showsGuideEnd {
+                    try? await Task.sleep(for: .milliseconds(300))
+                    proxy.scrollTo("progress-guide-end", anchor: .bottom)
+                }
+            }
+        }
+        #else
+        sheet(guide)
+        #endif
+    }
+
+    private func sheet(_ guide: ProgressGuide) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text(ProgressGuide.title).brandText(.title).foregroundStyle(Brand.text)
@@ -180,6 +196,7 @@ struct ProgressGuideSheet: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, 20)
                     .accessibilityIdentifier("progress-guide-done")
+                    .id("progress-guide-end")
             }
             .padding(.horizontal, Brand.Metric.margin)
             .padding(.bottom, 24)
