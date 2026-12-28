@@ -30,9 +30,9 @@ targets:
       - path: Shared
       - path: DailyChallengeWidgets/WidgetTimeline.swift
       - path: DailyChallengeWidgets/WidgetViews.swift
-      # The widget previews still draw the flat jug. Today and Day is done use the phone's
-      # own character and motion, with scene visibility supplied by TrackerEnvironment.
-      - path: ../Sources/DailyChallengeProof/Shared/JugDrawing.swift
+      - path: DailyChallengeWidgets/WidgetStyle.swift
+      - path: DailyChallengeWidgets/WidgetJug.swift
+      # The phone's own jug uses the shared scene visibility and motion environment keys.
       - path: ../Sources/DailyChallengeProof/Shared/TrackerEnvironment.swift
     dependencies:
       - target: DailyChallengeWidgets
@@ -91,9 +91,6 @@ targets:
       - path: DailyChallengeWidgets
       # The brand layer and its pictures, as in the app.
       - path: Shared
-      # The Mac's flat jug drawing only. No motion clocks (WaterJugView, CompletionEffect) or
-      # tracker environment in the extension.
-      - path: ../Sources/DailyChallengeProof/Shared/JugDrawing.swift
     dependencies:
       - package: DailyChallenge
         product: ChallengeCore

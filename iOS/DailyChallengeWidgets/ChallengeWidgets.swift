@@ -18,7 +18,7 @@ struct WaterWidget: Widget {
         }
         .configurationDisplayName("Water")
         .description("Log a glass toward your daily water goal, or undo today's latest pour. On the Lock Screen, today's total only.")
-        // D-W2: the Lock Screen gets the read-only water ring only, hidden while locked.
+        // D-W2: the Lock Screen gets the read-only water total only, hidden while locked.
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular])
     }
 }
@@ -29,7 +29,7 @@ struct RequirementsWidget: Widget {
             WidgetSurface(entry: entry, destination: "today") { RequirementsWidgetView(entry: entry) }
         }
         .configurationDisplayName("Daily requirements")
-        .description("Tick your daily five: two activities, diet and reading, for your challenge day.")
+        .description("See your water progress and tick off your two activities, diet and reading.")
         .supportedFamilies([.systemMedium])
     }
 }

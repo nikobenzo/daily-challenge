@@ -39,9 +39,14 @@ struct ChallengeWidgetEntry: TimelineEntry, Sendable {
                     binding: binding)
     }
 
-    /// Gallery/placeholder data is always synthetic, even when signed in.
+    /// Gallery/placeholder data is always synthetic, even when signed in: a first day under way
+    /// (five glasses, two goals ticked), so the gallery shows the jug with water in it and each
+    /// kind of mark.
     static func sample(at date: Date) -> Self {
-        let challenge = Challenge(ownerID: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!, startDate: date, timeZone: Challenge.legacyTimeZone)
+        var challenge = Challenge(ownerID: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!, startDate: date, timeZone: Challenge.legacyTimeZone)
+        for action in [Challenge.Action.pour(2_250), .setHabit(.workout, completed: true), .setDiet(.clean)] {
+            _ = try? challenge.record(action, on: date, at: date)
+        }
         return derive(challenge, at: date)
     }
 }

@@ -6,7 +6,10 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 : "${WIDGET_SIMULATOR_ID:?Supply the UDID of a disposable iPhone 17 / iOS 27 simulator}"
 APPEARANCE="${APPEARANCE:-light}"
-OUT="$ROOT/docs/screenshots/ios/widgets"
+# WIDGET_OUT and WIDGET_DERIVED move the pictures and the build products elsewhere (for evidence
+# that is not committed); by default the committed set under docs/screenshots is refreshed.
+OUT="${WIDGET_OUT:-$ROOT/docs/screenshots/ios/widgets}"
+DERIVED="${WIDGET_DERIVED:-$ROOT/.build/widget-capture-derived}"
 MODE="${WIDGET_CAPTURE_MODE:-placement}"
 case "$MODE" in
   placement) SCHEME=WidgetCapture; METHOD=testPlaceWidgets ;;
@@ -22,6 +25,8 @@ case "$MODE" in
     export TEST_RUNNER_WIDGET_VARIANTS="${WIDGET_VARIANTS:-partial}"
     [[ -n "${WIDGET_TAG:-}" ]] && export TEST_RUNNER_WIDGET_TAG="$WIDGET_TAG"
     [[ -n "${WIDGET_HOME_STYLE:-}" ]] && export TEST_RUNNER_WIDGET_HOME_STYLE="$WIDGET_HOME_STYLE"
+    # Reuse one placement to check the last variant on several Home Screen backgrounds.
+    [[ -n "${WIDGET_EXTRA_STYLES:-}" ]] && export TEST_RUNNER_WIDGET_EXTRA_STYLES="$WIDGET_EXTRA_STYLES"
     xcrun simctl ui "$WIDGET_SIMULATOR_ID" content_size "${CONTENT_SIZE:-large}"
     xcrun simctl ui "$WIDGET_SIMULATOR_ID" increase_contrast "${INCREASE_CONTRAST:-disabled}" ;;
   # Tap mapping: optionally place layout c (Extras large) or d (Extras medium) with Daily
@@ -56,8 +61,9 @@ if [[ "$MODE" == animations ]]; then
 fi
 # Failure is retained as evidence; do not automatically retry placement indefinitely.
 xcodebuild test -project iOS/DailyChallenge.xcodeproj -scheme "$SCHEME" \
+  -jobs 2 -parallel-testing-enabled NO \
   -destination "platform=iOS Simulator,id=$WIDGET_SIMULATOR_ID" \
-  -derivedDataPath "$ROOT/.build/widget-capture-derived" \
+  -derivedDataPath "$DERIVED" \
   -only-testing:"DailyChallengeUITests/WidgetPlacementUITests/$METHOD" \
   -collect-test-diagnostics never -resultBundlePath "$RESULT" || result=$?
 if [[ -n "$RECORDER" ]]; then kill -INT "$RECORDER"; wait "$RECORDER" || true; echo "Recording: ${RESULT%.xcresult}.mov"; fi

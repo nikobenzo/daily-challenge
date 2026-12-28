@@ -1,8 +1,8 @@
 # The jug character on Today (iPhone)
 
 On the iPhone's Today screen the water jug is a 3D character. It stands and breathes, glances
-about and blinks, and its water follows the day's total. The Mac app and the widgets keep the flat
-jug (`WaterJugView`, `JugDrawing`).
+about and blinks, and its water follows the day's total. The [iPhone widgets](ios-widgets-look.md)
+use jug stills and a silhouette. The Mac keeps its flat jug (`WaterJugView`, `JugDrawing`).
 
 ## What it does
 

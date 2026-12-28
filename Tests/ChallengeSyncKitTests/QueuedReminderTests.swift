@@ -80,3 +80,16 @@ private func jerseyTime(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
         == "This iPhone's clock looks ahead of the server; check Settings > General > Date & Time if this keeps happening")
     #expect(SyncState.localOnly.plainText(on: .mac) == "Saved on this Mac only, not connected to the server")
 }
+
+/// Notification copy has no input for live progress or the number of deliveries.
+@Test func queuedPhoneReminderAsksAboutProgressAndLeavesRoomForAPartialGlass() {
+    let words = DeviceWording.iPhone.waterReminder
+    #expect(words.title == "Water check")
+    #expect(words.body == "Still below your goal? Have a glass, or just what’s left.")
+}
+
+@Test func theMacKeepsItsReminderWords() {
+    let words = DeviceWording.mac.waterReminder
+    #expect(words.title == "Water check-in")
+    #expect(words.body == "Time for some water. Drink only what you still need toward today's goal.")
+}

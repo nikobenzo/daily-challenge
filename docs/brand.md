@@ -12,8 +12,8 @@ screen or a widget. The Mac app and the Android app do not use it.
 | `iOS/Shared/Brand/BrandComponents.swift` | Buttons, chips, rings, bar, goal row, field, segmented control, stepper |
 | `iOS/Shared/Brand/GoalPictogram.swift` | Goal pictograms and the drawn shapes |
 | `iOS/Shared/Brand/BrandLogo.swift` | Jug mark, wordmark, logo lockup |
-| `iOS/Shared/Brand/ThemeBridge.swift` | An iPhone-only `Theme` so the Mac's unchanged jug drawings compile in brand colours. Do not use `Theme` in new code |
-| `iOS/Shared/Brand.xcassets` | Artwork both targets see (`BrandMark`) |
+| `iOS/Shared/Brand.xcassets` | Artwork both targets see (`BrandMark`, jug stills and badges) |
+| `iOS/DailyChallengeWidgets/WidgetJug.swift` | [Widget jug](ios-widgets-look.md) with level stills and a one-colour silhouette |
 | `iOS/DailyChallenge/PhoneComponents.swift` | App-only pieces: screen, header, tab bar, rows, notices, sheet look |
 
 The app and the widget extension both compile `iOS/Shared`, so everything in `Brand/` and

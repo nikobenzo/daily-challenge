@@ -1,5 +1,9 @@
 # Water reminders
 
+The iPhone queues the remaining reminders for today and tomorrow. See
+[the iPhone reminder](ios-widgets-look.md#the-reminders-words) for its wording.
+The settings and notification text below describe the Mac.
+
 Account settings, next to Appearance, contain an opt-in **Water reminders on this
 Mac** toggle, interval, and active window in the challenge's timezone. Default: off,
 every 90 minutes, 09:00–21:00 in that timezone (Europe/Jersey for challenges

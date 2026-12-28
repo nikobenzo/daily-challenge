@@ -55,6 +55,9 @@ fixtures. On the Today fixtures, `-fixture-water <ml>` sets the day's water and
 
 ## Extras and widgets
 
+See [iPhone widgets and water reminders](ios-widgets-look.md) for the Soft 3D layouts,
+rendering modes and notification wording. The earlier evidence pages show the previous design.
+
 The [phased iPhone widgets plan](../plans/ios-widgets.md) defines extras UI, coordinated App
 Group storage, three widgets and owner signing/TestFlight acceptance. All five worker phases are
 built: phone extras, coordinated storage, widgets, widget App Intents and Phase 5 polish,
