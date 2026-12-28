@@ -73,8 +73,9 @@ To judge a change, hold a pose and look at it in both appearances (see Verificat
 
 ## Verification
 
-- `JugCharacterTests` (13 tests): the file loads, samples and water weights match values taken from
-  the model build, and the director's behaviour in the table above.
+- `JugCharacterTests` (14 tests): the file loads, samples and water weights match values taken from
+  the model build, a file that is not the moves or whose water lists do not add up is refused, and
+  the director's behaviour in the table above.
 - `JugStageTests` (3 tests, inside the app on a simulator): the bundled model loads through
   `JugStage.load()` with all 50 joints, all 12 water blend shapes and every named part; the still
   pose on the model equals the director's, joint for joint; a tap moves the skeleton, an empty day
@@ -125,6 +126,16 @@ render tests) and 24 UI tests, 2 of them new for the jug. The 8 skipped UI tests
 captures (7 widget placements and the jug walkthrough). `bash scripts/ios-archive.sh --check` builds
 the Release archive as 1.2 (16) with `Jug.usdz` and `JugClips.bin` inside; nothing was signed for
 distribution or uploaded.
+
+**After the review (later on 28 December).** iPhone build 1.2 (16) was then uploaded to TestFlight
+for internal testing, from the state described above. The pull request's review afterwards led to
+three changes in the app: the loader refuses a moves file whose water lists do not add up, the
+per-frame subscription no longer holds the stage, and the capture script takes the close-ups only
+on the iPhone 17 screen. None of them changes what is drawn. With them the whole scheme passes with
+74 unit tests (67 Swift Testing tests, one more for the water lists, and the 7 widget render tests),
+24 UI tests and the same 8 skipped; the jug was seen live in the simulator again, and the capture
+script gave the 12 close-ups byte for byte as committed. Under a heavily loaded Mac the script's
+5-second wait can be too short (blank or flat-jug pictures, still exit 0); `CAPTURE_WAIT=12` fixed it.
 
 **What was checked, and what was seen.**
 
