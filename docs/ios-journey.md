@@ -21,7 +21,7 @@ The **?** button in the header opens it wherever the path is scrolled to. So do 
 >
 > **Level.** Levels come from your drops, and each level takes more drops than the one before. A missed day never takes a level away. **You are on level 4, which starts at 90 drops. Level 5 starts at 160: 48 to go.**
 
-`ProgressGuide` (`Journey/ProgressGuide.swift`) holds the words. Every figure comes from `Challenge.Progress` or the rules' own constants, and `ProgressGuideTests` checks them on the fixtures. The Comeback badge is mentioned once a day has been missed, as on the shelf.
+`ProgressGuide` (`Journey/ProgressGuide.swift`) holds the words. Every figure comes from `Challenge.Progress` or the rules' own constants, and `ProgressGuideTests` checks them on the fixtures. The Badges entry counts with `JourneyWords.badgeTally`, the same count as the badges row and the shelf, so the two never give different totals: nine until a day has been missed (“There are nine, for streaks of…”, “You have 3 of the nine.”), and ten once the Comeback badge is on the shelf (“There are ten. Nine are for streaks of…; the Comeback badge is for three finished days in a row straight after a missed day.”, “You have 3 of the ten.”). The days still needed for Comeback use Journey’s own words.
 
 ## Looking back
 

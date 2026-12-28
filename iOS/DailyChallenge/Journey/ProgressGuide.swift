@@ -39,9 +39,9 @@ struct ProgressGuide: Equatable {
 
     subscript(topic: Topic) -> Entry { entries.first { $0.topic == topic }! }
 
-    /// A small count as a word ("five", "nine"), as the app writes them; larger ones as figures.
+    /// A small count as a word ("five", "ten"), as the app writes them; larger ones as figures.
     static func word(_ number: Int) -> String {
-        let words = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+        let words = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
         return words.indices.contains(number - 1) ? words[number - 1] : number.formatted()
     }
 
@@ -76,27 +76,34 @@ struct ProgressGuide: Equatable {
                      yours: yours)
     }
 
+    /// The total is Journey's own (`JourneyWords.badgeTally`): the nine streak badges, and the
+    /// Comeback badge with them once a day has been missed. The row "3 of 10 badges" and this
+    /// entry therefore always give the same count.
     private static func badges(_ progress: Challenge.Progress) -> Entry {
         let milestones = Challenge.Progress.milestones
         let numbers = JourneyWords.list(milestones.map(String.init))
-        var yours: [String] = []
-        if let next = progress.nextBadge {
-            yours.append("You have \(progress.badges.count) of the \(word(milestones.count)).")
-            yours.append(nextBadge(next, in: progress))
+        let (earned, all) = JourneyWords.badgeTally(progress)
+        let total = word(all), keep = "You earn each one once and keep it after a missed day."
+        let rule: String
+        if all > milestones.count {
+            let streaks = word(milestones.count).prefix(1).uppercased() + word(milestones.count).dropFirst()
+            rule = "There are \(total). \(streaks) are for streaks of \(numbers) days; the Comeback badge is for "
+                + "\(word(Challenge.Progress.comebackRun)) finished days in a row straight after a missed day. \(keep)"
         } else {
-            yours.append("You have all \(word(milestones.count)).")
+            rule = "There are \(total), for streaks of \(numbers) days. \(keep)"
         }
-        let run = word(Challenge.Progress.comebackRun)
-        switch progress.comeback {
-        case .unavailable: break
-        case .open:
-            yours.append("There is also a Comeback badge, for \(run) finished days in a row straight after a missed day.")
-        case .earned:
-            yours.append("You also hold the Comeback badge, for \(run) finished days in a row straight after a missed day.")
+        var yours: [String] = []
+        if earned == all {
+            yours.append("You have all \(total).")
+        } else if case .earned = progress.comeback {
+            yours.append("You have \(earned) of the \(total), the Comeback badge among them.")
+        } else {
+            yours.append("You have \(earned) of the \(total).")
         }
-        return Entry(topic: .badges, title: "Badges",
-                     rule: "There are \(word(milestones.count)), for streaks of \(numbers) days. You earn each one once and keep it after a missed day.",
-                     yours: yours.joined(separator: " "))
+        if let next = progress.nextBadge { yours.append(nextBadge(next, in: progress)) }
+        // The days still needed for Comeback, in the words Journey uses after a missed day.
+        if let comeback = JourneyWords.comebackHint(progress.comeback) { yours.append(comeback) }
+        return Entry(topic: .badges, title: "Badges", rule: rule, yours: yours.joined(separator: " "))
     }
 
     /// The days left are the badge's number less the streak, and an open today is one of them.

@@ -88,11 +88,19 @@ enum JourneyWords {
         "\(count(level.dropsToNextLevel, "drop", "drops")) to level \(level.number + 1)"
     }
 
-    /// "3 of 9 badges", counting the Comeback badge once it is on the shelf.
-    static func badgeCount(_ progress: Progress) -> String {
+    /// The badges held and the badges there are: the nine for streaks, and the Comeback badge once
+    /// a day has been missed and it is on the shelf. The badges row, the shelf and "How progress
+    /// works" all count with this, so they give one total.
+    static func badgeTally(_ progress: Progress) -> (earned: Int, all: Int) {
         let all = Progress.milestones.count + (progress.comeback == .unavailable ? 0 : 1)
         var earned = progress.badges.count
         if case .earned = progress.comeback { earned += 1 }
+        return (earned, all)
+    }
+
+    /// "3 of 9 badges"; "3 of 10 badges" once the Comeback badge is on the shelf.
+    static func badgeCount(_ progress: Progress) -> String {
+        let (earned, all) = badgeTally(progress)
         return earned == all ? "All \(all) badges" : "\(earned) of \(all) badges"
     }
 

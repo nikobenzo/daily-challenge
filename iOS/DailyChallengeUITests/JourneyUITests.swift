@@ -171,10 +171,22 @@ final class JourneyUITests: XCTestCase {
         func entry(_ topic: String) -> String { app.descendants(matching: .any)["progress-guide-\(topic)"].label }
         XCTAssertTrue(entry("day").hasSuffix("The challenge runs for 75 days and the count carries on: today is day 82."), entry("day"))
         XCTAssertTrue(entry("streak").hasSuffix("No streak is running now. Your best is 9 days."), entry("streak"))
-        XCTAssertTrue(entry("badges").contains("Finish 14 days in a row, starting today, for your 14-day badge."), entry("badges"))
+        // Ten, as Journey's own row counts them: nine for streaks and the Comeback badge.
+        XCTAssertTrue(entry("badges").hasPrefix("Badges. There are ten. Nine are for streaks of 1, 3, 7, 14, 21, 30, 45, 60 and 75 days; "
+            + "the Comeback badge is for three finished days in a row straight after a missed day."), entry("badges"))
+        XCTAssertTrue(entry("badges").hasSuffix("You have 3 of the ten. Finish 14 days in a row, starting today, for your 14-day badge. "
+            + "Finish 3 days in a row to earn the Comeback badge."), entry("badges"))
         XCTAssertTrue(entry("drops").hasSuffix("You have 121. A missed day never takes drops away."), entry("drops"))
         XCTAssertTrue(entry("level").hasSuffix("You are on level 4, which starts at 90 drops. Level 5 starts at 160: 39 to go."), entry("level"))
         XCTAssertTrue(entry("stage").hasSuffix("Every day after day 75 is in Summit."), entry("stage"))
+        // The row behind the sheet gives the same total.
+        let done = app.buttons["progress-guide-done"]
+        for _ in 0..<4 where !done.isHittable { app.swipeUp() }
+        done.tap()
+        XCTAssertTrue(app.staticTexts["progress-guide-title"].waitForNonExistence(timeout: 5))
+        let row = app.buttons["journey-badges-row"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertEqual(row.label, "3 of 10 badges, 14 days to your 14-day badge")
     }
 
     @MainActor func testTodayIsReachableAfterTheSummitAtLargeText() {

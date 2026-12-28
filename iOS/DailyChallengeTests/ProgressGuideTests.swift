@@ -20,6 +20,18 @@ import Testing
         return ProgressGuide(try #require(tracker.challenge?.progress(asOf: tracker.now)))
     }
 
+    private func progress(_ screen: PhoneFixtures.Screen) throws -> Challenge.Progress {
+        let suite = "guide-tests-\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(suite)
+        defer {
+            try? FileManager.default.removeItem(at: directory)
+            defaults.removePersistentDomain(forName: suite)
+        }
+        let tracker = PhoneFixtures.make(screen, defaults: defaults, directory: directory).tracker
+        return try #require(tracker.challenge?.progress(asOf: tracker.now))
+    }
+
     @Test func theRulesAreSaidOnceInPlainWords() throws {
         let guide = try guide(.journeyDay12)
         #expect(guide.entries.map(\.topic) == [.day, .streak, .badges, .drops, .level, .stage])
@@ -58,8 +70,11 @@ import Testing
         let guide = try guide(.todayDay82)
         #expect(guide[.day].yours == "The challenge runs for 75 days and the count carries on: today is day 82.")
         #expect(guide[.streak].yours == "No streak is running now. Your best is 9 days.")
-        #expect(guide[.badges].yours == "You have 3 of the nine. Finish 14 days in a row, starting today, for your 14-day badge. "
-            + "There is also a Comeback badge, for three finished days in a row straight after a missed day.")
+        #expect(guide[.badges].rule == "There are ten. Nine are for streaks of 1, 3, 7, 14, 21, 30, 45, 60 and 75 days; "
+            + "the Comeback badge is for three finished days in a row straight after a missed day. "
+            + "You earn each one once and keep it after a missed day.")
+        #expect(guide[.badges].yours == "You have 3 of the ten. Finish 14 days in a row, starting today, for your 14-day badge. "
+            + "Finish 3 days in a row to earn the Comeback badge.")
         #expect(guide[.drops].yours == "You have 121. A missed day never takes drops away.")
         #expect(guide[.level].yours == "You are on level 4, which starts at 90 drops. Level 5 starts at 160: 39 to go.")
         #expect(guide[.stage].yours == "Every day after day 75 is in Summit.")
@@ -77,15 +92,19 @@ import Testing
     }
 
     @Test func aComebackEarnedAndAllNineHeld() throws {
-        // Day 40: day 16 missed, a 23-day streak since, Comeback earned on day 19.
+        // Day 40: day 16 missed, a 23-day streak since, Comeback earned on day 19. Five streak
+        // badges and Comeback make six of the ten, as Journey's row says.
         let day40 = try guide(.journeyDay40)
-        #expect(day40[.badges].yours == "You have 5 of the nine. Finish 7 more days in a row, today included, for your 30-day badge. "
-            + "You also hold the Comeback badge, for three finished days in a row straight after a missed day.")
+        #expect(day40[.badges].rule.hasPrefix("There are ten. Nine are for streaks of 1, 3, 7, 14, 21, 30, 45, 60 and 75 days; the Comeback badge"))
+        #expect(day40[.badges].yours == "You have 6 of the ten, the Comeback badge among them. "
+            + "Finish 7 more days in a row, today included, for your 30-day badge.")
         #expect(day40[.streak].yours == "Yours is 23 days. Your best is 23 days.")
         #expect(day40[.stage].yours == "Day 40 is in Grit.")
         // All 75 days finished: 750 drops is level 9, which runs from 640 to 810.
         let day75 = try guide(.journeyDay75)
         #expect(day75[.day].yours == "Today is day 75 of 75.")
+        // No day was ever missed, so there are nine, and Journey says "All 9 badges".
+        #expect(day75[.badges].rule.hasPrefix("There are nine, for streaks of"))
         #expect(day75[.badges].yours == "You have all nine.")
         #expect(day75[.drops].yours.hasPrefix("You have 750."))
         #expect(day75[.level].yours == "You are on level 9, which starts at 640 drops. Level 10 starts at 810: 60 to go.")
@@ -103,7 +122,35 @@ import Testing
         // Day 4 with nothing recorded: three missed days, so the Comeback badge is on the shelf.
         let empty = try guide(.journeyEmpty)
         #expect(empty[.streak].yours == "Finish all five today to start one.")
-        #expect(empty[.badges].yours.hasPrefix("You have 0 of the nine. Finish all five today for your 1-day badge."))
+        #expect(empty[.badges].yours == "You have 0 of the ten. Finish all five today for your 1-day badge. "
+            + "Finish 3 days in a row to earn the Comeback badge.")
+    }
+
+    /// Journey's row ("3 of 10 badges") and the guide give one total, on every fixture: nine until
+    /// a day has been missed, ten once the Comeback badge is on the shelf.
+    @Test func theGuideCountsBadgesAsJourneyDoes() throws {
+        let screens: [PhoneFixtures.Screen] = [.todayBeforeStart, .journeyDay1, .journeyDay12, .journeyEmpty, .journeyAfterMiss,
+                                               .journeyDay40, .journeyDay75, .journeyAfter75, .todayDay82, .todayBadge]
+        var totals: Set<Int> = []
+        for screen in screens {
+            let progress = try progress(screen)
+            let (earned, all) = JourneyWords.badgeTally(progress)
+            totals.insert(all)
+            let total = ProgressGuide.word(all)
+            let entry = ProgressGuide(progress)[.badges]
+            #expect(all == (progress.comeback == .unavailable ? 9 : 10), "\(screen)")
+            #expect(entry.rule.hasPrefix(all == 10 ? "There are ten. Nine are for streaks of " : "There are nine, for streaks of "), "\(screen)")
+            #expect(entry.rule.contains("Comeback") == (all == 10), "\(screen)")
+            if earned == all {
+                #expect(JourneyWords.badgeCount(progress) == "All \(all) badges", "\(screen)")
+                #expect(entry.yours == "You have all \(total).", "\(screen)")
+            } else {
+                #expect(JourneyWords.badgeCount(progress) == "\(earned) of \(all) badges", "\(screen)")
+                #expect(entry.yours.hasPrefix("You have \(earned) of the \(total)"), "\(screen)")
+            }
+        }
+        // Both totals are met among the fixtures.
+        #expect(totals == [9, 10])
     }
 
     @Test func aLevelStartsAtTenTimesTheSquareOfTheLevelBefore() {
