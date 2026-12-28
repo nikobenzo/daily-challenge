@@ -132,8 +132,8 @@ struct HistoryTab: View {
         } else if app.tracker.challenge == nil {
             PhoneScreen {
                 PhoneHeader(title: "Journey")
-                NoticeCard(symbol: "calendar", title: "No history yet",
-                           detail: "Your calendar starts once your challenge does. Set it up on Today.") {
+                NoticeCard(symbol: "map", title: "Your journey starts on day 1",
+                           detail: "Your path, your badges and every day you log show here once your challenge starts. Set it up on Today.") {
                     Button("Go to Today") { app.tab = .today }.buttonStyle(SecondaryPillStyle(size: .compact, expands: false))
                 }
             }

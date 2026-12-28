@@ -211,9 +211,11 @@ final class PhoneExtrasUITests: XCTestCase {
         XCTAssertTrue(stretch.isEnabled)
         stretch.tap(); XCTAssertEqual(stretch.value as? String, "Done")
         stretch.tap(); XCTAssertEqual(stretch.value as? String, "Not done")
-        app.swipeDown()
-        let otherDay = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "8 October 2026")).firstMatch
-        reveal(otherDay, in: app); otherDay.tap()
+        // The same sheet can move to the next day without returning to the map.
+        let next = app.buttons["journey-day-next"]
+        if !next.isHittable { app.swipeDown() }
+        next.tap()
+        XCTAssertEqual(app.staticTexts["journey-day-date"].label, "Thursday 8 October")
         // Still open, it carried over to the next day, marked late and locked again.
         let late = app.buttons.matching(NSPredicate(format: "label == %@", "Stretch, late")).firstMatch
         XCTAssertTrue(late.waitForExistence(timeout: 5)); reveal(late, in: app)

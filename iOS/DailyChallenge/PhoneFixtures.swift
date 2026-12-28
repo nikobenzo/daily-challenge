@@ -17,6 +17,8 @@ import WidgetKit
         case todayGoals, historyGoals, historyGoalsBefore, accountGoals, goalsUnmigrated
         /// Repeating extras beside a late to-do.
         case todayRecurring
+        /// The Journey tab at chosen moments of the 75 days (Journey/JourneyFixtures.swift).
+        case journeyDay1, journeyDay12, journeyAfterMiss, journeyDay40, journeyDay75, journeyAfter75, journeyEmpty, journeyGoals
     }
 
     static var isFixtureLaunch: Bool { ProcessInfo.processInfo.arguments.contains("-fixture") }
@@ -215,6 +217,9 @@ import WidgetKit
         case .todayRecurring:
             seed(tracker, complete: false)
             seedRecurring(tracker, clock: clock)
+        case .journeyDay1, .journeyDay12, .journeyAfterMiss, .journeyDay40, .journeyDay75, .journeyAfter75, .journeyEmpty,
+             .journeyGoals:
+            seedJourney(screen, tracker: tracker, app: app, directory: directory)
         default:
             break
         }
