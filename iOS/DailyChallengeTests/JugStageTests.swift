@@ -48,6 +48,11 @@ private let emptyDay = JugStage.Day(millilitres: 0, goal: 4_000, reduceMotion: f
     stage.dayChanged(from: emptyDay, to: JugStage.Day(millilitres: 4_000, goal: 4_000, reduceMotion: true, visible: true))
     let root = try #require(await stage.load())
     let model = try #require(skinned(in: root))
+    #expect(!stage.hasDrawn)
+    stage.tick(1.0 / 60)
+    #expect(!stage.hasDrawn)
+    stage.tick(1.0 / 60)
+    #expect(stage.hasDrawn)
     var director = try #require(JugDirector(library: moves, progress: 1))
     director.reduceMotion = true
     let want = director.advance(by: 0)

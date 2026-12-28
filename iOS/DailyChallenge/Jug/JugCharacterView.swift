@@ -127,7 +127,7 @@ struct JugCharacterView: View {
                 .animation(nil, value: stage.phase)
                 .allowsHitTesting(false)
             }
-            if stage.phase != .ready {
+            if !stage.hasDrawn {
                 Image(Still.name(millilitres: millilitres, goal: goal))
                     .resizable().interpolation(.high)
                     .frame(width: layout.still.width, height: layout.still.height)
@@ -136,7 +136,7 @@ struct JugCharacterView: View {
             }
         }
         .frame(width: layout.slot.width, height: layout.slot.height, alignment: .bottom)
-        .animation(.easeOut(duration: 0.25), value: stage.phase)
+        .animation(.easeOut(duration: 0.18), value: stage.hasDrawn)
         .contentShape(Rectangle())
         .gesture(TapGesture().onEnded { stage.tapped() }, isEnabled: wavesOnTap)
         .accessibilityElement(children: .ignore)
@@ -246,6 +246,10 @@ final class JugStage {
     private static let puddleFade: Float = 0.01
 
     private(set) var phase = Phase.loading
+    // Loading the USD and showing its pixels are separate steps. Keep the still over RealityView
+    // until it has had a frame to render, including in a held pose or with Reduce Motion.
+    private(set) var hasDrawn = false
+    @ObservationIgnored private var receivedUpdate = false
     /// How far off the floor the jug is, 0 (standing) ... 1 (a jump's height or more), in steps:
     /// what the floor shadow follows.
     private(set) var lift: CGFloat = 0
@@ -298,8 +302,10 @@ final class JugStage {
     // MARK: Loading
 
     /// Loads the model and its moves, and returns everything to put in the view. Nil when a file is
-    /// missing or is not what the code expects: the flat jug then stays.
+    /// missing or is not what the code expects, the still picture stays.
     func load() async -> Entity? {
+        hasDrawn = false
+        receivedUpdate = false
         skins = []
         water = nil
         glass = []
@@ -334,7 +340,7 @@ final class JugStage {
             self.fit = fit
             guard !skins.isEmpty else { throw LoadFailure.noSkeleton }
             // A jug that moves only in part, whose level stands still or whose glass hides the water is
-            // worse than the flat one.
+            // worse than the still picture.
             guard fit.missingJoints.isEmpty else { throw LoadFailure.jointsMissing(fit.missingJoints) }
             guard fit.missingWaterShapes.isEmpty else { throw LoadFailure.waterShapesMissing(fit.missingWaterShapes) }
             guard fit.missingParts.isEmpty else { throw LoadFailure.partsMissing(fit.missingParts) }
@@ -610,7 +616,12 @@ final class JugStage {
 
     /// One drawn frame has passed.
     func tick(_ seconds: TimeInterval) {
-        guard phase == .ready, day.visible, !held, var director else { return }
+        guard phase == .ready else { return }
+        if !hasDrawn {
+            hasDrawn = receivedUpdate
+            receivedUpdate = true
+        }
+        guard day.visible, !held, var director else { return }
         let frame = director.advance(by: Float(seconds))
         self.director = director
         apply(frame, fill: director.fill)
