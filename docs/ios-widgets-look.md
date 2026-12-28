@@ -13,7 +13,8 @@ and refresh rules. The [iPhone brand](brand.md) supplies the artwork, colours an
 
 The five goal columns switch to water beside two rows of named controls for accessibility text
 or long custom names. VoiceOver reads the full names and amounts even if text needs shortening.
-Before day one the heading reads “Starts soon”. The gallery uses synthetic data. If signed out,
+Before day one the heading reads “Starts soon”. VoiceOver drops “of 75” after day 75.
+The gallery uses synthetic data. If signed out,
 waiting for setup or unable to read storage, Home Screen widgets prompt the person to open
 the app. The Lock Screen shows only the jug. No cached data appears in those states.
 
@@ -26,7 +27,8 @@ the completed day and the Water picture depends solely on water.
 
 In full colour, one Light or Dark still stands on a shared ground line above a soft shadow.
 The container uses Pearl or Ink. Tinted and clear Home Screens use the system background,
-accented marks and a full-colour picture where supported. Vibrant mode uses a drawn silhouette.
+accented marks and a full-colour picture where supported. An Ink backing keeps the white
+pour, undo and Open labels legible against pale wallpaper. Vibrant mode uses a drawn silhouette.
 Privacy redaction replaces all progress, including the fill shape, with a lock symbol.
 
 ## The reminder's words

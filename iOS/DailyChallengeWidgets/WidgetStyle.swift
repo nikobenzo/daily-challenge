@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import WidgetKit
 
 // The widgets' share of the brand (docs/brand.md, docs/ios-widgets-look.md): the colours for
@@ -276,6 +277,34 @@ struct WidgetPercentRing: View {
 
 // MARK: Water controls
 
+/// Clear and Tinted turn a translucent SwiftUI fill white, which washes out the white
+/// label over a pale wallpaper. Keep the Ink backing in colour just like the jug still.
+/// The label remains live text and the widget's glass stays visible around the controls.
+struct WidgetControlBackground: View {
+    var quiet = false
+    @WidgetInked private var ink
+
+    private static let backing: UIImage = {
+        let size = CGSize(width: 1, height: 1)
+        return UIGraphicsImageRenderer(size: size).image { context in
+            UIColor(Brand.Palette.ink).setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+        }
+    }()
+
+    var body: some View {
+        if ink.look == .accented {
+            Image(uiImage: Self.backing).resizable()
+                .widgetAccentedRenderingMode(.fullColor)
+                .opacity(quiet ? 0.68 : 0.82)
+                .clipShape(Capsule(style: .circular))
+        } else {
+            Capsule(style: .circular).fill(quiet ? ink.surface : ink.pill)
+                .widgetAccentable(!quiet)
+        }
+    }
+}
+
 /// + the day's glass size (450 ml unless changed): the filled accent pill until the goal is met,
 /// then the quiet one (as in Today).
 struct WidgetPourPill: View {
@@ -292,7 +321,7 @@ struct WidgetPourPill: View {
             .foregroundStyle(quiet ? ink.text : ink.onPill)
             .padding(.horizontal, 5)
             .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
-            .background(Capsule(style: .circular).fill(quiet ? ink.surface : ink.pill).widgetAccentable())
+            .background { WidgetControlBackground(quiet: quiet) }
             .contentShape(Capsule(style: .circular))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Add \(glass.formatted()) ml")
@@ -310,7 +339,7 @@ struct WidgetUndoButton: View {
             .font(.system(size: size * 0.4).weight(.bold))
             .foregroundStyle(ink.text)
             .frame(width: size, height: size)
-            .background(Circle().fill(ink.surface))
+            .background { WidgetControlBackground(quiet: true) }
             .opacity(enabled ? 1 : 0.4)
             .contentShape(Circle())
             .accessibilityElement(children: .ignore)
