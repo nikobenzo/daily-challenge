@@ -25,6 +25,17 @@ extension WaterNotificationCenter {
     }
 }
 
+extension DeviceWording {
+    /// iOS can deliver an old request after a widget pour or a sync on another device.
+    /// Ask about progress and leave room for a partial glass, even if the target changed.
+    var waterReminder: (title: String, body: String) {
+        if self == .iPhone {
+            return ("Water check", "Still below your goal? Have a glass, or just what’s left.")
+        }
+        return ("Water check-in", "Time for some water. Drink only what you still need toward today's goal.")
+    }
+}
+
 /// Owns only its own identifiers; never removes another feature's notifications.
 @MainActor
 public final class NativeWaterNotificationCenter: NSObject, WaterNotificationCenter, UNUserNotificationCenterDelegate {
@@ -32,8 +43,10 @@ public final class NativeWaterNotificationCenter: NSObject, WaterNotificationCen
     private let identifier = "daily-challenge.water.next"
     /// Queued reminders use numbered identifiers below this bound (iOS keeps at most 64 pending).
     private static let queuedLimit = ReminderPolicy.queuedLimit
+    private let wording: DeviceWording
 
-    override public init() {
+    public init(wording: DeviceWording = .mac) {
+        self.wording = wording
         super.init()
         center.delegate = self
     }
@@ -73,9 +86,9 @@ public final class NativeWaterNotificationCenter: NSObject, WaterNotificationCen
 
     private func add(identifier: String, at date: Date, timeZone: TimeZone) async throws {
         let content = UNMutableNotificationContent()
-        content.title = "Water check-in"
-        // No number: notifications are queued ahead, and the day's goal can change.
-        content.body = "Time for some water. Drink only what you still need toward today's goal."
+        let text = wording.waterReminder
+        content.title = text.title
+        content.body = text.body
         content.sound = .default
         let calendar = Challenge.calendar(for: timeZone)
         var components = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)

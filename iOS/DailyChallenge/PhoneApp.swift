@@ -64,8 +64,9 @@ final class PhoneApp {
     static func production() -> PhoneApp {
         let auth = AuthModel(storage: sessionStorage, missingConfiguration:
             "This build has no server configuration. Build it with .env.local at the repository root (docs/ios-testflight.md).")
-        let reminders = WaterReminderController(defaults: .standard, center: NativeWaterNotificationCenter(),
-                                                wording: .iPhone, policy: .queued)
+        let reminders = WaterReminderController(
+            defaults: .standard, center: NativeWaterNotificationCenter(wording: .iPhone),
+            wording: .iPhone, policy: .queued)
         let shared = PhoneSharedStore.production()
         shared.onCommitted = { WidgetCenter.shared.reloadAllTimelines() }
         let app = PhoneApp(auth: auth, tracker: TrackerModel(access: shared), reminders: reminders,
