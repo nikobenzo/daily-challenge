@@ -12,6 +12,7 @@ struct TodayHeader: View {
     @ScaledMetric(relativeTo: .body) private var flame = 20.0
 
     var body: some View {
+        let _ = noteUpdate("TodayHeader")
         VStack(alignment: .leading, spacing: 2) {
             // Side by side; at large text sizes the streak moves under the day instead of being cut.
             // The gap is the spacer's alone, so "Day 12 of 75" and its streak still share a line

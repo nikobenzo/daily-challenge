@@ -74,7 +74,7 @@ final class PhoneApp {
             defaults: .standard, center: NativeWaterNotificationCenter(wording: .iPhone),
             wording: .iPhone, policy: .queued)
         let shared = PhoneSharedStore.production()
-        shared.onCommitted = { WidgetCenter.shared.reloadAllTimelines() }
+        shared.onCommitted = { PhoneApp.widgetsNeedReload() }
         let app = PhoneApp(auth: auth, tracker: TrackerModel(access: shared), reminders: reminders,
                            defaults: .standard, schedulesRefresh: true)
         auth.onSessionChange { [weak app] owner in
@@ -84,6 +84,14 @@ final class PhoneApp {
         auth.attachTracker(app.tracker)
         auth.start()
         return app
+    }
+
+    /// The shared history was committed: the widgets draw it again.
+    nonisolated static func widgetsNeedReload() {
+        WidgetCenter.shared.reloadAllTimelines()
+        #if DEBUG
+        if Thread.isMainThread { MainActor.assumeIsolated { notePerf("widgets.reload") } }
+        #endif
     }
 
     /// Deletes the account on the server, then this iPhone's private and App Group copies

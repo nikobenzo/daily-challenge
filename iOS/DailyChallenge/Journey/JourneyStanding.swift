@@ -13,6 +13,7 @@ struct JourneyStanding: View {
     let showGuide: () -> Void
 
     var body: some View {
+        let _ = noteUpdate("JourneyStanding")
         RowGroup {
             SectionSeparator()
             stage.padding(.vertical, 16)

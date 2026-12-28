@@ -18,6 +18,7 @@ struct AccountScreen: View {
     private var tracker: TrackerModel { app.tracker }
 
     var body: some View {
+        let _ = noteUpdate("AccountScreen")
         PhoneScreen(spacing: 16) {
             PhoneHeader(title: "Me")
             RowGroup {
@@ -186,6 +187,7 @@ struct MeSyncRow: View {
     @ScaledMetric(relativeTo: .body) private var iconColumn = 28.0
 
     var body: some View {
+        let _ = noteUpdate("MeSyncRow")
         let state = status.shown
         let clockAhead = status.problem == .clockAhead
         let failing = if case .unavailable = state { true } else { false }

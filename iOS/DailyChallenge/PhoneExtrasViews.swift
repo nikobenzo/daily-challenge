@@ -9,6 +9,7 @@ struct PhoneExtrasSection: View {
     @State private var managing = false
 
     var body: some View {
+        let _ = noteUpdate("PhoneExtrasSection")
         VStack(alignment: .leading, spacing: 8) {
             if (tracker.summary?.extrasTotal ?? 0) == 0 {
                 Button { managing = true } label: {

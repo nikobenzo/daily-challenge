@@ -78,6 +78,10 @@ targets:
         CURRENT_PROJECT_VERSION: "0"
         # The Bundle phase reads ../.env.local and ../VERSION, outside the sandboxed inputs.
         ENABLE_USER_SCRIPT_SANDBOXING: NO
+        # Measuring only (docs/ios-performance.md): iOS/scripts/perf-build.sh sets DC_PERF_FIXTURES
+        # to DEBUG for an optimised build that still has the fixtures. It is empty in every other
+        # build, and the Bundle phase refuses an archive that has it.
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) $(DC_PERF_FIXTURES)"
     postBuildScripts:
       - name: Bundle configuration and version
         script: bash "$SRCROOT/scripts/bundle-configuration.sh"

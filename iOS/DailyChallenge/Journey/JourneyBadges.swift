@@ -197,6 +197,7 @@ struct JourneyBadgeShelf: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        let _ = noteUpdate("JourneyBadgeShelf")
         VStack(alignment: .leading, spacing: 16) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline) { title; Spacer(minLength: 8); count }

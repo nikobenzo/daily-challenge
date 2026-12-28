@@ -5,6 +5,12 @@
 # or hard-coded. Debug builds without .env.local still build and show "Configuration
 # unavailable"; Release builds (archives) refuse.
 set -euo pipefail
+# An optimised build that keeps the Debug fixtures is for measuring on this Mac
+# (iOS/scripts/perf-build.sh, docs/ios-performance.md). It is never archived.
+if [[ -n "${DC_PERF_FIXTURES:-}" && "${ACTION:-}" == "install" ]]; then
+  echo "error: DC_PERF_FIXTURES is set, so this build contains the Debug fixtures. Archive without it."
+  exit 1
+fi
 ROOT="$(cd "$SRCROOT/.." && pwd)"
 RESOURCES="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
 PLIST="$TARGET_BUILD_DIR/$INFOPLIST_PATH"

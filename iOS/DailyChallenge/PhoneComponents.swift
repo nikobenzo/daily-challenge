@@ -312,6 +312,7 @@ struct BrandTabBar: View {
     @ScaledMetric(relativeTo: .subheadline) private var glyph = 28.0
 
     var body: some View {
+        let _ = noteUpdate("BrandTabBar")
         VStack(spacing: 0) {
             SectionSeparator()
             HStack(spacing: 0) {

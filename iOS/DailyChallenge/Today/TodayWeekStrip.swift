@@ -12,6 +12,7 @@ struct TodayWeekStrip: View {
     let openJourney: () -> Void
 
     var body: some View {
+        let _ = noteUpdate("TodayWeekStrip")
         VStack(spacing: 6) {
             Button(action: openJourney) {
                 HStack(alignment: .top, spacing: 0) {
@@ -51,6 +52,7 @@ struct TodayWeekDay: View {
     private var badge: Int? { day.earnedBadge ?? (day.carriesNextBadge ? next?.milestone : nil) }
 
     var body: some View {
+        let _ = noteUpdate("TodayWeekDay")
         VStack(spacing: 0) {
             top.frame(height: side)
             mark.frame(height: 16)

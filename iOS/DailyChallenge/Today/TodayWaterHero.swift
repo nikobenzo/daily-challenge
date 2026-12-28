@@ -24,6 +24,7 @@ struct TodayWaterHero: View {
     }
 
     var body: some View {
+        let _ = noteUpdate("TodayWaterHero")
         let stacked = typeSize.isAccessibilitySize
         let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
             : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
@@ -62,6 +63,7 @@ struct TodayWaterAmount: View {
     private var reduceMotion: Bool { reduceMotionOverride ?? systemReduceMotion }
 
     var body: some View {
+        let _ = noteUpdate("TodayWaterAmount")
         let ml = tracker.summary?.waterMillilitres ?? 0
         let complete = tracker.summary?.waterComplete == true
         let goal = tracker.summary?.targets.water.goal ?? Challenge.Targets.standard.water.goal
@@ -88,6 +90,7 @@ struct TodayWaterControls: View {
     @State private var customAmount = ""
 
     var body: some View {
+        let _ = noteUpdate("TodayWaterControls")
         VStack(spacing: 8) {
             add
             HStack(spacing: 8) {

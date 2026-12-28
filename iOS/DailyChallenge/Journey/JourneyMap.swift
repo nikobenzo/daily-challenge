@@ -53,6 +53,7 @@ struct JourneyMap: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        let _ = noteUpdate("JourneyMap")
         let metrics = JourneyMapMetrics.forTextSize(typeSize)
         let layout = JourneyMapLayout(days: progress.days.count, columns: metrics.columns)
         let plan = JourneyBadgePlan(progress)
@@ -182,6 +183,7 @@ struct JourneyMapRow: View {
     let open: (Challenge.Progress.Day) -> Void
 
     var body: some View {
+        let _ = noteUpdate("JourneyMapRow")
         let columns = metrics.columns
         ZStack(alignment: .top) {
             track
@@ -260,6 +262,7 @@ struct JourneyStageHeader: View {
     let link: JourneyLink?
 
     var body: some View {
+        let _ = noteUpdate("JourneyStageHeader")
         let stage = section.stage
         let current = isCurrent
         ZStack {
@@ -367,6 +370,7 @@ struct JourneyStep: View {
     let open: () -> Void
 
     var body: some View {
+        let _ = noteUpdate("JourneyStep")
         let label = JourneyWords.stepLabel(day, mark: mark)
         if day.status == .future || day.status == .outsideChallenge {
             content

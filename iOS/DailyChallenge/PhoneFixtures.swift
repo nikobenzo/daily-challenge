@@ -22,6 +22,8 @@ import WidgetKit
         /// The redesigned Today and "Day is done" (Today/TodayFixtures.swift lists what each shows).
         case todayStreak, todayEmpty, todayAlmost, todayDone, todayAfterMiss, todayBeforeStart, todayBadge, todayDay75, todayAfter75
         case todayDay82
+        /// Day 60 with a history as long as a person's (PerfFixtures.swift).
+        case todayLived
     }
 
     static var isFixtureLaunch: Bool { ProcessInfo.processInfo.arguments.contains("-fixture") }
@@ -126,7 +128,16 @@ import WidgetKit
         if let appearance = value(after: "-appearance", in: arguments) {
             defaults.set(appearance, forKey: PhoneApp.appearanceKey)
         }
-        return make(screen, defaults: defaults)
+        // `-fixture-store` (PerfFixtures.swift): the history as the real app holds it.
+        switch storeMode {
+        case .reopen:
+            return reopenedApp(defaults: defaults)
+        case .shared:
+            try? FileManager.default.removeItem(at: sharedStoreDirectory)
+            return make(screen, defaults: defaults, directory: sharedStoreDirectory)
+        case nil:
+            return make(screen, defaults: defaults)
+        }
     }
 
     private static func value(after flag: String, in arguments: [String]) -> String? {
@@ -180,8 +191,8 @@ import WidgetKit
         let reminders = WaterReminderController(defaults: defaults, center: FixtureNotificationCenter(),
                                                 wording: .iPhone, policy: .queued, clock: { now })
         let clock = FixtureClock(now)
-        let tracker = TrackerModel(directory: directory, clock: { clock.now })
-        let app = PhoneApp(auth: auth, tracker: tracker, reminders: reminders, defaults: defaults, schedulesRefresh: false)
+        var tracker = TrackerModel(directory: directory, clock: { clock.now })
+        var app = PhoneApp(auth: auth, tracker: tracker, reminders: reminders, defaults: defaults, schedulesRefresh: false)
         tracker.activate(ownerID: auth.ownerID)
         switch screen {
         case .checking:
@@ -232,6 +243,10 @@ import WidgetKit
             seedToday(scene, tracker: tracker, directory: directory)
         default:
             break
+        }
+        if storeMode == .shared, tracker.challenge != nil {
+            app = reopenShared(app, defaults: defaults, directory: directory)
+            tracker = app.tracker
         }
         // `-fixture-sync` and `-fixture-tab` (SyncFixtures.swift) apply to whichever scene was seeded.
         if let mode = syncMode, tracker.challenge != nil { connect(tracker, mode) }

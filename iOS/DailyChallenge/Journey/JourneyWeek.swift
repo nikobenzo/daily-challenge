@@ -71,6 +71,7 @@ struct JourneyWeekCard: View {
     let recap: JourneyWeekRecap
 
     var body: some View {
+        let _ = noteUpdate("JourneyWeekCard")
         VStack(alignment: .leading, spacing: 14) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline) { title; Spacer(minLength: 8); range }

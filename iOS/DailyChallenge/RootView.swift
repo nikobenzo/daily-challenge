@@ -8,6 +8,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
+        let _ = noteUpdate("RootView")
         Group {
             if !app.auth.configurationReady {
                 PhoneScreen {
@@ -35,6 +36,13 @@ struct RootView: View {
         .onChange(of: app.auth.ownerID) { _, _ in
             app.tab = .today
         }
+        #if DEBUG
+        .onAppear {
+            // The first screen is laid out; one turn of the main thread later it has been handed over to be drawn.
+            PerfProbe.mark("launch.firstLayout")
+            DispatchQueue.main.async { PerfProbe.mark("launch.firstFrame") }
+        }
+        #endif
         .onChange(of: app.tab) { _, tab in
             if tab == .today { app.tracker.showToday() }
             if tab == .history { app.tracker.selectHistoryDay(app.tracker.today) }
@@ -81,6 +89,7 @@ struct TodayTab: View {
     let app: PhoneApp
 
     var body: some View {
+        let _ = noteUpdate("TodayTab")
         let tracker = app.tracker
         if tracker.store == nil {
             PhoneScreen {
@@ -130,6 +139,7 @@ struct HistoryTab: View {
     let app: PhoneApp
 
     var body: some View {
+        let _ = noteUpdate("HistoryTab")
         if app.tracker.store == nil {
             TodayTab(app: app)
         } else if app.tracker.challenge == nil {

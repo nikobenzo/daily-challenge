@@ -15,6 +15,7 @@ struct TodayGoalRows: View {
     private var targets: Challenge.Targets { summary?.targets ?? .standard }
 
     var body: some View {
+        let _ = noteUpdate("TodayGoalRows")
         RowGroup {
             water
             SectionSeparator()
@@ -71,6 +72,7 @@ struct TodayDietRow: View {
     private var state: Challenge.DietState { tracker.summary?.diet ?? .pending }
 
     var body: some View {
+        let _ = noteUpdate("TodayDietRow")
         VStack(alignment: .leading, spacing: 0) {
             // Not yet: a tap answers yes. Answered: a tap puts it back to not yet.
             Button { set(state == .pending ? .clean : .pending) } label: {
@@ -140,6 +142,7 @@ struct TodayFoot: View {
     let milestones: Int
 
     var body: some View {
+        let _ = noteUpdate("TodayFoot")
         HStack(spacing: 10) {
             Label(TodayWords.best(best), systemImage: "trophy.fill")
                 .brandText(.bodyStrong).foregroundStyle(Brand.textSecondary)

@@ -4,7 +4,11 @@ import SwiftUI
 struct DailyChallengeApp: App {
     @State private var app: PhoneApp = {
         #if DEBUG
-        if let fixture = PhoneFixtures.app() { return fixture }
+        PerfProbe.startIfAsked()
+        if let fixture = PhoneFixtures.app() {
+            PerfProbe.mark("launch.appReady")
+            return fixture
+        }
         #endif
         return PhoneApp.production()
     }()

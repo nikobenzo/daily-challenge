@@ -18,6 +18,7 @@ struct JourneyCalendar: View {
     private static let daySize: CGFloat = 44
 
     var body: some View {
+        let _ = noteUpdate("JourneyCalendar")
         // Every recorded day by its date. After a long history the map draws only its latest
         // days, but `progress.days` still holds them all.
         let days = Dictionary(progress.days.map { ($0.date, $0) }, uniquingKeysWith: { first, _ in first })

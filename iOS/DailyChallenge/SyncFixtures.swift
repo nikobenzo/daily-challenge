@@ -93,6 +93,7 @@ extension PhoneFixtures {
 
     func fetchChallenge(ownerID: UUID) async throws -> ChallengeRecord? {
         attempts += 1
+        notePerf("sync.attempt")
         try await Task.sleep(for: delay)
         if failuresLeft > 0 {
             failuresLeft -= 1
@@ -108,11 +109,21 @@ extension PhoneFixtures {
     }
 
     func upload(_ events: [ChallengeEvent], ownerID: UUID) async throws {
+        PerfProbe.note("sync.uploadedEntries", by: events.count)
         for event in events where self.events[event.id] == nil {
             let received = event.activity.recordedAt.addingTimeInterval(-receivedEarlier)
             self.events[event.id] = ChallengeEvent(ownerID: event.ownerID, challengeID: event.challengeID,
-                                                   activity: event.activity, receivedAt: received.ISO8601Format())
+                                                   activity: event.activity, receivedAt: Self.wire(received))
         }
+    }
+
+    /// A moment as the real server writes it, with microseconds and an offset:
+    /// "2026-10-09T14:00:00.482915+00:00".
+    private static func wire(_ date: Date) -> String {
+        let whole = date.timeIntervalSince1970.rounded(.down)
+        let micros = Int(((date.timeIntervalSince1970 - whole) * 1_000_000).rounded(.down))
+        let stem = Date(timeIntervalSince1970: whole).ISO8601Format().dropLast()
+        return "\(stem).\(String(format: "%06d", micros))+00:00"
     }
 
     func fetchEvents(ownerID: UUID, challengeID: UUID) async throws -> RemoteEvents {

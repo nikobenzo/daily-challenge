@@ -76,6 +76,7 @@ struct JourneyScreen: View {
     @State private var broughtTo: Int?
 
     var body: some View {
+        let _ = noteUpdate("JourneyScreen")
         if let snapshot = cache.snapshot(tracker) {
             screen(snapshot)
         }

@@ -53,6 +53,7 @@ struct TodayScreen: View {
     private func progress() -> Challenge.Progress? { tracker.challenge?.progress(asOf: tracker.now) }
 
     @ViewBuilder private var screen: some View {
+        let _ = noteUpdate("TodayScreen")
         if let progress = progress() {
             PhoneScreen(spacing: 10) {
                 TodayHeader(tracker: tracker, progress: progress)
@@ -95,6 +96,8 @@ struct TodayScreen: View {
                 if pendingDay == tracker.today { celebrate(progress) }
                 pendingDay = nil
                 #if DEBUG
+                PerfProbe.mark("launch.todayLayout")
+                DispatchQueue.main.async { PerfProbe.mark("launch.todayFrame") }
                 if PhoneFixtures.showingDayDone, !openedFixture {
                     openedFixture = true
                     celebrate(progress)
@@ -186,6 +189,7 @@ struct TodayNextUp: View {
     let replay: () -> Void
 
     var body: some View {
+        let _ = noteUpdate("TodayNextUp")
         VStack(spacing: 0) {
             Text(TodayWords.nextUp(progress)).brandText(.body).foregroundStyle(Brand.textSecondary)
                 .multilineTextAlignment(.center)
