@@ -8,6 +8,8 @@ import SwiftUI
 struct TodayHeader: View {
     let tracker: TrackerModel
     let progress: Challenge.Progress
+    /// The flame grows with the streak's words.
+    @ScaledMetric(relativeTo: .body) private var flame = 20.0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -57,7 +59,7 @@ struct TodayHeader: View {
     private var streak: some View {
         let count = progress.currentStreak
         return HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: "flame.fill").font(.system(size: 20, weight: .bold))
+            Image(systemName: "flame.fill").font(.system(size: flame, weight: .bold))
                 .foregroundStyle(count > 0 ? Brand.detail : Brand.outline)
             Text(TodayWords.streak(count)).brandText(.bodyStrong).fontWeight(.bold).monospacedDigit()
                 .foregroundStyle(count > 0 ? Brand.text : Brand.textSecondary)
