@@ -30,6 +30,8 @@ targets:
       - path: Shared
       - path: DailyChallengeWidgets/WidgetTimeline.swift
       - path: DailyChallengeWidgets/WidgetViews.swift
+      - path: DailyChallengeWidgets/WidgetStyle.swift
+      - path: DailyChallengeWidgets/WidgetJug.swift
       # The Mac's flat jug, its motion and the completion effect, unchanged. They read colours from
       # `Theme`, which on the iPhone is Shared/Brand/ThemeBridge.swift; the Mac's own Theme.swift
       # and SharedComponents.swift are not compiled here.
@@ -94,9 +96,6 @@ targets:
       - path: DailyChallengeWidgets
       # The brand layer and its pictures, as in the app.
       - path: Shared
-      # The Mac's flat jug drawing only. No motion clocks (WaterJugView, CompletionEffect) or
-      # tracker environment in the extension.
-      - path: ../Sources/DailyChallengeProof/Shared/JugDrawing.swift
     dependencies:
       - package: DailyChallenge
         product: ChallengeCore
