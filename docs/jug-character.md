@@ -29,7 +29,9 @@ VoiceOver reads the same label and value as the flat jug. The accessibility iden
   water. It carries no animation.
 - `iOS/DailyChallenge/Jug/JugClips.bin` holds every move as joint samples at 30 a second, the rest
   pose and the tables that turn a water level into blend shape weights. `JugClipLibrary`
-  (`JugClips.swift`) reads it and refuses a file it does not understand.
+  (`JugClips.swift`) reads it and refuses a file it does not understand, including one whose water
+  description names no fill shapes, fewer or more than four wave shapes, or a shape the list of
+  shapes does not have.
 - `JugDirector` (`JugDirector.swift`) decides the pose for each frame. Each joint belongs to exactly
   one of three layers (body 18, face 30, gaze 2), so a body move, an expression and the eyes' glance
   mix without touching each other. The director has no UI or RealityKit in it and is covered by
@@ -89,6 +91,8 @@ Looking at it (Debug builds, on the Today fixtures):
 - `bash iOS/scripts/capture-screenshots.sh` holds `Idle:1` on every capture, so Today is the same
   picture on every run, and with `CAPTURE_JUG_ONLY=1` captures only the close-ups
   `docs/screenshots/ios/today-jug-*.png` (idle, wave, bounce, empty, half, goal; Light and Dark).
+  The close-ups are cut for the iPhone 17 screen (1206 x 2622 pixels); with another `DEVICE` the
+  script skips them and says so.
 - `JugWalkthroughUITests` walks the live jug through steps slowly enough to watch or record:
 
   ```bash

@@ -164,6 +164,38 @@ private func run(_ director: inout JugDirector, seconds: Float, each: (JugDirect
     #expect(throws: JugClipLibrary.Failure.self) { try JugClipLibrary(data: whole.prefix(40)) }
 }
 
+@Test func movesWhoseWaterShapesDoNotAddUpAreRefused() throws {
+    let url = Bundle.main.url(forResource: "JugClips", withExtension: "bin")
+        ?? URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("DailyChallenge/Jug/JugClips.bin")
+    let whole = try Data(contentsOf: url)
+    let headerEnd = 12 + Int(whole[8]) + Int(whole[9]) << 8 + Int(whole[10]) << 16 + Int(whole[11]) << 24
+    /// The bundled file with one entry of its water description replaced.
+    func moves(water key: String, _ value: [String]) throws -> Data {
+        var header = try #require(JSONSerialization.jsonObject(with: whole[12..<headerEnd]) as? [String: Any])
+        var water = try #require(header["water"] as? [String: Any])
+        water[key] = value
+        header["water"] = water
+        let text = try JSONSerialization.data(withJSONObject: header)
+        var file = whole.prefix(8)
+        file.append(contentsOf: (0..<4).map { UInt8(text.count >> ($0 * 8) & 0xFF) })
+        return file + text + whole[headerEnd...]
+    }
+    let untouched = try #require(JSONSerialization.jsonObject(with: whole[12..<headerEnd]) as? [String: Any])
+    let water = try #require(untouched["water"] as? [String: Any])
+    let fill = try #require(water["fillKeys"] as? [String])
+    let waves = try #require(water["waveKeys"] as? [String])
+    // Rewriting the header alone changes nothing: the file still reads.
+    #expect(try JugClipLibrary(data: moves(water: "fillKeys", fill)).water.weights(fill: 1).count == 12)
+
+    let counts = JugClipLibrary.Failure.damaged("the water needs its fill shapes and four wave shapes")
+    let names = JugClipLibrary.Failure.damaged("the water names a shape the model does not have")
+    #expect(throws: counts) { try JugClipLibrary(data: moves(water: "fillKeys", [])) }
+    #expect(throws: counts) { try JugClipLibrary(data: moves(water: "waveKeys", Array(waves.dropLast()))) }
+    #expect(throws: names) { try JugClipLibrary(data: moves(water: "fillKeys", fill + ["Fill_Missing"])) }
+    #expect(throws: names) { try JugClipLibrary(data: moves(water: "waveKeys", waves.dropLast() + ["Wave_Missing"])) }
+}
+
 // MARK: Behaviour
 
 @Test func theJugStandsIdleWithOpenEyesAndTheDaysWater() throws {
