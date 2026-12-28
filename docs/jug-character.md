@@ -17,11 +17,11 @@ jug (`WaterJugView`, `JugDrawing`).
 | It is tapped | A wave (`Hello`). |
 | Reduce Motion (system or the app's setting) | Stands still with eyes open; the level changes at once and the surface does not move. |
 | The app is not on screen | Holds its pose (`trackerPopupVisible`). |
-| The model is loading | The flat jug stands in (about a quarter of a second) and fades over to the 3D one. |
-| The model cannot load, or no longer fits the moves | The flat jug stays, and the reason is logged as an error under subsystem `app.daily-challenge.ios`, category `jug`. A missing joint, water blend shape or named part counts as not fitting: a jug that moves only in part is worse than the flat one. |
+| The model is loading | A still from the same stage, matched to the water level, fades out over the first live frames. |
+| The model cannot load, or no longer fits the moves | The still stays. A missing joint, water blend shape or named part is logged under subsystem `app.daily-challenge.ios`, category `jug`. |
 
 VoiceOver reads the same label and value as the flat jug. The accessibility identifier is still
-`water-jug`.
+`water-jug`. See [Today and Day is done](ios-today.md) for sizing, cues, expressions, gaze and the Debug gallery.
 
 ## How it is built
 

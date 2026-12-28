@@ -2,140 +2,188 @@ import ChallengeCore
 import ChallengeSyncKit
 import SwiftUI
 
-/// Today: the five ring gauges, the water jug and its controls, the extras and the streak, as
-/// flat sections separated by hairlines.
+/// Today (docs/ios-today.md): the day and the streak, the week, the water with the live jug, what
+/// is next, the five goals as rows, the extras, and the best streak. When the last of the five
+/// closes, "Day is done" covers the screen once; it can be played again from the finished day.
+///
+/// Everything shown is what `ChallengeCore` already computes: `progress` is taken once here and
+/// handed down, and the rows read the selected day's summary as the screen always has.
 struct TodayScreen: View {
     @Bindable var tracker: TrackerModel
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private var date: some View {
-        Text(tracker.dates.label(tracker.today, format: "EEEE d MMMM"))
-            .brandText(.bodyStrong).foregroundStyle(Brand.textSecondary)
-    }
+    @State private var feel = TodayFeel()
+    @State private var dayDone: DayDoneModel?
+    /// "Day is done" is owed: the day was finished while this screen was not the one in view.
+    @State private var pendingDay: Date?
+    @State private var inView = false
+    @Environment(\.trackerPopupVisible) private var active
+    #if DEBUG
+    @State private var openedFixture = false
+    #endif
+    /// The missed day whose note was put away, so it does not come back all day.
+    @AppStorage("today.afterMissPutAway", store: TodayScreen.memory) private var missPutAway = ""
 
     var body: some View {
-        let complete = tracker.summary?.isComplete == true
-        PhoneScreen(spacing: 16) {
-            PhoneHeader {
-                if tracker.dayNumber > 0 { DayBadge(tracker: tracker) }
-            }
-            // The date with the sync chip beside it, or under it at large text sizes.
-            ViewThatFits(in: .horizontal) {
-                HStack {
-                    date.lineLimit(1).fixedSize()
-                    Spacer(minLength: 8)
-                    SyncChip(tracker: tracker)
+        #if DEBUG
+        if JugGallery.requested {
+            JugGallery()
+        } else if PhoneFixtures.reducesMotion {
+            screen.environment(\.trackerReduceMotionOverride, true)
+        } else {
+            screen
+        }
+        #else
+        screen
+        #endif
+    }
+
+    /// Where this phone remembers what it has put away. Fixture launches forget when they end.
+    private static let memory: UserDefaults = {
+        #if DEBUG
+        if PhoneFixtures.isFixtureLaunch { return UserDefaults(suiteName: "today-fixture-\(UUID().uuidString)") ?? .standard }
+        #endif
+        return .standard
+    }()
+
+    /// Everything the challenge's progress rules say about today, worked out once per pass.
+    private func progress() -> Challenge.Progress? { tracker.challenge?.progress(asOf: tracker.now) }
+
+    @ViewBuilder private var screen: some View {
+        if let progress = progress() {
+            PhoneScreen(spacing: 10) {
+                TodayHeader(tracker: tracker, progress: progress)
+                ErrorBanner(tracker: tracker)
+                if let miss = progress.afterMiss, key(miss) != missPutAway {
+                    TodayAfterMiss(miss: miss) { missPutAway = key(miss) }
                 }
-                VStack(alignment: .leading, spacing: 8) {
-                    date
-                    SyncChip(tracker: tracker)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            RowGroup {
+                TodayWeekStrip(progress: progress, firstDay: firstDay)
                 SectionSeparator()
-                PhoneRingRow(tracker: tracker)
-                    .padding(.vertical, 20)
-                SectionSeparator()
-                if complete {
-                    CompletionBand(day: tracker.dayNumber)
-                        .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+                TodayWaterHero(tracker: tracker, feel: feel, dayComplete: tracker.summary?.isComplete == true)
+                    .environment(\.trackerPopupVisible, active && inView && dayDone == nil)
+                    .id("today-water")
+                RowGroup {
+                    TodayNextUp(progress: progress) { celebrate(progress) }.id("today-goals")
                     SectionSeparator()
+                    TodayGoalRows(tracker: tracker, feel: feel)
+                    SectionSeparator()
+                    PhoneExtrasSection(tracker: tracker, feel: feel).id("fixture-extras")
+                    SectionSeparator()
+                    TodayFoot(best: progress.bestStreak, milestones: progress.bestStreak >= progress.length
+                              ? tracker.streaks?.milestones.count ?? 0 : 0)
+                        .padding(.vertical, 14)
                 }
-                PhoneWaterSection(tracker: tracker)
-                    .padding(.vertical, 20)
-                SectionSeparator()
-                PhoneExtrasSection(tracker: tracker).id("fixture-extras")
-                SectionSeparator()
-                PhoneStreakRow(streaks: tracker.streaks)
-                    .padding(.vertical, 16)
-                SectionSeparator()
             }
-            .animation(reduceMotion ? nil : Brand.Motion.band, value: complete)
-            ErrorBanner(tracker: tracker)
+            #if DEBUG
+            .frame(maxWidth: PhoneFixtures.todayWidth)
+            #endif
+            .sensoryFeedback(trigger: feel.pulse) { _, pulse in pulse.map { TodayFeel.feedback($0.kind) } }
+            .onChange(of: tracker.celebration) { _, event in celebrated(event) }
+            .onAppear {
+                inView = true
+                if pendingDay == tracker.today { celebrate(progress) }
+                pendingDay = nil
+                #if DEBUG
+                if PhoneFixtures.showingDayDone, !openedFixture {
+                    openedFixture = true
+                    celebrate(progress)
+                }
+                #endif
+            }
+            .onDisappear { inView = false }
+            .fullScreenCover(item: $dayDone) { model in
+                DayDoneScreen(model: model, heldAt: heldAt) { close() }
+                    #if DEBUG
+                    .environment(\.trackerReduceMotionOverride, PhoneFixtures.reducesMotion ? true : nil)
+                    #endif
+            }
         }
+    }
+
+    /// "Monday 12 October": day 1, for the line under the week before the challenge starts.
+    private var firstDay: String {
+        tracker.challenge.map { tracker.dates.label($0.startDate, format: "EEEE d MMMM") } ?? ""
+    }
+
+    private func key(_ miss: Challenge.Progress.AfterMiss) -> String {
+        "\(tracker.ownerID?.uuidString ?? "")/\(Int(miss.slippedDate.timeIntervalSince1970))"
+    }
+
+    private var heldAt: Double? {
+        #if DEBUG
+        PhoneFixtures.dayDoneTime
+        #else
+        nil
+        #endif
+    }
+
+    // MARK: Day is done
+
+    /// The tracker says something was just finished here, once per day (its ledger is this
+    /// phone's own memory, not part of the challenge): the day's five, or the last of the extras.
+    private func celebrated(_ event: CelebrationEvent?) {
+        guard let event else { return }
+        switch event.kind {
+        case .daily, .milestone:
+            guard inView else { pendingDay = tracker.today; return }
+            let owner = tracker.ownerID, day = tracker.today
+            // A beat for the last tick to land and be felt before the screen changes.
+            Task {
+                try? await Task.sleep(for: .milliseconds(550))
+                guard day == tracker.today, owner == tracker.ownerID else { return }
+                guard inView else { pendingDay = day; return }
+                celebrate(progress())
+            }
+        case .extras:
+            feel.play(.jump)
+        }
+    }
+
+    /// Shows "Day is done" for today, if today is finished. It fades in by itself, so the cover
+    /// arrives without the system's slide.
+    private func celebrate(_ progress: Challenge.Progress?) {
+        guard dayDone == nil, let progress else { return }
+        var ending: Int?
+        #if DEBUG
+        ending = PhoneFixtures.dayEnding
+        #endif
+        guard let model = DayDoneModel(progress, ending: ending) else { return }
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) { dayDone = model }
+    }
+
+    private func close() {
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) { dayDone = nil }
     }
 }
 
-/// Water, Workout, Walk, Diet, Bible, or the names the selected day's targets give
-/// them. Water mirrors the jug; the four habit rings are the habit controls (tap to toggle;
-/// diet cycles, and a long press chooses directly). At accessibility text sizes the rings
-/// wrap onto two rows.
-struct PhoneRingRow: View {
-    @Bindable var tracker: TrackerModel
-    @Environment(\.dynamicTypeSize) private var typeSize
+/// One line between the water and the list: what is next ("Next up: Water · 2 glasses to go"), or,
+/// with nothing left, that the day is done and a way to see its celebration again.
+struct TodayNextUp: View {
+    let progress: Challenge.Progress
+    let replay: () -> Void
 
     var body: some View {
-        Group {
-            if typeSize.isAccessibilitySize {
-                Grid(horizontalSpacing: 14, verticalSpacing: 14) {
-                    GridRow { water; habit(.workout); habit(.walk) }
-                    GridRow { diet; habit(.bibleReading) }
-                }
-            } else {
-                HStack(spacing: 0) {
-                    water.frame(maxWidth: .infinity)
-                    habit(.workout).frame(maxWidth: .infinity)
-                    habit(.walk).frame(maxWidth: .infinity)
-                    diet.frame(maxWidth: .infinity)
-                    habit(.bibleReading).frame(maxWidth: .infinity)
-                }
+        VStack(spacing: 0) {
+            Text(TodayWords.nextUp(progress)).brandText(.body).foregroundStyle(Brand.textSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("today-next-up")
+            if progress.day > 0, progress.today.isComplete {
+                Button("Play it again", action: replay)
+                    .buttonStyle(TextLinkStyle())
+                    .frame(minHeight: 44)
+                    .accessibilityHint("Shows the celebration of day \(progress.day) again")
+                    .accessibilityIdentifier("day-done-replay")
             }
         }
-        // The rings are fixed 64 pt drawings; their labels stop growing at the largest standard size.
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-    }
-
-    private var closed: Bool { tracker.summary?.status == .missed }
-    private var targets: Challenge.Targets { tracker.summary?.targets ?? .standard }
-    /// A chosen name shrinks, then truncates, inside its ring's share of the row.
-    private let labelWidth: CGFloat = 70
-
-    private var water: some View {
-        let ml = tracker.summary?.waterMillilitres ?? 0
-        let goal = targets.water.goal
-        let state: RingGauge.State = tracker.summary?.waterComplete == true ? .done
-            : closed ? .missed : ml == 0 ? .pending : .progress(Double(ml) / Double(goal))
-        return RingGauge(pictogram: .drop, label: "Water", state: state, showsPercent: true)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Water")
-            .accessibilityValue("\(ml) of \(goal.formatted()) millilitres")
-            .accessibilityIdentifier("ring-water")
-    }
-
-    private func habit(_ habit: Challenge.Habit) -> some View {
-        let slot = GoalWords.slot(habit)
-        let target = targets[slot]
-        let complete = tracker.summary?.completedHabits.contains(habit) ?? false
-        return Button { tracker.toggle(habit) } label: {
-            RingGauge(pictogram: GoalWords.pictogram(slot, target), label: target.name,
-                      state: complete ? .done : closed ? .missed : .pending, labelWidth: labelWidth)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain).disabled(!tracker.canEdit)
-        .accessibilityLabel(GoalWords.spoken(slot, target))
-        .accessibilityValue(complete ? "Complete" : "Not complete")
-        .accessibilityHint("Double-tap to \(complete ? "undo" : "mark complete")")
-        .accessibilityIdentifier("ring-\(habit.rawValue)")
-    }
-
-    private var diet: some View {
-        let state = tracker.summary?.diet ?? .pending
-        let ring: RingGauge.State = state == .clean ? .done : state == .missed || closed ? .missed : .pending
-        return Button {
-            tracker.setDiet(state == .pending ? .clean : state == .clean ? .missed : .pending)
-        } label: {
-            RingGauge(pictogram: GoalWords.pictogram(.diet, targets.diet), label: targets.diet.name, state: ring,
-                      labelWidth: labelWidth)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain).disabled(!tracker.canEdit)
-        .accessibilityLabel(GoalWords.spoken(.diet, targets.diet)).accessibilityValue(state.rawValue)
-        .accessibilityHint("Double-tap to cycle pending, clean and missed")
-        .accessibilityIdentifier("ring-diet")
-        .contextMenu { PhoneDietMenu(tracker: tracker) }
+        .frame(maxWidth: .infinity)
+        .padding(.bottom, 10)
     }
 }
+
+// The three pieces below are also a day's card in the calendar (HistoryScreen.swift).
 
 struct PhoneDietMenu: View {
     let tracker: TrackerModel
@@ -144,54 +192,6 @@ struct PhoneDietMenu: View {
         ForEach([Challenge.DietState.pending, .clean, .missed], id: \.self) { value in
             Button(value.rawValue.capitalized) { tracker.setDiet(value) }.disabled(!tracker.canEdit)
         }
-    }
-}
-
-/// "All five complete! / Day 12 counts toward your streak".
-struct CompletionBand: View {
-    let day: Int
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "checkmark.seal.fill").font(.system(size: 30))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("All five complete!").brandText(.headline)
-                Text("Day \(day) counts toward your streak").brandText(.footnote)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .foregroundStyle(Brand.onAccentSoft)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Brand.accentSoft))
-        .padding(.vertical, 12)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// The jug beside the total, then the pour controls across the full width; stacked at
-/// accessibility text sizes.
-struct PhoneWaterSection: View {
-    @Bindable var tracker: TrackerModel
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        let ml = tracker.summary?.waterMillilitres ?? 0
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
-            : AnyLayout(HStackLayout(spacing: 18))
-        VStack(spacing: 18) {
-            layout {
-                JugCharacterView(millilitres: ml, goal: tracker.summary?.targets.water.goal ?? 4_000)
-                    .accessibilityIdentifier("water-jug")
-                WaterTotal(tracker: tracker)
-                Spacer(minLength: 0)
-            }
-            PhoneWaterControls(tracker: tracker)
-        }
-        .overlay { CompletionEffect(event: tracker.celebration) }
     }
 }
 
@@ -266,37 +266,5 @@ struct PhoneWaterControls: View {
         .disabled(!tracker.canEdit)
         .accessibilityLabel("Add \(glass.formatted()) millilitres of water")
         .accessibilityIdentifier("water-add")
-    }
-}
-
-/// The flame and "12 / 75 days", with the best streak (and any 75-day milestones) as chips.
-struct PhoneStreakRow: View {
-    let streaks: Challenge.StreakSummary?
-
-    var body: some View {
-        let current = streaks?.current ?? 0
-        let best = streaks?.best ?? 0
-        let milestones = streaks?.milestones.count ?? 0
-        HStack(spacing: 10) {
-            Image(systemName: "flame.fill").font(.system(size: 24))
-                .foregroundStyle(Brand.detail)
-                .accessibilityHidden(true)
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text("\(current)").brandText(.title).fontWeight(.heavy).foregroundStyle(Brand.text).monospacedDigit()
-                Text("/ 75 days").brandText(.bodyStrong).foregroundStyle(Brand.textSecondary)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Current streak: \(current) days. Goal: 75 days.")
-            .accessibilityIdentifier("streak-current")
-            Spacer()
-            if milestones > 0 {
-                Chip(symbol: "rosette", text: "\(milestones)", tone: .soft)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(milestones) milestone\(milestones == 1 ? "" : "s")")
-            }
-            Chip(symbol: "trophy.fill", text: "\(best)")
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Best streak: \(best) days")
-        }
     }
 }

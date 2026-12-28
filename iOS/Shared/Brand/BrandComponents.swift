@@ -404,15 +404,18 @@ struct GoalRow: View {
     let state: GoalState
     /// The pictogram's colour: the accent for water, the text colour otherwise.
     var tint: Color?
+    var minimumHeight = Brand.Metric.row
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .title3) private var pictogramBox = 36.0
 
     var body: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: typeSize.isAccessibilitySize ? 8 : 16) {
             PictogramView(pictogram)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .foregroundStyle(tint ?? (pictogram == .drop ? Brand.accent : Brand.text))
-                .frame(width: pictogramBox)
+                .frame(width: min(48, pictogramBox))
             VStack(alignment: .leading, spacing: 2) {
-                Text(name).brandText(.headline).foregroundStyle(Brand.text).lineLimit(2)
+                Text(name).brandText(.headline).foregroundStyle(Brand.text).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                 if let detail {
                     Text(detail).brandText(.footnote).foregroundStyle(Brand.textSecondary).lineLimit(2)
                 }
@@ -421,7 +424,7 @@ struct GoalRow: View {
             Spacer(minLength: 8)
             GoalStateMark(state: state)
         }
-        .frame(minHeight: Brand.Metric.row)
+        .frame(minHeight: minimumHeight)
         .contentShape(Rectangle())
     }
 }
