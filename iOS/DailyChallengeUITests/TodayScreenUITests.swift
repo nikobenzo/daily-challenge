@@ -37,6 +37,37 @@ final class TodayScreenUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Day 12"].exists || app.descendants(matching: .any)["Day 12, 2 of 5 done"].exists)
     }
 
+    @MainActor func testTheJugTakesATapAndFollowsTheWater() {
+        let app = launch("today")
+        let jug = app.descendants(matching: .any)["water-jug"]
+        XCTAssertTrue(jug.waitForExistence(timeout: 5))
+        XCTAssertEqual(jug.label, "Four-litre water jug")
+        XCTAssertEqual(jug.value as? String, "2,250 of 4,000 millilitres")
+        // A tap is a wave: nothing is logged.
+        jug.tap()
+        XCTAssertEqual(app.descendants(matching: .any)["ring-water"].value as? String, "2,250 of 4,000 millilitres")
+        app.buttons["water-add"].tap()
+        XCTAssertEqual(jug.value as? String, "2,700 of 4,000 millilitres")
+        jug.tap()
+        app.buttons["water-undo"].tap()
+        XCTAssertEqual(jug.value as? String, "2,250 of 4,000 millilitres")
+        XCTAssertTrue(jug.isHittable)
+    }
+
+    @MainActor func testAnEmptyDayFillsFromTheFirstGlassAndEmptiesAgain() {
+        let app = launch("today", ["-fixture-water", "0"])
+        let jug = app.descendants(matching: .any)["water-jug"]
+        XCTAssertTrue(jug.waitForExistence(timeout: 5))
+        XCTAssertEqual(jug.value as? String, "0 of 4,000 millilitres")
+        XCTAssertFalse(app.buttons["water-undo"].isEnabled)
+        app.buttons["water-add"].tap()
+        XCTAssertEqual(jug.value as? String, "450 of 4,000 millilitres")
+        app.buttons["water-undo"].tap()
+        XCTAssertEqual(jug.value as? String, "0 of 4,000 millilitres")
+        app.buttons["water-add"].tap()
+        XCTAssertEqual(app.descendants(matching: .any)["ring-water"].value as? String, "450 of 4,000 millilitres")
+    }
+
     @MainActor func testPouringUndoingAndCompletingAHabit() {
         let app = launch("today")
         let water = app.descendants(matching: .any)["ring-water"]

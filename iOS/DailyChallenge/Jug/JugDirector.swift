@@ -11,7 +11,7 @@ struct JugDirector: Sendable {
     struct Frame: Equatable, Sendable {
         /// One transform per joint, in `JugClipLibrary.jointNames` order.
         var joints: [JugTransform]
-        /// Blend shape weights for the water, in `JugWater.shapes` order.
+        /// Blend shape weights for the water, in `JugWaterShapes.shapes` order.
         var water: [Float]
     }
 

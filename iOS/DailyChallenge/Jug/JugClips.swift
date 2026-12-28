@@ -41,7 +41,7 @@ struct JugClip: Equatable, Sendable {
 }
 
 /// The water inside the jug: which blend shape does what, and how big a wave still fits.
-struct JugWater: Sendable {
+struct JugWaterShapes: Sendable {
     /// The blend shape names in the order the model stores their weights.
     let shapes: [String]
     /// What a full day's water looks like. The moves were drawn for this level, so the water never
@@ -116,7 +116,7 @@ struct JugClipLibrary: Sendable {
     let expressions: [String]
     /// The expressions with open eyes, which can therefore blink.
     let blinking: Set<String>
-    let water: JugWater
+    let water: JugWaterShapes
     private let layers: [JugLayer: [Int]]
     private let values: [Float]
 
@@ -222,7 +222,7 @@ struct JugClipLibrary: Sendable {
         self.blinkTimes = header.blinkTimes
         self.expressions = header.expressions
         self.blinking = Set(header.blinking)
-        self.water = JugWater(
+        self.water = JugWaterShapes(
             shapes: water.shapes, designFill: water.designFill, fillKeys: water.fillKeys,
             waveKeys: water.waveKeys, sloshAmp: water.sloshAmp, rippleAmp: water.rippleAmp,
             waveMax: water.waveMax,

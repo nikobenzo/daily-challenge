@@ -59,6 +59,24 @@ import WidgetKit
         return GoalField.all.first { $0.id == value }
     }
 
+    /// `-fixture-water <ml>` sets today's water on the seeded Today fixtures (0: none yet).
+    static var todayWater: Int? {
+        guard ProcessInfo.processInfo.arguments.contains("-fixture"),
+              let value = value(after: "-fixture-water", in: ProcessInfo.processInfo.arguments) else { return nil }
+        return Int(value).map { max(0, $0) }
+    }
+
+    /// `-jug-pose <move>:<seconds>` holds the 3D jug at that moment of a move (`Idle:1`, `Hello:0.6`), so
+    /// a capture is the same on every run; without it the jug is live. The last one given counts.
+    static var jugPose: (move: String, seconds: Float)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard arguments.contains("-fixture"), let index = arguments.lastIndex(of: "-jug-pose"),
+              index + 1 < arguments.count else { return nil }
+        let parts = arguments[index + 1].split(separator: ":")
+        guard let move = parts.first else { return nil }
+        return (String(move), parts.count > 1 ? max(0, Float(parts[1]) ?? 0) : 0)
+    }
+
     static var showingDeletionConfirmation: Bool {
         ProcessInfo.processInfo.arguments.contains("-fixture")
             && ProcessInfo.processInfo.arguments.contains("-delete-account-confirm")
@@ -338,7 +356,11 @@ import WidgetKit
         tracker.addWater(1_800)
         tracker.toggle(.workout)
         tracker.showToday()
-        for _ in 0..<(complete ? 9 : 5) { tracker.addWater() }
+        if let water = todayWater {
+            if water > 0 { tracker.addWater(water) }
+        } else {
+            for _ in 0..<(complete ? 9 : 5) { tracker.addWater() }
+        }
         tracker.toggle(.workout)
         tracker.setDiet(.clean)
         if complete {
