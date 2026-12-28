@@ -1,0 +1,13 @@
+{
+  "exposure": 1.0,
+  "environmentIntensity": 0.8,
+  "keyIntensity": 2.2,
+  "rimIntensity": 1.0,
+  "noShadow": ["Jug_Water"],
+  "webMaterials": {
+    "Jug_Glass": { "transmission": 1.0, "roughness": 0.3, "thickness": 0.0, "ior": 1.25, "color": "#cddcff", "specularIntensity": 0.8, "envMapIntensity": 1.0 },
+    "Jug_Water": { "color": "#0e30d2", "emissive": "#123cf0", "emissiveIntensity": 0.22, "roughness": 0.25, "metalness": 0.0 },
+    "Jug_Cobalt": { "emissiveIntensity": 0.12, "roughness": 0.2 },
+    "Jug_Drop": { "emissiveIntensity": 0.15, "roughness": 0.08 }
+  }
+}

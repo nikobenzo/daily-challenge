@@ -1,0 +1,308 @@
+import Foundation
+import Testing
+@testable import Daily_Challenge
+
+/// The moves the app ships: from the app bundle when the tests are hosted in the app, else from the
+/// source folder beside this one.
+private func bundledMoves() throws -> JugClipLibrary {
+    let url = Bundle.main.url(forResource: "JugClips", withExtension: "bin")
+        ?? URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("DailyChallenge/Jug/JugClips.bin")
+    return try JugClipLibrary(data: Data(contentsOf: url))
+}
+
+private func close(_ a: SIMD3<Float>, _ b: SIMD3<Float>, _ tolerance: Float = 1e-4) -> Bool {
+    let d = a - b
+    return (d * d).sum().squareRoot() <= tolerance
+}
+
+/// Two rotations are the same turn when their quaternions match up to sign.
+private func sameTurn(_ a: SIMD4<Float>, _ b: SIMD4<Float>, _ tolerance: Float = 1e-4) -> Bool {
+    abs(abs((a * b).sum()) - 1) <= tolerance
+}
+
+private func close(_ a: JugTransform, _ b: JugTransform) -> Bool {
+    close(a.translation, b.translation) && sameTurn(a.rotation, b.rotation) && close(a.scale, b.scale)
+}
+
+/// Runs the director for `seconds` at 60 frames a second and returns the last frame.
+@discardableResult
+private func run(_ director: inout JugDirector, seconds: Float, each: (JugDirector, JugDirector.Frame) -> Void = { _, _ in })
+    -> JugDirector.Frame {
+    var frame = director.advance(by: 0)
+    for _ in 0..<Int((seconds * 60).rounded()) {
+        frame = director.advance(by: 1.0 / 60)
+        each(director, frame)
+    }
+    return frame
+}
+
+// MARK: The moves file
+
+@Test func theBundledMovesLoadWithEveryJointInExactlyOneLayer() throws {
+    let moves = try bundledMoves()
+    #expect(moves.fps == 30)
+    #expect(moves.jointNames.count == 50)
+    #expect(moves.rest.count == 50)
+    #expect(moves.clips.count == 23)
+    #expect(moves.joints(of: .body).count == 18)
+    #expect(moves.joints(of: .face).count == 30)
+    #expect(moves.joints(of: .gaze).count == 2)
+    let owned = JugLayer.allCases.flatMap(moves.joints(of:)).sorted()
+    #expect(owned == Array(0..<50))
+    #expect(moves.clips[JugDirector.idle]?.loops == true)
+    #expect(moves.clips[moves.gazeClip]?.layer == .gaze)
+    for name in [JugDirector.glassMove, JugDirector.goalMove, JugDirector.tapMove] {
+        #expect(moves.clips[name]?.layer == .body, "\(name)")
+        #expect(moves.clips[name]?.loops == false, "\(name)")
+    }
+    for name in moves.expressions { #expect(moves.clips["Face_\(name)"]?.layer == .face, "\(name)") }
+    for name in moves.blinking { #expect(moves.clips["Blink_\(name)"]?.layer == .face, "\(name)") }
+    #expect(moves.water.shapes.count == 12)
+    #expect(moves.water.designFill == 0.85)
+}
+
+/// Values printed by the model's build (jug-3d `tools/export_app_assets.py`, JugGolden.json): if the
+/// file or the reader drifts from the model, these stop matching.
+@Test func samplesMatchTheModelBuild() throws {
+    let moves = try bundledMoves()
+    let expected: [(String, Int, String, [Float])] = [
+        ("Idle", 0, "root", [0, 0, 0, 0.707107, 0, 0, 0.707107, 1, 1, 1]),
+        ("Idle", 40, "foot_L", [0.02, 0.0342, 0, 0.092296, 0.701057, 0.701057, -0.092296, 1, 1, 1]),
+        ("Walk", 8, "foot_L", [0.02, 0.03432, -0.00456, 0.110965, 0.696192, 0.700604, -0.110266, 1, 1, 1]),
+        ("Jump", 14, "foot_L", [0.02, 0.071349, 0, 0.1065, 0.573212, 0.808944, -0.075465, 1, 1, 1]),
+        ("Cheer", 21, "foot_L", [0.04144, 0.08973, 0, -0.236019, 0.549193, 0.716364, -0.359866, 1, 1, 1]),
+        ("Pour", 26, "foot_L", [0.02, 0.037321, 0, 0.102856, 0.610394, 0.781269, -0.08036, 1, 1, 1]),
+        ("Eyes_LookAround", 60, "pupil_aim_L", [0, 0, 0, -0.003024, -0.000289, 0.095099, 0.995463, 1, 1, 1]),
+        ("Face_Happy", 6, "eye_L", [-0.017798, 0.019572, 0.051616, -0.078254, 0.80215, 0.570223, 0.158985, 1, 1, 1]),
+    ]
+    for (name, frame, joint, v) in expected {
+        let clip = try #require(moves.clips[name])
+        let index = try #require(moves.jointNames.firstIndex(of: joint))
+        var pose = moves.rest
+        moves.sample(clip, at: Float(frame) / moves.fps, into: &pose)
+        let want = JugTransform(translation: SIMD3(v[0], v[1], v[2]), rotation: SIMD4(v[3], v[4], v[5], v[6]),
+                                scale: SIMD3(v[7], v[8], v[9]))
+        #expect(close(pose[index], want), "\(name) frame \(frame) \(joint): \(pose[index])")
+    }
+}
+
+@Test func timeBetweenSamplesBlendsLoopsWrapAndOtherMovesHoldTheirEnds() throws {
+    let moves = try bundledMoves()
+    let walk = try #require(moves.clips["Walk"])
+    let foot = try #require(moves.jointNames.firstIndex(of: "foot_L"))
+    func pose(_ clip: JugClip, _ time: Float) -> [JugTransform] {
+        var pose = moves.rest
+        moves.sample(clip, at: time, into: &pose)
+        return pose
+    }
+    let a = pose(walk, 8 / 30), b = pose(walk, 9 / 30), between = pose(walk, 8.5 / 30)
+    #expect(close(between[foot].translation, (a[foot].translation + b[foot].translation) / 2, 1e-5))
+    #expect(a[foot] != b[foot])
+    // A loop comes round to where it started; time before zero counts back from its end.
+    let length = moves.duration(of: walk)
+    #expect(close(pose(walk, 0.3 + 2 * length)[foot], pose(walk, 0.3)[foot]))
+    #expect(close(pose(walk, 0.3 - length)[foot], pose(walk, 0.3)[foot]))
+    // A move that does not loop holds its first and last sample.
+    let jump = try #require(moves.clips["Jump"])
+    #expect(pose(jump, -1) == pose(jump, 0))
+    #expect(pose(jump, moves.duration(of: jump) + 5) == pose(jump, moves.duration(of: jump)))
+}
+
+@Test func aMoveTouchesOnlyTheJointsOfItsLayer() throws {
+    let moves = try bundledMoves()
+    let marker = JugTransform(translation: SIMD3(9, 9, 9), rotation: SIMD4(0, 0, 0, 1), scale: .one)
+    for (clipName, layer) in [("Cheer", JugLayer.body), ("Face_Happy", .face), ("Eyes_LookAround", .gaze)] {
+        let clip = try #require(moves.clips[clipName])
+        var pose = [JugTransform](repeating: marker, count: moves.jointNames.count)
+        moves.sample(clip, at: 0.1, into: &pose)
+        let own = Set(moves.joints(of: layer))
+        for joint in pose.indices {
+            #expect((pose[joint] == marker) == !own.contains(joint), "\(clipName) \(moves.jointNames[joint])")
+        }
+    }
+}
+
+@Test func waterWeightsMatchTheModelBuild() throws {
+    let water = try bundledMoves().water
+    #expect(water.shapes == ["Fill_050", "Fill_025", "Fill_062", "Fill_037", "Wave_Slosh", "Fill_075", "Wave_Ripple",
+                             "Fill_087", "Wave_Ripple_Lean", "Fill_100", "Fill_012", "Wave_Slosh_Lean"])
+    let expected: [(Float, Float, Float, [Float])] = [
+        (0.0, 0.0, 0.0, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+        (0.05, 0.6, 1.0, [0, 0, 0, 0, 0.295126, 0, 0.491876, 0, -0.498385, 0, 0.4, -0.299031]),
+        (0.3, 0.0, 1.0, [0, 0.6, 0, 0.4, 0, 0, 1, 0, -0.381429, 0, 0, 0]),
+        (0.5, -0.8, 0.4, [1, 0, 0, 0, -0.8, 0, 0.4, 0, -0.028916, 0, 0, 0.057831]),
+        (0.62, 0.0, 1.0, [0.04, 0, 0.96, 0, 0, 0, 1, 0, 0.09895, 0, 0, 0]),
+        (0.85, 1.0, 1.0, [0, 0, 0, 0, 0.614754, 0.2, 0.614754, 0.8, 0.288963, 0, 0, 0.288963]),
+        (0.97, 0.5, -1.0, [0, 0, 0, 0, 0.102078, 0, -0.204156, 0.24, -0.151517, 0.76, 0, 0.075758]),
+        (1.0, 0.0, 0.0, [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0]),
+    ]
+    for (fill, slosh, ripple, want) in expected {
+        let got = water.weights(fill: fill, slosh: slosh, ripple: ripple)
+        #expect(got.count == want.count)
+        for (index, value) in got.enumerated() {
+            #expect(abs(value - want[index]) < 2e-3, "fill \(fill) \(water.shapes[index]): \(value) not \(want[index])")
+        }
+    }
+    // Out-of-range levels are held at empty and full.
+    #expect(water.weights(fill: -3) == water.weights(fill: 0))
+    #expect(water.weights(fill: 7) == water.weights(fill: 1))
+}
+
+@Test func aFileThatIsNotTheMovesIsRefused() throws {
+    #expect(throws: JugClipLibrary.Failure.notAJugFile) { try JugClipLibrary(data: Data("not a jug".utf8)) }
+    #expect(throws: JugClipLibrary.Failure.notAJugFile) { try JugClipLibrary(data: Data()) }
+    var newer = Data("JUGC".utf8)
+    newer.append(contentsOf: [9, 0, 0, 0, 2, 0, 0, 0, 0x7B, 0x7D, 0x20, 0x20])
+    #expect(throws: JugClipLibrary.Failure.unsupportedVersion(9)) { try JugClipLibrary(data: newer) }
+    let url = Bundle.main.url(forResource: "JugClips", withExtension: "bin")
+        ?? URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("DailyChallenge/Jug/JugClips.bin")
+    let whole = try Data(contentsOf: url)
+    // Cut short in the samples: the header still reads, the samples it names are gone.
+    #expect(throws: JugClipLibrary.Failure.self) { try JugClipLibrary(data: whole.prefix(whole.count / 2 & ~3)) }
+    #expect(throws: JugClipLibrary.Failure.self) { try JugClipLibrary(data: whole.prefix(40)) }
+}
+
+// MARK: Behaviour
+
+@Test func theJugStandsIdleWithOpenEyesAndTheDaysWater() throws {
+    let moves = try bundledMoves()
+    var director = try #require(JugDirector(library: moves, progress: JugDirector.progress(millilitres: 2_000, goal: 4_000)))
+    #expect(director.currentMove == JugDirector.idle)
+    #expect(director.currentExpression == JugDirector.open)
+    #expect(abs(director.fill - 0.5 * moves.water.designFill) < 1e-6)
+    let first = director.advance(by: 0)
+    #expect(first.joints.count == 50)
+    #expect(first.water.count == 12)
+    // Idle is not a statue: a second later the body has moved.
+    let later = run(&director, seconds: 1)
+    #expect(later.joints != first.joints)
+    #expect(JugDirector.progress(millilitres: 5_000, goal: 4_000) == 1)
+    #expect(JugDirector.progress(millilitres: -5, goal: 4_000) == 0)
+    #expect(JugDirector.progress(millilitres: 100, goal: 0) == 0)
+}
+
+@Test func oneMoreGlassBouncesTheJugRaisesTheWaterAndHandsBackToIdle() throws {
+    let moves = try bundledMoves()
+    var director = try #require(JugDirector(library: moves, progress: 0))
+    director.waterChanged(from: 0, to: 450, goal: 4_000)
+    #expect(director.currentMove == JugDirector.glassMove)
+    var faces = Set<String>()
+    var levels: [Float] = []
+    run(&director, seconds: 0.8) { now, _ in
+        faces.insert(now.currentExpression)
+        levels.append(now.fill)
+    }
+    #expect(faces.contains("Wide"))
+    #expect(levels == levels.sorted())
+    #expect(levels.last! > 0)
+    run(&director, seconds: 3)
+    #expect(director.currentMove == JugDirector.idle)
+    #expect(director.currentExpression == JugDirector.open)
+    #expect(director.fill == 450.0 / 4_000 * moves.water.designFill)
+}
+
+@Test func theGlassThatReachesTheGoalCheersAndLessWaterGetsNoReaction() throws {
+    let moves = try bundledMoves()
+    var director = try #require(JugDirector(library: moves, progress: 0.95))
+    director.waterChanged(from: 3_800, to: 4_250, goal: 4_000)
+    #expect(director.currentMove == JugDirector.goalMove)
+    run(&director, seconds: 4)
+    #expect(director.currentMove == JugDirector.idle)
+    // Past the goal a glass is still a glass, and the jug is no fuller than full.
+    director.waterChanged(from: 4_250, to: 4_700, goal: 4_000)
+    #expect(director.currentMove == JugDirector.glassMove)
+    run(&director, seconds: 4)
+    #expect(director.fill == moves.water.designFill)
+    // Taking a glass back lowers the water and nothing else.
+    director.waterChanged(from: 4_700, to: 450, goal: 4_000)
+    #expect(director.currentMove == JugDirector.idle)
+    let dropping = run(&director, seconds: 0.2)
+    #expect(director.fill < moves.water.designFill)
+    #expect(dropping.water != moves.water.weights(fill: moves.water.designFill, ripple: 0.9))
+    run(&director, seconds: 4)
+    #expect(director.fill == 450.0 / 4_000 * moves.water.designFill)
+}
+
+@Test func theEyesBlinkWhileIdleAndOpenAgainExactlyAsTheyWere() throws {
+    let moves = try bundledMoves()
+    var director = try #require(JugDirector(library: moves, progress: 0.4))
+    let open = try #require(moves.clips["Face_Open"])
+    var rested = moves.rest
+    moves.sample(open, at: moves.duration(of: open), into: &rested)
+    let face = moves.joints(of: .face)
+    var blinks = 0, wasBlinking = false, lidsMoved = 0
+    run(&director, seconds: 6) { now, frame in
+        if now.isBlinking, !wasBlinking { blinks += 1 }
+        wasBlinking = now.isBlinking
+        if now.isBlinking {
+            lidsMoved = max(lidsMoved, face.count { !close(frame.joints[$0], rested[$0]) })
+        } else {
+            for joint in face { #expect(frame.joints[joint] == rested[joint]) }
+        }
+    }
+    // The idle glance marks two moments for a blink in each six-second loop, and a blink moves
+    // the lids of both eyes.
+    #expect(blinks == 2)
+    #expect(lidsMoved >= 8)
+}
+
+@Test func withReducedMotionTheJugStandsStillAndTheLevelStillFollows() throws {
+    let moves = try bundledMoves()
+    var director = try #require(JugDirector(library: moves, progress: 0.2))
+    run(&director, seconds: 0.7)
+    director.play(JugDirector.tapMove)
+    director.reduceMotion = true
+    #expect(director.currentMove == JugDirector.idle)
+    let still = director.advance(by: 1.0 / 60)
+    director.waterChanged(from: 800, to: 1_250, goal: 4_000)
+    #expect(director.currentMove == JugDirector.idle)
+    #expect(director.fill == 1_250.0 / 4_000 * moves.water.designFill)
+    let after = run(&director, seconds: 2)
+    #expect(after.joints == still.joints)
+    #expect(after.water != still.water)
+    #expect(after == director.advance(by: 1))
+    #expect(!director.isBlinking)
+}
+
+@Test func aStalledFrameDoesNotSkipThroughAMove() throws {
+    let moves = try bundledMoves()
+    var director = try #require(JugDirector(library: moves, progress: 0.2))
+    director.play(JugDirector.tapMove)
+    _ = director.advance(by: 30)
+    #expect(director.currentMove == JugDirector.tapMove)
+    // An unknown move, or a face or eye clip asked for as a body move, changes nothing.
+    director.play("Moonwalk")
+    director.play("Face_Happy")
+    #expect(director.currentMove == JugDirector.tapMove)
+}
+
+@Test func everyFrameOfABusyMinuteIsDrawable() throws {
+    let moves = try bundledMoves()
+    var director = try #require(JugDirector(library: moves, progress: 0))
+    var millilitres = 0, frames = 0
+    let plan = ["Hello", "Walk", "Jump", "Dance", "Pour", "Sleep", "Thirsty", "Cheer", "Boing", "Idle"]
+    for second in 0..<60 {
+        if second % 6 == 1 { director.play(plan[(second / 6) % plan.count]) }
+        if second % 7 == 3 {
+            director.waterChanged(from: millilitres, to: millilitres + 900, goal: 4_000)
+            millilitres += 900
+        }
+        if second == 40 {
+            director.waterChanged(from: millilitres, to: 0, goal: 4_000)
+            millilitres = 0
+        }
+        run(&director, seconds: 1) { _, frame in
+            frames += 1
+            for joint in frame.joints {
+                let length = (joint.rotation * joint.rotation).sum().squareRoot()
+                #expect(abs(length - 1) < 1e-3)
+                #expect(joint.translation.x.isFinite && joint.translation.y.isFinite && joint.translation.z.isFinite)
+                #expect(joint.scale.x.isFinite && joint.scale.y.isFinite && joint.scale.z.isFinite)
+            }
+            for weight in frame.water { #expect(weight.isFinite && abs(weight) <= 1.0001) }
+        }
+    }
+    #expect(frames == 3_600)
+}

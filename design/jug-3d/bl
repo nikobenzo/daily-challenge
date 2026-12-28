@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Runs Blender headless, one process at a time (a build needs about 3 GB of RAM).
+# Usage: ./bl -b -P tools/some_script.py -- args...
+# Blender 4.5 LTS is expected: on the PATH, in /Applications on a Mac, or named by JUG_BLENDER.
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BLENDER="${JUG_BLENDER:-$(command -v blender || true)}"
+if [ -z "$BLENDER" ] && [ -x /Applications/Blender.app/Contents/MacOS/Blender ]; then
+  BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
+fi
+if [ -z "$BLENDER" ] || [ ! -x "$BLENDER" ]; then
+  echo "Blender not found. Install Blender 4.5 LTS from download.blender.org, or set JUG_BLENDER to its binary." >&2
+  exit 127
+fi
+# Blender ignores PYTHONPATH unless told otherwise; this makes `from jug import ...` work in scripts.
+export PYTHONPATH="$HERE"
+if command -v flock >/dev/null 2>&1; then
+  exec flock "${TMPDIR:-/tmp}/jug-blender.lock" "$BLENDER" --python-use-system-env "$@"
+fi
+exec "$BLENDER" --python-use-system-env "$@"

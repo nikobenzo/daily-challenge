@@ -172,8 +172,7 @@ struct PhoneWaterSection: View {
             : AnyLayout(HStackLayout(spacing: 18))
         VStack(spacing: 16) {
             layout {
-                WaterJugView(millilitres: ml, goal: tracker.summary?.targets.water.goal ?? 4_000)
-                    .frame(width: Theme.Size.jug.width + 8, height: Theme.Size.jug.height + 14)
+                JugCharacterView(millilitres: ml, goal: tracker.summary?.targets.water.goal ?? 4_000)
                     .accessibilityIdentifier("water-jug")
                 WaterTotal(tracker: tracker, font: Theme.Fonts.hero)
                 Spacer(minLength: 0)
