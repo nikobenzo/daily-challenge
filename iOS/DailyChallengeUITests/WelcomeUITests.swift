@@ -359,6 +359,25 @@ final class WelcomeUITests: XCTestCase {
             // The same place on every scene.
             if let bottom { XCTAssertEqual(primary(app).frame.maxY, bottom, accuracy: 1, "scene \(scene)") }
             bottom = primary(app).frame.maxY
+            if scene == 3 {
+                // The goal choices may need more than one screen. Reach the last preset
+                // and select it without moving the navigation buttons.
+                let last = app.buttons["welcome-pick-HIIT"]
+                for _ in 0..<4 where !last.isHittable || last.frame.maxY > primary(app).frame.minY {
+                    app.swipeUp()
+                }
+                XCTAssertTrue(last.isHittable)
+                last.tap()
+                XCTAssertTrue(last.isSelected)
+                let detail = app.staticTexts.matching(identifier: "welcome-goal-detail")
+                    .matching(NSPredicate(format: "label BEGINSWITH %@", "HIIT, 20 min a day.")).firstMatch
+                XCTAssertTrue(detail.waitForExistence(timeout: 5))
+                XCTAssertTrue(primary(app).isHittable)
+                let shot = XCTAttachment(screenshot: app.screenshot())
+                shot.name = "Welcome goals at Accessibility Large"
+                shot.lifetime = .keepAlways
+                add(shot)
+            }
             if scene < 6 { primary(app).tap() }
         }
     }
