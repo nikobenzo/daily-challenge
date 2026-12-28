@@ -143,6 +143,13 @@ final class WidgetRenderTests: XCTestCase {
         }
     }
 
+    @MainActor func testSpokenDayKeepsCountingBeyondTheMilestone() {
+        XCTAssertEqual(RequirementsWidgetView.spokenDay(nil, complete: false), "Challenge starts soon")
+        XCTAssertEqual(RequirementsWidgetView.spokenDay(75, complete: true), "Day 75 of 75, all five complete")
+        XCTAssertEqual(RequirementsWidgetView.spokenDay(76, complete: false), "Day 76")
+        XCTAssertEqual(RequirementsWidgetView.spokenDay(100, complete: true), "Day 100, all five complete")
+    }
+
     @MainActor func testDayTwelveWithElevenDayStreak() throws {
         let calendar = Challenge.calendar(for: Challenge.legacyTimeZone)
         let start = try XCTUnwrap(calendar.date(byAdding: .day, value: -11, to: now))

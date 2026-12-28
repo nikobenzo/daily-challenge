@@ -120,7 +120,7 @@ struct WidgetStatusView: View {
         }
         .foregroundStyle(ink.onPill)
         .padding(.horizontal, 12).frame(minHeight: 26)
-        .background(Capsule(style: .circular).fill(ink.pill).widgetAccentable())
+        .background { WidgetControlBackground() }
         .accessibilityHidden(true)
     }
 }
@@ -358,8 +358,15 @@ struct RequirementsWidgetView: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(entry.dayNumber.map { "Day \($0) of 75" + (complete ? ", all five complete" : "") } ?? "Challenge starts soon")
+        .accessibilityLabel(Self.spokenDay(entry.dayNumber, complete: complete))
         .accessibilityAddTraits(.isHeader)
+    }
+
+    static func spokenDay(_ day: Int?, complete: Bool) -> String {
+        guard let day else { return "Challenge starts soon" }
+        let length = Challenge.Progress.length
+        let label = day > length ? "Day \(day)" : "Day \(day) of \(length)"
+        return complete ? label + ", all five complete" : label
     }
 
     /// The flame and "11-day streak". Without a streak the flame is quiet and the words say so.
