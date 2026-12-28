@@ -31,6 +31,36 @@ final class JourneyUITests: XCTestCase {
         XCTAssertTrue(today.wait(for: \.isHittable, toEqual: true, timeout: 5))
     }
 
+    /// The tabs share a tracker. A correction must reach Today without leaving it on a past date.
+    @MainActor func testPourOnTodayCorrectInJourneyAndReturnThroughMe() {
+        let app = launch("todayStreak")
+        let add = app.buttons["water-add"]
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        add.tap()
+        app.buttons["tab-history"].tap()
+        let step = app.buttons["journey-day-12"]
+        XCTAssertTrue(step.wait(for: \.isHittable, toEqual: true, timeout: 10))
+        step.tap()
+        let total = app.descendants(matching: .any)["water-total"]
+        XCTAssertTrue(total.wait(for: \.label, toEqual: "Water, 3,600 of 4,000 millilitres", timeout: 5))
+        XCTAssertFalse(app.buttons["water-undo"].isEnabled)
+        app.buttons["history-edit"].tap()
+        app.buttons["water-undo"].tap()
+        XCTAssertEqual(total.label, "Water, 3,150 of 4,000 millilitres")
+        app.buttons["journey-day-previous"].tap()
+        XCTAssertEqual(app.staticTexts["journey-day-title"].label, "Day 11")
+        XCTAssertFalse(add.isEnabled)
+        app.buttons["journey-day-done"].tap()
+
+        let me = app.buttons["tab-account"]
+        XCTAssertTrue(me.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        me.tap()
+        XCTAssertTrue(app.buttons["account-welcome-replay"].waitForExistence(timeout: 5))
+        app.buttons["tab-today"].tap()
+        XCTAssertTrue(add.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        XCTAssertEqual(app.descendants(matching: .any)["ring-water"].value as? String, "3,150 of 4,000 millilitres")
+    }
+
     @MainActor func testPathOpensOnTodayAndCorrectionChangesTheStep() {
         let app = launch("journeyDay12")
         let today = app.buttons["journey-day-12"]

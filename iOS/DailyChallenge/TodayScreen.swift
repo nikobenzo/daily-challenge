@@ -183,7 +183,7 @@ struct TodayNextUp: View {
     }
 }
 
-// The three pieces below are also a day's card in the calendar (HistoryScreen.swift).
+// Journey's day sheet uses these controls to edit the selected day's entries.
 
 struct PhoneDietMenu: View {
     let tracker: TrackerModel
@@ -192,31 +192,6 @@ struct PhoneDietMenu: View {
         ForEach([Challenge.DietState.pending, .clean, .missed], id: \.self) { value in
             Button(value.rawValue.capitalized) { tracker.setDiet(value) }.disabled(!tracker.canEdit)
         }
-    }
-}
-
-/// "2,250 ml" with "of 4,000" under it, against the selected day's goal. `compact` is the
-/// smaller size for a day's card in the calendar.
-struct WaterTotal: View {
-    let tracker: TrackerModel
-    var compact = false
-
-    var body: some View {
-        let ml = tracker.summary?.waterMillilitres ?? 0
-        let complete = tracker.summary?.waterComplete == true
-        let goal = tracker.summary?.targets.water.goal ?? Challenge.Targets.standard.water.goal
-        let layout = compact ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
-            : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
-        layout {
-            MetricText(value: ml.formatted(), unit: "ml", style: compact ? .title : .number, unitStyle: compact ? .headline : .unit)
-                .minimumScaleFactor(0.6)
-            Text("of \(goal.formatted())").brandText(compact ? .body : .headline).fontWeight(.medium)
-                .foregroundStyle(complete ? Brand.accent : Brand.textSecondary)
-                .lineLimit(1)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(ml) of \(goal.formatted()) millilitres")
-        .accessibilityIdentifier("water-total")
     }
 }
 
