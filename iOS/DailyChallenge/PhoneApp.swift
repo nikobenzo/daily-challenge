@@ -34,6 +34,8 @@ final class PhoneApp {
     let auth: AuthModel
     let tracker: TrackerModel
     let reminders: WaterReminderController?
+    /// What Today and Me say about sync (SyncStatus.swift).
+    let syncStatus: SyncStatusModel
     var tab = PhoneTab.today
     var manageExtrasRequested = false
 
@@ -55,6 +57,7 @@ final class PhoneApp {
         self.auth = auth
         self.tracker = tracker
         self.reminders = reminders
+        syncStatus = SyncStatusModel(tracker: tracker)
         self.defaults = defaults
         welcome = WelcomeFlow(defaults: defaults)
         self.schedulesRefresh = schedulesRefresh

@@ -97,7 +97,7 @@ struct TodayTab: View {
                 CheckingScreen(tracker: tracker)
             }
         } else {
-            TodayScreen(tracker: tracker)
+            TodayScreen(tracker: tracker, sync: app.syncStatus) { app.tab = .history }
         }
     }
 }

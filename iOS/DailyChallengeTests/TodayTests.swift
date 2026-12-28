@@ -23,10 +23,12 @@ import Testing
         try withPhone(.todayStreak) { tracker, progress in
             #expect(TodayWords.spokenDay(progress, startsIn: 0) == "Day 12 of 75, 2 of 5 done")
             #expect(TodayWords.streak(progress.currentStreak) == "11-day streak")
-            #expect(TodayWords.drops(progress) == "112 drops · Level 4")
             #expect(progress.week.map(\.number) == Array(8...14))
             #expect(progress.week.last?.carriesNextBadge == true)
-            #expect(TodayWords.badgeLine(progress, firstDay: "") == "3 days to your 14-day badge")
+            // Drops, level and the days to a badge are Journey's: Today has no line for them.
+            #expect(TodayWords.startLine(progress, firstDay: "Monday") == nil)
+            #expect(TodayWords.spokenWeek(progress) == "This week, days 8 to 14. 4 finished. Today is day 12, 2 of 5 done. "
+                + "Your 14-day badge can be earned on day 14.")
             #expect(tracker.summary?.waterMillilitres == 3_150)
             #expect(TodayWords.nextUp(progress) == "Next up: Water · 2 glasses to go")
             #expect(DayDoneModel(progress) == nil)
@@ -61,7 +63,9 @@ import Testing
             #expect(TodayWords.restart(note) == "Your streak starts again today.")
             #expect(TodayWords.kept(note) == ["10 finished days", "Level 4", "3 badges"])
             #expect(TodayWords.toBeat(note) == "Best streak to beat: 10 days")
-            #expect(TodayWords.spoken(progress.week[3]) == "Day 11, not finished")
+            // The badges earned on days 1, 3 and 7 and the next one, on day 25, are outside this week.
+            #expect(TodayWords.spokenWeek(progress) == "This week, days 8 to 14. 3 finished. 1 not finished. "
+                + "Today is day 12, 0 of 5 done.")
         }
     }
 
@@ -70,7 +74,8 @@ import Testing
             #expect(!tracker.canEdit)
             #expect(TodayWords.dayTitle(progress, startsIn: 3) == "Starts in 3 days")
             #expect(TodayWords.dayOutOf(progress) == nil)
-            #expect(TodayWords.badgeLine(progress, firstDay: "Monday") == "Day 1 is Monday.")
+            #expect(TodayWords.startLine(progress, firstDay: "Monday") == "Day 1 is Monday.")
+            #expect(TodayWords.spokenWeek(progress) == "This week, days 1 to 7. Still to come.")
             #expect(TodayWords.nextUp(progress).contains("day 1"))
         }
     }
@@ -80,7 +85,23 @@ import Testing
             #expect(tracker.canEdit)
             #expect(TodayWords.dayTitle(progress, startsIn: 0) == "Day 78")
             #expect(TodayWords.dayOutOf(progress) == nil)
-            #expect(TodayWords.badgeLine(progress, firstDay: "").contains("All nine badges are yours."))
+            #expect(TodayWords.startLine(progress, firstDay: "") == nil)
+        }
+    }
+
+    @Test func pastDay75WithNoStreakTodaySaysOnlyTheDayAndTheStreak() throws {
+        try withPhone(.todayDay82) { tracker, progress in
+            #expect(TodayWords.spokenDay(progress, startsIn: 0) == "Day 82, 2 of 5 done")
+            #expect(TodayWords.streak(progress.currentStreak) == "No streak yet")
+            #expect(TodayWords.startLine(progress, firstDay: "") == nil)
+            #expect(tracker.summary?.waterMillilitres == 3_150)
+            #expect(progress.drops == 121)
+            #expect(progress.level.number == 4)
+            #expect(progress.badges.map(\.milestone) == [1, 3, 7])
+            #expect(progress.nextBadge?.daysLeft == 14)
+            #expect(progress.week.map(\.number) == Array(76...82))
+            #expect(TodayWords.spokenWeek(progress) == "This week, days 76 to 82. None finished yet. 6 not finished. "
+                + "Today is day 82, 2 of 5 done.")
         }
     }
 
@@ -156,10 +177,10 @@ import Testing
     @Test func earnedBadgeLeadsAndTheLastDayHonoursTheFullRun() throws {
         for (scene, badge) in [(PhoneFixtures.Screen.todayBadge, 14), (.todayDay75, 75)] {
             try withPhone(scene) { tracker, initial in
-                #expect(TodayWords.badgeLine(initial, firstDay: "") == "Finish today for your \(badge)-day badge.")
+                #expect(TodayWords.spokenWeek(initial).hasSuffix("Your \(badge)-day badge can be earned on day \(badge)."))
                 tracker.toggle(.bibleReading)
                 let progress = try #require(tracker.challenge?.progress(asOf: tracker.now))
-                #expect(TodayWords.badgeLine(progress, firstDay: "") == "You earned your \(badge)-day badge today.")
+                #expect(TodayWords.spokenWeek(progress).contains("\(badge)-day badge earned on day \(badge)."))
                 let model = try #require(DayDoneModel(progress))
                 #expect(model.earnedLine == "Your \(badge)-day badge")
                 if badge == 75 {

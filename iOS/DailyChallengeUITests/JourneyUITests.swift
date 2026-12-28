@@ -124,6 +124,59 @@ final class JourneyUITests: XCTestCase {
         XCTAssertEqual(earned.label, "7-day badge, earned on day 7, 4 October")
     }
 
+    /// Drops, level and the next badge are Journey's alone, and "How progress works" explains them
+    /// with the person's own numbers.
+    @MainActor func testJourneyShowsDropsLevelAndNextBadgeAndExplainsThem() {
+        let app = launch("journeyDay12", ["-fixture-scroll-to", "journey-standing"])
+        let level = app.descendants(matching: .any)["journey-level"]
+        XCTAssertTrue(level.wait(for: \.isHittable, toEqual: true, timeout: 12))
+        XCTAssertEqual(level.label, "Level 4, 112 drops")
+        XCTAssertEqual(level.value as? String, "48 drops to level 5")
+        XCTAssertEqual(app.buttons["journey-badges-row"].label, "3 of 9 badges, 3 days to your 14-day badge")
+        // The sync state is Me's.
+        XCTAssertFalse(app.descendants(matching: .any)["sync-status"].exists)
+
+        // From the row under the numbers.
+        let row = app.buttons["journey-guide"]
+        XCTAssertEqual(row.label, "How progress works")
+        if !row.isHittable { app.swipeUp() }
+        row.tap()
+        XCTAssertTrue(app.staticTexts["progress-guide-title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["progress-guide-title"].label, "How progress works")
+        func entry(_ topic: String) -> String { app.descendants(matching: .any)["progress-guide-\(topic)"].label }
+        XCTAssertTrue(entry("day").hasSuffix("Today is day 12 of 75."), entry("day"))
+        XCTAssertTrue(entry("streak").hasSuffix("Yours is 11 days. Your best is 11 days."), entry("streak"))
+        XCTAssertTrue(entry("badges").hasSuffix("You have 3 of the nine. Finish 3 more days in a row, today included, for your 14-day badge."),
+                      entry("badges"))
+        XCTAssertTrue(entry("drops").hasPrefix("Drops. You earn one for every goal you finish, and five more when you finish all five in a day."),
+                      entry("drops"))
+        XCTAssertTrue(entry("drops").hasSuffix("You have 112. A missed day never takes drops away."), entry("drops"))
+        XCTAssertTrue(entry("level").hasSuffix("You are on level 4, which starts at 90 drops. Level 5 starts at 160: 48 to go."), entry("level"))
+        XCTAssertTrue(entry("stage").hasSuffix("Day 12 is in Habit."), entry("stage"))
+        let done = app.buttons["progress-guide-done"]
+        for _ in 0..<4 where !done.isHittable { app.swipeUp() }
+        done.tap()
+        XCTAssertTrue(app.staticTexts["progress-guide-title"].waitForNonExistence(timeout: 5))
+
+        // And from the header, wherever the path is scrolled to.
+        let button = app.buttons["journey-guide-button"]
+        XCTAssertEqual(button.label, "How progress works")
+        button.tap()
+        XCTAssertTrue(app.staticTexts["progress-guide-title"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor func testTheGuideUsesThePersonsOwnNumbersPastDay75() {
+        let app = launch("todayDay82", ["-fixture-tab", "journey", "-journey-guide"])
+        XCTAssertTrue(app.staticTexts["progress-guide-title"].waitForExistence(timeout: 12))
+        func entry(_ topic: String) -> String { app.descendants(matching: .any)["progress-guide-\(topic)"].label }
+        XCTAssertTrue(entry("day").hasSuffix("The challenge runs for 75 days and the count carries on: today is day 82."), entry("day"))
+        XCTAssertTrue(entry("streak").hasSuffix("No streak is running now. Your best is 9 days."), entry("streak"))
+        XCTAssertTrue(entry("badges").contains("Finish 14 days in a row, starting today, for your 14-day badge."), entry("badges"))
+        XCTAssertTrue(entry("drops").hasSuffix("You have 121. A missed day never takes drops away."), entry("drops"))
+        XCTAssertTrue(entry("level").hasSuffix("You are on level 4, which starts at 90 drops. Level 5 starts at 160: 39 to go."), entry("level"))
+        XCTAssertTrue(entry("stage").hasSuffix("Every day after day 75 is in Summit."), entry("stage"))
+    }
+
     @MainActor func testTodayIsReachableAfterTheSummitAtLargeText() {
         let app = launch("journeyAfter75", ["-appearance", "dark", "-UIPreferredContentSizeCategoryName",
                                              "UICTContentSizeCategoryAccessibilityL"])

@@ -3,11 +3,13 @@ import ChallengeSyncKit
 import SwiftUI
 
 /// Me (the Account tab): who is signed in and the challenge's progress, sync, the device's water
-/// reminders and appearance, and sign out. Reminders and appearance stay on this iPhone.
+/// reminders and appearance, and sign out. Reminders and appearance stay on this iPhone. The sync
+/// state lives here and nowhere else once a challenge is running (docs/ios-today.md).
 struct AccountScreen: View {
     @Bindable var app: PhoneApp
     @State private var managingExtras = false
     @State private var managingGoals = false
+    @State private var showingGuide = false
     @State private var confirmingSignOut = false
     @State private var deletingAccount = false
     @State private var signOutError: String?
@@ -21,7 +23,8 @@ struct AccountScreen: View {
             RowGroup {
                 you.padding(.bottom, 16)
                 SectionSeparator()
-                sync.padding(.vertical, 8)
+                MeSyncRow(status: app.syncStatus, tracker: tracker).padding(.vertical, 8)
+                    .id("fixture-account-sync")
                 SectionSeparator()
                 if let reminders = app.reminders {
                     PhoneReminderSettings(model: reminders).padding(.vertical, 6)
@@ -51,6 +54,14 @@ struct AccountScreen: View {
                 .accessibilityIdentifier("account-extras")
                 .id("fixture-account-extras")
                 SectionSeparator()
+                Button { showingGuide = true } label: {
+                    SettingRow(symbol: "questionmark.circle", title: ProgressGuide.title) { RowChevron() }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).disabled(tracker.challenge == nil)
+                .accessibilityHint(ProgressGuide.hint)
+                .accessibilityIdentifier("account-guide")
+                SectionSeparator()
                 Button { app.welcome.startReplay() } label: {
                     SettingRow(symbol: "play.circle", title: "Play the welcome again") { RowChevron() }
                         .contentShape(Rectangle())
@@ -76,6 +87,9 @@ struct AccountScreen: View {
         .sheet(isPresented: $managingExtras) { PhoneManageExtrasView(tracker: tracker) }
         .sheet(isPresented: $managingGoals) { PhoneDailyGoalsView(tracker: tracker) }
         .sheet(isPresented: $deletingAccount) { DeleteAccountView(app: app) }
+        .sheet(isPresented: $showingGuide) {
+            if let progress = tracker.challenge?.progress(asOf: tracker.now) { ProgressGuideSheet(progress: progress) }
+        }
         #if DEBUG
         .onAppear {
             deletingAccount = PhoneFixtures.showingDeletion
@@ -124,48 +138,6 @@ struct AccountScreen: View {
         return "Day \(day)\((tracker.streaks?.best ?? 0) >= 75 ? " · 75 reached" : "") · \(started)"
     }
 
-    // MARK: Sync
-
-    private var sync: some View {
-        let state = tracker.syncState
-        let synced = if case .synced(_, false) = state { true } else { false }
-        let failing = if case .unavailable = state { true } else { false }
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 14) {
-                Image(systemName: SyncWords.symbol(state)).font(.system(size: 19, weight: .semibold))
-                    .foregroundStyle(synced ? Brand.accent : failing ? Brand.detail : Brand.text)
-                    .frame(width: 28)
-                    .accessibilityHidden(true)
-                Text(state.plainText(on: .iPhone)).brandText(.body).foregroundStyle(Brand.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("account-sync")
-                Spacer(minLength: 8)
-                if tracker.syncActive {
-                    Button { Task { await tracker.sync(force: true) } } label: {
-                        Image(systemName: "arrow.triangle.2.circlepath")
-                    }
-                    .buttonStyle(IconButtonStyle(size: 44))
-                    .disabled(tracker.isSyncing)
-                    .accessibilityLabel("Sync now")
-                }
-            }
-            .frame(minHeight: 48)
-            if case let .unavailable(pending, error) = state {
-                Text("\(pending) change\(pending == 1 ? "" : "s") waiting on this iPhone. Details: \(error)")
-                    .brandText(.footnote).foregroundStyle(Brand.danger)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if let warning = state.clockWarningText(on: .iPhone) {
-                Label(warning, systemImage: "clock.badge.exclamationmark").brandText(.footnote)
-                    .foregroundStyle(Brand.danger).fixedSize(horizontal: false, vertical: true)
-            }
-            if let skipped = tracker.skippedNotice {
-                Label(skipped, systemImage: "exclamationmark.triangle").brandText(.footnote)
-                    .foregroundStyle(Brand.textSecondary).fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-
     // MARK: Sign out and delete account
 
     private var signOut: some View {
@@ -201,6 +173,69 @@ struct AccountScreen: View {
         .accessibilityHint("Permanently deletes your account and all its challenge history. Asks you to confirm twice.")
         .accessibilityIdentifier("account-delete")
         .id("fixture-account-delete")
+    }
+}
+
+/// Sync on Me: the state in words with the time, and "Sync now". It shows `SyncStatusModel`'s
+/// calm reading of the tracker: a sync that finishes quickly leaves "Synced at 19:27" standing, and
+/// "Syncing" shows only once one has run for about a second, or when the person asked for it.
+struct MeSyncRow: View {
+    let status: SyncStatusModel
+    let tracker: TrackerModel
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var iconColumn = 28.0
+
+    var body: some View {
+        let state = status.shown
+        let clockAhead = status.problem == .clockAhead
+        let failing = if case .unavailable = state { true } else { false }
+        let synced = if case .synced = state { !clockAhead } else { false }
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 8))
+        VStack(alignment: .leading, spacing: 8) {
+            layout {
+                HStack(spacing: 14) {
+                    Image(systemName: SyncStatusWords.symbol(state, clockAhead: clockAhead))
+                        .font(.system(size: 19, weight: .semibold))
+                        .foregroundStyle(synced ? Brand.accent : failing || clockAhead ? Brand.detail : Brand.text)
+                        .frame(width: iconColumn)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Sync").brandText(.bodyStrong).foregroundStyle(Brand.text)
+                        Text(SyncStatusWords.line(state)).brandText(.footnote).monospacedDigit()
+                            .foregroundStyle(failing ? Brand.danger : Brand.textSecondary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Sync: \(SyncStatusWords.line(state))")
+                    .accessibilityIdentifier("sync-status")
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if tracker.syncActive {
+                    // It keeps its look while a sync runs, so nothing here blinks every half minute.
+                    Button("Sync now") { status.syncNow() }
+                        .buttonStyle(SecondaryPillStyle(size: .compact, expands: false))
+                        .accessibilityHint("Syncs your challenge now")
+                        .accessibilityIdentifier("sync-now")
+                }
+            }
+            .frame(minHeight: 48)
+            if case let .unavailable(pending, error) = state {
+                Text(SyncStatusWords.failureDetail(pending: pending, error: error))
+                    .brandText(.footnote).foregroundStyle(Brand.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("sync-detail")
+            }
+            if clockAhead {
+                Label(SyncStatusWords.clockAhead, systemImage: "clock.badge.exclamationmark").brandText(.footnote)
+                    .foregroundStyle(Brand.danger).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("sync-clock")
+            }
+            if let skipped = tracker.skippedNotice {
+                Label(skipped, systemImage: "exclamationmark.triangle").brandText(.footnote)
+                    .foregroundStyle(Brand.textSecondary).fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 }
 

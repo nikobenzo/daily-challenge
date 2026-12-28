@@ -56,7 +56,9 @@ struct JourneySnapshot {
 }
 
 /// Journey, the middle tab: where you stand, the 75 days as one path (or by date, in the
-/// calendar), this week in numbers, and the badges. Tapping a day up to today opens it.
+/// calendar), this week in numbers, and the badges. Tapping a day up to today opens it. Drops,
+/// level and the next badge are shown here and nowhere else, and "How progress works" explains
+/// them: from the header's button wherever the path is scrolled to, and from a row under the numbers.
 struct JourneyScreen: View {
     enum Mode: Hashable { case path, calendar }
 
@@ -68,6 +70,7 @@ struct JourneyScreen: View {
     @State private var mode = Mode.path
     @State private var showingDay = false
     @State private var badge: JourneyBadgeChoice?
+    @State private var showingGuide = false
     /// The challenge day the path was last brought to, so it happens once a day, not on every
     /// return to the tab.
     @State private var broughtTo: Int?
@@ -85,6 +88,8 @@ struct JourneyScreen: View {
                 VStack(spacing: Brand.Metric.sectionGap) {
                     JourneyStanding(progress: progress) {
                         jump("journey-badges", using: proxy)
+                    } showGuide: {
+                        showingGuide = true
                     }
                     VStack(spacing: 14) {
                         Text(progress.isPastLength ? "Your path" : "Your \(progress.length) days")
@@ -133,6 +138,7 @@ struct JourneyScreen: View {
         .sheet(item: $badge) { choice in
             JourneyBadgeDetail(choice: choice, progress: progress, dates: tracker.dates)
         }
+        .sheet(isPresented: $showingGuide) { ProgressGuideSheet(progress: progress) }
         #if DEBUG
         .onAppear { applyFixtureArguments(progress) }
         #endif
@@ -178,7 +184,14 @@ struct JourneyScreen: View {
             .accessibilityHint("Jump to progress, today, the calendar, this week or badges")
             .accessibilityIdentifier("journey-navigation")
             Spacer(minLength: 0)
-            SyncChip(tracker: tracker)
+            // The sync state is Me's. This corner explains the numbers instead.
+            Button { showingGuide = true } label: { Image(systemName: "questionmark") }
+                .buttonStyle(IconButtonStyle(size: 40))
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+                .accessibilityLabel(ProgressGuide.title)
+                .accessibilityHint(ProgressGuide.hint)
+                .accessibilityIdentifier("journey-guide-button")
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, Brand.Metric.margin)
@@ -224,6 +237,10 @@ struct JourneyScreen: View {
         guard PhoneFixtures.isFixtureLaunch, !JourneyFixtureArguments.applied else { return }
         JourneyFixtureArguments.applied = true
         if JourneyFixtureArguments.showsCalendar { mode = .calendar }
+        if JourneyFixtureArguments.showsGuide {
+            showingGuide = true
+            return
+        }
         if let choice = JourneyFixtureArguments.badge,
            choice != .comeback || progress.comeback != .unavailable {
             badge = choice

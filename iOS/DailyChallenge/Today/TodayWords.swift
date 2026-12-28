@@ -25,11 +25,6 @@ enum TodayWords {
     /// "11-day streak"; "No streak yet" stands in for a streak of nothing.
     static func streak(_ count: Int) -> String { count > 0 ? "\(count)-day streak" : "No streak yet" }
 
-    /// "112 drops · Level 4".
-    static func drops(_ progress: Challenge.Progress) -> String {
-        "\(progress.drops.formatted()) \(progress.drops == 1 ? "drop" : "drops") · Level \(progress.level.number)"
-    }
-
     /// The header as VoiceOver reads its day: "Day 12 of 75, 2 of 5 done".
     static func spokenDay(_ progress: Challenge.Progress, startsIn: Int) -> String {
         guard progress.day > 0 else { return dayTitle(progress, startsIn: startsIn) }
@@ -39,37 +34,33 @@ enum TodayWords {
 
     // MARK: Week strip
 
-    /// The line under the week strip: how far the next badge is, or what was just earned.
-    static func badgeLine(_ progress: Challenge.Progress, firstDay: String) -> String {
-        guard progress.day > 0 else { return "Day 1 is \(firstDay)." }
-        let earned = progress.days.first { $0.isToday }?.earnedBadge
-        let behind = progress.isPastLength ? "The 75 days are behind you. " : ""
-        if let earned { return "You earned your \(earned)-day badge today." }
-        guard let next = progress.nextBadge else { return behind + "All nine badges are yours." }
-        if next.daysLeft <= 1, !progress.today.isComplete {
-            return behind + "Finish today for your \(next.milestone)-day badge."
-        }
-        return behind + "\(days(next.daysLeft)) to your \(next.milestone)-day badge"
+    /// The line under the week strip before the challenge starts, when the strip alone would leave
+    /// a person lost: "Day 1 is Monday 12 October." Nil from day 1 on: the badges are Journey's.
+    static func startLine(_ progress: Challenge.Progress, firstDay: String) -> String? {
+        progress.day > 0 ? nil : "Day 1 is \(firstDay)."
     }
 
-    /// One day of the strip as VoiceOver reads it: "Day 8, finished", "Day 12, today, 2 of 5 done".
-    static func spoken(_ day: Challenge.Progress.Day) -> String {
-        var parts = ["Day \(day.number)"]
-        if day.isToday { parts.append("today") }
-        switch day.status {
-        case .complete: parts.append("finished")
-        case .missed: parts.append("not finished")
-        case .inProgress: parts.append("\(day.requirementsMet) of 5 done")
-        case .future, .outsideChallenge: if !day.isToday { parts.append("to come") }
+    /// The whole strip as VoiceOver reads it, now that it is one button: "This week, days 8 to 14.
+    /// 4 finished. Today is day 12, 2 of 5 done. Your 14-day badge can be earned on day 14."
+    static func spokenWeek(_ progress: Challenge.Progress) -> String {
+        let week = progress.week
+        guard let first = week.first, let last = week.last else { return "This week" }
+        var parts = ["This week, days \(first.number) to \(last.number)."]
+        guard progress.day > 0 else { return parts[0] + " Still to come." }
+        let finished = week.filter { $0.status == .complete }.count
+        let missed = week.filter { $0.status == .missed }.count
+        parts.append(finished == 0 ? "None finished yet." : "\(finished) finished.")
+        if missed > 0 { parts.append("\(missed) not finished.") }
+        if let today = week.first(where: \.isToday) {
+            parts.append("Today is day \(today.number), \(today.status == .complete ? "finished" : "\(today.requirementsMet) of 5 done").")
         }
-        if let badge = day.earnedBadge { parts.append("\(badge)-day badge earned") }
-        return parts.joined(separator: ", ")
-    }
-
-    /// What a day adds about the next badge: "your 14-day badge can be earned here".
-    static func spokenBadge(_ day: Challenge.Progress.Day, next: Challenge.Progress.NextBadge?) -> String? {
-        guard day.carriesNextBadge, let next else { return nil }
-        return "your \(next.milestone)-day badge can be earned here"
+        for day in week {
+            if let badge = day.earnedBadge { parts.append("\(badge)-day badge earned on day \(day.number).") }
+        }
+        if let next = progress.nextBadge, let day = week.first(where: \.carriesNextBadge) {
+            parts.append("Your \(next.milestone)-day badge can be earned on day \(day.number).")
+        }
+        return parts.joined(separator: " ")
     }
 
     // MARK: Next up

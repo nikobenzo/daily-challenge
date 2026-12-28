@@ -36,8 +36,171 @@ final class TodayScreenUITests: XCTestCase {
         XCTAssertEqual(app.descendants(matching: .any)["streak-current"].label, "Current streak: 11 days. Goal: 75 days.")
         XCTAssertEqual(app.descendants(matching: .any)["today-day"].label, "Day 12 of 75, 2 of 5 done")
         XCTAssertEqual(app.staticTexts["today-next-up"].label, "Next up: Water · 2 glasses to go")
-        XCTAssertEqual(app.staticTexts["today-badge-line"].label, "3 days to your 14-day badge")
-        XCTAssertTrue(app.buttons["sync-status"].exists)
+        XCTAssertEqual(app.staticTexts["today-date"].label, "Friday 9 October")
+        assertTheHeaderIsOnlyTheDayTheDateAndTheWeek(app)
+        // The week is one button, and it opens Journey, where the badges and drops are.
+        let week = app.buttons["today-week"]
+        XCTAssertEqual(week.label, "This week, days 8 to 14. 4 finished. Today is day 12, 2 of 5 done. "
+            + "Your 14-day badge can be earned on day 14.")
+        week.tap()
+        XCTAssertTrue(app.buttons["journey-navigation"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.descendants(matching: .any)["sync-status"].exists)
+    }
+
+    /// Today has no sync state, no drops or level line and no badge sentence (docs/ios-today.md).
+    @MainActor private func assertTheHeaderIsOnlyTheDayTheDateAndTheWeek(_ app: XCUIApplication, _ fixture: String = "",
+                                                                         file: StaticString = #filePath, line: UInt = #line) {
+        for identifier in ["today-day", "streak-current", "today-date", "today-week"] {
+            XCTAssertTrue(app.descendants(matching: .any)[identifier].exists, "\(fixture) \(identifier)", file: file, line: line)
+        }
+        for identifier in ["sync-status", "sync-now", "today-drops", "today-badge-line", "today-start-line", "today-sync-problem"] {
+            XCTAssertFalse(app.descendants(matching: .any)[identifier].exists, "\(fixture) \(identifier)", file: file, line: line)
+        }
+        let progressWords = NSPredicate(format: "label CONTAINS[c] 'drops' OR label CONTAINS[c] 'level' OR label CONTAINS[c] 'badge'"
+            + " OR label CONTAINS[c] 'behind you' OR label CONTAINS[c] 'sync'")
+        let found = app.staticTexts.matching(progressWords).allElementsBoundByIndex.map(\.label)
+        XCTAssertEqual(found, [], fixture, file: file, line: line)
+    }
+
+    @MainActor func testOrdinaryDaysShowNoDropsLevelBadgeOrSyncLine() {
+        // An empty day, a finished one, the day a badge is earned, past day 75 with every badge,
+        // and past day 75 with no streak: the cases that each had a badge sentence of their own.
+        for (fixture, day) in [("todayEmpty", "Day 12 of 75, 0 of 5 done"), ("todayDone", "Day 12 of 75, complete"),
+                               ("todayBadge", "Day 14 of 75, 4 of 5 done"), ("todayAfter75", "Day 78, 1 of 5 done"),
+                               ("todayDay82", "Day 82, 2 of 5 done")] {
+            let app = launch(fixture, ["-after-miss-away", "-fixture-sync", "synced"])
+            XCTAssertTrue(app.descendants(matching: .any)["today-day"].waitForExistence(timeout: 10), fixture)
+            XCTAssertEqual(app.descendants(matching: .any)["today-day"].label, day)
+            assertTheHeaderIsOnlyTheDayTheDateAndTheWeek(app, fixture)
+            app.terminate()
+        }
+    }
+
+    @MainActor func testBeforeTheStartOneLineSaysWhenDayOneIs() {
+        let app = launch("todayBeforeStart")
+        let line = app.staticTexts["today-start-line"]
+        XCTAssertTrue(line.waitForExistence(timeout: 10))
+        XCTAssertEqual(line.label, "Day 1 is Monday 12 October.")
+        XCTAssertEqual(app.descendants(matching: .any)["today-day"].label, "Starts in 3 days")
+        XCTAssertFalse(app.descendants(matching: .any)["sync-status"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["today-drops"].exists)
+    }
+
+    /// The complaint this screen answers: a tick or a glass set the header moving. With a server
+    /// that takes every change, nothing in the header may move, appear or change.
+    @MainActor func testTheHeaderStandsStillWhileAGlassAndATickSync() {
+        let app = launch("todayStreak", ["-fixture-sync", "synced"])
+        let add = app.buttons["water-add"]
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        // The jug stands under the header: if anything above it grew or shrank, it would move.
+        let parts = ["today-day", "streak-current", "today-date", "today-week", "water-jug"]
+        func picture() -> [String] {
+            parts.map { part in
+                let element = app.descendants(matching: .any)[part]
+                // The day's spoken label counts the goals done; what is drawn in the header and
+                // where it stands may not change.
+                let words = part == "today-date" || part == "streak-current" ? element.label : ""
+                return "\(part) \(element.frame) \(words)"
+            }
+        }
+        let still = picture()
+        assertTheHeaderIsOnlyTheDayTheDateAndTheWeek(app)
+        for change in [{ add.tap() }, { app.buttons["ring-walk"].tap() }] {
+            change()
+            // The fixture server answers in a third of a second: watch across the whole sync.
+            for _ in 0..<6 {
+                XCTAssertEqual(picture(), still)
+                XCTAssertFalse(app.descendants(matching: .any)["sync-status"].exists)
+                XCTAssertFalse(app.descendants(matching: .any)["today-sync-problem"].exists)
+            }
+        }
+        XCTAssertEqual(app.descendants(matching: .any)["ring-water"].value as? String, "3,600 of 4,000 millilitres")
+        XCTAssertEqual(app.buttons["ring-walk"].value as? String, "Complete")
+        assertTheHeaderIsOnlyTheDayTheDateAndTheWeek(app)
+        // Both changes did sync: Me would say "2 changes waiting" if they had not.
+        app.buttons["tab-account"].tap()
+        let status = app.descendants(matching: .any)["sync-status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 5))
+        let synced = NSPredicate(format: "label BEGINSWITH 'Sync: Synced at '")
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: synced, object: status)], timeout: 5), .completed,
+                       status.label)
+    }
+
+    @MainActor func testALastingSyncProblemIsOneSteadyLineThatGoesWhenSyncWorks() {
+        // The fixture server refuses the first attempt and its retry, then answers.
+        let app = launch("todayStreak", ["-fixture-sync", "recovering"])
+        let line = app.staticTexts["today-sync-problem"]
+        XCTAssertTrue(line.waitForExistence(timeout: 10))
+        XCTAssertEqual(line.label, "Can't sync. Your entries are safe.")
+        let retry = app.buttons["today-sync-retry"]
+        XCTAssertEqual(retry.label, "Try again")
+        XCTAssertFalse(app.descendants(matching: .any)["sync-status"].exists)
+        // Logging on does not move or reword it.
+        let frame = line.frame
+        app.buttons["water-add"].tap()
+        app.buttons["ring-walk"].tap()
+        XCTAssertEqual(line.label, "Can't sync. Your entries are safe.")
+        XCTAssertEqual(line.frame, frame)
+        retry.tap()
+        XCTAssertTrue(line.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(retry.exists)
+        XCTAssertEqual(app.descendants(matching: .any)["ring-water"].value as? String, "3,600 of 4,000 millilitres")
+        app.buttons["tab-account"].tap()
+        let status = app.descendants(matching: .any)["sync-status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 5))
+        XCTAssertTrue(status.label.hasPrefix("Sync: Synced at "), status.label)
+    }
+
+    @MainActor func testMeIsWhereTheSyncStateLivesAndSyncNowSyncs() {
+        // Three changes wait with no sync running; "Sync now" sends them.
+        var app = launch("todayStreak", ["-fixture-tab", "me", "-fixture-sync", "waiting"])
+        var status = app.descendants(matching: .any)["sync-status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 10))
+        XCTAssertTrue(status.wait(for: \.label, toEqual: "Sync: 3 changes waiting", timeout: 5), status.label)
+        app.buttons["sync-now"].tap()
+        let synced = NSPredicate(format: "label BEGINSWITH 'Sync: Synced at '")
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: synced, object: status)], timeout: 5), .completed)
+        XCTAssertFalse(app.descendants(matching: .any)["sync-detail"].exists)
+        // The same explanation as in Journey opens from here.
+        app.buttons["account-guide"].tap()
+        XCTAssertTrue(app.staticTexts["progress-guide-title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["progress-guide-drops"].label.contains("You have 112."))
+        app.terminate()
+
+        // A server that cannot be reached.
+        app = launch("todayStreak", ["-fixture-tab", "me", "-fixture-sync", "failing"])
+        status = app.descendants(matching: .any)["sync-status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 10))
+        XCTAssertTrue(status.wait(for: \.label, toEqual: "Sync: Can't sync", timeout: 5), status.label)
+        XCTAssertTrue(app.staticTexts["sync-detail"].label.contains("saved on this iPhone and will sync when the connection is back"))
+        XCTAssertTrue(app.buttons["sync-now"].exists)
+        app.terminate()
+
+        // A sync that does not come back.
+        app = launch("todayStreak", ["-fixture-tab", "me", "-fixture-sync", "syncing"])
+        status = app.descendants(matching: .any)["sync-status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 10))
+        XCTAssertTrue(status.wait(for: \.label, toEqual: "Sync: Syncing", timeout: 5), status.label)
+        app.terminate()
+
+        // The server received this phone's entries before they were written: its clock is ahead.
+        app = launch("todayStreak", ["-fixture-tab", "me", "-fixture-sync", "clock"])
+        XCTAssertTrue(app.staticTexts["sync-clock"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["sync-clock"].label.contains("clock looks ahead of the server"))
+        app.buttons["tab-today"].tap()
+        XCTAssertTrue(app.staticTexts["today-sync-problem"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["today-sync-problem"].label, "This iPhone's clock looks ahead. Check Date & Time in Settings.")
+        app.terminate()
+
+        // Without a server the phone saves locally by design: no alarm and nothing to press.
+        app = launch("account")
+        status = app.descendants(matching: .any)["sync-status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 10))
+        XCTAssertEqual(status.label, "Sync: Saved on this iPhone only")
+        XCTAssertFalse(app.buttons["sync-now"].exists)
+        app.buttons["tab-today"].tap()
+        XCTAssertTrue(app.buttons["water-add"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["today-sync-problem"].exists)
     }
 
     @MainActor func testTheJugTakesATapAndFollowsTheWater() {

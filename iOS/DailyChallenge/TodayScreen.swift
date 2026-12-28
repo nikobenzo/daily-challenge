@@ -2,14 +2,19 @@ import ChallengeCore
 import ChallengeSyncKit
 import SwiftUI
 
-/// Today (docs/ios-today.md): the day and the streak, the week, the water with the live jug, what
-/// is next, the five goals as rows, the extras, and the best streak. When the last of the five
-/// closes, "Day is done" covers the screen once; it can be played again from the finished day.
+/// Today (docs/ios-today.md): the day and the streak, the date, the week, the water with the live
+/// jug, what is next, the five goals as rows, the extras, and the best streak. When the last of
+/// the five closes, "Day is done" covers the screen once; it can be played again from the
+/// finished day.
 ///
 /// Everything shown is what `ChallengeCore` already computes: `progress` is taken once here and
-/// handed down, and the rows read the selected day's summary as the screen always has.
+/// handed down, and the rows read the selected day's summary as the screen always has. Sync is
+/// silent here while it works; a problem that has lasted gets one line (SyncStatus.swift).
 struct TodayScreen: View {
     @Bindable var tracker: TrackerModel
+    let sync: SyncStatusModel
+    /// The week strip opens the Journey tab.
+    let openJourney: () -> Void
     @State private var feel = TodayFeel()
     @State private var dayDone: DayDoneModel?
     /// "Day is done" is owed: the day was finished while this screen was not the one in view.
@@ -51,11 +56,16 @@ struct TodayScreen: View {
         if let progress = progress() {
             PhoneScreen(spacing: 10) {
                 TodayHeader(tracker: tracker, progress: progress)
+                if let problem = sync.problem {
+                    TodaySyncProblem(problem: problem) { sync.syncNow() }
+                }
                 ErrorBanner(tracker: tracker)
                 if let miss = progress.afterMiss, key(miss) != missPutAway, !fixturePutAway {
                     TodayAfterMiss(miss: miss) { missPutAway = key(miss) }
                 }
-                TodayWeekStrip(progress: progress, firstDay: firstDay)
+                TodayWeekStrip(progress: progress, firstDay: firstDay, openJourney: openJourney)
+                    .padding(.top, 8)
+                    .padding(.bottom, 2)
                 SectionSeparator()
                 TodayWaterHero(tracker: tracker, feel: feel, dayComplete: tracker.summary?.isComplete == true)
                     .environment(\.trackerPopupVisible, active && inView && dayDone == nil)

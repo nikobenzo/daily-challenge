@@ -3,30 +3,40 @@ import SwiftUI
 
 /// The seven days of `progress.week`: finished days ticked, today in the filled accent circle, a
 /// day that was not finished marked quietly, and the day the next badge can be earned on shown as
-/// that badge. Under it, one line about the next badge.
+/// that badge. The strip is one button that opens Journey, where the days, drops and badges are
+/// told in full. Before the challenge starts, one line under it says when day 1 is.
 struct TodayWeekStrip: View {
     let progress: Challenge.Progress
     /// "Monday 12 October": day 1, for a challenge that has not started.
     let firstDay: String
+    let openJourney: () -> Void
 
     var body: some View {
         VStack(spacing: 6) {
-            HStack(alignment: .top, spacing: 0) {
-                ForEach(progress.week) { day in
-                    TodayWeekDay(day: day, next: progress.nextBadge).frame(maxWidth: .infinity)
+            Button(action: openJourney) {
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(progress.week) { day in
+                        TodayWeekDay(day: day, next: progress.nextBadge).frame(maxWidth: .infinity)
+                    }
                 }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(QuietButtonStyle())
             // Seven fixed drawings across: their numbers stop growing at the largest standard size.
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("This week")
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(TodayWords.spokenWeek(progress))
+            .accessibilityHint("Opens Journey")
+            .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("today-week")
-            Text(TodayWords.badgeLine(progress, firstDay: firstDay))
-                .brandText(.footnote).foregroundStyle(Brand.textSecondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity)
-                .accessibilityIdentifier("today-badge-line")
+            if let line = TodayWords.startLine(progress, firstDay: firstDay) {
+                Text(line)
+                    .brandText(.footnote).foregroundStyle(Brand.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityIdentifier("today-start-line")
+            }
         }
     }
 }
@@ -45,11 +55,6 @@ struct TodayWeekDay: View {
             top.frame(height: side)
             mark.frame(height: 16)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel([TodayWords.spoken(day), TodayWords.spokenBadge(day, next: next)].compactMap { $0 }
-            .joined(separator: ", "))
-        .accessibilityAddTraits(day.isToday ? .isSelected : [])
-        .accessibilityIdentifier("today-week-day-\(day.number)")
     }
 
     @ViewBuilder private var top: some View {

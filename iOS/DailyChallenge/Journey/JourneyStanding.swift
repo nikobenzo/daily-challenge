@@ -3,11 +3,14 @@ import SwiftUI
 
 /// Where you stand: the stage with its five-step marker, the level and drops with a bar towards
 /// the next level, and finished days, streak and best streak as three plain figures. After a
-/// missed day, a kind line says what is kept. A last row leads to the badges.
+/// missed day, a kind line says what is kept. One row leads to the badges, and the last opens
+/// "How progress works".
 struct JourneyStanding: View {
     let progress: Challenge.Progress
     /// Scrolls to the badge shelf.
     let showBadges: () -> Void
+    /// Opens "How progress works".
+    let showGuide: () -> Void
 
     var body: some View {
         RowGroup {
@@ -24,6 +27,8 @@ struct JourneyStanding: View {
                 SectionSeparator()
             }
             badges
+            SectionSeparator()
+            guide
             SectionSeparator()
         }
         .id("journey-standing")
@@ -146,6 +151,30 @@ struct JourneyStanding: View {
         .accessibilityLabel([JourneyWords.badgeCount(progress), JourneyWords.nextBadgeLine(progress)].compactMap { $0 }.joined(separator: ", "))
         .accessibilityHint("Shows your badges")
         .accessibilityIdentifier("journey-badges-row")
+    }
+}
+
+extension JourneyStanding {
+    /// "How progress works", under the numbers it explains. Its glyph stands in the badge
+    /// picture's column, so the two rows' words line up.
+    fileprivate var guide: some View {
+        Button(action: showGuide) {
+            HStack(spacing: 14) {
+                Image(systemName: "questionmark.circle").font(.system(size: 24, weight: .semibold))
+                    .foregroundStyle(Brand.text)
+                    .frame(width: 52)
+                    .accessibilityHidden(true)
+                Text(ProgressGuide.title).brandText(.bodyStrong).foregroundStyle(Brand.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                RowChevron()
+            }
+            .frame(minHeight: Brand.Metric.row)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(QuietButtonStyle())
+        .accessibilityHint(ProgressGuide.hint)
+        .accessibilityIdentifier("journey-guide")
     }
 }
 

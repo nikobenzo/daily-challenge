@@ -2,14 +2,15 @@ import ChallengeCore
 import ChallengeSyncKit
 import SwiftUI
 
-/// The top of Today: "Day 12 of 75" with the streak beside it, the drops and the level under it,
-/// and one quiet line with the date and the saved state.
+/// The top of Today: "Day 12 of 75" with the streak beside it, and the date on a quiet line of its
+/// own. Nothing here changes when a goal is ticked or a glass is poured: drops, level and badges
+/// are Journey's, and the sync state is Me's (docs/ios-today.md).
 struct TodayHeader: View {
     let tracker: TrackerModel
     let progress: Challenge.Progress
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 2) {
             // Side by side; at large text sizes the streak moves under the day instead of being cut.
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -17,15 +18,15 @@ struct TodayHeader: View {
                     Spacer(minLength: 8)
                     streak.fixedSize()
                 }
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 6) {
                     day
                     streak
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            drops
-            TodayStatusLine(tracker: tracker)
+            date
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 4)
     }
 
@@ -65,71 +66,42 @@ struct TodayHeader: View {
         .accessibilityIdentifier("streak-current")
     }
 
-    private var drops: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: "drop.fill").font(.system(size: 16, weight: .bold)).foregroundStyle(Brand.accent)
-                .accessibilityHidden(true)
-            Text(TodayWords.drops(progress)).brandText(.bodyStrong).monospacedDigit().foregroundStyle(Brand.text)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("today-drops")
+    private var date: some View {
+        Text(tracker.dates.label(tracker.today, format: "EEEE d MMMM"))
+            .brandText(.body).foregroundStyle(Brand.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("today-date")
     }
 }
 
-/// The date and the saved state on one quiet line; a tap on the state syncs now. At large text
-/// sizes the state moves under the date.
-struct TodayStatusLine: View {
-    let tracker: TrackerModel
+/// Sync has kept failing: one steady line and a way to try again. It reads the same however many
+/// changes are waiting and whether or not a retry is running, so it never moves while the day is
+/// logged. It shows once the problem has lasted and goes once sync works again (SyncStatus.swift).
+struct TodaySyncProblem: View {
+    let problem: SyncCalm.Problem
+    let retry: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: 8) {
-                date.lineLimit(1).fixedSize()
-                Spacer(minLength: 8)
-                sync
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                date
-                sync
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
+        layout {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image(systemName: problem == .clockAhead ? "clock.badge.exclamationmark" : "exclamationmark.icloud")
+                    .font(.system(size: 15, weight: .semibold)).foregroundStyle(Brand.detail)
+                    .accessibilityHidden(true)
+                Text(SyncStatusWords.problemLine(problem)).brandText(.footnote).foregroundStyle(Brand.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("today-sync-problem")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            Button(SyncStatusWords.problemAction(problem), action: retry)
+                .buttonStyle(TextLinkStyle())
+                .lineLimit(1).fixedSize()
+                .frame(minHeight: 44)
+                .accessibilityHint("Syncs your challenge now")
+                .accessibilityIdentifier("today-sync-retry")
         }
-        .padding(.top, 2)
-    }
-
-    private var date: some View {
-        Text(tracker.dates.label(tracker.today, format: "EEEE d MMMM"))
-            .brandText(.footnote).foregroundStyle(Brand.textSecondary)
-            .accessibilityIdentifier("today-date")
-    }
-
-    private var sync: some View {
-        let state = tracker.syncState
-        let failed = if case .unavailable = state { true } else { false }
-        return Button {
-            guard tracker.syncActive, !tracker.isSyncing else { return }
-            Task { await tracker.sync(force: true) }
-        } label: {
-            HStack(spacing: 5) {
-                Image(systemName: SyncWords.symbol(state)).font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(SyncWords.tint(state))
-                Text(SyncWords.shortText(state)).brandText(.footnote).monospacedDigit()
-                    .foregroundStyle(failed ? Brand.danger : Brand.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.horizontal, 9)
-            .padding(.vertical, 3)
-            .background(Capsule().fill(Brand.surface))
-            // A quiet label on a short line, with a full-size place to tap around it.
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-            .padding(.vertical, typeSize.isAccessibilitySize ? 0 : -9)
-        }
-        .buttonStyle(QuietButtonStyle())
-        .accessibilityLabel(state.plainText(on: .iPhone))
-        .accessibilityHint(tracker.syncActive ? "Syncs your challenge now" : "")
-        .accessibilityIdentifier("sync-status")
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
