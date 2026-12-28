@@ -57,6 +57,20 @@ final class TodayScreenUITests: XCTestCase {
         XCTAssertTrue(jug.isHittable)
     }
 
+    @MainActor func testLastRowsCanScrollClearOfTheTabBar() {
+        let app = launch("todayStreak")
+        let best = app.staticTexts["streak-best"]
+        XCTAssertTrue(best.waitForExistence(timeout: 8))
+        app.swipeUp()
+        XCTAssertLessThan(best.frame.maxY, app.buttons["tab-today"].frame.minY)
+
+        app.buttons["tab-account"].tap()
+        let version = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Version")).firstMatch
+        XCTAssertTrue(version.waitForExistence(timeout: 5))
+        app.swipeUp()
+        XCTAssertLessThan(version.frame.maxY, app.buttons["tab-account"].frame.minY)
+    }
+
     @MainActor func testAnEmptyDayFillsFromTheFirstGlassAndEmptiesAgain() {
         let app = launch("today", ["-fixture-water", "0"])
         let jug = app.descendants(matching: .any)["water-jug"]

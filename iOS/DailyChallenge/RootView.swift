@@ -54,18 +54,20 @@ struct RootView: View {
     /// The system `TabView` still owns the three screens (each keeps its place and state), but
     /// its glass bar is hidden: `BrandTabBar` is the bar people see and VoiceOver reads.
     private var tabs: some View {
-        TabView(selection: $app.tab) {
-            Tab(value: PhoneTab.today) {
-                TodayTab(app: app).toolbarVisibility(.hidden, for: .tabBar)
+        // TabView can discard an outer safe-area inset when its system bar is hidden.
+        // Reserve the custom bar's actual height so the last row can scroll fully into view.
+        VStack(spacing: 0) {
+            TabView(selection: $app.tab) {
+                Tab(value: PhoneTab.today) {
+                    TodayTab(app: app).toolbarVisibility(.hidden, for: .tabBar)
+                }
+                Tab(value: PhoneTab.history) {
+                    HistoryTab(app: app).toolbarVisibility(.hidden, for: .tabBar)
+                }
+                Tab(value: PhoneTab.account) {
+                    AccountScreen(app: app).toolbarVisibility(.hidden, for: .tabBar)
+                }
             }
-            Tab(value: PhoneTab.history) {
-                HistoryTab(app: app).toolbarVisibility(.hidden, for: .tabBar)
-            }
-            Tab(value: PhoneTab.account) {
-                AccountScreen(app: app).toolbarVisibility(.hidden, for: .tabBar)
-            }
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
             BrandTabBar(selection: $app.tab)
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
