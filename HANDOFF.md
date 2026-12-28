@@ -4,14 +4,17 @@ Updated: 28 December 2026. Project: the owner's clone of this repository.
 
 ## iPhone Soft 3D brand foundation (28 December 2026)
 
-Branch `redesign-soft-3d` (on top of `jug-3d-today`), not merged and nothing uploaded: every
-iPhone screen and the widgets draw in the approved "Soft 3D" brand ([iPhone brand](docs/brand.md)):
-six colours, flat rows and pills, a flat tab bar named Today, Journey and Me, new goal pictograms,
-a new app icon and logo. The brand layer is `iOS/Shared/Brand/`; the iPhone targets no longer
-compile the Mac's `Theme.swift` and `SharedComponents.swift`, and nothing under `Sources/` changed,
-so the Mac draws as before. Presentation only: behaviour, sync, identifiers and spoken labels are
-unchanged. **Open:** the first-run welcome, the new Today layout, the day-is-done screen, the
-Journey map with badges and new widget layouts are later steps of the redesign.
+Branch `redesign-soft-3d` (on top of `main` at `5471808`, which has the 3D jug), not merged and
+nothing uploaded: every iPhone screen and the widgets draw in the approved "Soft 3D" brand
+([iPhone brand](docs/brand.md)): six colours, flat rows and pills, a flat tab bar named Today,
+Journey and Me, new goal pictograms, a new app icon and logo. The brand layer is
+`iOS/Shared/Brand/`; the iPhone targets no longer compile the Mac's `Theme.swift` and
+`SharedComponents.swift`, and nothing under `Sources/` changed, so the Mac draws as before.
+Presentation only: behaviour, sync and identifiers are unchanged. Words changed only where two
+tabs were renamed: History is Journey and Account is Me, in the tab bar, the screen titles and the
+setup hints that pointed to Account. **Open:** the first-run welcome, the new Today layout, the
+day-is-done screen, the Journey map with badges and new widget layouts are later steps of the
+redesign.
 
 ## iPhone 3D jug on Today (28 December 2026)
 
