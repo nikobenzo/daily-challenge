@@ -74,10 +74,11 @@ struct JourneyMap: View {
                 if let section = headings[row.id] {
                     JourneyStageHeader(section: section, progress: progress, metrics: metrics, linkStage: before[row.id] ?? .spark,
                                        link: entry.map { JourneyLink(leftToRight: row.leftToRight, drop: $0, above: metrics.rowHeight - metrics.centre) })
+                        .id(section.anchor)
                 }
                 JourneyMapRow(row: row, stage: stages[row.id] ?? .summit, entryStage: before[row.id] ?? .spark, progress: progress,
                               plan: plan, metrics: metrics, top: top, entry: entry, exit: exit, jug: jug, open: open)
-                    .id(row.id == todayRow ? "journey-today" : "journey-row-\(row.id)")
+                    .id(row.anchor)
             }
         }
         .accessibilityElement(children: .contain)

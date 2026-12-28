@@ -13,6 +13,7 @@ struct JourneyMapLayout: Equatable {
         /// The day numbers on the row, in the order they are walked.
         let days: [Int]
         var leftToRight: Bool { id.isMultiple(of: 2) }
+        var anchor: String { "journey-row-\(id)" }
 
         /// The column a day stands in, counted from the left.
         func column(of day: Int, columns: Int) -> Int? {
@@ -38,6 +39,7 @@ struct JourneyMapLayout: Equatable {
         let kind: Kind
         let rows: [Row]
         var id: Int { rows.first?.id ?? 0 }
+        var anchor: String { "journey-heading-\(id)" }
         /// The first and last day drawn.
         var days: ClosedRange<Int> { (rows.first?.days.first ?? 1)...(rows.last?.days.last ?? 1) }
         /// The tone of the section: its stage's, and the Summit's for the days after day 75.
@@ -80,4 +82,31 @@ struct JourneyMapLayout: Equatable {
 
     /// The row a day stands on, if it is drawn.
     func row(of day: Int) -> Row? { rows.first { $0.days.contains(day) } }
+
+    /// Open about three fifths of the way down the visible space, snapping the top edge to a
+    /// whole row or stage heading. Never let that adjustment push today below the tab bar.
+    func openingAnchor(day: Int, height: CGFloat, metrics: JourneyMapMetrics) -> String {
+        guard let today = row(of: day) else { return "journey-map" }
+        let space = max(0, height - metrics.headroom - metrics.rowHeight)
+        if today.id == 0, columns > 3, space >= metrics.header + 160 {
+            // Include the path/calendar switch when starting on the very first row.
+            return "journey-map"
+        }
+        let ideal = space * 0.6
+        var above: CGFloat = 0
+        var anchor = today.anchor
+        for row in rows.prefix(today.id + 1).reversed() {
+            if row.id < today.id {
+                guard above + metrics.rowHeight <= space, above + metrics.rowHeight / 2 <= ideal else { break }
+                above += metrics.rowHeight
+                anchor = row.anchor
+            }
+            if let section = sections.first(where: { $0.id == row.id }) {
+                guard above + metrics.header <= space, above + metrics.header / 2 <= ideal else { break }
+                above += metrics.header
+                anchor = section.anchor
+            }
+        }
+        return anchor
+    }
 }

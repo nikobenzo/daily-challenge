@@ -14,12 +14,6 @@ struct JourneyBadgePlan: Equatable {
         case next(Int, daysLeft: Int)
         /// A later badge, on the earliest day it can be earned.
         case later(Int, daysLeft: Int)
-
-        var milestone: Int {
-            switch self {
-            case .earned(let milestone), .next(let milestone, _), .later(let milestone, _): milestone
-            }
-        }
     }
 
     /// By challenge day number.

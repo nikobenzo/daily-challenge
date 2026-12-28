@@ -62,7 +62,9 @@ struct JourneyScreen: View {
 
     @Bindable var tracker: TrackerModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var cache = JourneySnapshotCache()
+    @State private var viewportHeight: CGFloat = 0
     @State private var mode = Mode.path
     @State private var showingDay = false
     @State private var badge: JourneyBadgeChoice?
@@ -117,7 +119,12 @@ struct JourneyScreen: View {
             .safeAreaInset(edge: .top, spacing: 0) { header(proxy, day: progress.day) }
             .background(Brand.ground.ignoresSafeArea())
             .foregroundStyle(Brand.text)
-            .task(id: progress.day) { await bringToToday(proxy, day: progress.day) }
+            .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                geometry.containerSize.height - geometry.contentInsets.top - geometry.contentInsets.bottom
+            } action: { _, height in viewportHeight = height }
+            .task(id: viewportHeight > 0 ? progress.day : nil) {
+                if viewportHeight > 0 { await bringToToday(proxy, day: progress.day) }
+            }
             .onChange(of: mode) { _, _ in showDays(proxy) }
         }
         .sheet(isPresented: $showingDay, onDismiss: closeDay) {
@@ -185,7 +192,10 @@ struct JourneyScreen: View {
 
     private func showDays(_ proxy: ScrollViewProxy) {
         if mode == .path {
-            proxy.scrollTo("journey-today", anchor: UnitPoint(x: 0.5, y: 0.6))
+            let metrics = JourneyMapMetrics.forTextSize(typeSize)
+            let day = tracker.dayNumber
+            let layout = JourneyMapLayout(days: day, columns: metrics.columns)
+            proxy.scrollTo(layout.openingAnchor(day: day, height: viewportHeight, metrics: metrics), anchor: .top)
         } else {
             proxy.scrollTo("journey-map", anchor: .top)
         }
@@ -195,7 +205,7 @@ struct JourneyScreen: View {
     private func bringToToday(_ proxy: ScrollViewProxy, day: Int) async {
         guard broughtTo != day else { return }
         #if DEBUG
-        if let requested = PhoneFixtures.scrollAnchor {
+        if let requested = PhoneFixtures.scrollAnchor, requested.hasPrefix("journey-") || requested == "fixture-screen-top" {
             // Apply a capture's requested position after scene restoration.
             try? await Task.sleep(for: .milliseconds(350))
             guard !Task.isCancelled else { return }
