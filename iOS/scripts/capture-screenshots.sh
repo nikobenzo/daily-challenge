@@ -54,7 +54,17 @@ capture() { # name fixture appearance [extra launch arguments…]
   echo "captured $name-$appearance"
 }
 
-# Close-ups of the 3D jug: Today cut down to the jug (the cut is measured on the default iPhone 17).
+# Close-ups of the 3D jug: Today cut down to the jug. The cut is measured on the default iPhone 17
+# screen (1206 x 2622 pixels). On a screen of any other size the close-ups are skipped, so the ones
+# in the folder are not replaced by a cut in the wrong place.
+# (The names are long on purpose: the loops further down use short ones such as `screen`.)
+JUG_CUT_SCREEN="1206x2622"
+jug_probe="$DERIVED/screen-probe.png"
+xcrun simctl io "$udid" screenshot --type=png "$jug_probe" >/dev/null 2>&1 || true
+JUG_FOUND_SCREEN="$(sips -g pixelWidth -g pixelHeight "$jug_probe" 2>/dev/null \
+  | awk '/pixelWidth/ {w=$2} /pixelHeight/ {h=$2} END {print w "x" h}' || true)"
+rm -f "$jug_probe"
+readonly JUG_CUT_SCREEN JUG_FOUND_SCREEN
 capture_jug() { # state appearance top height fixture [extra launch arguments…]
   local state="$1" appearance="$2" top="$3" height="$4" fixture="$5"
   shift 5
@@ -62,6 +72,10 @@ capture_jug() { # state appearance top height fixture [extra launch arguments…
   sips -c "$height" 480 --cropOffset "$top" 56 "$OUT/today-jug-$state-$appearance.png" >/dev/null
 }
 capture_jugs() {
+  if [[ "$JUG_FOUND_SCREEN" != "$JUG_CUT_SCREEN" ]]; then
+    echo "skipped the jug close-ups ($1): the cut is for a $JUG_CUT_SCREEN screen, $DEVICE has $JUG_FOUND_SCREEN" >&2
+    return 0
+  fi
   capture_jug idle "$1" 866 500 today
   capture_jug wave "$1" 866 500 today -jug-pose Hello:0.9
   capture_jug bounce "$1" 866 500 today -jug-pose Boing:0.25

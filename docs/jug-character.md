@@ -29,7 +29,9 @@ VoiceOver reads the same label and value as the flat jug. The accessibility iden
   water. It carries no animation.
 - `iOS/DailyChallenge/Jug/JugClips.bin` holds every move as joint samples at 30 a second, the rest
   pose and the tables that turn a water level into blend shape weights. `JugClipLibrary`
-  (`JugClips.swift`) reads it and refuses a file it does not understand.
+  (`JugClips.swift`) reads it and refuses a file it does not understand, including one whose water
+  description names no fill shapes, fewer or more than four wave shapes, or a shape the list of
+  shapes does not have.
 - `JugDirector` (`JugDirector.swift`) decides the pose for each frame. Each joint belongs to exactly
   one of three layers (body 18, face 30, gaze 2), so a body move, an expression and the eyes' glance
   mix without touching each other. The director has no UI or RealityKit in it and is covered by
@@ -72,8 +74,9 @@ To judge a change, hold a pose and look at it in both appearances (see Verificat
 
 ## Verification
 
-- `JugCharacterTests` (13 tests): the file loads, samples and water weights match values taken from
-  the model build, and the director's behaviour in the table above.
+- `JugCharacterTests` (14 tests): the file loads, samples and water weights match values taken from
+  the model build, a file that is not the moves or whose water lists do not add up is refused, and
+  the director's behaviour in the table above.
 - `JugStageTests` (3 tests, inside the app on a simulator): the bundled model loads through
   `JugStage.load()` with all 50 joints, all 12 water blend shapes and every named part; the still
   pose on the model equals the director's, joint for joint; a tap moves the skeleton, an empty day
@@ -90,6 +93,8 @@ Looking at it (Debug builds, on the Today fixtures):
 - `bash iOS/scripts/capture-screenshots.sh` holds `Idle:1` on every capture, so Today is the same
   picture on every run, and with `CAPTURE_JUG_ONLY=1` captures only the close-ups
   `docs/screenshots/ios/today-jug-*.png` (idle, wave, bounce, empty, half, goal; Light and Dark).
+  The close-ups are cut for the iPhone 17 screen (1206 x 2622 pixels); with another `DEVICE` the
+  script skips them and says so.
 - `JugWalkthroughUITests` walks the live jug through steps slowly enough to watch or record:
 
   ```bash
@@ -122,6 +127,17 @@ render tests) and 24 UI tests, 2 of them new for the jug. The 8 skipped UI tests
 captures (7 widget placements and the jug walkthrough). `bash scripts/ios-archive.sh --check` builds
 the Release archive as 1.2 (16) with `Jug.usdz` and `JugClips.bin` inside; nothing was signed for
 distribution or uploaded.
+
+**After the review (later on 28 December).** iPhone build 1.2 (16) was then uploaded to TestFlight
+for internal testing, from the state described above. The pull request's review afterwards led to
+two changes in the app (the loader refuses a moves file whose water lists do not add up, and the
+per-frame subscription no longer holds the stage) and one in the capture script (it takes the
+close-ups only on the iPhone 17 screen). None of them changes what is drawn. With them the whole
+scheme passes with 74 unit tests (67 Swift Testing tests, one more for the water lists, and the 7
+widget render tests), 24 UI tests and the same 8 skipped; the jug was seen live in the simulator
+again, and the capture script gave the 12 close-ups byte for byte as committed. Under a heavily
+loaded Mac the script's 5-second wait can be too short (blank or flat-jug pictures, still exit 0);
+`CAPTURE_WAIT=12` fixed it.
 
 **What was checked, and what was seen.**
 

@@ -51,7 +51,7 @@ LEN = spec.BOOT_LEN / MM                 # 52   heel to toe
 WID = spec.BOOT_W / MM                   # 30   widest part of the sole
 TOP = spec.BOOT_H / MM                   # 40   ground to the top of the cuff
 ANKLE = spec.ANKLE_Z / MM                # 30   ankle pivot height
-HIP = spec.HIP_Z / MM                    # 52   hip pivot height
+HIP = spec.HIP_Z / MM                    # 49.6 hip pivot height
 LEG_R = spec.LEG_R / MM                  # 6.8  hose radius
 TOE_OUT = spec.BOOT_TOE_OUT
 
@@ -109,7 +109,7 @@ BOW_FORE, BOW_HEEL = 1.7, 0.8            # how much the bars curve
 # leg
 Z_EXIT = 37.5                            # below this the hose is rigid with the boot
 Z_LEG_END = 27.6                         # bottom end of the hose, inside the boot
-LEG_BLEND = HIP - Z_EXIT                 # 14.5: the part of the hose that bends and stretches
+LEG_BLEND = HIP - Z_EXIT                 # 12.06: the part of the hose that bends and stretches
 AIM_FRAC = 0.75                          # hip aims at this point along leg_ref (a quarter above the cuff exit)
 MID_FRAC = 2.0 / 3.0                     # leg.L sits at 0.75 * (this point of leg_ref) + 0.25 * hip
 

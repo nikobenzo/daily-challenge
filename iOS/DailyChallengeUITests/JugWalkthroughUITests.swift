@@ -5,6 +5,9 @@ import XCTest
 /// followed by a pause of `TEST_RUNNER_JUG_PAUSE` seconds (default 3):
 /// `wait`, `tap` (the jug), `add`, `undo`, `scroll` (Today up and back), `background` (Home, then back).
 /// `TEST_RUNNER_JUG_FIXTURE_WATER` starts the day at that many millilitres. See docs/jug-character.md.
+///
+/// `xcodebuild` hands a `TEST_RUNNER_<NAME>` variable to the test process as `<NAME>`, which is why
+/// the names read below have no prefix (the widget captures in `WidgetPlacementUITests` do the same).
 final class JugWalkthroughUITests: XCTestCase {
     @MainActor func testWalkThrough() throws {
         let environment = ProcessInfo.processInfo.environment

@@ -15,12 +15,14 @@ Journey map with badges and new widget layouts are later steps of the redesign.
 
 ## iPhone 3D jug on Today (28 December 2026)
 
-Branch `jug-3d-today`, not merged and nothing uploaded: on the iPhone's Today screen the jug is a
-RealityKit character ([the jug character](docs/jug-character.md)); the Mac and the widgets keep the
-flat jug. It builds, the whole iPhone suite passes, and it was checked in the simulator in Light and
-Dark ([simulator acceptance](docs/jug-character.md#simulator-acceptance-28-december-2026)).
-**Open:** acceptance on a real iPhone, and the points listed there. `VERSION` is at build 16 for the
-next iPhone upload; the public Mac release stays 1.2 (15).
+Merged to `main` from branch `jug-3d-today` (pull request #1): on the iPhone's Today screen the jug
+is a RealityKit character ([the jug character](docs/jug-character.md)); the Mac and the widgets keep
+the flat jug. It builds, the whole iPhone suite passes, and it was checked in the simulator in Light
+and Dark ([simulator acceptance](docs/jug-character.md#simulator-acceptance-28-december-2026)).
+iPhone build 1.2 (16) is on TestFlight for internal testing; it was made just before the review
+fixes, which change nothing that is drawn. **Open:** acceptance on a real iPhone, and the points
+listed there. Build number 16 is used, so the next iPhone upload needs `VERSION` at 17; the public
+Mac release stays 1.2 (15). The model's build scripts and viewer page are in `design/jug-3d/`.
 
 ## Mac 1.2 (15) release preparation (8 November 2026)
 

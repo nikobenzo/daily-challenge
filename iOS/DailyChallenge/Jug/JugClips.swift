@@ -47,6 +47,8 @@ struct JugWaterShapes: Sendable {
     /// What a full day's water looks like. The moves were drawn for this level, so the water never
     /// reaches the neck when the jug leans.
     let designFill: Float
+    /// The level shapes from low to full, and the four wave shapes (slosh, its lean, ripple, its
+    /// lean). `JugClipLibrary` checks both lists against `shapes` when it reads the file.
     fileprivate let fillKeys: [String]
     fileprivate let waveKeys: [String]
     fileprivate let sloshAmp: Float
@@ -74,12 +76,10 @@ struct JugWaterShapes: Sendable {
             ? max(0, min(1, table(room, level) / size, table(head, level) / size, waveMax / size))
             : 1
         let tilt = table(lean, level)
-        if waveKeys.count == 4 {
-            named[waveKeys[0]] = slosh * gain
-            named[waveKeys[1]] = slosh * gain * tilt
-            named[waveKeys[2]] = ripple * gain
-            named[waveKeys[3]] = ripple * gain * tilt
-        }
+        named[waveKeys[0]] = slosh * gain
+        named[waveKeys[1]] = slosh * gain * tilt
+        named[waveKeys[2]] = ripple * gain
+        named[waveKeys[3]] = ripple * gain * tilt
         return shapes.map { named[$0] ?? 0 }
     }
 
@@ -213,6 +213,14 @@ struct JugClipLibrary: Sendable {
         }
         let water = header.water
         guard water.table >= 2 else { throw Failure.damaged("the water tables are missing") }
+        // `JugWaterShapes.weights` picks shapes by these names without looking again, so a file whose
+        // lists do not add up is refused here and the flat jug stays on screen.
+        guard !water.fillKeys.isEmpty, water.waveKeys.count == 4 else {
+            throw Failure.damaged("the water needs its fill shapes and four wave shapes")
+        }
+        guard Set(water.fillKeys + water.waveKeys).isSubset(of: water.shapes) else {
+            throw Failure.damaged("the water names a shape the model does not have")
+        }
 
         self.fps = header.fps
         self.jointNames = header.joints

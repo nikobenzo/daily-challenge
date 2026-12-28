@@ -356,7 +356,7 @@ def main():
     res = args.res or (384 if args.clay else 448)
     prefix = args.out or f"out/boots/{'clay' if args.clay else 'mat'}_"
     base_target = tuple(float(v) for v in args.target.split(","))
-    for shot in [s for s in args.shots.split(",") if s]:
+    for shot in [s.strip() for s in args.shots.split(",") if s.strip()]:
         clay = args.clay or shot.startswith("c@")        # c@pose:view renders that one shot in clay
         parts = shot.replace("c@", "", 1).split(":") if shot.startswith("c@") else shot.split(":")
         pose, view = parts[0], parts[1]

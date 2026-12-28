@@ -1,8 +1,7 @@
 # Everything the build writes. The two files the iPhone app ships are copied into
-# iOS/DailyChallenge/Jug/ and committed there.
+# iOS/DailyChallenge/Jug/ and committed there. The viewer's pictures (viewer/img/) are committed:
+# they are chosen renders, not something a build writes.
 out/
 viewer/jug.glb
 viewer/jug.json
-viewer/lib/
-viewer/img/
 __pycache__/

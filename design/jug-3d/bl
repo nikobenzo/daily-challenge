@@ -13,8 +13,26 @@ if [ -z "$BLENDER" ] || [ ! -x "$BLENDER" ]; then
   exit 127
 fi
 # Blender ignores PYTHONPATH unless told otherwise; this makes `from jug import ...` work in scripts.
-export PYTHONPATH="$HERE"
-if command -v flock >/dev/null 2>&1; then
-  exec flock "${TMPDIR:-/tmp}/jug-blender.lock" "$BLENDER" --python-use-system-env "$@"
+export PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}"
+# --python-exit-code: a script that stops on an error makes this command fail, instead of Blender
+# carrying on and reporting success.
+set -- "$BLENDER" --python-use-system-env --python-exit-code 1 "$@"
+LOCK="${TMPDIR:-/tmp}/jug-blender.lock"
+if [ "${JUG_NO_LOCK:-0}" = 1 ]; then
+  exec "$@"
 fi
-exec "$BLENDER" --python-use-system-env "$@"
+if command -v flock >/dev/null 2>&1; then
+  exec flock "$LOCK" "$@"
+fi
+# No flock (a Mac has none): Python takes the same kind of lock on the same file and becomes
+# Blender, so the lock lasts exactly as long as the run.
+if command -v python3 >/dev/null 2>&1; then
+  exec python3 -c 'import fcntl, os, sys
+fd = os.open(sys.argv[1], os.O_CREAT | os.O_RDWR, 0o644)
+fcntl.flock(fd, fcntl.LOCK_EX)
+os.set_inheritable(fd, True)
+os.execv(sys.argv[2], sys.argv[2:])' "$LOCK" "$@"
+fi
+echo "Neither flock nor python3 was found, so two builds could run at once and run out of memory." >&2
+echo "Install one of them, or set JUG_NO_LOCK=1 to run without the lock." >&2
+exit 1

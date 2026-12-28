@@ -48,9 +48,11 @@ struct JugCharacterView: View {
                         content.renderingEffects.dynamicRange = .standard
                         guard let jug = await stage.load() else { return }
                         content.add(jug)
-                        stage.updates = content.subscribe(to: SceneEvents.Update.self) { event in
+                        // The stage keeps this subscription, so the subscription must not keep the stage.
+                        // (Written out as `stage = stage`: the short form draws a compiler warning here.)
+                        stage.updates = content.subscribe(to: SceneEvents.Update.self) { [weak stage = stage] event in
                             let seconds = event.deltaTime
-                            MainActor.assumeIsolated { stage.tick(seconds) }
+                            MainActor.assumeIsolated { stage?.tick(seconds) }
                         }
                     }
                 }

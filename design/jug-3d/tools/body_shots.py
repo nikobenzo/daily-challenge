@@ -17,7 +17,8 @@
                                                 <glass|handle|water|drop>.<principled input>, "color" = base colour
   --out     prefix; files are <prefix>_<name>.png
   --clay    grey clay render for every shot (fast; for judging shape)
-  --parts   part modules to build (default body); e.g. body,eyes,boots once those exist
+  --parts   part modules to build (default body); e.g. body,eyes,boots. The water, shell, lip and drop
+            keys and the material trials need the body among them; without it they are left alone.
 """
 import argparse
 import importlib
@@ -111,14 +112,15 @@ for i, shot in enumerate(s.strip() for s in args.shots.split(";") if s.strip()):
     for pb in arm.pose.bones:
         pb.location, pb.scale = (0, 0, 0), (1, 1, 1)
         pb.rotation_euler = (0, 0, 0)
-    body.set_fill(float(kv.get("fill", body.DEFAULT_FILL)), float(kv.get("slosh", 0.0)), float(kv.get("ripple", 0.0)))
-    body.set_shell(arm, tip_up=deg("tip"), toward_viewer=deg("yaw"), twist=deg("twist"))
-    body.set_lip(arm, up=deg("lip_up"), side=deg("lip_side"))
-    body.set_drop(arm, stretch=float(kv.get("stretch", 1.0)), swing=deg("swing"), fall=float(kv.get("fall", 0.0)),
-                  size=float(kv.get("size", 1.0)))
-    body.set_water(arm, tilt_spout=deg("wtilt"))
-    if kv.get("settle", "0") == "1":
-        print("SETTLE", name, "lean %.1f deg" % math.degrees(body.settle_water(arm)))
+    if body in parts:                         # --parts eyes or boots alone: there is no body to pose
+        body.set_fill(float(kv.get("fill", body.DEFAULT_FILL)), float(kv.get("slosh", 0.0)), float(kv.get("ripple", 0.0)))
+        body.set_shell(arm, tip_up=deg("tip"), toward_viewer=deg("yaw"), twist=deg("twist"))
+        body.set_lip(arm, up=deg("lip_up"), side=deg("lip_side"))
+        body.set_drop(arm, stretch=float(kv.get("stretch", 1.0)), swing=deg("swing"), fall=float(kv.get("fall", 0.0)),
+                      size=float(kv.get("size", 1.0)))
+        body.set_water(arm, tilt_spout=deg("wtilt"))
+        if kv.get("settle", "0") == "1":
+            print("SETTLE", name, "lean %.1f deg" % math.degrees(body.settle_water(arm)))
     bpy.context.view_layer.update()
 
     wire = kv.get("wire", "0") == "1"
