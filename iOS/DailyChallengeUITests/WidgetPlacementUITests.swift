@@ -350,6 +350,20 @@ final class WidgetPlacementUITests: XCTestCase {
             sleep(4) // the accessibility tree can update before SpringBoard redraws pixels
             capture(board, "home-placed-\(layout)-\(variant)\(tag)")
         }
+        // Compare the same installed widgets, with the same data, before and after tinting.
+        if let styles = environment["WIDGET_EXTRA_STYLES"], let variant = variants.last {
+            continueAfterFailure = false
+            for style in styles.split(separator: ",").map(String.init) {
+                setHomeStyle(board, style)
+                showWidgetPage(board, fromFirstPage: true)
+                for expected in Self.spoken(variant, layout: layout) {
+                    let element = board.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", expected)).firstMatch
+                    XCTAssertTrue(element.waitForExistence(timeout: 15), "\(style): no SpringBoard element reads \"\(expected)\"")
+                }
+                sleep(4)
+                capture(board, "home-placed-\(layout)-\(variant)\(tag)-\(style)")
+            }
+        }
     }
 
     /// Widget animations on the placed layout a (`WIDGET_PLACE=1` places it first): reseed
@@ -390,8 +404,8 @@ final class WidgetPlacementUITests: XCTestCase {
         capture(board, "home-placed-animations-after")
     }
 
-    /// D-W2 Lock Screen ring on the simulator's Cover Sheet: pull it down, long-press,
-    /// Customise → Lock Screen → add the Daily Challenge water ring, then relaunch each
+    /// D-W2 Lock Screen water widget on the simulator's Cover Sheet: pull it down, long-press,
+    /// Customise → Lock Screen → add the Daily Challenge water widget, then relaunch each
     /// `WIDGET_VARIANTS` fixture and capture the Cover Sheet. A simulator has no passcode,
     /// so this is the unlocked presentation; the redacted (locked) rendering is not shown here.
     @MainActor func testPhase5LockScreen() throws {
@@ -412,7 +426,7 @@ final class WidgetPlacementUITests: XCTestCase {
         sleep(1)
         capture(board, "debug-lock-gallery")
         let customise = board.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Customi")).firstMatch
-        XCTAssertTrue(customise.waitForExistence(timeout: 5), board.debugDescription)
+        XCTAssertTrue(customise.waitForExistence(timeout: Self.patience), board.debugDescription)
         customise.tap()
         sleep(1)
         capture(board, "debug-lock-customise")
@@ -420,7 +434,7 @@ final class WidgetPlacementUITests: XCTestCase {
         if lockScreen.waitForExistence(timeout: 5) { lockScreen.tap(); sleep(2) }
         capture(board, "debug-lock-editor")
         let addWidgets = board.buttons.matching(identifier: "grouped-widgets-reticle-view").firstMatch
-        XCTAssertTrue(addWidgets.waitForExistence(timeout: 5), board.debugDescription)
+        XCTAssertTrue(addWidgets.waitForExistence(timeout: Self.patience), board.debugDescription)
         addWidgets.tap()
         sleep(2)
         capture(board, "debug-lock-picker")
@@ -438,11 +452,11 @@ final class WidgetPlacementUITests: XCTestCase {
             sleep(1)
         }
         capture(board, "lock-gallery-water-circular")
-        XCTAssertTrue(entry.waitForExistence(timeout: 5), board.debugDescription)
+        XCTAssertTrue(entry.waitForExistence(timeout: Self.patience), board.debugDescription)
         entry.tap()
         sleep(2)
         let preview = board.buttons["Daily Challenge, Water"]
-        XCTAssertTrue(preview.waitForExistence(timeout: 5), board.debugDescription)
+        XCTAssertTrue(preview.waitForExistence(timeout: Self.patience), board.debugDescription)
         XCTAssertEqual(preview.value as? String, "Widget, Circular")
         preview.tap()
         sleep(2)
@@ -458,7 +472,7 @@ final class WidgetPlacementUITests: XCTestCase {
         }
         capture(board, "debug-lock-closed")
         let done = board.buttons.matching(NSPredicate(format: "identifier == %@ OR label == %@", "editing-done", "Done")).firstMatch
-        XCTAssertTrue(done.waitForExistence(timeout: 8), board.debugDescription)
+        XCTAssertTrue(done.waitForExistence(timeout: Self.patience), board.debugDescription)
         done.tap()
         sleep(2)
         // Done returns to the wallpaper switcher; choosing the edited poster shows it.
@@ -492,11 +506,13 @@ final class WidgetPlacementUITests: XCTestCase {
     }
 
     /// Home can return to a page other than the placed widgets' page: look right, then left.
-    @MainActor private func showWidgetPage(_ board: XCUIApplication) {
+    @MainActor private func showWidgetPage(_ board: XCUIApplication, fromFirstPage: Bool = false) {
         let widget = board.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH %@ OR label CONTAINS %@", "Water, ", "Open Daily Challenge")).firstMatch
-        for (index, (from, to)) in [(0.1, 0.9), (0.1, 0.9), (0.9, 0.1), (0.9, 0.1), (0.9, 0.1)].enumerated()
-            where !widget.waitForExistence(timeout: 4) {
+        // Customise returns to page one. In that case swipe straight to the app page.
+        let swipes: [(CGFloat, CGFloat)] = [(0.1, 0.9), (0.1, 0.9), (0.9, 0.1), (0.9, 0.1), (0.9, 0.1)]
+        for (index, (from, to)) in swipes.dropFirst(fromFirstPage ? 2 : 0).enumerated() {
+            if widget.waitForExistence(timeout: 4) { return }
             capture(board, "debug-page-\(index)")
             board.coordinate(withNormalizedOffset: CGVector(dx: from, dy: 0.5))
                 .press(forDuration: 0.05, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: to, dy: 0.5)))
@@ -524,41 +540,48 @@ final class WidgetPlacementUITests: XCTestCase {
         }
     }
 
+    /// How long SpringBoard is given to show each control: several simulators can share the Mac.
+    private static let patience: TimeInterval = 20
+
     /// Edit → Add Widget → Daily Challenge → gallery page → Add Widget (Phase 4 procedure).
     @MainActor private func addWidget(_ board: XCUIApplication, page: Int, name: String, title: String, family: String) {
         let result = board.cells["Daily Challenge"], search = board.searchFields.firstMatch
-        // One bounded retry: just after boot the first Add Widget tap can be dropped.
-        for _ in 0..<2 where !search.exists && !result.exists {
-            let edit = board.buttons["Edit"]
-            XCTAssertTrue(edit.waitForExistence(timeout: 5), board.debugDescription)
-            edit.tap()
+        // Bounded retries: just after boot the first Add Widget tap can be dropped, and on a busy
+        // Mac the Edit menu can still be opening when the tap lands, so a retry finds it open.
+        for _ in 0..<3 where !search.exists && !result.exists {
             let add = board.buttons["Add Widget"]
-            XCTAssertTrue(add.waitForExistence(timeout: 5), board.debugDescription)
+            if !add.exists {
+                let edit = board.buttons["Edit"]
+                XCTAssertTrue(edit.waitForExistence(timeout: Self.patience), board.debugDescription)
+                edit.tap()
+            }
+            XCTAssertTrue(add.waitForExistence(timeout: Self.patience), board.debugDescription)
+            sleep(1)
             add.tap()
-            _ = search.waitForExistence(timeout: 5)
+            _ = search.waitForExistence(timeout: Self.patience)
         }
         if !result.waitForExistence(timeout: 2) {
-            XCTAssertTrue(search.waitForExistence(timeout: 5), board.debugDescription)
+            XCTAssertTrue(search.waitForExistence(timeout: Self.patience), board.debugDescription)
             search.tap(); search.typeText("Daily Challenge")
         }
         // A freshly installed extension can take a few seconds to reach the gallery.
-        for _ in 0..<3 where !result.waitForExistence(timeout: 5) {
+        for _ in 0..<3 where !result.waitForExistence(timeout: Self.patience) {
             board.buttons["Clear text"].tap()
             sleep(5)
             search.typeText("Daily Challenge")
         }
-        XCTAssertTrue(result.waitForExistence(timeout: 5), board.debugDescription)
+        XCTAssertTrue(result.waitForExistence(timeout: Self.patience), board.debugDescription)
         result.tap()
         for _ in 0..<page {
             board.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.6))
                 .press(forDuration: 0.1, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.6)))
         }
         let preview = board.buttons["Daily Challenge, " + title]
-        XCTAssertTrue(preview.waitForExistence(timeout: 5), board.debugDescription)
+        XCTAssertTrue(preview.waitForExistence(timeout: Self.patience), board.debugDescription)
         XCTAssertTrue((preview.value as? String)?.contains(family) == true, board.debugDescription)
         capture(board, "gallery-" + name)
         let addWidget = board.buttons.matching(NSPredicate(format: "label ENDSWITH %@", "Add Widget")).firstMatch
-        XCTAssertTrue(addWidget.waitForExistence(timeout: 5), board.debugDescription)
+        XCTAssertTrue(addWidget.waitForExistence(timeout: Self.patience), board.debugDescription)
         addWidget.tap()
         sleep(2)
     }
@@ -568,14 +591,14 @@ final class WidgetPlacementUITests: XCTestCase {
         XCUIDevice.shared.press(.home)
         board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.97)).press(forDuration: 1.5)
         let edit = board.buttons["Edit"]
-        XCTAssertTrue(edit.waitForExistence(timeout: 5), board.debugDescription)
+        XCTAssertTrue(edit.waitForExistence(timeout: Self.patience), board.debugDescription)
         edit.tap()
         let customize = board.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Customi")).firstMatch
-        XCTAssertTrue(customize.waitForExistence(timeout: 5), board.debugDescription)
+        XCTAssertTrue(customize.waitForExistence(timeout: Self.patience), board.debugDescription)
         customize.tap()
         capture(board, "debug-customise")
         let option = board.buttons[style.capitalized]
-        XCTAssertTrue(option.waitForExistence(timeout: 5), board.debugDescription)
+        XCTAssertTrue(option.waitForExistence(timeout: Self.patience), board.debugDescription)
         option.tap()
         sleep(1)
         capture(board, "home-customize-\(style)")
