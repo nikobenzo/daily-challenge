@@ -12,10 +12,12 @@ struct TodayHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             // Side by side; at large text sizes the streak moves under the day instead of being cut.
+            // The gap is the spacer's alone, so "Day 12 of 75" and its streak still share a line
+            // on a 375-point screen.
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
                     day.fixedSize()
-                    Spacer(minLength: 8)
+                    Spacer(minLength: 12)
                     streak.fixedSize()
                 }
                 VStack(alignment: .leading, spacing: 6) {
@@ -87,8 +89,9 @@ struct TodaySyncProblem: View {
             : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
         layout {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
+                // The glyph grows with the words beside it.
                 Image(systemName: problem == .clockAhead ? "clock.badge.exclamationmark" : "exclamationmark.icloud")
-                    .font(.system(size: 15, weight: .semibold)).foregroundStyle(Brand.detail)
+                    .font(Brand.Font.footnote.weight(.semibold)).foregroundStyle(Brand.detail)
                     .accessibilityHidden(true)
                 Text(SyncStatusWords.problemLine(problem)).brandText(.footnote).foregroundStyle(Brand.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

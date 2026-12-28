@@ -157,6 +157,7 @@ struct ProgressGuide: Equatable {
 struct ProgressGuideSheet: View {
     let progress: Challenge.Progress
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .body) private var iconColumn = 30.0
 
     var body: some View {
@@ -191,12 +192,17 @@ struct ProgressGuideSheet: View {
         .brandSheet()
     }
 
+    /// The glyph in a column of its own beside the words; at accessibility text sizes it stands
+    /// beside the title instead, so the words keep the sheet's whole width.
     private func row(_ entry: ProgressGuide.Entry) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 14) {
-            glyph(entry.topic).frame(width: iconColumn)
-                .accessibilityHidden(true)
+        let large = typeSize.isAccessibilitySize
+        return HStack(alignment: .firstTextBaseline, spacing: 14) {
+            if !large { glyph(entry.topic).frame(width: iconColumn) }
             VStack(alignment: .leading, spacing: 6) {
-                Text(entry.title).brandText(.headline).foregroundStyle(Brand.text)
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    if large { glyph(entry.topic) }
+                    Text(entry.title).brandText(.headline).foregroundStyle(Brand.text)
+                }
                 Text(entry.rule).brandText(.body).foregroundStyle(Brand.textSecondary)
                 Text(entry.yours).brandText(.bodyStrong).monospacedDigit().foregroundStyle(Brand.text)
             }
@@ -221,7 +227,8 @@ struct ProgressGuideSheet: View {
         }
     }
 
+    /// Drawn at the title's size, so it grows with the text.
     private func symbol(_ name: String, _ colour: Color) -> some View {
-        Image(systemName: name).font(.system(size: 20, weight: .semibold)).foregroundStyle(colour)
+        Image(systemName: name).font(Brand.Font.headline.weight(.semibold)).foregroundStyle(colour)
     }
 }
