@@ -145,7 +145,7 @@ final class WidgetPlacementUITests: XCTestCase {
         XCTAssertEqual(app.buttons["ring-walk"].value as? String, "Complete")
         XCTAssertEqual(app.descendants(matching: .any)["extras-count"].label, "Extras, 2 of 3 done")
         capture(app, "app-today-after-widget-actions")
-        app.tabBars.buttons["History"].tap()
+        app.buttons["tab-history"].tap()
         sleep(2)
         capture(app, "app-history-after-widget-actions")
     }

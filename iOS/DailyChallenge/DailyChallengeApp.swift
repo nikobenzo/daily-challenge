@@ -10,10 +10,17 @@ struct DailyChallengeApp: App {
     }()
     @Environment(\.scenePhase) private var phase
 
+    @ViewBuilder private var root: some View {
+        #if DEBUG
+        if PhoneFixtures.showingBrandGallery { BrandGallery().tint(Brand.accent) } else { RootView(app: app) }
+        #else
+        RootView(app: app)
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
-            RootView(app: app)
-                .preferredColorScheme(app.appearance.colorScheme)
+            root.preferredColorScheme(app.appearance.colorScheme)
         }
         .onChange(of: phase) { _, phase in
             switch phase {

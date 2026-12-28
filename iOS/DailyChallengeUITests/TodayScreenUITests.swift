@@ -156,7 +156,7 @@ final class PhoneExtrasUITests: XCTestCase {
         XCTAssertTrue(app.textFields["extras-new-title"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["extras-active-count"].label, "0/10 extras")
         app.buttons["Done"].tap()
-        app.tabBars.buttons["Account"].tap()
+        app.buttons["tab-account"].tap()
         let account = app.buttons["account-extras"]
         reveal(account, in: app); account.tap()
         XCTAssertTrue(app.textFields["extras-new-title"].waitForExistence(timeout: 5))
@@ -254,7 +254,7 @@ final class PhoneExtrasUITests: XCTestCase {
         let notice = app.staticTexts["auth-notice"]
         XCTAssertTrue(notice.waitForExistence(timeout: 10))
         XCTAssertEqual(notice.label, "Your account and all its challenge history have been deleted.")
-        XCTAssertFalse(app.tabBars.buttons["Account"].exists)
+        XCTAssertFalse(app.buttons["tab-account"].exists)
     }
 
     @MainActor func testDeleteAccountOfflineKeepsTheAccountAndSaysSo() {

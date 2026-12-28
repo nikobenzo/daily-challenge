@@ -25,12 +25,18 @@ targets:
     platform: iOS
     sources:
       - path: DailyChallenge # Includes phone-only extras views and Debug fixtures.
+      # Shared with the widget extension: the brand layer (Shared/Brand: tokens, components,
+      # logo, pictograms) and its pictures (Shared/Brand.xcassets). See docs/brand.md.
       - path: Shared
       - path: DailyChallengeWidgets/WidgetTimeline.swift
       - path: DailyChallengeWidgets/WidgetViews.swift
-      # Design-system tokens and components shared with the Mac app (no AppKit or UIKit there,
-      # apart from Theme's colour and font helpers).
-      - path: ../Sources/DailyChallengeProof/Shared
+      # The Mac's flat jug, its motion and the completion effect, unchanged. They read colours from
+      # `Theme`, which on the iPhone is Shared/Brand/ThemeBridge.swift; the Mac's own Theme.swift
+      # and SharedComponents.swift are not compiled here.
+      - path: ../Sources/DailyChallengeProof/Shared/JugDrawing.swift
+      - path: ../Sources/DailyChallengeProof/Shared/WaterJugView.swift
+      - path: ../Sources/DailyChallengeProof/Shared/CompletionEffect.swift
+      - path: ../Sources/DailyChallengeProof/Shared/TrackerEnvironment.swift
     dependencies:
       - target: DailyChallengeWidgets
         embed: true
@@ -68,6 +74,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: app.daily-challenge.ios
         PRODUCT_NAME: Daily Challenge
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # The brand accent (Cobalt, Glacier in Dark) for system controls and alerts.
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         # Placeholders: the Bundle phase below writes the real values from ../VERSION.
         MARKETING_VERSION: "0.0.0"
         CURRENT_PROJECT_VERSION: "0"
@@ -84,11 +92,10 @@ targets:
     platform: iOS
     sources:
       - path: DailyChallengeWidgets
+      # The brand layer and its pictures, as in the app.
       - path: Shared
-      # Tokens and static drawings only: the jug, ring gauge, badges and marks. No motion
-      # clocks (WaterJugView, CompletionEffect) or tracker environment in the extension.
-      - path: ../Sources/DailyChallengeProof/Shared/Theme.swift
-      - path: ../Sources/DailyChallengeProof/Shared/SharedComponents.swift
+      # The Mac's flat jug drawing only. No motion clocks (WaterJugView, CompletionEffect) or
+      # tracker environment in the extension.
       - path: ../Sources/DailyChallengeProof/Shared/JugDrawing.swift
     dependencies:
       - package: DailyChallenge

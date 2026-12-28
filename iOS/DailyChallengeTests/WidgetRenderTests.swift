@@ -183,10 +183,10 @@ final class WidgetRenderTests: XCTestCase {
                                             options: RenderOptions = RenderOptions()) {
         let shape = RoundedRectangle(cornerRadius: options.accessory ? size.width / 2 : 24, style: .continuous)
         let widget = content
-            .foregroundStyle(Theme.textPrimary)
+            .foregroundStyle(Brand.text)
             .padding(options.accessory ? 0 : 16)
             .frame(width: size.width, height: size.height)
-            .background(options.accessory ? AnyShapeStyle(Color.black) : AnyShapeStyle(Theme.solidGlass))
+            .background(options.accessory ? AnyShapeStyle(Color.black) : AnyShapeStyle(Brand.ground))
             .clipShape(shape)
             .privacySensitive()
             .redacted(reason: options.redacted ? .privacy : [])

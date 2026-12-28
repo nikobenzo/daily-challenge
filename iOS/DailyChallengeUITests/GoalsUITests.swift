@@ -96,7 +96,7 @@ final class GoalsUITests: XCTestCase {
         XCTAssertEqual(row.value as? String, "Goal 4,000 millilitres, 250 millilitre glass")
         XCTAssertEqual(app.staticTexts["goals-applies"].label, "Changes apply from today, Fri 9 Oct. Earlier days keep the goals they had.")
         app.buttons["Done"].tap()
-        app.buttons["Today"].tap()
+        app.buttons["tab-today"].tap()
         XCTAssertTrue(app.buttons["water-add"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.buttons["water-add"].label, "Add 250 millilitres of water")
     }

@@ -2,28 +2,28 @@ import ChallengeCore
 import ChallengeSyncKit
 import SwiftUI
 
-/// History: the month calendar, the selected day's card with its explicit Edit unlock,
-/// and the day's activity, newest first. Same rules as the Mac: selecting a day is not
+/// Journey (the History tab): the month calendar, the selected day's card with its explicit Edit
+/// unlock, and the day's activity, newest first. Same rules as the Mac: selecting a day is not
 /// an edit; corrections need the pencil and recalculate streaks and milestones.
 struct HistoryScreen: View {
     @Bindable var tracker: TrackerModel
     @State private var month = Date()
 
     var body: some View {
-        PhoneScreen {
-            PhoneHeader(title: "History") { SyncChip(tracker: tracker) }
-            GlassCard {
+        PhoneScreen(spacing: 16) {
+            PhoneHeader(title: "Journey") { SyncChip(tracker: tracker) }
+            RowGroup {
+                SectionSeparator()
                 calendar
-                    .padding(.horizontal, Theme.Size.sectionHorizontal)
-                    .padding(.vertical, 14)
-                HairlineDivider()
+                    .padding(.vertical, 16)
+                SectionSeparator()
                 dayCard
                     .id("fixture-history-day")
-                    .padding(.horizontal, Theme.Size.sectionHorizontal)
-                    .padding(.vertical, Theme.Size.sectionVertical)
+                    .padding(.vertical, 18)
+                SectionSeparator()
             }
             ErrorBanner(tracker: tracker)
-            GlassCard { activity }
+            activity
         }
         .onAppear { month = monthStart(tracker.selectedDay) }
         .onChange(of: tracker.selectedDay) { _, day in month = monthStart(day) }
@@ -32,33 +32,35 @@ struct HistoryScreen: View {
     // MARK: Calendar
 
     private var calendar: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 12) {
             HStack {
                 Button { changeMonth(-1) } label: { Image(systemName: "chevron.left") }
-                    .buttonStyle(RoundIconStyle(size: 36))
+                    .buttonStyle(IconButtonStyle(size: 40))
                     .disabled(month <= monthStart(tracker.challenge?.startDate ?? tracker.today))
                     .accessibilityLabel("Previous month")
                 Spacer()
-                Text(tracker.dates.label(month, format: "MMMM yyyy")).font(Theme.Fonts.appName)
-                    .foregroundStyle(Theme.textPrimary)
+                Text(tracker.dates.label(month, format: "MMMM yyyy")).brandText(.headline)
+                    .foregroundStyle(Brand.text)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button { changeMonth(1) } label: { Image(systemName: "chevron.right") }
-                    .buttonStyle(RoundIconStyle(size: 36))
+                    .buttonStyle(IconButtonStyle(size: 40))
                     .disabled(month >= monthStart(tracker.today))
                     .accessibilityLabel("Next month")
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 7), spacing: 8) {
                 ForEach(Array(["M", "T", "W", "T", "F", "S", "S"].enumerated()), id: \.offset) { _, label in
-                    Text(label).font(Theme.Fonts.ringLabel).foregroundStyle(Theme.textSecondary)
+                    Text(label).font(Brand.Font.label).foregroundStyle(Brand.textSecondary)
                         .accessibilityHidden(true)
                 }
-                ForEach(0..<leadingBlanks, id: \.self) { _ in Color.clear.frame(height: 36) }
+                ForEach(0..<leadingBlanks, id: \.self) { _ in Color.clear.frame(height: Self.daySize) }
                 ForEach(daysInMonth, id: \.self) { day in dayCell(day) }
             }
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
     }
+
+    private static let daySize: CGFloat = 40
 
     private var leadingBlanks: Int {
         (tracker.dates.calendar.component(.weekday, from: month) - tracker.dates.calendar.firstWeekday + 7) % 7
@@ -69,37 +71,37 @@ struct HistoryScreen: View {
         return range.compactMap { tracker.dates.calendar.date(byAdding: .day, value: $0 - 1, to: month) }
     }
 
-    /// Each state has its own shape: complete (green disc), missed (red ring), today
-    /// (blue ring + halo), selected (ink disc), future/outside (faint numeral).
+    /// Each state has its own shape: selected (accent disc), complete (soft accent disc), missed
+    /// (red ring), today (accent ring), in progress (quiet disc), future/outside (faint numeral).
     private func dayCell(_ day: Date) -> some View {
         let state = tracker.challenge?.summary(on: day, asOf: tracker.now).status ?? .outsideChallenge
         let selected = tracker.dates.calendar.isDate(day, inSameDayAs: tracker.selectedDay)
         let isToday = tracker.dates.calendar.isDate(day, inSameDayAs: tracker.today)
         let allowed = state != .outsideChallenge && state != .future
         let number = Text("\(tracker.dates.calendar.component(.day, from: day))")
-            .font(.system(size: 14, weight: .bold, design: .rounded)).monospacedDigit()
-        let size: CGFloat = 36
+            .font(Brand.Font.label).monospacedDigit()
+        let size = Self.daySize
         return Button { tracker.selectHistoryDay(day) } label: {
             ZStack {
-                if isToday {
-                    Circle().stroke(Theme.focusHalo, lineWidth: 5).frame(width: size + 4, height: size + 4)
-                    Circle().fill(state == .complete ? Theme.done : .clear)
-                    Circle().strokeBorder(Theme.water, lineWidth: 2)
-                    number.foregroundStyle(state == .complete ? Theme.onDone : Theme.textPrimary)
-                } else if selected {
-                    Circle().fill(Theme.textPrimary)
-                    number.foregroundStyle(Theme.textInverse)
+                if selected {
+                    Circle().fill(Brand.accent)
+                    number.foregroundStyle(Brand.onAccent)
                 } else if state == .complete {
-                    Circle().fill(Theme.done)
-                    number.foregroundStyle(Theme.onDone)
+                    Circle().fill(Brand.accentSoft)
+                    number.foregroundStyle(Brand.onAccentSoft)
                 } else if state == .missed {
-                    Circle().strokeBorder(Theme.dangerRing, lineWidth: 1.5)
-                    number.foregroundStyle(Theme.danger)
+                    Circle().strokeBorder(Brand.detail, lineWidth: 2)
+                    number.foregroundStyle(Brand.danger)
                 } else if allowed {
-                    Circle().fill(Theme.controlFill)
-                    number.foregroundStyle(Theme.textPrimary)
+                    Circle().fill(Brand.surface)
+                    number.foregroundStyle(Brand.text)
                 } else {
-                    number.foregroundStyle(Theme.futureDay)
+                    number.foregroundStyle(Brand.outline)
+                }
+                // Today keeps its ring whatever else it is; inside a filled disc the ring is the ground's colour.
+                if isToday {
+                    Circle().strokeBorder(selected ? Brand.ground : Brand.accent, lineWidth: 2)
+                        .padding(selected ? 3 : 0)
                 }
             }
             .frame(width: size, height: size)
@@ -114,66 +116,68 @@ struct HistoryScreen: View {
     // MARK: Day card
 
     private var dayCard: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 14) {
             HStack(spacing: 10) {
-                Text(tracker.dates.label(tracker.selectedDay, format: "EEE d MMM"))
-                    .font(Theme.Fonts.screenTitle).foregroundStyle(Theme.textPrimary)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                statusBadge
+                // The day with its status beside it, or under it at large text sizes.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { dayTitle.fixedSize(); statusBadge }
+                    VStack(alignment: .leading, spacing: 6) { dayTitle.minimumScaleFactor(0.7); statusBadge }
+                }
                 Spacer(minLength: 0)
                 editChip
             }
             HStack(spacing: 8) {
-                Image(systemName: "drop.fill").font(.system(size: 17)).foregroundStyle(Theme.water)
-                    .accessibilityHidden(true)
-                WaterTotal(tracker: tracker, font: Theme.Fonts.streak)
+                PictogramView(.drop, size: 24).foregroundStyle(Brand.accent)
+                WaterTotal(tracker: tracker, compact: true)
                 Spacer(minLength: 0)
             }
             PhoneWaterControls(tracker: tracker)
             PhoneHabitControls(tracker: tracker)
             if (tracker.summary?.extrasTotal ?? 0) > 0 {
-                HairlineDivider()
+                SectionSeparator()
                 PhoneExtrasHeading(tracker: tracker).id("fixture-extras").frame(maxWidth: .infinity, alignment: .leading)
                 PhoneExtrasChecklist(tracker: tracker)
                 if !tracker.canEdit {
                     Text("Select Edit this day to correct these ticks.")
-                        .font(Theme.Fonts.caption).foregroundStyle(Theme.textTertiary)
+                        .brandText(.footnote).foregroundStyle(Brand.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
     }
 
+    private var dayTitle: some View {
+        Text(tracker.dates.label(tracker.selectedDay, format: "EEE d MMM"))
+            .brandText(.title).foregroundStyle(Brand.text).lineLimit(1)
+    }
+
     @ViewBuilder
     private var statusBadge: some View {
         if tracker.dates.calendar.isDate(tracker.selectedDay, inSameDayAs: tracker.today) {
-            Badge(text: "Today", fill: Theme.accentTint, foreground: Theme.accentText, height: 28)
+            Chip(text: "Today", tone: .soft)
                 .accessibilityLabel("Today, \(statusName)")
         } else {
             let status = tracker.summary?.status ?? .outsideChallenge
-            Badge(symbol: icon(status), text: statusName,
-                  fill: status == .complete ? Theme.doneTint : status == .missed ? Theme.dangerTint : Theme.controlFill,
-                  foreground: status == .complete ? Theme.doneText : status == .missed ? Theme.danger : Theme.textSecondary,
-                  height: 28)
+            Chip(symbol: icon(status), text: statusName,
+                 tone: status == .complete ? .accent : status == .missed ? .danger : .quiet)
         }
     }
 
-    /// An amber pencil while the day is editable, otherwise the button that unlocks
+    /// A filled pencil while the day is editable, otherwise the button that unlocks
     /// corrections for a past day.
     @ViewBuilder
     private var editChip: some View {
         if tracker.canEdit {
-            Image(systemName: "pencil").font(.system(size: 15, weight: .bold))
-                .foregroundStyle(Theme.amberText)
-                .frame(width: 36, height: 36)
-                .background(Circle().fill(Theme.amberTint))
-                .overlay(Circle().strokeBorder(Theme.amber.opacity(0.7), lineWidth: 1.5))
+            Image(systemName: "pencil").font(.system(size: 16, weight: .bold))
+                .foregroundStyle(Brand.onAccent)
+                .frame(width: 40, height: 40)
+                .background(Circle().fill(Brand.accent))
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(tracker.isEditingHistory ? "Editing this day" : "Editing today")
                 .accessibilityIdentifier("history-editing")
         } else if let status = tracker.summary?.status, status != .future, status != .outsideChallenge {
             Button { tracker.enableCorrections() } label: { Image(systemName: "pencil") }
-                .buttonStyle(RoundIconStyle(size: 36))
+                .buttonStyle(IconButtonStyle(size: 40))
                 .accessibilityLabel("Edit this day")
                 .accessibilityHint("Allows corrections to this day. Streaks and milestones recalculate.")
                 .accessibilityIdentifier("history-edit")
@@ -185,10 +189,10 @@ struct HistoryScreen: View {
     private var activity: some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                Image(systemName: "clock").font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.textSecondary)
+                Image(systemName: "clock").font(.system(size: 17, weight: .semibold)).foregroundStyle(Brand.textSecondary)
                     .accessibilityHidden(true)
-                Eyebrow(text: "Activity", font: Theme.Fonts.caption)
-                Badge(text: "\(tracker.history.count)", height: 22)
+                SectionLabel(text: "Activity")
+                Chip(text: "\(tracker.history.count)")
                 Spacer()
             }
             .frame(minHeight: 44)
@@ -197,31 +201,30 @@ struct HistoryScreen: View {
             .accessibilityAddTraits(.isHeader)
             if tracker.history.isEmpty {
                 Text("No activity recorded. Closed unrecorded days are missed.")
-                    .font(Theme.Fonts.caption).foregroundStyle(Theme.textTertiary)
+                    .brandText(.footnote).foregroundStyle(Brand.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.bottom, Theme.Space.s)
+                    .padding(.bottom, 12)
             } else {
                 let contexts = ActivityWords.contexts(on: tracker.selectedDay, in: tracker.challenge)
-                ForEach(tracker.history) { activity in row(activity, contexts[activity.id] ?? .init()) }
+                ForEach(tracker.history) { activity in
+                    SectionSeparator()
+                    row(activity, contexts[activity.id] ?? .init())
+                }
             }
         }
-        .padding(.horizontal, Theme.Size.sectionHorizontal)
-        .padding(.vertical, Theme.Space.xs)
     }
 
     private func row(_ activity: Challenge.Activity, _ context: ActivityWords.Context) -> some View {
-        let (symbol, tint) = ActivityWords.icon(activity, in: context)
+        let (glyph, tint) = ActivityWords.icon(activity, in: context)
         return HStack(spacing: 12) {
-            Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(tint)
-                .frame(width: 22)
-                .accessibilityHidden(true)
-            Text(ActivityWords.short(activity, in: context)).font(Theme.Fonts.field).foregroundStyle(Theme.textPrimary)
+            PictogramView(glyph, size: 24).foregroundStyle(tint)
+            Text(ActivityWords.short(activity, in: context)).brandText(.body).foregroundStyle(Brand.text)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer()
-            Text(tracker.dates.label(activity.recordedAt, format: "HH:mm")).font(Theme.Fonts.caption).monospacedDigit()
-                .foregroundStyle(Theme.textTertiary)
+            Text(tracker.dates.label(activity.recordedAt, format: "HH:mm")).brandText(.footnote).monospacedDigit()
+                .foregroundStyle(Brand.textSecondary)
         }
-        .frame(minHeight: 36)
+        .frame(minHeight: 48)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(ActivityWords.long(activity, in: context)), edited \(tracker.dates.label(activity.recordedAt, format: "d MMM, HH:mm"))")
     }
@@ -293,31 +296,34 @@ enum ActivityWords {
         return habit == .bibleReading && name == "Bible" ? "Bible reading" : name
     }
 
-    static func symbol(_ habit: Challenge.Habit, in targets: Challenge.Targets = .standard) -> String {
-        GoalWords.symbol(habit, in: targets)
+    static func pictogram(_ habit: Challenge.Habit, in targets: Challenge.Targets = .standard) -> GoalPictogram {
+        GoalWords.pictogram(habit, in: targets)
     }
 
-    static func icon(_ activity: Challenge.Activity, in context: Context = Context()) -> (String, Color) {
-        if case .pour = activity.action { return ("drop.fill", Theme.water) }
-        if case .undoLatestPour = activity.action { return ("arrow.uturn.backward", Theme.textSecondary) }
+    /// The row's glyph and its colour: the accent for water and for what was done, the red detail
+    /// for a miss, and quiet tones for the rest.
+    static func icon(_ activity: Challenge.Activity, in context: Context = Context()) -> (Glyph, Color) {
+        if case .pour = activity.action { return (.pictogram(.drop), Brand.accent) }
+        if case .undoLatestPour = activity.action { return (.symbol("arrow.uturn.backward"), Brand.textSecondary) }
         if case .setDiet(let value) = activity.action {
-            return (GoalWords.symbol(.diet, context.targets.diet),
-                    value == .clean ? Theme.done : value == .missed ? Theme.danger : Theme.textTertiary)
+            return (.pictogram(GoalWords.pictogram(.diet, context.targets.diet)),
+                    value == .clean ? Brand.accent : value == .missed ? Brand.detail : Brand.outline)
         }
         if case .setHabit(let habit, let completed) = activity.action {
-            return (symbol(habit, in: context.targets), completed ? Theme.done : Theme.textTertiary)
+            return (.pictogram(pictogram(habit, in: context.targets)), completed ? Brand.accent : Brand.outline)
         }
-        if case .defineExtra = activity.action { return ("checklist", Theme.textSecondary) }
-        if case .archiveExtra = activity.action { return ("archivebox", Theme.textSecondary) }
+        if case .defineExtra = activity.action { return (.symbol("checklist"), Brand.textSecondary) }
+        if case .archiveExtra = activity.action { return (.symbol("archivebox"), Brand.textSecondary) }
         if case .setExtra(_, let completed) = activity.action {
-            return ("checkmark.circle", completed ? Theme.done : Theme.textTertiary)
+            return (.symbol("checkmark.circle"), completed ? Brand.accent : Brand.outline)
         }
         if case .setTarget(let slot, let name, let amount, let unit, let icon) = activity.action {
-            return (GoalWords.symbol(slot, Challenge.Target(name: name, amount: amount, unit: unit, icon: icon)), Theme.textSecondary)
+            return (.pictogram(GoalWords.pictogram(slot, Challenge.Target(name: name, amount: amount, unit: unit, icon: icon))),
+                    Brand.textSecondary)
         }
-        if case .setWater = activity.action { return ("drop", Theme.water) }
-        if case .scheduleExtra = activity.action { return ("repeat", Theme.textSecondary) }
-        return ("square.and.pencil", Theme.textSecondary)
+        if case .setWater = activity.action { return (.symbol("drop"), Brand.accent) }
+        if case .scheduleExtra = activity.action { return (.symbol("repeat"), Brand.textSecondary) }
+        return (.symbol("square.and.pencil"), Brand.textSecondary)
     }
 
     static func short(_ activity: Challenge.Activity, in context: Context = Context()) -> String {
@@ -373,8 +379,8 @@ enum ActivityWords {
     }
 }
 
-/// Four habit pills (44 pt): pending, done (green + check), missed (red + ×), with the
-/// selected day's icons and, for VoiceOver, its names and amounts.
+/// Four habit pills: pending (outlined), done (accent with a check), missed (red with a cross),
+/// with the selected day's pictograms and, for VoiceOver, its names and amounts.
 struct PhoneHabitControls: View {
     @Bindable var tracker: TrackerModel
 
@@ -395,9 +401,9 @@ struct PhoneHabitControls: View {
         let slot = GoalWords.slot(habit)
         let complete = tracker.summary?.completedHabits.contains(habit) ?? false
         return Button { tracker.toggle(habit) } label: {
-            pill(GoalWords.symbol(slot, targets[slot]), state: complete ? .done : closed ? .missed : .pending)
+            pill(GoalWords.pictogram(slot, targets[slot]), state: complete ? .done : closed ? .missed : .pending)
         }
-        .buttonStyle(.plain).disabled(!tracker.canEdit)
+        .buttonStyle(QuietButtonStyle()).disabled(!tracker.canEdit)
         .accessibilityLabel(GoalWords.spoken(slot, targets[slot]))
         .accessibilityValue(complete ? "Complete" : "Not complete")
         .accessibilityHint("Double-tap to \(complete ? "undo" : "mark complete")")
@@ -408,9 +414,9 @@ struct PhoneHabitControls: View {
         return Button {
             tracker.setDiet(state == .pending ? .clean : state == .clean ? .missed : .pending)
         } label: {
-            pill(GoalWords.symbol(.diet, targets.diet), state: state == .clean ? .done : state == .missed || closed ? .missed : .pending)
+            pill(GoalWords.pictogram(.diet, targets.diet), state: state == .clean ? .done : state == .missed || closed ? .missed : .pending)
         }
-        .buttonStyle(.plain).disabled(!tracker.canEdit)
+        .buttonStyle(QuietButtonStyle()).disabled(!tracker.canEdit)
         .accessibilityLabel(GoalWords.spoken(.diet, targets.diet)).accessibilityValue(state.rawValue)
         .accessibilityHint("Double-tap to cycle pending, clean and missed")
         .contextMenu { PhoneDietMenu(tracker: tracker) }
@@ -418,21 +424,34 @@ struct PhoneHabitControls: View {
 
     private enum PillState { case pending, done, missed }
 
-    private func pill(_ symbol: String, state: PillState) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: symbol).font(.system(size: 16, weight: .semibold))
+    /// A day that cannot be edited shows what was done in the soft accent, so the row reads as a
+    /// record, not as buttons that failed to light up.
+    private func pill(_ pictogram: GoalPictogram, state: PillState) -> some View {
+        let editable = tracker.canEdit
+        return HStack(spacing: 6) {
+            PictogramView(pictogram, size: 22)
             switch state {
             case .done: Image(systemName: "checkmark").font(.system(size: 13, weight: .heavy))
             case .missed: Image(systemName: "xmark").font(.system(size: 13, weight: .heavy))
             case .pending: EmptyView()
             }
         }
-        .foregroundStyle(state == .done ? Theme.doneText : state == .missed ? Theme.danger : Theme.textSecondary)
+        .foregroundStyle(
+            state == .done ? (editable ? Brand.onAccent : Brand.onAccentSoft)
+                : state == .missed ? Brand.danger
+                : editable ? Brand.text : Brand.textSecondary
+        )
         .frame(maxWidth: .infinity)
-        .frame(height: 44)
-        .background(Capsule(style: .circular).fill(state == .done ? Theme.doneTint : state == .missed ? Theme.dangerTint : Theme.controlFill))
-        .overlay(Capsule(style: .circular).strokeBorder(state == .done ? Theme.done.opacity(0.55)
-                                        : state == .missed ? Theme.dangerRing.opacity(0.6) : Theme.hairline, lineWidth: 1.5))
+        .frame(height: 46)
+        .background {
+            switch state {
+            case .done: Capsule(style: .circular).fill(editable ? Brand.accent : Brand.accentSoft)
+            case .missed: Capsule(style: .circular).strokeBorder(Brand.detail, lineWidth: Brand.Metric.stroke)
+            case .pending:
+                Capsule(style: .circular)
+                    .strokeBorder(editable ? Brand.outline : Brand.separator, lineWidth: Brand.Metric.stroke)
+            }
+        }
         .contentShape(Capsule(style: .circular))
     }
 }

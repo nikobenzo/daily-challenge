@@ -35,7 +35,7 @@ struct JugCharacterView: View {
             if stage.phase != .failed {
                 ZStack(alignment: .bottom) {
                     // A soft shadow where the boots stand; the 3D view has no floor to cast one on.
-                    Ellipse().fill(colorScheme == .dark ? Color.black.opacity(0.30) : Theme.jugBottom.opacity(0.16))
+                    Ellipse().fill(colorScheme == .dark ? Color.black.opacity(0.34) : Brand.Palette.cobalt.opacity(0.18))
                         .frame(width: JugStage.shadowWidth, height: 7).blur(radius: 3.5)
                         .offset(x: -JugStage.centreOffset, y: 3.5 - JugStage.floorInset)
                     RealityView { content in
@@ -86,7 +86,7 @@ final class JugStage {
         var reduceMotion: Bool
         /// False while the app is not on screen: the jug holds its pose.
         var visible: Bool
-        /// The card behind the jug is dark: the glass is tinted to show against it.
+        /// The ground behind the jug is dark: the glass is tinted to show against it.
         var dark = false
     }
 
@@ -126,13 +126,14 @@ final class JugStage {
     private static let studioExponent: Float = 0.4
     private static let cobalt = UIColor(red: 0.07, green: 0.24, blue: 0.94, alpha: 1)
     /// The glass is one see-through layer in front of the water, so its tint decides both how the empty
-    /// part reads against the card and how much of the water's colour is left.
+    /// part reads against the ground and how much of the water's colour is left. On Ink a pale tint
+    /// read as grey, so the dark glass is blue too, and lighter than the water.
     private struct Glass {
         var tint: UIColor
         var opacity: Float
     }
     private static let glassOnLight = Glass(tint: UIColor(red: 0.15, green: 0.40, blue: 0.98, alpha: 1), opacity: 0.30)
-    private static let glassOnDark = Glass(tint: UIColor(red: 0.70, green: 0.82, blue: 1.00, alpha: 1), opacity: 0.07)
+    private static let glassOnDark = Glass(tint: UIColor(red: 0.33, green: 0.55, blue: 1.00, alpha: 1), opacity: 0.16)
     private static let waterGlow: Float = 0.3
     private static let glassPart = "Jug_Glass", waterPart = "Jug_Water", solidParts = ["Jug_Handle", "Jug_Drop"]
     /// The model keeps a puddle at the lowest level, to cover the tops of the legs inside the glass. Below
@@ -335,7 +336,7 @@ final class JugStage {
         return ([Self.glassPart, Self.waterPart] + Self.solidParts).filter { !found.contains($0) }
     }
 
-    /// The glass for the card behind it: blue on a light card, pale on a dark one.
+    /// The glass for the ground behind it: blue on the light one, a lighter blue on the dark one.
     private func tintGlass() {
         let look = day.dark ? Self.glassOnDark : Self.glassOnLight
         for (entity, index) in glass {

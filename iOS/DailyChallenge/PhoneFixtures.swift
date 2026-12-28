@@ -39,6 +39,18 @@ import WidgetKit
             && (arguments.contains("-delete-account") || arguments.contains("-delete-account-confirm"))
     }
 
+    /// `-brand-gallery` shows every brand piece on one screen instead of the app (BrandGallery).
+    static var showingBrandGallery: Bool {
+        ProcessInfo.processInfo.arguments.contains("-fixture")
+            && ProcessInfo.processInfo.arguments.contains("-brand-gallery")
+    }
+
+    /// `-time-zone` (with the setup fixture) opens the time zone list.
+    static var showingTimeZones: Bool {
+        ProcessInfo.processInfo.arguments.contains("-fixture")
+            && ProcessInfo.processInfo.arguments.contains("-time-zone")
+    }
+
     /// `-daily-goals` opens Account › Daily goals.
     static var showingGoals: Bool {
         ProcessInfo.processInfo.arguments.contains("-fixture")

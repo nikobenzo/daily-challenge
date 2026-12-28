@@ -5,40 +5,42 @@ import Foundation
 /// slot titles, icons, amounts, and the setup presets. Everything here is display only;
 /// the rules live in `ChallengeCore`.
 enum GoalWords {
-    /// The shared icon ids (stored in `setTarget`) and their SF Symbols. An id that is not
-    /// listed, or none, shows the slot's own icon, so the list can grow later.
-    static let icons: [(id: String, symbol: String, name: String)] = [
-        ("dumbbell", "dumbbell", "Weights"),
-        ("walk", "figure.walk", "Walk"),
-        ("run", "figure.run", "Run"),
-        ("bike", "figure.outdoor.cycle", "Cycle"),
-        ("swim", "figure.pool.swim", "Swim"),
-        ("yoga", "figure.yoga", "Yoga"),
-        ("pilates", "figure.pilates", "Pilates"),
-        ("stretch", "figure.flexibility", "Stretch"),
-        ("book", "book", "Book"),
-        ("bible", "book.closed", "Bible"),
-        ("headphones", "headphones", "Headphones"),
-        ("study", "graduationcap", "Study"),
-        ("leaf", "leaf", "Leaf"),
+    /// The shared icon ids (stored in `setTarget`) and the pictograms the iPhone draws for them.
+    /// The ids are the same on every platform and never change; an id that is not listed, or
+    /// none, shows the slot's own pictogram, so the list can grow later.
+    static let icons: [(id: String, pictogram: GoalPictogram, name: String)] = [
+        ("dumbbell", .kettlebell, "Weights"),
+        ("walk", .shoe, "Walk"),
+        ("run", .run, "Run"),
+        ("bike", .cycle, "Cycle"),
+        ("swim", .swim, "Swim"),
+        ("yoga", .yoga, "Yoga"),
+        ("pilates", .pilates, "Pilates"),
+        ("stretch", .stretch, "Stretch"),
+        ("book", .book, "Book"),
+        ("bible", .bookClosed, "Bible"),
+        ("headphones", .headphones, "Headphones"),
+        ("study", .study, "Study"),
+        ("leaf", .leaf, "Leaf"),
     ]
 
-    /// The slot's icon when its target names none (or one this version does not know).
-    static func defaultSymbol(_ slot: Challenge.TargetSlot) -> String {
+    /// The slot's pictogram when its target names no icon (or one this version does not know):
+    /// kettlebell, running shoe, apple and open book, as the challenge starts.
+    static func defaultPictogram(_ slot: Challenge.TargetSlot) -> GoalPictogram {
         switch slot {
-        case .workout: "dumbbell"
-        case .walk: "figure.walk"
-        case .diet: "leaf"
-        case .bibleReading: "book"
+        case .workout: .kettlebell
+        case .walk: .shoe
+        case .diet: .apple
+        case .bibleReading: .book
         }
     }
 
-    static func symbol(_ slot: Challenge.TargetSlot, _ target: Challenge.Target) -> String {
-        target.icon.flatMap { id in icons.first { $0.id == id }?.symbol } ?? defaultSymbol(slot)
+    static func pictogram(_ slot: Challenge.TargetSlot, _ target: Challenge.Target) -> GoalPictogram {
+        target.icon.flatMap { id in icons.first { $0.id == id }?.pictogram } ?? defaultPictogram(slot)
     }
 
-    static func symbol(_ habit: Challenge.Habit, in targets: Challenge.Targets) -> String {
-        symbol(slot(habit), targets[slot(habit)])
+    static func pictogram(_ habit: Challenge.Habit, in targets: Challenge.Targets) -> GoalPictogram {
+        pictogram(slot(habit), targets[slot(habit)])
     }
 
     static func slot(_ habit: Challenge.Habit) -> Challenge.TargetSlot {

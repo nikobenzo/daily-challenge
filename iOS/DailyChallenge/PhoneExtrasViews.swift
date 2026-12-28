@@ -11,10 +11,14 @@ struct PhoneExtrasSection: View {
         VStack(alignment: .leading, spacing: 8) {
             if (tracker.summary?.extrasTotal ?? 0) == 0 {
                 Button { managing = true } label: {
-                    Label("Extras · Add your own to-dos", systemImage: "checklist")
-                        .font(Theme.Fonts.field).foregroundStyle(Theme.textSecondary)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
+                    HStack(spacing: 12) {
+                        Label("Extras · Add your own to-dos", systemImage: "checklist")
+                            .brandText(.bodyStrong).foregroundStyle(Brand.text)
+                        Spacer(minLength: 8)
+                        RowChevron()
+                    }
+                    .frame(maxWidth: .infinity, minHeight: Brand.Metric.row, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain).accessibilityIdentifier("extras-empty")
             } else {
@@ -22,14 +26,13 @@ struct PhoneExtrasSection: View {
                     PhoneExtrasHeading(tracker: tracker)
                     Spacer(minLength: 8)
                     Button { managing = true } label: { Image(systemName: "square.and.pencil") }
-                        .buttonStyle(RoundIconStyle(size: 44))
+                        .buttonStyle(IconButtonStyle(size: 44))
                         .accessibilityLabel("Manage extras").accessibilityIdentifier("extras-manage")
                 }
                 PhoneExtrasChecklist(tracker: tracker)
             }
         }
-        .padding(.horizontal, Theme.Size.sectionHorizontal)
-        .padding(.vertical, Theme.Space.s)
+        .padding(.vertical, 6)
         .sheet(isPresented: $managing) { PhoneManageExtrasView(tracker: tracker) }
         #if DEBUG
         .onAppear { managing = PhoneFixtures.showingManagement }
@@ -44,7 +47,7 @@ struct PhoneExtrasHeading: View {
         let done = tracker.summary?.extrasDone ?? 0
         let total = tracker.summary?.extrasTotal ?? 0
         Label("Extras · \(done)/\(total)", systemImage: "checklist")
-            .font(Theme.Fonts.rowLabel).foregroundStyle(Theme.textSecondary)
+            .brandText(.headline).foregroundStyle(Brand.text)
             .accessibilityLabel("Extras, \(done) of \(total) done")
             .accessibilityIdentifier("extras-count")
             .accessibilityAddTraits(.isHeader)
@@ -65,23 +68,22 @@ struct PhoneExtrasChecklist: View {
                 let repeats = tracker.summary.flatMap { GoalWords.repeatCaption(extra.schedule(on: $0.interval.start)) }
                 Button { tracker.toggleExtra(extra.id) } label: {
                     HStack(spacing: 12) {
-                        Image(systemName: done ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 24)).foregroundStyle(done ? Theme.done : Theme.textTertiary)
-                            .accessibilityHidden(true)
-                        Text(extra.title).font(Theme.Fonts.field)
-                            .foregroundStyle(done ? Theme.textSecondary : Theme.textPrimary)
+                        GoalStateMark(state: done ? .done : .empty, size: 26)
+                        Text(extra.title).brandText(.body)
+                            .foregroundStyle(done ? Brand.textSecondary : Brand.text)
                             .fixedSize(horizontal: false, vertical: true)
                         if late { LateMarker() }
                         if let repeats {
-                            Text(repeats).font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
+                            Text(repeats).brandText(.footnote).foregroundStyle(Brand.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 0)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .padding(.vertical, 4).contentShape(Rectangle())
+                    .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).disabled(!tracker.canEdit)
+                // Not `.plain`: a day that cannot be edited keeps its ticks readable instead of dimmed.
+                .buttonStyle(QuietButtonStyle()).disabled(!tracker.canEdit)
                 .accessibilityLabel([extra.title, late ? "late" : nil, repeats].compactMap { $0 }.joined(separator: ", "))
                 .accessibilityValue(done ? "Done" : "Not done")
                 .accessibilityHint(tracker.canEdit ? "Double-tap to \(done ? "undo" : "mark done")" : "Select Edit this day to correct this tick")
@@ -108,50 +110,47 @@ struct PhoneManageExtrasView: View {
     var body: some View {
         NavigationStack {
             PhoneScreen {
-                GlassCard {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("\(tracker.activeExtras.count)/\(Challenge.maximumActiveExtras) extras")
-                            .font(Theme.Fonts.rowLabel).accessibilityIdentifier("extras-active-count")
-                        Text("To-dos of your own that carry over until done, or items that repeat on the days you choose. "
-                             + "They never count toward the five or your streak.")
-                            .font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("\(tracker.activeExtras.count)/\(Challenge.maximumActiveExtras) extras")
+                        .brandText(.title).accessibilityIdentifier("extras-active-count")
+                    Text("To-dos of your own that carry over until done, or items that repeat on the days you choose. "
+                         + "They never count toward the five or your streak.")
+                        .brandText(.footnote).foregroundStyle(Brand.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if tracker.canAddExtra {
+                        TextField("New extra", text: $newTitle, prompt: Text("New extra").foregroundStyle(Brand.textSecondary))
+                            .phoneField(focus: $focusedField, id: "new", height: controlHeight)
+                            .accessibilityIdentifier("extras-new-title")
+                        titleHelp(newTitle)
+                        Button("Add extra", action: add)
+                            .buttonStyle(PrimaryPillStyle())
+                            .disabled(Challenge.extraTitle(newTitle) == nil)
+                            .accessibilityIdentifier("extras-add")
+                    } else {
+                        Label("Up to 10 extras. Archive one to add another.", systemImage: "info.circle")
+                            .brandText(.footnote).foregroundStyle(Brand.danger)
                             .fixedSize(horizontal: false, vertical: true)
-                        if tracker.canAddExtra {
-                            TextField("New extra", text: $newTitle, prompt: Text("New extra").foregroundStyle(Theme.textTertiary))
-                                .phoneField(focus: $focusedField, id: "new", height: controlHeight)
-                                .accessibilityIdentifier("extras-new-title")
-                            titleHelp(newTitle)
-                            Button("Add extra", action: add)
-                                .buttonStyle(TintedPillStyle(height: controlHeight, expands: true))
-                                .disabled(Challenge.extraTitle(newTitle) == nil)
-                                .accessibilityIdentifier("extras-add")
-                        } else {
-                            Label("Up to 10 extras. Archive one to add another.", systemImage: "info.circle")
-                                .font(Theme.Fonts.caption).foregroundStyle(Theme.amberText)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .accessibilityIdentifier("extras-cap")
-                        }
-                        if let error { FieldError(text: error) }
+                            .accessibilityIdentifier("extras-cap")
                     }
-                    .padding(Theme.Size.sectionHorizontal)
+                    if let error { FieldError(text: error) }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 8)
                 if !tracker.activeExtras.isEmpty {
-                    GlassCard {
-                        VStack(spacing: 0) {
-                            ForEach(tracker.activeExtras) { extra in
-                                if extra.id != tracker.activeExtras.first?.id { HairlineDivider() }
-                                row(extra).padding(Theme.Size.sectionHorizontal)
-                                    .id(extra.id == tracker.activeExtras.first?.id ? "fixture-extra-actions" : extra.id.uuidString)
-                            }
+                    RowGroup {
+                        ForEach(tracker.activeExtras) { extra in
+                            SectionSeparator()
+                            row(extra).padding(.vertical, 14)
+                                .id(extra.id == tracker.activeExtras.first?.id ? "fixture-extra-actions" : extra.id.uuidString)
                         }
+                        SectionSeparator()
                     }
                 }
             }
-            .foregroundStyle(Theme.textPrimary)
             .navigationTitle("Manage extras").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }.sharedBackgroundVisibility(.hidden) }
             .sheet(item: $repeating) { extra in
-                NavigationStack { ExtraRepeatEditor(tracker: tracker, extra: extra) }
+                NavigationStack { ExtraRepeatEditor(tracker: tracker, extra: extra) }.brandSheet()
             }
             #if DEBUG
             .onAppear {
@@ -171,12 +170,13 @@ struct PhoneManageExtrasView: View {
                 Text("It disappears from today on and can't be restored. Earlier days keep their ticks.")
             }
         }
+        .brandSheet()
     }
 
     private func row(_ extra: Challenge.Extra) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if renaming?.id == extra.id {
-                TextField("Name", text: $renameTitle, prompt: Text("Name").foregroundStyle(Theme.textTertiary))
+                TextField("Name", text: $renameTitle, prompt: Text("Name").foregroundStyle(Brand.textSecondary))
                     .phoneField(focus: $focusedField, id: "rename", height: controlHeight)
                     .accessibilityIdentifier("extras-rename-title")
                 titleHelp(renameTitle)
@@ -185,22 +185,21 @@ struct PhoneManageExtrasView: View {
                         error = tracker.renameExtra(extra.id, to: renameTitle)
                         if error == nil { renaming = nil }
                     }
-                    .buttonStyle(TintedPillStyle(height: controlHeight, expands: true))
+                    .buttonStyle(PrimaryPillStyle(size: .compact))
                     .disabled(Challenge.extraTitle(renameTitle) == nil)
-                    Button("Cancel") { renaming = nil }.buttonStyle(TintedPillStyle(height: controlHeight, expands: true))
+                    Button("Cancel") { renaming = nil }.buttonStyle(SecondaryPillStyle(size: .compact))
                 }
             } else {
                 HStack(alignment: .center, spacing: 8) {
-                    Text(extra.title).font(Theme.Fonts.field).fixedSize(horizontal: false, vertical: true)
+                    Text(extra.title).brandText(.headline).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 4)
                     Button { error = nil; renaming = nil; repeating = extra } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: "repeat").font(.system(size: 12, weight: .semibold))
+                        HStack(spacing: 5) {
+                            Image(systemName: "repeat").font(.system(size: 14, weight: .bold))
                             Text(GoalWords.repeatTitle(extra.schedule(on: tracker.today)))
-                            Image(systemName: "chevron.right").font(.system(size: 11, weight: .bold))
-                                .foregroundStyle(Theme.textTertiary)
+                            RowChevron()
                         }
-                        .font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
+                        .brandText(.bodyStrong).foregroundStyle(Brand.accent)
                         .frame(minHeight: 44).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -213,14 +212,13 @@ struct PhoneManageExtrasView: View {
                     Button { error = nil; renameTitle = extra.title; renaming = extra } label: {
                         Label("Rename", systemImage: "pencil")
                     }
-                    .buttonStyle(TintedPillStyle(height: controlHeight, expands: true)).accessibilityLabel("Rename \(extra.title)")
+                    .buttonStyle(SecondaryPillStyle(size: .compact)).accessibilityLabel("Rename \(extra.title)")
                     Button { error = nil; renaming = nil; archiving = extra } label: {
                         Label("Archive", systemImage: "archivebox")
                     }
-                    .buttonStyle(TintedPillStyle(height: controlHeight, fill: Theme.dangerTint, foreground: Theme.danger, expands: true))
+                    .buttonStyle(SecondaryPillStyle(size: .compact, tone: .danger))
                     .accessibilityLabel("Archive \(extra.title)")
                 }
-                .font(Theme.Fonts.caption)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -234,8 +232,8 @@ struct PhoneManageExtrasView: View {
     private func titleHelp(_ title: String) -> some View {
         Text(title.isEmpty || Challenge.extraTitle(title) != nil
              ? "One line, 1 to 40 characters." : "Use a name of 1 to 40 characters on one line.")
-            .font(Theme.Fonts.caption)
-            .foregroundStyle(!title.isEmpty && Challenge.extraTitle(title) == nil ? Theme.danger : Theme.textTertiary)
+            .brandText(.footnote)
+            .foregroundStyle(!title.isEmpty && Challenge.extraTitle(title) == nil ? Brand.danger : Brand.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -288,42 +286,41 @@ struct ExtraRepeatEditor: View {
 
     var body: some View {
         PhoneScreen {
-            GlassCard {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(extra.title).font(Theme.Fonts.rowLabel).fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    Eyebrow(text: "Repeat", font: Theme.Fonts.caption)
-                    FlowLayout(spacing: 8) {
-                        ForEach(Choice.allCases) { option in
-                            Button(option.rawValue) { choice = option; error = nil }
-                                .buttonStyle(ChoiceCapsuleStyle(selected: choice == option))
-                                .accessibilityAddTraits(choice == option ? .isSelected : [])
-                                .accessibilityIdentifier("repeat-\(option.id)")
-                        }
+            VStack(alignment: .leading, spacing: 12) {
+                Text(extra.title).brandText(.title).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                SectionLabel(text: "Repeat")
+                FlowLayout(spacing: 8) {
+                    ForEach(Choice.allCases) { option in
+                        Button(option.rawValue) { choice = option; error = nil }
+                            .buttonStyle(ChoiceChipStyle(selected: choice == option))
+                            .accessibilityAddTraits(choice == option ? .isSelected : [])
+                            .accessibilityIdentifier("repeat-\(option.id)")
                     }
-                    if choice == .chosen { dayPicker }
-                    if choice == .every { intervalPicker }
-                    Text(explanation).font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("repeat-explanation")
-                    if let error { FieldError(text: error).accessibilityIdentifier("repeat-error") }
                 }
-                .padding(Theme.Size.sectionHorizontal)
+                if choice == .chosen { dayPicker }
+                if choice == .every { intervalPicker }
+                Text(explanation).brandText(.footnote).foregroundStyle(Brand.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("repeat-explanation")
+                if let error { FieldError(text: error).accessibilityIdentifier("repeat-error") }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 8)
+            SectionSeparator()
             Text("Applies from today, \(tracker.dates.label(tracker.today, format: "EEE d MMM")). Earlier days keep how they showed.")
-                .font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
+                .brandText(.footnote).foregroundStyle(Brand.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, Theme.Space.xs)
             GoalsServerNotice(tracker: tracker)
         }
-        .foregroundStyle(Theme.textPrimary)
         .navigationTitle("Repeat").navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }.sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .confirmationAction) {
                 Button("Done", action: done).disabled(schedule == nil).accessibilityIdentifier("repeat-done")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
     }
 
@@ -343,10 +340,10 @@ struct ExtraRepeatEditor: View {
                     if on { days.remove(day) } else { days.insert(day) }
                 } label: {
                     Text(String(GoalWords.shortWeekdayNames[day - 1].prefix(1)))
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
-                        .frame(maxWidth: .infinity, minHeight: 40)
-                        .foregroundStyle(on ? Theme.textInverse : Theme.textPrimary)
-                        .background(Circle().fill(on ? Theme.textPrimary : Theme.controlFill))
+                        .font(Brand.Font.label)
+                        .frame(maxWidth: .infinity, minHeight: 42)
+                        .foregroundStyle(on ? Brand.onAccent : Brand.text)
+                        .background(Circle().fill(on ? Brand.accent : Brand.surface))
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
@@ -359,16 +356,16 @@ struct ExtraRepeatEditor: View {
 
     private var intervalPicker: some View {
         HStack(spacing: 12) {
-            Text("Every").font(Theme.Fonts.field)
+            Text("Every").brandText(.body)
             Button { interval = max(2, interval - 1) } label: { Image(systemName: "minus") }
-                .buttonStyle(RoundIconStyle(size: 40)).disabled(interval <= 2)
+                .buttonStyle(IconButtonStyle(size: 44)).disabled(interval <= 2)
                 .accessibilityHidden(true)
-            Text("\(interval)").font(Theme.Fonts.streak).monospacedDigit().frame(minWidth: 36)
+            Text("\(interval)").brandText(.title).fontWeight(.heavy).monospacedDigit().frame(minWidth: 40)
                 .accessibilityHidden(true)
             Button { interval = min(Challenge.ExtraSchedule.intervals.upperBound, interval + 1) } label: { Image(systemName: "plus") }
-                .buttonStyle(RoundIconStyle(size: 40)).disabled(interval >= Challenge.ExtraSchedule.intervals.upperBound)
+                .buttonStyle(IconButtonStyle(size: 44)).disabled(interval >= Challenge.ExtraSchedule.intervals.upperBound)
                 .accessibilityHidden(true)
-            Text("days").font(Theme.Fonts.field)
+            Text("days").brandText(.body)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Repeat every")
@@ -387,21 +384,16 @@ struct ExtraRepeatEditor: View {
 }
 
 extension View {
-    /// The design's text field (as on sign-in): a field-fill capsule with a hairline border
-    /// and the focus ring and halo, in place of the system rounded border, which draws
-    /// an opaque black box in Dark.
+    /// The brand's text field on a plain `TextField`: the flat `surface` capsule with the accent
+    /// outline while focused (the system rounded border draws an opaque black box in Dark).
     func phoneField(focus: FocusState<String?>.Binding, id: String, height: CGFloat) -> some View {
         let focused = focus.wrappedValue == id
         return textFieldStyle(.plain)
-            .font(Theme.Fonts.field)
-            .foregroundStyle(Theme.textPrimary)
+            .font(Brand.Font.body)
+            .foregroundStyle(Brand.text)
             .focused(focus, equals: id)
-            .padding(.horizontal, 16)
-            .frame(minHeight: max(height, Theme.Size.field))
-            .background(Capsule(style: .circular).fill(Theme.fieldFill))
-            .overlay(Capsule(style: .circular).strokeBorder(focused ? Theme.focus : Theme.controlFill, lineWidth: focused ? 1.5 : 1))
-            .background { if focused { Capsule(style: .circular).stroke(Theme.focusHalo, lineWidth: 6) } }
-            .contentShape(Capsule(style: .circular))
+            .padding(.horizontal, 18)
+            .brandField(focused: focused, height: height)
             .onTapGesture { focus.wrappedValue = id }
     }
 }

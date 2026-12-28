@@ -2,51 +2,62 @@ import ChallengeCore
 import ChallengeSyncKit
 import SwiftUI
 
-/// Today: the five ring gauges, the water jug and its controls, and the streak, in one
-/// glass card separated by hairlines, as on the Mac.
+/// Today: the five ring gauges, the water jug and its controls, the extras and the streak, as
+/// flat sections separated by hairlines.
 struct TodayScreen: View {
     @Bindable var tracker: TrackerModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    private var date: some View {
+        Text(tracker.dates.label(tracker.today, format: "EEEE d MMMM"))
+            .brandText(.bodyStrong).foregroundStyle(Brand.textSecondary)
+    }
+
     var body: some View {
         let complete = tracker.summary?.isComplete == true
-        PhoneScreen {
+        PhoneScreen(spacing: 16) {
             PhoneHeader {
                 if tracker.dayNumber > 0 { DayBadge(tracker: tracker) }
             }
-            HStack {
-                Text(tracker.dates.label(tracker.today, format: "EEEE d MMMM"))
-                    .font(Theme.Fonts.link).foregroundStyle(Theme.textSecondary)
-                Spacer()
-                SyncChip(tracker: tracker)
+            // The date with the sync chip beside it, or under it at large text sizes.
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    date.lineLimit(1).fixedSize()
+                    Spacer(minLength: 8)
+                    SyncChip(tracker: tracker)
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    date
+                    SyncChip(tracker: tracker)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            GlassCard {
+            RowGroup {
+                SectionSeparator()
                 PhoneRingRow(tracker: tracker)
-                    .padding(.horizontal, Theme.Space.xs)
-                    .padding(.vertical, Theme.Size.sectionVertical + 2)
-                HairlineDivider()
+                    .padding(.vertical, 20)
+                SectionSeparator()
                 if complete {
                     CompletionBand(day: tracker.dayNumber)
                         .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
-                    HairlineDivider()
+                    SectionSeparator()
                 }
                 PhoneWaterSection(tracker: tracker)
-                    .padding(.horizontal, Theme.Size.sectionHorizontal)
-                    .padding(.vertical, Theme.Size.sectionVertical + 2)
-                HairlineDivider()
+                    .padding(.vertical, 20)
+                SectionSeparator()
                 PhoneExtrasSection(tracker: tracker).id("fixture-extras")
-                HairlineDivider()
+                SectionSeparator()
                 PhoneStreakRow(streaks: tracker.streaks)
-                    .padding(.horizontal, Theme.Size.sectionHorizontal)
-                    .padding(.vertical, Theme.Size.sectionVertical)
+                    .padding(.vertical, 16)
+                SectionSeparator()
             }
-            .animation(reduceMotion ? nil : Theme.Motion.band, value: complete)
+            .animation(reduceMotion ? nil : Brand.Motion.band, value: complete)
             ErrorBanner(tracker: tracker)
         }
     }
 }
 
-/// WATER · WORKOUT · WALK · DIET · BIBLE, or the names the selected day's targets give
+/// Water, Workout, Walk, Diet, Bible, or the names the selected day's targets give
 /// them. Water mirrors the jug; the four habit rings are the habit controls (tap to toggle;
 /// diet cycles, and a long press chooses directly). At accessibility text sizes the rings
 /// wrap onto two rows.
@@ -78,14 +89,14 @@ struct PhoneRingRow: View {
     private var closed: Bool { tracker.summary?.status == .missed }
     private var targets: Challenge.Targets { tracker.summary?.targets ?? .standard }
     /// A chosen name shrinks, then truncates, inside its ring's share of the row.
-    private let labelWidth: CGFloat = 68
+    private let labelWidth: CGFloat = 70
 
     private var water: some View {
         let ml = tracker.summary?.waterMillilitres ?? 0
         let goal = targets.water.goal
         let state: RingGauge.State = tracker.summary?.waterComplete == true ? .done
             : closed ? .missed : ml == 0 ? .pending : .progress(Double(ml) / Double(goal))
-        return RingGauge(symbol: "drop.fill", label: "Water", state: state, showsPercent: true)
+        return RingGauge(pictogram: .drop, label: "Water", state: state, showsPercent: true)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Water")
             .accessibilityValue("\(ml) of \(goal.formatted()) millilitres")
@@ -97,7 +108,7 @@ struct PhoneRingRow: View {
         let target = targets[slot]
         let complete = tracker.summary?.completedHabits.contains(habit) ?? false
         return Button { tracker.toggle(habit) } label: {
-            RingGauge(symbol: GoalWords.symbol(slot, target), label: target.name,
+            RingGauge(pictogram: GoalWords.pictogram(slot, target), label: target.name,
                       state: complete ? .done : closed ? .missed : .pending, labelWidth: labelWidth)
                 .contentShape(Rectangle())
         }
@@ -114,7 +125,7 @@ struct PhoneRingRow: View {
         return Button {
             tracker.setDiet(state == .pending ? .clean : state == .clean ? .missed : .pending)
         } label: {
-            RingGauge(symbol: GoalWords.symbol(.diet, targets.diet), label: targets.diet.name, state: ring,
+            RingGauge(pictogram: GoalWords.pictogram(.diet, targets.diet), label: targets.diet.name, state: ring,
                       labelWidth: labelWidth)
                 .contentShape(Rectangle())
         }
@@ -143,25 +154,26 @@ struct CompletionBand: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: "checkmark.seal.fill").font(.system(size: 30))
-                .symbolRenderingMode(.palette)
-                .foregroundStyle(Theme.onDone, Theme.done)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("All five complete!").font(Theme.Fonts.appName).foregroundStyle(Theme.textPrimary)
-                Text("Day \(day) counts toward your streak").font(Theme.Fonts.caption).foregroundStyle(Theme.doneText)
+                Text("All five complete!").brandText(.headline)
+                Text("Day \(day) counts toward your streak").brandText(.footnote)
             }
+            .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, Theme.Size.sectionHorizontal)
-        .padding(.vertical, Theme.Space.s)
+        .foregroundStyle(Brand.onAccentSoft)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity)
-        .background(Theme.doneTint)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Brand.accentSoft))
+        .padding(.vertical, 12)
         .accessibilityElement(children: .combine)
     }
 }
 
-/// The jug beside the total, then the pour controls across the full width (on a phone the
-/// Mac's row beside the jug would truncate "+ 450 ml"); stacked at accessibility text sizes.
+/// The jug beside the total, then the pour controls across the full width; stacked at
+/// accessibility text sizes.
 struct PhoneWaterSection: View {
     @Bindable var tracker: TrackerModel
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -170,11 +182,11 @@ struct PhoneWaterSection: View {
         let ml = tracker.summary?.waterMillilitres ?? 0
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
             : AnyLayout(HStackLayout(spacing: 18))
-        VStack(spacing: 16) {
+        VStack(spacing: 18) {
             layout {
                 JugCharacterView(millilitres: ml, goal: tracker.summary?.targets.water.goal ?? 4_000)
                     .accessibilityIdentifier("water-jug")
-                WaterTotal(tracker: tracker, font: Theme.Fonts.hero)
+                WaterTotal(tracker: tracker)
                 Spacer(minLength: 0)
             }
             PhoneWaterControls(tracker: tracker)
@@ -183,21 +195,24 @@ struct PhoneWaterSection: View {
     }
 }
 
-/// "2,250 ml / 4,000" against the selected day's goal, turning green once met.
+/// "2,250 ml" with "of 4,000" under it, against the selected day's goal. `compact` is the
+/// smaller size for a day's card in the calendar.
 struct WaterTotal: View {
     let tracker: TrackerModel
-    let font: Font
+    var compact = false
 
     var body: some View {
         let ml = tracker.summary?.waterMillilitres ?? 0
         let complete = tracker.summary?.waterComplete == true
         let goal = tracker.summary?.targets.water.goal ?? Challenge.Targets.standard.water.goal
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text("\(ml.formatted()) ml").font(font).tracking(Theme.Tracking.hero)
-                .monospacedDigit().foregroundStyle(Theme.textPrimary)
-                .lineLimit(1).minimumScaleFactor(0.6)
-            Text("/ \(goal.formatted())").font(Theme.Fonts.caption)
-                .foregroundStyle(complete ? Theme.doneText : Theme.textSecondary)
+        let layout = compact ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+        layout {
+            MetricText(value: ml.formatted(), unit: "ml", style: compact ? .title : .number, unitStyle: compact ? .headline : .unit)
+                .minimumScaleFactor(0.6)
+            Text("of \(goal.formatted())").brandText(compact ? .body : .headline).fontWeight(.medium)
+                .foregroundStyle(complete ? Brand.accent : Brand.textSecondary)
+                .lineLimit(1)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(ml) of \(goal.formatted()) millilitres")
@@ -212,16 +227,16 @@ struct PhoneWaterControls: View {
     @State private var customAmount = ""
 
     var body: some View {
-        let size: CGFloat = 44
+        let size = Brand.Metric.pill
         HStack(spacing: 12) {
             Button { tracker.undoWater() } label: { Image(systemName: "minus") }
-                .buttonStyle(RoundIconStyle(size: size))
+                .buttonStyle(IconButtonStyle(size: size))
                 .disabled(!tracker.canUndo)
                 .accessibilityLabel("Undo latest water pour")
                 .accessibilityIdentifier("water-undo")
             add
             Button { customAmount = ""; showingCustom = true } label: { Image(systemName: "ellipsis") }
-                .buttonStyle(RoundIconStyle(size: size))
+                .buttonStyle(IconButtonStyle(size: size))
                 .disabled(!tracker.canEdit)
                 .accessibilityLabel("Custom pour")
                 .accessibilityIdentifier("water-custom")
@@ -235,17 +250,17 @@ struct PhoneWaterControls: View {
         }
     }
 
-    /// Primary until the goal is met, then a quieter tinted pill.
+    /// Primary until the goal is met, then the quieter outlined pill.
     @ViewBuilder private var add: some View {
         let glass = tracker.summary?.targets.water.glass ?? Challenge.Targets.standard.water.glass
-        let label = Label("\(glass.formatted()) ml", systemImage: "plus").lineLimit(1)
+        let label = Text("+ \(glass.formatted()) ml").monospacedDigit()
         Group {
             if tracker.summary?.waterComplete == true {
                 Button { tracker.addWater() } label: { label }
-                    .buttonStyle(TintedPillStyle(height: 44, expands: true))
+                    .buttonStyle(SecondaryPillStyle())
             } else {
                 Button { tracker.addWater() } label: { label }
-                    .buttonStyle(PrimaryPillStyle(height: 44, expands: true))
+                    .buttonStyle(PrimaryPillStyle())
             }
         }
         .disabled(!tracker.canEdit)
@@ -254,7 +269,7 @@ struct PhoneWaterControls: View {
     }
 }
 
-/// Flame "12 / 75 days" with the best streak (and any 75-day milestones) as badges.
+/// The flame and "12 / 75 days", with the best streak (and any 75-day milestones) as chips.
 struct PhoneStreakRow: View {
     let streaks: Challenge.StreakSummary?
 
@@ -263,24 +278,23 @@ struct PhoneStreakRow: View {
         let best = streaks?.best ?? 0
         let milestones = streaks?.milestones.count ?? 0
         HStack(spacing: 10) {
-            Image(systemName: "flame.fill").font(.system(size: 22))
-                .foregroundStyle(LinearGradient(colors: [Theme.amber, Theme.amberText], startPoint: .top, endPoint: .bottom))
+            Image(systemName: "flame.fill").font(.system(size: 24))
+                .foregroundStyle(Brand.detail)
                 .accessibilityHidden(true)
-            HStack(alignment: .firstTextBaseline, spacing: 5) {
-                Text("\(current)").font(Theme.Fonts.streak).foregroundStyle(Theme.amberText).monospacedDigit()
-                Text("/ 75 days").font(Theme.Fonts.link).foregroundStyle(Theme.textSecondary)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text("\(current)").brandText(.title).fontWeight(.heavy).foregroundStyle(Brand.text).monospacedDigit()
+                Text("/ 75 days").brandText(.bodyStrong).foregroundStyle(Brand.textSecondary)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Current streak: \(current) days. Goal: 75 days.")
             .accessibilityIdentifier("streak-current")
             Spacer()
             if milestones > 0 {
-                Badge(symbol: "rosette", text: "\(milestones)", fill: Theme.doneTint, foreground: Theme.doneText, height: 28)
+                Chip(symbol: "rosette", text: "\(milestones)", tone: .soft)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(milestones) milestone\(milestones == 1 ? "" : "s")")
             }
-            Badge(symbol: "trophy.fill", text: "\(best)", fill: Theme.bestBadgeFill, foreground: Theme.bestBadgeText,
-                  height: 28, symbolColor: Theme.amber)
+            Chip(symbol: "trophy.fill", text: "\(best)")
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Best streak: \(best) days")
         }

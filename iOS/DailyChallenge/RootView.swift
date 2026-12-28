@@ -1,12 +1,11 @@
 import ChallengeSyncKit
 import SwiftUI
 
-/// Signed out: the auth screens. Signed in: a tab bar (Today, History, Account) in place
-/// of the Mac's icon switcher; Account stays reachable before a challenge exists.
+/// Signed out: the auth screens. Signed in: the flat tab bar (Today, Journey, Me) in place
+/// of the Mac's icon switcher; Me (the account) stays reachable before a challenge exists.
 struct RootView: View {
     @Bindable var app: PhoneApp
     @Environment(\.scenePhase) private var phase
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Group {
@@ -22,8 +21,7 @@ struct RootView: View {
                 tabs
             }
         }
-        // Theme's Dynamic Type fonts are resolved when a body runs: rebuild on a size change.
-        .id(typeSize)
+        .tint(Brand.accent)
         .onOpenURL { app.openWidgetURL($0) }
         .sheet(isPresented: Binding(
             get: { app.manageExtrasRequested && app.auth.ownerID != nil && app.tracker.challenge != nil },
@@ -52,22 +50,25 @@ struct RootView: View {
         }
     }
 
+    /// The system `TabView` still owns the three screens (each keeps its place and state), but
+    /// its glass bar is hidden: `BrandTabBar` is the bar people see and VoiceOver reads.
     private var tabs: some View {
         TabView(selection: $app.tab) {
-            Tab("Today", systemImage: "sun.max", value: PhoneTab.today) {
-                TodayTab(app: app)
+            Tab(value: PhoneTab.today) {
+                TodayTab(app: app).toolbarVisibility(.hidden, for: .tabBar)
             }
-            .accessibilityIdentifier("tab-today")
-            Tab("History", systemImage: "calendar", value: PhoneTab.history) {
-                HistoryTab(app: app)
+            Tab(value: PhoneTab.history) {
+                HistoryTab(app: app).toolbarVisibility(.hidden, for: .tabBar)
             }
-            .accessibilityIdentifier("tab-history")
-            Tab("Account", systemImage: "person", value: PhoneTab.account) {
-                AccountScreen(app: app)
+            Tab(value: PhoneTab.account) {
+                AccountScreen(app: app).toolbarVisibility(.hidden, for: .tabBar)
             }
-            .accessibilityIdentifier("tab-account")
         }
-        .tint(Theme.accentText)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            BrandTabBar(selection: $app.tab)
+        }
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+        .background(Brand.ground.ignoresSafeArea())
     }
 }
 
@@ -83,7 +84,7 @@ struct TodayTab: View {
                 PhoneHeader()
                 NoticeCard(symbol: "exclamationmark.triangle", title: "History unavailable",
                            detail: tracker.errorMessage ?? "Your saved data has not been reset.") {
-                    Button("Try again") { tracker.reload() }.buttonStyle(TintedPillStyle())
+                    Button("Try again") { tracker.reload() }.buttonStyle(SecondaryPillStyle(size: .compact, expands: false))
                 }
             }
         } else if tracker.challenge == nil {
@@ -110,11 +111,12 @@ struct CheckingScreen: View {
                 Button { Task { await tracker.sync(force: true) } } label: {
                     Label("Check again", systemImage: "arrow.clockwise")
                 }
-                .buttonStyle(TintedPillStyle())
+                .buttonStyle(SecondaryPillStyle(size: .compact, expands: false))
                 .disabled(tracker.isSyncing)
             }
             if let error = tracker.syncError {
-                Text(error).font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
+                Text(error).brandText(.footnote).foregroundStyle(Brand.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -129,10 +131,10 @@ struct HistoryTab: View {
             TodayTab(app: app)
         } else if app.tracker.challenge == nil {
             PhoneScreen {
-                PhoneHeader(title: "History")
+                PhoneHeader(title: "Journey")
                 NoticeCard(symbol: "calendar", title: "No history yet",
                            detail: "Your calendar starts once your challenge does. Set it up on Today.") {
-                    Button("Go to Today") { app.tab = .today }.buttonStyle(TintedPillStyle())
+                    Button("Go to Today") { app.tab = .today }.buttonStyle(SecondaryPillStyle(size: .compact, expands: false))
                 }
             }
         } else {

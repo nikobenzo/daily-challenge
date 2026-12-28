@@ -15,16 +15,17 @@ enum GoalField: Hashable, Identifiable {
     static let all: [GoalField] = [.water, .slot(.workout), .slot(.walk), .slot(.diet), .slot(.bibleReading)]
 }
 
-/// The five rows (Setup and Account › Daily goals): icon, name, the target in force and a
-/// chevron. Tapping a row opens its editor.
+/// The five rows (Setup and Me › Daily goals): pictogram, name, the target in force and a
+/// chevron, with hairlines between them. Tapping a row opens its editor.
 struct GoalRows: View {
     let targets: Challenge.Targets
     let open: (GoalField) -> Void
+    @ScaledMetric(relativeTo: .title3) private var pictogramBox = 36.0
 
     var body: some View {
         VStack(spacing: 0) {
             ForEach(GoalField.all) { field in
-                if field != .water { Theme.hairline.frame(height: 1) }
+                SectionSeparator()
                 Button { open(field) } label: { row(field).contentShape(Rectangle()) }
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .ignore)
@@ -39,43 +40,39 @@ struct GoalRows: View {
 
     private func row(_ field: GoalField) -> some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
+            HStack(spacing: 14) {
                 icon(field)
-                Text(title(field)).font(Theme.Fonts.rowLabel).foregroundStyle(Theme.textPrimary).lineLimit(1)
+                Text(title(field)).brandText(.headline).foregroundStyle(Brand.text).lineLimit(1)
                 Spacer(minLength: 8)
-                Text(detail(field)).font(Theme.Fonts.field).foregroundStyle(Theme.textSecondary)
+                Text(detail(field)).brandText(.footnote).foregroundStyle(Brand.textSecondary)
                     .lineLimit(1).monospacedDigit()
-                chevron
+                RowChevron()
             }
-            // Large text: the detail moves under the name rather than truncating.
-            HStack(spacing: 12) {
+            // Long names and large text: the detail moves under the name rather than truncating.
+            HStack(spacing: 14) {
                 icon(field)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title(field)).font(Theme.Fonts.rowLabel).foregroundStyle(Theme.textPrimary)
-                    Text(detail(field)).font(Theme.Fonts.field).foregroundStyle(Theme.textSecondary)
+                    Text(title(field)).brandText(.headline).foregroundStyle(Brand.text)
+                    Text(detail(field)).brandText(.footnote).foregroundStyle(Brand.textSecondary)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
-                chevron
+                RowChevron()
             }
         }
-        .frame(minHeight: 52)
+        .frame(minHeight: Brand.Metric.row)
     }
 
     private func icon(_ field: GoalField) -> some View {
-        Image(systemName: symbol(field)).font(.system(size: 17, weight: .medium))
-            .foregroundStyle(field == .water ? Theme.water : Theme.textPrimary)
-            .frame(width: 24)
+        PictogramView(pictogram(field))
+            .foregroundStyle(field == .water ? Brand.accent : Brand.text)
+            .frame(width: pictogramBox)
     }
 
-    private var chevron: some View {
-        Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.textTertiary)
-    }
-
-    private func symbol(_ field: GoalField) -> String {
+    private func pictogram(_ field: GoalField) -> GoalPictogram {
         switch field {
-        case .water: "drop.fill"
-        case .slot(let slot): GoalWords.symbol(slot, targets[slot])
+        case .water: .drop
+        case .slot(let slot): GoalWords.pictogram(slot, targets[slot])
         }
     }
 
@@ -156,71 +153,70 @@ struct WaterGoalEditor: View {
 
     var body: some View {
         PhoneScreen {
-            GlassCard {
-                VStack(alignment: .leading, spacing: 10) {
-                    Eyebrow(text: "Daily goal", font: Theme.Fonts.caption)
-                    HStack(spacing: 14) {
-                        Button { goal = stepped(goal, by: -250) } label: { Image(systemName: "minus") }
-                            .buttonStyle(RoundIconStyle(size: 44)).disabled(goal <= Challenge.WaterTarget.goals.lowerBound)
-                            .accessibilityHidden(true)
-                        Text("\(goal.formatted()) ml").font(Theme.Fonts.streak).monospacedDigit()
-                            .frame(maxWidth: .infinity)
-                            .accessibilityHidden(true)
-                        Button { goal = stepped(goal, by: 250) } label: { Image(systemName: "plus") }
-                            .buttonStyle(RoundIconStyle(size: 44)).disabled(goal >= Challenge.WaterTarget.goals.upperBound)
-                            .accessibilityHidden(true)
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Daily goal")
-                    .accessibilityValue("\(goal.formatted()) millilitres")
-                    .accessibilityAdjustableAction { direction in
-                        goal = stepped(goal, by: direction == .increment ? 250 : -250)
-                    }
-                    .accessibilityIdentifier("water-goal")
-                    Text("1,000 to 5,000 ml, in steps of 250.").font(Theme.Fonts.caption).foregroundStyle(Theme.textTertiary)
+            VStack(alignment: .leading, spacing: 12) {
+                SectionLabel(text: "Daily goal")
+                HStack(spacing: 14) {
+                    Button { goal = stepped(goal, by: -250) } label: { Image(systemName: "minus") }
+                        .buttonStyle(IconButtonStyle(size: 48)).disabled(goal <= Challenge.WaterTarget.goals.lowerBound)
+                        .accessibilityHidden(true)
+                    MetricText(value: goal.formatted(), unit: "ml", style: .display, unitStyle: .headline)
+                        .frame(maxWidth: .infinity)
+                        .accessibilityHidden(true)
+                    Button { goal = stepped(goal, by: 250) } label: { Image(systemName: "plus") }
+                        .buttonStyle(IconButtonStyle(size: 48)).disabled(goal >= Challenge.WaterTarget.goals.upperBound)
+                        .accessibilityHidden(true)
                 }
-                .padding(Theme.Size.sectionHorizontal)
-                HairlineDivider()
-                VStack(alignment: .leading, spacing: 10) {
-                    Eyebrow(text: "Your glass or bottle", font: Theme.Fonts.caption)
-                    FlowLayout(spacing: 8) {
-                        ForEach(GoalWords.glassPresets, id: \.self) { size in
-                            Button("\(size) ml") { glass = size; choosingOther = false; focusedField = nil }
-                                .buttonStyle(ChoiceCapsuleStyle(selected: !choosingOther && glass == size))
-                                .accessibilityAddTraits(!choosingOther && glass == size ? .isSelected : [])
-                        }
-                        Button("Other…") { choosingOther = true; focusedField = "glass" }
-                            .buttonStyle(ChoiceCapsuleStyle(selected: choosingOther))
-                            .accessibilityAddTraits(choosingOther ? .isSelected : [])
-                            .accessibilityIdentifier("glass-other")
-                    }
-                    if choosingOther {
-                        TextField("Glass size in ml", text: $otherGlass,
-                                  prompt: Text("Glass size in ml").foregroundStyle(Theme.textTertiary))
-                            .keyboardType(.numberPad)
-                            .phoneField(focus: $focusedField, id: "glass", height: controlHeight)
-                            .accessibilityIdentifier("glass-other-amount")
-                    }
-                    if let problem {
-                        FieldError(text: problem).accessibilityIdentifier("water-problem")
-                    } else if let glass = chosenGlass {
-                        Text("The + button adds \(glass.formatted()) ml. About \(glasses(glass)) a day.")
-                            .font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Text("The custom pour button still logs any amount.").font(Theme.Fonts.caption)
-                        .foregroundStyle(Theme.textTertiary).fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Daily goal")
+                .accessibilityValue("\(goal.formatted()) millilitres")
+                .accessibilityAdjustableAction { direction in
+                    goal = stepped(goal, by: direction == .increment ? 250 : -250)
                 }
-                .padding(Theme.Size.sectionHorizontal)
+                .accessibilityIdentifier("water-goal")
+                Text("1,000 to 5,000 ml, in steps of 250.").brandText(.footnote).foregroundStyle(Brand.textSecondary)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 8)
+            SectionSeparator()
+            VStack(alignment: .leading, spacing: 12) {
+                SectionLabel(text: "Your glass or bottle")
+                FlowLayout(spacing: 8) {
+                    ForEach(GoalWords.glassPresets, id: \.self) { size in
+                        Button("\(size) ml") { glass = size; choosingOther = false; focusedField = nil }
+                            .buttonStyle(ChoiceChipStyle(selected: !choosingOther && glass == size))
+                            .accessibilityAddTraits(!choosingOther && glass == size ? .isSelected : [])
+                    }
+                    Button("Other…") { choosingOther = true; focusedField = "glass" }
+                        .buttonStyle(ChoiceChipStyle(selected: choosingOther))
+                        .accessibilityAddTraits(choosingOther ? .isSelected : [])
+                        .accessibilityIdentifier("glass-other")
+                }
+                if choosingOther {
+                    TextField("Glass size in ml", text: $otherGlass,
+                              prompt: Text("Glass size in ml").foregroundStyle(Brand.textSecondary))
+                        .keyboardType(.numberPad)
+                        .phoneField(focus: $focusedField, id: "glass", height: controlHeight)
+                        .accessibilityIdentifier("glass-other-amount")
+                }
+                if let problem {
+                    FieldError(text: problem).accessibilityIdentifier("water-problem")
+                } else if let glass = chosenGlass {
+                    Text("The + button adds \(glass.formatted()) ml. About \(glasses(glass)) a day.")
+                        .brandText(.footnote).foregroundStyle(Brand.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text("The custom pour button still logs any amount.").brandText(.footnote)
+                    .foregroundStyle(Brand.textSecondary).fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             GoalFootnote(text: footnote, error: error)
         }
-        .foregroundStyle(Theme.textPrimary)
         .navigationTitle("Water").navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Done", action: done).disabled(problem != nil).accessibilityIdentifier("goal-done")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
     }
 
@@ -286,43 +282,42 @@ struct TargetEditor: View {
 
     var body: some View {
         PhoneScreen {
-            GlassCard {
-                VStack(alignment: .leading, spacing: 10) {
-                    Eyebrow(text: slot == .diet ? "Call it" : "Choose", font: Theme.Fonts.caption)
-                    FlowLayout(spacing: 8) {
-                        ForEach(GoalWords.presets(slot)) { preset in
-                            Button(preset.name) { choose(preset) }
-                                .buttonStyle(ChoiceCapsuleStyle(selected: matches(preset)))
-                                .accessibilityAddTraits(matches(preset) ? .isSelected : [])
-                        }
-                        Button("Custom…") { name = ""; focusedField = "name" }
-                            .buttonStyle(ChoiceCapsuleStyle(selected: !GoalWords.presets(slot).contains(where: matches)))
-                            .accessibilityIdentifier("preset-custom")
+            VStack(alignment: .leading, spacing: 12) {
+                SectionLabel(text: slot == .diet ? "Call it" : "Choose")
+                FlowLayout(spacing: 8) {
+                    ForEach(GoalWords.presets(slot)) { preset in
+                        Button(preset.name) { choose(preset) }
+                            .buttonStyle(ChoiceChipStyle(selected: matches(preset)))
+                            .accessibilityAddTraits(matches(preset) ? .isSelected : [])
                     }
-                    TextField("Name", text: $name, prompt: Text("Name").foregroundStyle(Theme.textTertiary))
-                        .phoneField(focus: $focusedField, id: "name", height: controlHeight)
-                        .submitLabel(.done)
-                        .accessibilityIdentifier("target-name")
-                    nameHelp
+                    Button("Custom…") { name = ""; focusedField = "name" }
+                        .buttonStyle(ChoiceChipStyle(selected: !GoalWords.presets(slot).contains(where: matches)))
+                        .accessibilityIdentifier("preset-custom")
                 }
-                .padding(Theme.Size.sectionHorizontal)
-                if slot != .diet {
-                    HairlineDivider()
-                    amountSection.padding(Theme.Size.sectionHorizontal)
-                    HairlineDivider()
-                    iconSection.padding(Theme.Size.sectionHorizontal)
-                }
-                HairlineDivider()
-                preview.padding(Theme.Size.sectionHorizontal)
+                TextField("Name", text: $name, prompt: Text("Name").foregroundStyle(Brand.textSecondary))
+                    .phoneField(focus: $focusedField, id: "name", height: controlHeight)
+                    .submitLabel(.done)
+                    .accessibilityIdentifier("target-name")
+                nameHelp
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 8)
+            if slot != .diet {
+                SectionSeparator()
+                amountSection
+                SectionSeparator()
+                iconSection
+            }
+            SectionSeparator()
+            preview
             GoalFootnote(text: footnote, error: error)
         }
-        .foregroundStyle(Theme.textPrimary)
         .navigationTitle(GoalWords.role(slot)).navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Done", action: done).disabled(draft == nil).accessibilityIdentifier("goal-done")
             }
+            .sharedBackgroundVisibility(.hidden)
         }
     }
 
@@ -330,16 +325,16 @@ struct TargetEditor: View {
         let invalid = Challenge.targetName(name) == nil
         return Text(invalid && !name.isEmpty ? "Use a name of 1 to 20 characters on one line."
                     : invalid ? "Give it a name." : "One line, 1 to 20 characters.")
-            .font(Theme.Fonts.caption)
-            .foregroundStyle(invalid ? Theme.danger : Theme.textTertiary)
+            .brandText(.footnote)
+            .foregroundStyle(invalid ? Brand.danger : Brand.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("target-name-help")
     }
 
     private var amountSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Eyebrow(text: "Daily target", font: Theme.Fonts.caption)
+                SectionLabel(text: "Daily target")
                 Spacer()
                 Menu {
                     Picker("Unit", selection: unitBinding) {
@@ -351,9 +346,10 @@ struct TargetEditor: View {
                 } label: {
                     HStack(spacing: 4) {
                         Text(unit.map { GoalWords.unitName($0, 2).capitalized } ?? "No amount")
-                        Image(systemName: "chevron.up.chevron.down").font(.system(size: 11, weight: .bold))
+                        Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .bold))
                     }
-                    .font(Theme.Fonts.field)
+                    .brandText(.bodyStrong).foregroundStyle(Brand.accent)
+                    .frame(minHeight: 44)
                 }
                 .accessibilityLabel("Unit")
                 .accessibilityValue(unit.map { GoalWords.unitName($0, 2) } ?? "No amount")
@@ -362,68 +358,65 @@ struct TargetEditor: View {
             if let unit {
                 HStack(spacing: 12) {
                     Button { nudge(-1, unit) } label: { Image(systemName: "minus") }
-                        .buttonStyle(RoundIconStyle(size: 44))
+                        .buttonStyle(IconButtonStyle(size: 48))
                         .disabled((amount ?? 0) <= unit.amounts.lowerBound)
                         .accessibilityLabel("Less")
-                    TextField("Amount", text: $amountText, prompt: Text("Amount").foregroundStyle(Theme.textTertiary))
+                    TextField("Amount", text: $amountText, prompt: Text("Amount").foregroundStyle(Brand.textSecondary))
                         .keyboardType(.numberPad).multilineTextAlignment(.center).monospacedDigit()
                         .phoneField(focus: $focusedField, id: "amount", height: controlHeight)
                         .accessibilityLabel("Amount in \(GoalWords.unitName(unit, 2))")
                         .accessibilityIdentifier("target-amount")
                     Button { nudge(1, unit) } label: { Image(systemName: "plus") }
-                        .buttonStyle(RoundIconStyle(size: 44))
+                        .buttonStyle(IconButtonStyle(size: 48))
                         .disabled((amount ?? .max) >= unit.amounts.upperBound)
                         .accessibilityLabel("More")
                 }
                 let range = "\(unit.amounts.lowerBound.formatted()) to \(unit.amounts.upperBound.formatted()) \(GoalWords.unitName(unit, 2))"
                 if let amount, unit.amounts.contains(amount) {
-                    Text(range.prefix(1).uppercased() + range.dropFirst() + ".").font(Theme.Fonts.caption)
-                        .foregroundStyle(Theme.textTertiary)
+                    Text(range.prefix(1).uppercased() + range.dropFirst() + ".").brandText(.footnote)
+                        .foregroundStyle(Brand.textSecondary)
                 } else {
                     FieldError(text: "Use \(range).").accessibilityIdentifier("target-amount-problem")
                 }
             } else {
-                Text("No amount: it shows by name only.").font(Theme.Fonts.caption).foregroundStyle(Theme.textTertiary)
+                Text("No amount: it shows by name only.").brandText(.footnote).foregroundStyle(Brand.textSecondary)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var iconSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Eyebrow(text: "Icon", font: Theme.Fonts.caption)
-            FlowLayout(spacing: 8) {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionLabel(text: "Icon")
+            FlowLayout(spacing: 10) {
                 ForEach(GoalWords.icons, id: \.id) { choice in
-                    let selected = GoalWords.symbol(slot, Challenge.Target(name: "x", icon: icon)) == choice.symbol
-                    Button { icon = choice.id } label: {
-                        Image(systemName: choice.symbol).font(.system(size: 17, weight: .semibold))
-                    }
-                    .buttonStyle(RoundIconStyle(size: 44, fill: selected ? Theme.accentTint : Theme.controlFill,
-                                                foreground: selected ? Theme.accentText : Theme.textPrimary,
-                                                border: selected ? Theme.focus : .clear))
-                    .accessibilityLabel("\(choice.name) icon")
-                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    let selected = GoalWords.pictogram(slot, Challenge.Target(name: "x", icon: icon)) == choice.pictogram
+                    Button { icon = choice.id } label: { PictogramView(choice.pictogram, size: 24) }
+                        .buttonStyle(IconButtonStyle(size: 48, selected: selected))
+                        .accessibilityLabel("\(choice.name) icon")
+                        .accessibilityAddTraits(selected ? .isSelected : [])
                 }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var preview: some View {
         let shown = draft ?? Challenge.Target(name: name.isEmpty ? GoalWords.role(slot) : name)
         return VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
-                Eyebrow(text: "Shows as", font: Theme.Fonts.caption)
-                Image(systemName: GoalWords.symbol(slot, shown)).font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Theme.textPrimary)
-                Eyebrow(text: shown.name, color: Theme.textPrimary, font: Theme.Fonts.caption).lineLimit(1)
+            SectionLabel(text: "Shows as")
+            HStack(spacing: 12) {
+                PictogramView(GoalWords.pictogram(slot, shown)).foregroundStyle(Brand.text)
+                Text(shown.name).brandText(.headline).foregroundStyle(Brand.text).lineLimit(1)
                 if let amount = GoalWords.amount(shown) {
-                    Text("· \(amount)").font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
+                    Text(amount).brandText(.footnote).foregroundStyle(Brand.textSecondary)
                 }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Shows as \(GoalWords.spoken(slot, shown))")
             Text(slot == .diet ? "Each day is still pending, clean or missed, by your own rules."
                  : "You tick it yourself when it's done.")
-                .font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
+                .brandText(.footnote).foregroundStyle(Brand.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -470,7 +463,7 @@ struct TargetEditor: View {
     /// look records nothing new.
     private func normalised(_ id: String?) -> String? {
         guard let id else { return nil }
-        return GoalWords.symbol(slot, Challenge.Target(name: "x", icon: id)) == GoalWords.defaultSymbol(slot) ? nil : id
+        return GoalWords.pictogram(slot, Challenge.Target(name: "x", icon: id)) == GoalWords.defaultPictogram(slot) ? nil : id
     }
 
     private func done() {
@@ -491,16 +484,15 @@ struct GoalFootnote: View {
         VStack(alignment: .leading, spacing: 6) {
             if let error { FieldError(text: error).accessibilityIdentifier("goal-error") }
             if let text {
-                Text(text).font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
+                Text(text).brandText(.footnote).foregroundStyle(Brand.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, Theme.Space.xs)
     }
 }
 
-// MARK: Account › Daily goals
+// MARK: Me › Daily goals
 
 /// Today's five, each opening its editor. A change is recorded on today and applies from
 /// today; earlier days keep the goals they had.
@@ -512,27 +504,27 @@ struct PhoneDailyGoalsView: View {
     var body: some View {
         NavigationStack(path: $path) {
             PhoneScreen {
-                GlassCard {
+                RowGroup {
                     GoalRows(targets: tracker.todayTargets) { path.append($0) }
-                        .padding(.horizontal, Theme.Size.sectionHorizontal)
+                    SectionSeparator()
                 }
+                .padding(.top, 8)
                 Text(Self.appliesFrom(tracker))
-                    .font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
+                    .brandText(.footnote).foregroundStyle(Brand.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, Theme.Space.xs)
                     .accessibilityIdentifier("goals-applies")
                 GoalsServerNotice(tracker: tracker)
             }
-            .foregroundStyle(Theme.textPrimary)
             .navigationTitle("Daily goals").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }.sharedBackgroundVisibility(.hidden) }
             .navigationDestination(for: GoalField.self) { field in
                 GoalEditor(field: field, targets: tracker.todayTargets, footnote: Self.appliesFrom(tracker)) {
                     tracker.setTargets($0)
                 }
             }
         }
+        .brandSheet()
         #if DEBUG
         .onAppear { if let field = PhoneFixtures.editingGoal { path = [field] } }
         #endif
@@ -552,41 +544,15 @@ struct GoalsServerNotice: View {
 
     var body: some View {
         if tracker.syncError == ChallengeSyncError.serverNeedsCustomGoalsUpdate.errorDescription {
-            Label {
-                Text("Saved on this iPhone. The server needs an update before goal and repeat changes can sync, "
-                     + "so they wait here with your other recent entries. Nothing is lost.")
-                    .fixedSize(horizontal: false, vertical: true)
-            } icon: {
-                Image(systemName: "exclamationmark.icloud")
-            }
-            .font(Theme.Fonts.caption).foregroundStyle(Theme.amberText)
-            .padding(Theme.Space.s)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.amberTint))
-            .accessibilityIdentifier("goals-server-notice")
+            InlineNotice(symbol: "exclamationmark.icloud",
+                         text: "Saved on this iPhone. The server needs an update before goal and repeat changes can sync, "
+                             + "so they wait here with your other recent entries. Nothing is lost.")
+                .accessibilityIdentifier("goals-server-notice")
         }
     }
 }
 
 // MARK: Pieces
-
-/// A preset capsule: selected ones take the accent tint and ring.
-struct ChoiceCapsuleStyle: ButtonStyle {
-    let selected: Bool
-    @ScaledMetric(relativeTo: .body) private var height = 36.0
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(Theme.Fonts.field)
-            .foregroundStyle(selected ? Theme.accentText : Theme.textPrimary)
-            .padding(.horizontal, 14)
-            .frame(minHeight: max(height, 36))
-            .background(Capsule(style: .circular).fill(selected ? Theme.accentTint : Theme.controlFill))
-            .overlay(Capsule(style: .circular).strokeBorder(selected ? Theme.focus : .clear, lineWidth: 1.5))
-            .opacity(configuration.isPressed ? 0.7 : 1)
-            .contentShape(Capsule(style: .circular))
-    }
-}
 
 /// Lays children out left to right, wrapping onto new rows: preset capsules and icons.
 struct FlowLayout: Layout {

@@ -2,7 +2,7 @@ import ChallengeCore
 import ChallengeSyncKit
 import SwiftUI
 
-/// Account: who is signed in and the challenge's progress, sync, the device's water
+/// Me (the Account tab): who is signed in and the challenge's progress, sync, the device's water
 /// reminders and appearance, and sign out. Reminders and appearance stay on this iPhone.
 struct AccountScreen: View {
     @Bindable var app: PhoneApp
@@ -16,63 +16,53 @@ struct AccountScreen: View {
     private var tracker: TrackerModel { app.tracker }
 
     var body: some View {
-        PhoneScreen {
-            PhoneHeader(title: "Account")
-            GlassCard {
-                you
-                    .padding(.horizontal, Theme.Size.sectionHorizontal)
-                    .padding(.vertical, Theme.Size.sectionVertical)
-                HairlineDivider()
-                sync
-                    .padding(.horizontal, Theme.Size.sectionHorizontal)
-                    .padding(.vertical, Theme.Space.s)
-            }
-            GlassCard {
-                VStack(spacing: 4) {
-                    if let reminders = app.reminders { PhoneReminderSettings(model: reminders) }
-                    HairlineDivider().padding(.vertical, 6)
-                    appearance
-                    HairlineDivider().padding(.vertical, 6)
-                    Button { managingGoals = true } label: {
-                        SettingRow(symbol: "target", title: "Daily goals") {
-                            Image(systemName: "chevron.right").foregroundStyle(Theme.textTertiary)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain).disabled(tracker.challenge == nil)
-                    .accessibilityHint("Change your water goal, glass size, activities, diet and reading from today")
-                    .accessibilityIdentifier("account-goals")
-                    .id("fixture-account-goals")
-                    HairlineDivider().padding(.vertical, 6)
-                    Button { managingExtras = true } label: {
-                        SettingRow(symbol: "checklist", title: "Extras") {
-                            Text("\(tracker.activeExtras.count)/10").font(Theme.Fonts.field)
-                            Image(systemName: "chevron.right")
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain).disabled(tracker.challenge == nil)
-                    .accessibilityLabel("Manage extras, \(tracker.activeExtras.count) of 10")
-                    .accessibilityIdentifier("account-extras")
-                    .id("fixture-account-extras")
+        PhoneScreen(spacing: 16) {
+            PhoneHeader(title: "Me")
+            RowGroup {
+                you.padding(.bottom, 16)
+                SectionSeparator()
+                sync.padding(.vertical, 8)
+                SectionSeparator()
+                if let reminders = app.reminders {
+                    PhoneReminderSettings(model: reminders).padding(.vertical, 6)
+                    SectionSeparator()
                 }
-                .padding(.horizontal, Theme.Size.sectionHorizontal)
-                .padding(.vertical, Theme.Space.s)
-            }
-            GlassCard {
-                VStack(alignment: .leading, spacing: 4) {
-                    signOut
-                    if let signOutError { FieldError(text: "Couldn't sign out. \(signOutError)") }
-                    HairlineDivider().padding(.vertical, 6)
-                    deleteAccount
-                    HairlineDivider().padding(.vertical, 6)
-                    SettingRow(symbol: "info.circle", title: "Version") {
-                        Text(version).font(Theme.Fonts.field).monospacedDigit().foregroundStyle(Theme.textSecondary)
-                    }
-                    .accessibilityElement(children: .combine)
+                AppearanceSetting(selection: $app.appearance).padding(.vertical, 12)
+                SectionSeparator()
+                Button { managingGoals = true } label: {
+                    SettingRow(symbol: "target", title: "Daily goals") { RowChevron() }
+                        .contentShape(Rectangle())
                 }
-                .padding(.horizontal, Theme.Size.sectionHorizontal)
-                .padding(.vertical, Theme.Space.s)
+                .buttonStyle(.plain).disabled(tracker.challenge == nil)
+                .accessibilityHint("Change your water goal, glass size, activities, diet and reading from today")
+                .accessibilityIdentifier("account-goals")
+                .id("fixture-account-goals")
+                SectionSeparator()
+                Button { managingExtras = true } label: {
+                    SettingRow(symbol: "checklist", title: "Extras") {
+                        Text("\(tracker.activeExtras.count)/10").brandText(.body).monospacedDigit()
+                            .foregroundStyle(Brand.textSecondary)
+                        RowChevron()
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).disabled(tracker.challenge == nil)
+                .accessibilityLabel("Manage extras, \(tracker.activeExtras.count) of 10")
+                .accessibilityIdentifier("account-extras")
+                .id("fixture-account-extras")
+                SectionSeparator()
+                signOut
+                if let signOutError {
+                    FieldError(text: "Couldn't sign out. \(signOutError)")
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 12)
+                }
+                SectionSeparator()
+                deleteAccount
+                SectionSeparator()
+                SettingRow(symbol: "info.circle", title: "Version") {
+                    Text(version).brandText(.body).monospacedDigit().foregroundStyle(Brand.textSecondary)
+                }
+                .accessibilityElement(children: .combine)
             }
         }
         .sheet(isPresented: $managingExtras) { PhoneManageExtrasView(tracker: tracker) }
@@ -97,16 +87,15 @@ struct AccountScreen: View {
 
     private var you: some View {
         HStack(spacing: 14) {
-            Circle().fill(Theme.appMarkGradient)
-                .frame(width: 52, height: 52)
-                .overlay { Text(initial).font(Theme.Fonts.streak).foregroundStyle(.white) }
-                .shadow(color: Theme.primaryShadow, radius: 8, y: 4)
+            Circle().fill(Brand.accent)
+                .frame(width: 56, height: 56)
+                .overlay { Text(initial).brandText(.title).fontWeight(.heavy).foregroundStyle(Brand.onAccent) }
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(auth.signedInEmail ?? "Signed in").font(Theme.Fonts.pill).foregroundStyle(Theme.textPrimary)
-                    .lineLimit(1).truncationMode(.middle)
+                Text(auth.signedInEmail ?? "Signed in").brandText(.headline).foregroundStyle(Brand.text)
+                    .lineLimit(1).minimumScaleFactor(0.7).truncationMode(.middle)
                     .accessibilityIdentifier("account-email")
-                Label(progress, systemImage: "calendar").font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
+                Text(progress).brandText(.footnote).foregroundStyle(Brand.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -134,12 +123,12 @@ struct AccountScreen: View {
         let synced = if case .synced(_, false) = state { true } else { false }
         let failing = if case .unavailable = state { true } else { false }
         return VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 12) {
-                Image(systemName: SyncWords.symbol(state)).font(.system(size: 17, weight: .medium))
-                    .foregroundStyle(synced ? Theme.done : failing ? Theme.amber : Theme.textPrimary)
-                    .frame(width: 24)
+            HStack(spacing: 14) {
+                Image(systemName: SyncWords.symbol(state)).font(.system(size: 19, weight: .semibold))
+                    .foregroundStyle(synced ? Brand.accent : failing ? Brand.detail : Brand.text)
+                    .frame(width: 28)
                     .accessibilityHidden(true)
-                Text(state.plainText(on: .iPhone)).font(Theme.Fonts.field).foregroundStyle(Theme.textPrimary)
+                Text(state.plainText(on: .iPhone)).brandText(.body).foregroundStyle(Brand.text)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("account-sync")
                 Spacer(minLength: 8)
@@ -147,45 +136,33 @@ struct AccountScreen: View {
                     Button { Task { await tracker.sync(force: true) } } label: {
                         Image(systemName: "arrow.triangle.2.circlepath")
                     }
-                    .buttonStyle(RoundIconStyle(size: 40))
+                    .buttonStyle(IconButtonStyle(size: 44))
                     .disabled(tracker.isSyncing)
                     .accessibilityLabel("Sync now")
                 }
             }
+            .frame(minHeight: 48)
             if case let .unavailable(pending, error) = state {
                 Text("\(pending) change\(pending == 1 ? "" : "s") waiting on this iPhone. Details: \(error)")
-                    .font(Theme.Fonts.caption).foregroundStyle(Theme.amberText)
+                    .brandText(.footnote).foregroundStyle(Brand.danger)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let warning = state.clockWarningText(on: .iPhone) {
-                Label(warning, systemImage: "clock.badge.exclamationmark").font(Theme.Fonts.caption)
-                    .foregroundStyle(Theme.amberText).fixedSize(horizontal: false, vertical: true)
+                Label(warning, systemImage: "clock.badge.exclamationmark").brandText(.footnote)
+                    .foregroundStyle(Brand.danger).fixedSize(horizontal: false, vertical: true)
             }
             if let skipped = tracker.skippedNotice {
-                Label(skipped, systemImage: "exclamationmark.triangle").font(Theme.Fonts.caption)
-                    .foregroundStyle(Theme.textSecondary).fixedSize(horizontal: false, vertical: true)
+                Label(skipped, systemImage: "exclamationmark.triangle").brandText(.footnote)
+                    .foregroundStyle(Brand.textSecondary).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
-    // MARK: Appearance, sign out and delete account
-
-    private var appearance: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SettingRow(symbol: "circle.lefthalf.filled", title: "Appearance") { EmptyView() }
-            Picker("Appearance", selection: $app.appearance) {
-                Text("System").tag(AppearancePreference.system)
-                Text("Light").tag(AppearancePreference.light)
-                Text("Dark").tag(AppearancePreference.dark)
-            }
-            .pickerStyle(.segmented)
-            .accessibilityHint("System follows iOS. Saved only on this iPhone.")
-        }
-    }
+    // MARK: Sign out and delete account
 
     private var signOut: some View {
         Button { confirmingSignOut = true } label: {
-            SettingRow(symbol: "rectangle.portrait.and.arrow.right", title: "Sign out on this iPhone", tint: Theme.danger) {
+            SettingRow(symbol: "rectangle.portrait.and.arrow.right", title: "Sign out on this iPhone", tint: Brand.danger) {
                 if auth.isBusy { ProgressView() }
             }
             .contentShape(Rectangle())
@@ -208,9 +185,7 @@ struct AccountScreen: View {
 
     private var deleteAccount: some View {
         Button { deletingAccount = true } label: {
-            SettingRow(symbol: "trash", title: "Delete account", tint: Theme.danger) {
-                Image(systemName: "chevron.right").foregroundStyle(Theme.textTertiary)
-            }
+            SettingRow(symbol: "trash", title: "Delete account", tint: Brand.danger) { RowChevron() }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -237,50 +212,45 @@ struct DeleteAccountView: View {
     var body: some View {
         NavigationStack {
             PhoneScreen {
-                GlassCard {
+                VStack(alignment: .leading, spacing: 16) {
+                    IconDisc(symbol: "trash", tint: Brand.danger)
+                        .padding(.top, 8)
+                    Text("Delete your account?").brandText(.title)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(email).brandText(.body).foregroundStyle(Brand.textSecondary)
+                        .lineLimit(1).truncationMode(.middle)
+                        .accessibilityIdentifier("delete-account-email")
                     VStack(alignment: .leading, spacing: 14) {
-                        Circle().fill(Theme.dangerTint).frame(width: 60, height: 60)
-                            .overlay { Image(systemName: "trash").font(.system(size: 24, weight: .semibold)).foregroundStyle(Theme.danger) }
-                            .frame(maxWidth: .infinity)
-                            .accessibilityHidden(true)
-                        Text("Delete your account?").font(Theme.Fonts.screenTitle).tracking(Theme.Tracking.screenTitle)
-                            .frame(maxWidth: .infinity).multilineTextAlignment(.center)
-                            .accessibilityAddTraits(.isHeader)
-                        Text(email).font(Theme.Fonts.field).foregroundStyle(Theme.textSecondary)
-                            .lineLimit(1).truncationMode(.middle).frame(maxWidth: .infinity)
-                            .accessibilityIdentifier("delete-account-email")
-                        VStack(alignment: .leading, spacing: 12) {
-                            point("person.crop.circle.badge.xmark", "Your account is deleted. You can't sign in to it again.")
-                            point("icloud.slash", "All your synced challenge history (every day, pour, habit, diet mark and extra) "
-                                  + "is permanently deleted from the server, for every device.")
-                            point("iphone", "This iPhone's copy is removed now, \(unsynced).")
-                            point("laptopcomputer", "Your other devices can no longer sync it and are signed out.")
-                        }
-                        Label("This can't be undone.", systemImage: "exclamationmark.triangle.fill")
-                            .font(Theme.Fonts.rowLabel).foregroundStyle(Theme.danger)
-                        if let failure {
-                            FieldError(text: failure).accessibilityIdentifier("delete-account-error")
-                        }
-                        Button(role: .destructive) { failure = nil; confirming = true } label: {
-                            HStack(spacing: 8) {
-                                if auth.isBusy { ProgressView() }
-                                Text(auth.isBusy ? "Deleting account…" : "Delete account…")
-                            }
-                        }
-                        .buttonStyle(TintedPillStyle(fill: Theme.dangerTint, foreground: Theme.danger, expands: true))
-                        .disabled(auth.isBusy)
-                        .accessibilityIdentifier("delete-account-continue")
-                        Button("Keep my account") { dismiss() }
-                            .buttonStyle(TintedPillStyle(expands: true))
-                            .disabled(auth.isBusy)
+                        point("person.crop.circle.badge.xmark", "Your account is deleted. You can't sign in to it again.")
+                        point("icloud.slash", "All your synced challenge history (every day, pour, habit, diet mark and extra) "
+                              + "is permanently deleted from the server, for every device.")
+                        point("iphone", "This iPhone's copy is removed now, \(unsynced).")
+                        point("laptopcomputer", "Your other devices can no longer sync it and are signed out.")
                     }
-                    .padding(Theme.Size.sectionHorizontal)
+                    Label("This can't be undone.", systemImage: "exclamationmark.triangle.fill")
+                        .brandText(.bodyStrong).foregroundStyle(Brand.danger)
+                    if let failure {
+                        FieldError(text: failure).accessibilityIdentifier("delete-account-error")
+                    }
+                    Button(role: .destructive) { failure = nil; confirming = true } label: {
+                        HStack(spacing: 8) {
+                            if auth.isBusy { ProgressView() }
+                            Text(auth.isBusy ? "Deleting account…" : "Delete account…")
+                        }
+                    }
+                    .buttonStyle(SecondaryPillStyle(tone: .danger))
+                    .disabled(auth.isBusy)
+                    .accessibilityIdentifier("delete-account-continue")
+                    Button("Keep my account") { dismiss() }
+                        .buttonStyle(PrimaryPillStyle())
+                        .disabled(auth.isBusy)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .foregroundStyle(Theme.textPrimary)
             .navigationTitle("Delete account").navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(auth.isBusy) }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(auth.isBusy) }.sharedBackgroundVisibility(.hidden)
             }
             .alert("Delete your account permanently?", isPresented: $confirming) {
                 Button("Delete account", role: .destructive) {
@@ -294,6 +264,7 @@ struct DeleteAccountView: View {
                      + "This can't be undone.")
             }
         }
+        .brandSheet()
         .interactiveDismissDisabled(auth.isBusy)
         #if DEBUG
         // The alert can present only once the sheet has finished presenting.
@@ -316,9 +287,10 @@ struct DeleteAccountView: View {
 
     private func point(_ symbol: String, _ text: String) -> some View {
         Label {
-            Text(text).font(Theme.Fonts.field).fixedSize(horizontal: false, vertical: true)
+            Text(text).brandText(.body).foregroundStyle(Brand.text).fixedSize(horizontal: false, vertical: true)
         } icon: {
-            Image(systemName: symbol).foregroundStyle(Theme.textSecondary).frame(width: iconWidth)
+            Image(systemName: symbol).font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Brand.textSecondary).frame(width: iconWidth)
         }
     }
 }
@@ -332,34 +304,34 @@ struct PhoneReminderSettings: View {
         let interval = model.settings.intervalMinutes
         VStack(alignment: .leading, spacing: 8) {
             Toggle(isOn: setting(\.enabled)) {
-                HStack(spacing: 12) {
-                    Image(systemName: "bell").font(.system(size: 17, weight: .medium)).frame(width: 24)
+                HStack(spacing: 14) {
+                    Image(systemName: "bell").font(.system(size: 19, weight: .semibold)).frame(width: 28)
                         .accessibilityHidden(true)
-                    Text("Water reminders").font(Theme.Fonts.rowLabel)
+                    Text("Water reminders").brandText(.bodyStrong)
                 }
-                .foregroundStyle(Theme.textPrimary)
+                .foregroundStyle(Brand.text)
             }
-            .tint(Theme.toggleOn)
-            .frame(minHeight: 44)
+            .toggleStyle(BrandToggleStyle())
+            .frame(minHeight: 48)
             .accessibilityHint(Self.details(timeZone: model.timeZone))
             .accessibilityIdentifier("reminders-toggle")
             if model.settings.enabled {
-                Stepper(value: setting(\.intervalMinutes), in: 15...240, step: 15) {
-                    Text("Every \(interval) min").font(Theme.Fonts.field).foregroundStyle(Theme.textPrimary)
+                BrandStepper(value: setting(\.intervalMinutes), range: 15...240, step: 15) {
+                    Text("Every \(interval) min").brandText(.body).foregroundStyle(Brand.text)
                         .monospacedDigit()
                 }
                 .accessibilityValue("Every \(interval) minutes")
                 DatePicker(selection: time(\.startMinute), displayedComponents: .hourAndMinute) {
-                    Text("From").font(Theme.Fonts.field).foregroundStyle(Theme.textPrimary)
+                    Text("From").brandText(.body).foregroundStyle(Brand.text)
                 }
                 DatePicker(selection: time(\.endMinute), displayedComponents: .hourAndMinute) {
-                    Text("Until").font(Theme.Fonts.field).foregroundStyle(Theme.textPrimary)
+                    Text("Until").brandText(.body).foregroundStyle(Brand.text)
                 }
             }
-            Text(model.status).font(Theme.Fonts.caption).foregroundStyle(Theme.textTertiary)
+            Text(model.status).brandText(.footnote).foregroundStyle(Brand.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("reminders-status")
-            Text(Self.details(timeZone: model.timeZone)).font(Theme.Fonts.caption).foregroundStyle(Theme.textTertiary)
+            Text(Self.details(timeZone: model.timeZone)).brandText(.footnote).foregroundStyle(Brand.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             if let error = model.errorMessage { FieldError(text: error) }
         }

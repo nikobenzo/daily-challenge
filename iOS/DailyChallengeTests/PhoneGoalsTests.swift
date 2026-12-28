@@ -36,10 +36,27 @@ import Testing
     #expect(GoalWords.spokenAmount(Challenge.Target(name: "Run", amount: 5, unit: .kilometres)) == "5 kilometres")
     #expect(GoalWords.amount(Challenge.Target(name: "Steps", amount: 10_000, unit: .steps)) == "10,000 steps")
     #expect(GoalWords.detail(.walk, Challenge.Target(name: "Garden")) == "Tick it when it's done")
-    #expect(GoalWords.symbol(.bibleReading, devotional) == "book.closed")
-    // An id from a newer version shows the slot's own icon.
-    #expect(GoalWords.symbol(.walk, Challenge.Target(name: "Climb", icon: "climbing")) == "figure.walk")
-    #expect(GoalWords.symbol(.diet, standard.diet) == "leaf")
+    #expect(GoalWords.pictogram(.bibleReading, devotional) == .bookClosed)
+    // An id from a newer version shows the slot's own pictogram.
+    #expect(GoalWords.pictogram(.walk, Challenge.Target(name: "Climb", icon: "climbing")) == .shoe)
+    // The five the challenge starts with: drop (water), kettlebell, running shoe, apple, open book.
+    #expect(GoalWords.pictogram(.workout, standard.workout) == .kettlebell)
+    #expect(GoalWords.pictogram(.walk, standard.walk) == .shoe)
+    #expect(GoalWords.pictogram(.diet, standard.diet) == .apple)
+    #expect(GoalWords.pictogram(.bibleReading, standard.bibleReading) == .book)
+}
+
+@Test func choosingASlotsOwnIconStillRecordsNothing() {
+    // The editor stores no icon when the chosen one draws the same as the slot's own
+    // (`TargetEditor.normalised`): each of these ids must keep drawing its slot's pictogram.
+    #expect(GoalWords.pictogram(.walk, Challenge.Target(name: "x", icon: "dumbbell")) == GoalWords.defaultPictogram(.workout))
+    #expect(GoalWords.pictogram(.workout, Challenge.Target(name: "x", icon: "walk")) == GoalWords.defaultPictogram(.walk))
+    #expect(GoalWords.pictogram(.walk, Challenge.Target(name: "x", icon: "book")) == GoalWords.defaultPictogram(.bibleReading))
+    // Every pictogram is drawn here or names a system symbol, and the fruit is never Apple's logo.
+    for pictogram in GoalPictogram.allCases {
+        #expect(pictogram.systemName != nil || pictogram == .kettlebell || pictogram == .apple)
+        #expect(pictogram.systemName?.contains("apple") != true)
+    }
 }
 
 @Test func repeatCaptionsNameEachRule() {
@@ -91,7 +108,7 @@ import Testing
     #expect(ActivityWords.short(activity(.scheduleExtra(id: id, every: 1)), in: context) == "“Stretch” repeats every day")
     #expect(ActivityWords.short(activity(.scheduleExtra(id: id, weekdays: [1, 2, 3, 4, 5])), in: context) == "“Stretch” repeats on weekdays")
     #expect(ActivityWords.short(activity(.scheduleExtra(id: id)), in: context) == "“Stretch” no longer repeats")
-    #expect(ActivityWords.icon(activity(.scheduleExtra(id: id))).0 == "repeat")
+    #expect(ActivityWords.icon(activity(.scheduleExtra(id: id))).0 == .symbol("repeat"))
     #expect(ActivityWords.short(activity(.setWater(goal: 2_000, pour: 250))) == "Water goal changed to 2,000 ml, 250 ml glass")
 }
 

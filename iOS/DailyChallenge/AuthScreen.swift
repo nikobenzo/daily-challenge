@@ -12,59 +12,45 @@ struct AuthScreen: View {
 
     var body: some View {
         PhoneScreen {
-            PhoneHeader()
-            GlassCard {
-                VStack(spacing: 14) {
-                    hero
-                    if let notice = auth.notice {
-                        Label(notice, systemImage: auth.authStep.isCode ? "envelope.badge" : "info.circle")
-                            .font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("auth-notice")
-                    }
-                    if let error = auth.errorMessage {
-                        Label(error, systemImage: "exclamationmark.triangle.fill")
-                            .font(Theme.Fonts.caption).foregroundStyle(Theme.danger)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityLabel("Error: \(error)")
-                            .accessibilityIdentifier("auth-error")
-                    }
-                    form
+            BrandLogo(layout: .stacked, size: 30)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 20)
+            VStack(alignment: .leading, spacing: 16) {
+                hero
+                if let notice = auth.notice {
+                    Label(notice, systemImage: auth.authStep.isCode ? "envelope.badge" : "info.circle")
+                        .brandText(.footnote).foregroundStyle(Brand.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("auth-notice")
                 }
-                .disabled(auth.isBusy)
-                .padding(.horizontal, Theme.Size.sectionHorizontal)
-                .padding(.vertical, Theme.Space.xl)
-            }
-            GlassCard {
-                VStack(alignment: .leading, spacing: 8) {
-                    SettingRow(symbol: "circle.lefthalf.filled", title: "Appearance") { EmptyView() }
-                    Picker("Appearance", selection: Bindable(app).appearance) {
-                        Text("System").tag(AppearancePreference.system)
-                        Text("Light").tag(AppearancePreference.light)
-                        Text("Dark").tag(AppearancePreference.dark)
-                    }
-                    .pickerStyle(.segmented)
+                if let error = auth.errorMessage {
+                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                        .brandText(.footnote).foregroundStyle(Brand.danger)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityLabel("Error: \(error)")
+                        .accessibilityIdentifier("auth-error")
                 }
-                .padding(.horizontal, Theme.Size.sectionHorizontal)
-                .padding(.vertical, Theme.Space.s)
+                form
             }
+            .disabled(auth.isBusy)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            SectionSeparator()
+            AppearanceSetting(selection: Bindable(app).appearance)
         }
         .onChange(of: auth.authStep) { _, _ in focus = nil }
     }
 
     private var hero: some View {
-        VStack(spacing: 12) {
-            HeroIcon(symbol: auth.authStep.symbol)
-            Text(auth.authStep.title).font(Theme.Fonts.screenTitle).tracking(Theme.Tracking.screenTitle)
-                .foregroundStyle(Theme.textPrimary)
+        VStack(alignment: .leading, spacing: 8) {
+            Text(auth.authStep.title).brandText(.display)
+                .foregroundStyle(Brand.text)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("auth-title")
-            Text(auth.authStep.subtitle).font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
-                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            Text(auth.authStep.subtitle).brandText(.body).foregroundStyle(Brand.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder private var form: some View {
@@ -73,15 +59,14 @@ struct AuthScreen: View {
             emailField
             PhoneField(symbol: "lock", placeholder: "Password", text: $auth.password, secure: true,
                        contentType: .password, focus: $focus, field: .password, submit: submitSignIn)
-            primary("Sign in", symbol: "arrow.right", enabled: !auth.email.isEmpty && !auth.password.isEmpty,
+            primary("Sign in", enabled: !auth.email.isEmpty && !auth.password.isEmpty,
                     action: submitSignIn)
-            HStack {
-                Button("Create account") { auth.show(.createAccount) }.buttonStyle(LinkStyle())
+            links {
+                Button("Create account") { auth.show(.createAccount) }.buttonStyle(TextLinkStyle())
                     .accessibilityIdentifier("auth-create-account")
-                Spacer()
-                Button("Forgot password?") { auth.show(.forgotPassword) }.buttonStyle(LinkStyle())
+            } trailing: {
+                Button("Forgot password?") { auth.show(.forgotPassword) }.buttonStyle(TextLinkStyle())
             }
-            .frame(minHeight: 44)
         case .createAccount:
             emailField
             PhoneField(symbol: "lock", placeholder: "Choose a password", text: $auth.password, secure: true,
@@ -89,22 +74,21 @@ struct AuthScreen: View {
             PhoneField(symbol: "lock.shield", placeholder: "Repeat password", text: $auth.passwordConfirmation, secure: true,
                        contentType: .newPassword, focus: $focus, field: .confirmation, submit: submitSignUp)
             PasswordRules(password: auth.password, confirmation: auth.passwordConfirmation)
-            primary("Create account", symbol: "person.badge.plus", enabled: canCreateAccount, action: submitSignUp)
+            primary("Create account", enabled: canCreateAccount, action: submitSignUp)
             backToSignIn
         case .forgotPassword:
             emailField
-            primary("Send code", symbol: "envelope", enabled: !auth.email.isEmpty, action: submitResetRequest)
+            primary("Send code", enabled: !auth.email.isEmpty, action: submitResetRequest)
             backToSignIn
         case .confirmSignUp:
             codeField(submit: submitConfirmation)
-            primary("Confirm email", symbol: "checkmark", enabled: AuthModel.isCompleteCode(auth.code),
+            primary("Confirm email", enabled: AuthModel.isCompleteCode(auth.code),
                     action: submitConfirmation)
-            HStack {
-                Button("Different email") { auth.show(.createAccount) }.buttonStyle(LinkStyle())
-                Spacer()
+            links {
+                Button("Different email") { auth.show(.createAccount) }.buttonStyle(TextLinkStyle())
+            } trailing: {
                 ResendControl(auth: auth)
             }
-            .frame(minHeight: 44)
         case .resetPassword:
             codeField { focus = .newPassword }
             PhoneField(symbol: "lock", placeholder: "New password", text: $auth.newPassword, secure: true,
@@ -112,13 +96,12 @@ struct AuthScreen: View {
             PhoneField(symbol: "lock.shield", placeholder: "Repeat password", text: $auth.passwordConfirmation, secure: true,
                        contentType: .newPassword, focus: $focus, field: .confirmation, submit: submitReset)
             PasswordRules(password: auth.newPassword, confirmation: auth.passwordConfirmation)
-            primary("Save new password", symbol: "checkmark", enabled: canReset, action: submitReset)
-            HStack {
+            primary("Save new password", enabled: canReset, action: submitReset)
+            links {
                 backToSignIn
-                Spacer()
+            } trailing: {
                 ResendControl(auth: auth)
             }
-            .frame(minHeight: 44)
         }
     }
 
@@ -139,21 +122,32 @@ struct AuthScreen: View {
             .accessibilityHint("\(AuthModel.codeLengths.lowerBound) to \(AuthModel.codeLengths.upperBound) digits")
     }
 
-    private func primary(_ title: String, symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+    private func primary(_ title: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                if auth.isBusy { ProgressView().tint(.white) }
-                Label(title, systemImage: symbol)
+                if auth.isBusy { ProgressView().tint(Brand.onAccent) }
+                Text(title)
             }
         }
-        .buttonStyle(PrimaryPillStyle(height: Theme.Size.largePill, font: Theme.Fonts.appName))
+        .buttonStyle(PrimaryPillStyle(size: .large))
         .disabled(!enabled || auth.isBusy)
         .accessibilityIdentifier("auth-primary")
     }
 
     private var backToSignIn: some View {
         Button { auth.show(.signIn) } label: { Label("Back to sign in", systemImage: "chevron.left") }
-            .buttonStyle(LinkStyle())
+            .buttonStyle(TextLinkStyle())
+    }
+
+    /// Two links at either end of a row; one above the other when they do not fit (large text).
+    private func links<Leading: View, Trailing: View>(@ViewBuilder _ leading: () -> Leading,
+                                                      @ViewBuilder trailing: () -> Trailing) -> some View {
+        let first = leading(), second = trailing()
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) { first; Spacer(minLength: 12); second }
+            VStack(alignment: .leading, spacing: 4) { first; second }
+        }
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     }
 
     private var canCreateAccount: Bool {
@@ -212,16 +206,6 @@ extension AuthStep {
         }
     }
 
-    var symbol: String {
-        switch self {
-        case .signIn: "cloud"
-        case .createAccount: "person.badge.plus"
-        case .forgotPassword: "key"
-        case .confirmSignUp: "envelope"
-        case .resetPassword: "lock"
-        }
-    }
-
     var isCode: Bool {
         switch self {
         case .confirmSignUp, .resetPassword: true
@@ -230,7 +214,7 @@ extension AuthStep {
     }
 }
 
-/// A 46 pt capsule field with a leading icon and a focus ring, as on the Mac.
+/// The brand's field with a leading glyph, and an eye to show a password.
 struct PhoneField: View {
     let symbol: String
     let placeholder: String
@@ -246,20 +230,20 @@ struct PhoneField: View {
 
     var body: some View {
         let focused = focus.wrappedValue == field
-        HStack(spacing: 10) {
-            Image(systemName: symbol).font(.system(size: 16, weight: .medium))
-                .foregroundStyle(focused ? Theme.focus : Theme.textSecondary)
-                .frame(width: 22)
+        HStack(spacing: 12) {
+            Image(systemName: symbol).font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(focused ? Brand.accent : Brand.textSecondary)
+                .frame(width: 24)
                 .accessibilityHidden(true)
             Group {
                 if secure && !reveal {
-                    SecureField(placeholder, text: $text)
+                    SecureField(placeholder, text: $text, prompt: Text(placeholder).foregroundStyle(Brand.textSecondary))
                 } else {
-                    TextField(placeholder, text: $text)
+                    TextField(placeholder, text: $text, prompt: Text(placeholder).foregroundStyle(Brand.textSecondary))
                 }
             }
-            .font(monospaced ? Theme.Fonts.field.monospaced() : Theme.Fonts.field)
-            .foregroundStyle(Theme.textPrimary)
+            .font(monospaced ? Brand.Font.body.monospaced() : Brand.Font.body)
+            .foregroundStyle(Brand.text)
             .textContentType(contentType)
             .keyboardType(keyboard)
             .textInputAutocapitalization(.never)
@@ -271,23 +255,19 @@ struct PhoneField: View {
             if secure {
                 Button { reveal.toggle() } label: { Image(systemName: reveal ? "eye.slash" : "eye") }
                     .buttonStyle(.plain)
-                    .foregroundStyle(Theme.textSecondary)
+                    .foregroundStyle(Brand.textSecondary)
                     .frame(width: 44, height: 44)
                     .accessibilityLabel(reveal ? "Hide password" : "Show password")
             }
         }
-        .padding(.leading, 16)
-        .padding(.trailing, secure ? 4 : 16)
-        .frame(minHeight: Theme.Size.field)
-        .background(Capsule(style: .circular).fill(Theme.fieldFill))
-        .overlay(Capsule(style: .circular).strokeBorder(focused ? Theme.focus : Theme.controlFill, lineWidth: focused ? 1.5 : 1))
-        .background { if focused { Capsule(style: .circular).stroke(Theme.focusHalo, lineWidth: 6) } }
-        .contentShape(Capsule(style: .circular))
+        .padding(.leading, 18)
+        .padding(.trailing, secure ? 6 : 18)
+        .brandField(focused: focused)
         .onTapGesture { focus.wrappedValue = field }
     }
 }
 
-/// 10+ · Aa · 0–9 · Match: each chip turns green with a check as its rule is met.
+/// 10+ · Aa · 0–9 · Match: each chip fills and takes a check as its rule is met.
 struct PasswordRules: View {
     let password: String
     let confirmation: String
@@ -299,22 +279,12 @@ struct PasswordRules: View {
             ("0-9", "a number", password.contains { $0.isASCII && $0.isNumber }),
             ("Match", "both passwords match", !confirmation.isEmpty && password == confirmation)
         ]
-        HStack(spacing: 8) {
+        FlowLayout(spacing: 8) {
             ForEach(rules, id: \.0) { text, _, met in
-                HStack(spacing: 5) {
-                    if met {
-                        Image(systemName: "checkmark").font(.system(size: 10, weight: .heavy))
-                    } else {
-                        Circle().fill(Theme.textTertiary).frame(width: 6, height: 6)
-                    }
-                    Text(text).font(Theme.Fonts.badge)
-                }
-                .foregroundStyle(met ? Theme.doneText : Theme.textSecondary)
-                .padding(.horizontal, 10).frame(minHeight: 26)
-                .background(Capsule(style: .circular).fill(met ? Theme.doneTint : Theme.controlFill))
+                Chip(symbol: met ? "checkmark" : nil, text: text, tone: met ? .soft : .quiet)
             }
-            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Password rules: " + rules.map { "\($0.1), \($0.2 ? "met" : "not met")" }.joined(separator: "; "))
     }
@@ -329,16 +299,31 @@ struct ResendControl: View {
             let wait = auth.resendWait(at: context.date)
             if wait > 0 {
                 Label("\(wait)s", systemImage: "arrow.clockwise")
-                    .font(Theme.Fonts.pill).monospacedDigit()
-                    .foregroundStyle(Theme.textTertiary)
-                    .padding(.horizontal, 14).frame(minHeight: 34)
-                    .background(Capsule(style: .circular).fill(Theme.controlFill))
+                    .brandText(.bodyStrong).monospacedDigit()
+                    .foregroundStyle(Brand.textSecondary)
+                    .padding(.horizontal, 18).frame(minHeight: Brand.Metric.pillCompact)
+                    .background(Capsule(style: .circular).fill(Brand.surface))
                     .accessibilityLabel("You can request a new code in \(wait) seconds")
             } else {
                 Button { Task { await auth.resendCode() } } label: { Label("Resend", systemImage: "arrow.clockwise") }
-                    .buttonStyle(TintedPillStyle(height: 34, foreground: Theme.accentText))
+                    .buttonStyle(SecondaryPillStyle(size: .compact, expands: false, tone: .accent))
                     .accessibilityLabel("Resend code")
             }
+        }
+    }
+}
+
+/// Appearance (System, Light, Dark), saved on this iPhone only: on sign-in and in Me.
+struct AppearanceSetting: View {
+    @Binding var selection: AppearancePreference
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SettingRow(symbol: "circle.lefthalf.filled", title: "Appearance") { EmptyView() }
+                .frame(minHeight: 0)
+            BrandSegmented(title: "Appearance", selection: $selection,
+                           options: [(.system, "System"), (.light, "Light"), (.dark, "Dark")])
+                .accessibilityHint("System follows iOS. Saved only on this iPhone.")
         }
     }
 }

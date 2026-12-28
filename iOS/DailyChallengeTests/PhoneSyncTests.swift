@@ -160,7 +160,7 @@ private let jersey = TimeZone(identifier: "Europe/Jersey")!
                                           action: action, undonePourID: nil, deviceID: "Mac")
         #expect(ActivityWords.short(activity) == wording)
         #expect(ActivityWords.long(activity) == wording)
-        #expect(ActivityWords.icon(activity).0 == symbol)
+        #expect(ActivityWords.icon(activity).0 == .symbol(symbol))
     }
 }
 

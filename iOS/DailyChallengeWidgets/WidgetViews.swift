@@ -3,9 +3,9 @@ import ChallengeSyncKit
 import SwiftUI
 import WidgetKit
 
-// The widgets draw the app's design system: the Today jug (`JugDrawing`), the ring
-// gauges (`RingGauge`) and the extras checkboxes, in `Theme` tokens. The container is
-// the opaque `solidGlass` tint, so Reduce Transparency needs no separate fill. Every state
+// The widgets draw the app's brand (iOS/Shared/Brand): the flat jug (`JugDrawing`), the ring
+// gauges (`RingGauge`) and the extras checkboxes, in `Brand` roles. The container is
+// the opaque ground, so Reduce Transparency needs no separate fill. Every state
 // has a glyph as well as a colour (check, dash, ×). Tinted and clear Home Screens render
 // in WidgetKit's accented mode, where only opacity survives: filled controls switch to a
 // translucent fill under full-opacity text, and the data marks are accentable.
@@ -21,7 +21,7 @@ enum WidgetMotion {
     static let fill = Animation.timingCurve(0.33, 1, 0.68, 1, duration: WaterMotion.duration * 0.55)
     /// The extras tick, close to the app ring's done pop.
     static let tick = Animation.spring(response: 0.3, dampingFraction: 0.6)
-    static let dissolve = Theme.Motion.crossFade
+    static let dissolve = Brand.Motion.quick
 }
 
 extension EnvironmentValues {
@@ -29,8 +29,8 @@ extension EnvironmentValues {
     @Entry var widgetAccentedOverride: Bool? = nil
 }
 
-/// Text styles scale with the widget's Dynamic Type size (unlike `Theme.Fonts`, which
-/// read the process's text size); sizes match the app's at the default size.
+/// Text styles, which scale with the widget's Dynamic Type size. The widgets keep their own
+/// compact scale; `Brand.TextStyle` is the app's.
 enum WidgetFont {
     // `.weight(_:)` rather than `system(_:design:weight:)`: SpringBoard drew the latter's
     // weights as regular on placed widgets (iOS 27 simulator), unlike in-process renders.
@@ -64,7 +64,7 @@ struct WidgetSurface<Content: View>: View {
                 WidgetStatusView(state: entry.state, compact: family == .systemSmall)
             }
         }
-        .foregroundStyle(Theme.textPrimary)
+        .foregroundStyle(Brand.text)
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         .modifier(WidgetBackground(accessory: family == .accessoryCircular))
         .widgetURL(URL(string: "daily-challenge://\(destination)")!)
@@ -76,7 +76,7 @@ private struct WidgetBackground: ViewModifier {
     let accessory: Bool
     func body(content: Content) -> some View {
         if accessory { content.containerBackground(.clear, for: .widget) }
-        else { content.containerBackground(Theme.solidGlass, for: .widget) }
+        else { content.containerBackground(Brand.ground, for: .widget) }
     }
 }
 
@@ -90,7 +90,7 @@ struct WidgetStatusView: View {
             if compact {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 8) {
-                        AppMark(size: 24)
+                        BrandMark(height: 26)
                         Text("Daily Challenge").font(WidgetFont.heading).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     Spacer(minLength: 0)
@@ -100,7 +100,7 @@ struct WidgetStatusView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             } else {
                 VStack(spacing: 8) {
-                    AppMark(size: 32)
+                    BrandMark(height: 40)
                     Text("Daily Challenge").font(WidgetFont.heading).lineLimit(1)
                     message(WidgetFont.row, alignment: .center)
                     open
@@ -112,7 +112,7 @@ struct WidgetStatusView: View {
     }
 
     private func message(_ font: Font, alignment: TextAlignment) -> some View {
-        Text(state.message).font(font).foregroundStyle(Theme.textSecondary)
+        Text(state.message).font(font).foregroundStyle(Brand.textSecondary)
             .multilineTextAlignment(alignment)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -122,7 +122,7 @@ struct WidgetStatusView: View {
             Text("Open").font(WidgetFont.caption)
             Image(systemName: "arrow.up.forward").font(.system(size: 10, weight: .bold))
         }
-        .foregroundStyle(Theme.accentText)
+        .foregroundStyle(Brand.accent)
         .accessibilityHidden(true)
     }
 }
@@ -149,8 +149,8 @@ struct WidgetHeading: View {
     let entry: ChallengeWidgetEntry
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(title.uppercased()).font(WidgetFont.eyebrow).tracking(Theme.Tracking.eyebrow)
-                .foregroundStyle(Theme.textSecondary).lineLimit(1).fixedSize()
+            Text(title.uppercased()).font(WidgetFont.eyebrow).tracking(0.8)
+                .foregroundStyle(Brand.textSecondary).lineLimit(1).fixedSize()
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 4)
             WidgetDateLabel(entry: entry)
@@ -161,7 +161,7 @@ struct WidgetHeading: View {
 struct WidgetDateLabel: View {
     let entry: ChallengeWidgetEntry
     var body: some View {
-        Text(entry.dateLabel).font(WidgetFont.date).foregroundStyle(Theme.textTertiary)
+        Text(entry.dateLabel).font(WidgetFont.date).foregroundStyle(Brand.textSecondary)
             .lineLimit(1).minimumScaleFactor(0.8)
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .layoutPriority(-1)
@@ -227,7 +227,7 @@ struct WaterWidgetView: View {
                     Text(amount.formatted()).font(WidgetFont.smallTotal).monospacedDigit()
                         .lineLimit(1).minimumScaleFactor(0.6).contentTransition(rolling)
                     Text("ml / \(water.goal.formatted())").font(WidgetFont.caption)
-                        .foregroundStyle(goalMet ? Theme.doneText : Theme.textSecondary)
+                        .foregroundStyle(goalMet ? Brand.accent : Brand.textSecondary)
                         .lineLimit(1).minimumScaleFactor(0.7)
                 }
                 .modifier(WaterValue(amount: amount, goal: water.goal))
@@ -249,10 +249,10 @@ struct WaterWidgetView: View {
                         Text("\(amount.formatted()) ml").font(WidgetFont.total).tracking(-0.6).monospacedDigit()
                             .lineLimit(1).minimumScaleFactor(0.6).layoutPriority(1).contentTransition(rolling)
                         Text("/ \(water.goal.formatted())").font(WidgetFont.caption)
-                            .foregroundStyle(goalMet ? Theme.doneText : Theme.textSecondary).lineLimit(1)
+                            .foregroundStyle(goalMet ? Brand.accent : Brand.textSecondary).lineLimit(1)
                     }
                     Text(goalMet ? "Goal met · \(litres(water.goal))" : "\((water.goal - amount).formatted()) ml to go · \(litres(water.goal)) goal")
-                        .font(WidgetFont.caption).foregroundStyle(goalMet ? Theme.doneText : Theme.textSecondary)
+                        .font(WidgetFont.caption).foregroundStyle(goalMet ? Brand.accent : Brand.textSecondary)
                         .lineLimit(1).minimumScaleFactor(0.8).contentTransition(rolling)
                 }
                 .modifier(WaterValue(amount: amount, goal: water.goal))
@@ -267,7 +267,7 @@ struct WaterWidgetView: View {
     /// stale invocation is a no-op in the recorder).
     private var canUndo: Bool { !(entry.summary?.activePours.isEmpty ?? true) }
 
-    /// Primary gradient pill until the goal is met, then the quieter tinted pill (as in Today).
+    /// The filled accent pill until the goal is met, then the quieter one (as in Today).
     private func plus(height: CGFloat) -> some View {
         WidgetControl(request: entry.binding.map { WidgetActionRequest(.pour, binding: $0) }) {
             PourPill(height: height, quiet: goalMet, glass: water.glass)
@@ -278,9 +278,9 @@ struct WaterWidgetView: View {
         WidgetControl(request: entry.binding.map { WidgetActionRequest(.undoPour, binding: $0) }, enabled: canUndo) {
             Image(systemName: "minus")
                 .font(.system(size: size * 0.38, weight: .bold))
-                .foregroundStyle(Theme.textPrimary)
+                .foregroundStyle(Brand.text)
                 .frame(width: size, height: size)
-                .background(Circle().fill(Theme.controlFill))
+                .background(Circle().fill(Brand.surface))
                 .opacity(canUndo ? 1 : 0.4)
                 .contentShape(Circle())
                 .accessibilityElement(children: .ignore)
@@ -319,17 +319,13 @@ struct PourPill: View {
             Text("\(glass.formatted()) ml").font(WidgetFont.pill).lineLimit(1).minimumScaleFactor(0.7)
         }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .foregroundStyle(accented || quiet ? Theme.textPrimary : .white)
+        .foregroundStyle(accented || quiet ? Brand.text : Brand.onAccent)
         .padding(.horizontal, 10)
         .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
         .background {
             if accented { Capsule(style: .circular).fill(.white.opacity(0.22)) }
-            else if quiet { Capsule(style: .circular).fill(Theme.controlFill) }
-            else {
-                Capsule(style: .circular).fill(Theme.primaryGradient)
-                    .overlay(Capsule(style: .circular).strokeBorder(.white.opacity(0.18), lineWidth: 1))
-                    .shadow(color: Theme.primaryShadow, radius: 5, y: 3)
-            }
+            else if quiet { Capsule(style: .circular).fill(Brand.surface) }
+            else { Capsule(style: .circular).fill(Brand.accent) }
         }
         .contentShape(Capsule(style: .circular))
         .accessibilityElement(children: .ignore)
@@ -382,7 +378,7 @@ struct RequirementsWidgetView: View {
         }
     }
 
-    /// "Day 12", green with a check once all five are complete (as in Today).
+    /// "Day 12", filled with the accent and a check once all five are complete (as in Today).
     private var dayBadge: some View {
         let complete = entry.summary?.isComplete == true
         let text = entry.dayNumber.map { "Day \($0)" } ?? "Starts soon"
@@ -390,9 +386,9 @@ struct RequirementsWidgetView: View {
             if complete { Image(systemName: "checkmark").font(.system(size: 10, weight: .heavy)) }
             Text(text).font(WidgetFont.caption).monospacedDigit().lineLimit(1)
         }
-        .foregroundStyle(complete ? Theme.doneText : Theme.dayBadgeText)
+        .foregroundStyle(complete ? Brand.onAccent : Brand.text)
         .padding(.horizontal, 9).frame(minHeight: 22)
-        .background(Capsule(style: .circular).fill(complete ? Theme.doneTint : Theme.dayBadgeFill))
+        .background(Capsule(style: .circular).fill(complete ? Brand.accent : Brand.surface))
         .fixedSize()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(entry.dayNumber.map { "Day \($0) of 75" + (complete ? ", all five complete" : "") } ?? "Challenge starts soon")
@@ -401,9 +397,9 @@ struct RequirementsWidgetView: View {
     private var streak: some View {
         HStack(spacing: 3) {
             Image(systemName: "flame.fill").font(.system(size: 12))
-                .foregroundStyle(LinearGradient(colors: [Theme.amber, Theme.amberText], startPoint: .top, endPoint: .bottom))
-            Text("\(entry.streak)").font(WidgetFont.caption).monospacedDigit().foregroundStyle(Theme.amberText)
-            Text("/ 75").font(WidgetFont.date).foregroundStyle(Theme.textSecondary)
+                .foregroundStyle(Brand.detail)
+            Text("\(entry.streak)").font(WidgetFont.caption).monospacedDigit().foregroundStyle(Brand.text)
+            Text("/ 75").font(WidgetFont.date).foregroundStyle(Brand.textSecondary)
         }
         .fixedSize()
         .accessibilityElement(children: .ignore)
@@ -417,7 +413,7 @@ struct RequirementsWidgetView: View {
         let slot = GoalWords.slot(habit)
         let done = entry.summary?.completedHabits.contains(habit) == true
         return WidgetControl(request: entry.binding.map { WidgetActionRequest(.toggleHabit(habit), binding: $0) }) {
-            ring(GoalWords.symbol(slot, targets[slot]), targets[slot].name, done ? .done : .pending,
+            ring(GoalWords.pictogram(slot, targets[slot]), targets[slot].name, done ? .done : .pending,
                  spoken: "\(GoalWords.spoken(slot, targets[slot])), \(done ? "done" : "pending")")
         }
     }
@@ -427,13 +423,13 @@ struct RequirementsWidgetView: View {
     @ViewBuilder private var diet: some View {
         if entry.summary?.diet == .missed {
             Link(destination: URL(string: "daily-challenge://today")!) {
-                ring(GoalWords.symbol(.diet, targets.diet), targets.diet.name, .missed,
+                ring(GoalWords.pictogram(.diet, targets.diet), targets.diet.name, .missed,
                      spoken: "\(GoalWords.dietName(targets.diet)), missed. Opens Daily Challenge to change it")
             }
         } else {
             let clean = entry.summary?.diet == .clean
             WidgetControl(request: entry.binding.map { WidgetActionRequest(.toggleDiet, binding: $0) }) {
-                ring(GoalWords.symbol(.diet, targets.diet), targets.diet.name, clean ? .done : .pending,
+                ring(GoalWords.pictogram(.diet, targets.diet), targets.diet.name, clean ? .done : .pending,
                      spoken: "\(GoalWords.spoken(.diet, targets.diet)), \(clean ? "done" : "pending")")
             }
         }
@@ -441,9 +437,9 @@ struct RequirementsWidgetView: View {
 
     /// No accentable flag here flips with the entry: when one does, WidgetKit swaps the whole
     /// button in one frame or cross-fades it with a ghosted icon. Only the done stroke is.
-    private func ring(_ icon: String, _ title: String, _ state: RingGauge.State, spoken: String) -> some View {
+    private func ring(_ icon: GoalPictogram, _ title: String, _ state: RingGauge.State, spoken: String) -> some View {
         ZStack(alignment: .top) {
-            RingGauge(symbol: icon, label: title, state: state, labelFont: WidgetFont.ringLabel, fillsDone: true,
+            RingGauge(pictogram: icon, label: title, state: state, labelFont: WidgetFont.ringLabel, fillsDone: true,
                       labelWidth: 72)
             WidgetRingFill(done: state == .done)
         }
@@ -454,7 +450,7 @@ struct RequirementsWidgetView: View {
     }
 }
 
-/// A done ring's green stroke over `RingGauge`'s track (same size and inset), fading in on the
+/// A done ring's accent stroke over `RingGauge`'s track (same size and inset), fading in on the
 /// jug's curve as the icon darkens and the check scales in. A fade, not a sweep: on placed
 /// widgets (iOS 26.4 simulator) WidgetKit cross-fades a stroke whose trim, rotating or
 /// scaled mask, or insertion scale changes, inside or over the button.
@@ -462,11 +458,11 @@ struct WidgetRingFill: View {
     let done: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
-        Circle().stroke(Theme.done, lineWidth: Theme.Size.ringStroke)
+        Circle().stroke(Brand.accent, lineWidth: RingGauge.stroke)
             .opacity(done ? 1 : 0)
             .animation(reduceMotion ? WidgetMotion.dissolve : WidgetMotion.fill, value: done)
-            .padding(Theme.Size.ringStroke / 2)
-            .frame(width: Theme.Size.ring, height: Theme.Size.ring)
+            .padding(RingGauge.stroke / 2)
+            .frame(width: RingGauge.diameter, height: RingGauge.diameter)
             .widgetAccentable()
             .accessibilityHidden(true)
     }
@@ -500,7 +496,7 @@ struct ExtrasWidgetView: View {
                 } icon: {
                     Image(systemName: "checklist")
                 }
-                .font(WidgetFont.heading).foregroundStyle(Theme.textSecondary).lineLimit(1)
+                .font(WidgetFont.heading).foregroundStyle(Brand.textSecondary).lineLimit(1)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(extras.isEmpty ? "Extras" : "Extras, \(summary?.extrasDone ?? 0) of \(extras.count) done")
                 .accessibilityAddTraits(.isHeader)
@@ -512,7 +508,7 @@ struct ExtrasWidgetView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Add your own to-dos").font(WidgetFont.row)
                     Text("Optional daily ticks that never affect the five or your streak.")
-                        .font(WidgetFont.caption).foregroundStyle(Theme.textSecondary)
+                        .font(WidgetFont.caption).foregroundStyle(Brand.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxHeight: .infinity, alignment: .center)
@@ -530,7 +526,7 @@ struct ExtrasWidgetView: View {
                             Text("Open all \(extras.count) extras")
                             Image(systemName: "chevron.right").font(.system(size: 9, weight: .bold))
                         }
-                        .font(WidgetFont.caption).foregroundStyle(Theme.accentText)
+                        .font(WidgetFont.caption).foregroundStyle(Brand.accent)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .accessibilityLabel("Open all \(extras.count) extras")
@@ -539,29 +535,29 @@ struct ExtrasWidgetView: View {
         }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    /// The app's checklist row: filled green check or empty circle, title dimmed when done,
+    /// The app's checklist row: filled accent check or empty circle, title dimmed when done,
     /// "Late" once it has carried over, or how it repeats. The check springs in over the
     /// circle (Reduce Motion: fades) when the entry changes.
     private func row(_ extra: Challenge.Extra, done: Bool, late: Bool, large: Bool, repeats: String?) -> some View {
         WidgetControl(request: entry.binding.map { WidgetActionRequest(.toggleExtra(extra.id), binding: $0) }) {
             HStack(spacing: 10) {
                 ZStack {
-                    Image(systemName: "circle").foregroundStyle(Theme.textTertiary)
+                    Image(systemName: "circle").foregroundStyle(Brand.outline)
                         .opacity(done ? 0 : 1)
                     if done {
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.done)
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(Brand.accent)
                             .widgetAccentable()
                             .transition(reduceMotion ? .opacity : .scale(scale: 0.3).combined(with: .opacity))
                     }
                 }
                 .font(.system(size: 21))
                 Text(extra.title).font(WidgetFont.row)
-                    .foregroundStyle(done ? Theme.textSecondary : Theme.textPrimary)
+                    .foregroundStyle(done ? Brand.textSecondary : Brand.text)
                     .lineLimit(1).truncationMode(.tail)
                     .layoutPriority(1)
                 if late { LateMarker(font: WidgetFont.caption) }
                 if let repeats {
-                    Text(repeats).font(WidgetFont.caption).foregroundStyle(Theme.textSecondary).lineLimit(1)
+                    Text(repeats).font(WidgetFont.caption).foregroundStyle(Brand.textSecondary).lineLimit(1)
                 }
             }
             .animation(reduceMotion ? WidgetMotion.dissolve : WidgetMotion.tick, value: done)
