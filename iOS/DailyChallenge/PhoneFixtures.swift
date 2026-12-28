@@ -21,6 +21,7 @@ import WidgetKit
         case todayRecurring
         /// The redesigned Today and "Day is done" (Today/TodayFixtures.swift lists what each shows).
         case todayStreak, todayEmpty, todayAlmost, todayDone, todayAfterMiss, todayBeforeStart, todayBadge, todayDay75, todayAfter75
+        case todayDay82
     }
 
     static var isFixtureLaunch: Bool { ProcessInfo.processInfo.arguments.contains("-fixture") }
@@ -231,6 +232,12 @@ import WidgetKit
             seedToday(scene, tracker: tracker, directory: directory)
         default:
             break
+        }
+        // `-fixture-sync` and `-fixture-tab` (SyncFixtures.swift) apply to whichever scene was seeded.
+        if let mode = syncMode, tracker.challenge != nil { connect(tracker, mode) }
+        if let tab = requestedTab {
+            app.tab = tab
+            if tab == .history { tracker.selectHistoryDay(tracker.today) }
         }
         return app
     }

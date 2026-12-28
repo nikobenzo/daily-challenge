@@ -52,7 +52,7 @@ struct TodayScreen: View {
             PhoneScreen(spacing: 10) {
                 TodayHeader(tracker: tracker, progress: progress)
                 ErrorBanner(tracker: tracker)
-                if let miss = progress.afterMiss, key(miss) != missPutAway {
+                if let miss = progress.afterMiss, key(miss) != missPutAway, !fixturePutAway {
                     TodayAfterMiss(miss: miss) { missPutAway = key(miss) }
                 }
                 TodayWeekStrip(progress: progress, firstDay: firstDay)
@@ -105,6 +105,14 @@ struct TodayScreen: View {
 
     private func key(_ miss: Challenge.Progress.AfterMiss) -> String {
         "\(tracker.ownerID?.uuidString ?? "")/\(Int(miss.slippedDate.timeIntervalSince1970))"
+    }
+
+    private var fixturePutAway: Bool {
+        #if DEBUG
+        PhoneFixtures.afterMissPutAway
+        #else
+        false
+        #endif
     }
 
     private var heldAt: Double? {

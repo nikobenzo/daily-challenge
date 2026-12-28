@@ -35,6 +35,7 @@
 		58F3A2FBEC7A81137375B980 /* SetupScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 557F2F1170B82026D783FA04 /* SetupScreen.swift */; };
 		5B5FBC49683D55099EB865C6 /* JourneyCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0570832FD4036824AE09F6 /* JourneyCalendar.swift */; };
 		5BBC55EEBFFD3D60CA80B93B /* WelcomeJug.swift in Sources */ = {isa = PBXBuildFile; fileRef = C736E36A4AC321D32366AB36 /* WelcomeJug.swift */; };
+		5CB94EB043945FBFB6BAA8E4 /* SyncFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C8EEAB0C6F94C2AD880578A /* SyncFixtures.swift */; };
 		5FC85B1D9751F186B04424BC /* PhoneSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5260AF24808A4F9D4B2BD3F7 /* PhoneSyncTests.swift */; };
 		611BABA801E627BE8987774A /* WidgetRenderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAC8DF06C97A21230C9BED01 /* WidgetRenderTests.swift */; };
 		62BD84EAB2B1390748708AEE /* ChallengeSyncKit in Frameworks */ = {isa = PBXBuildFile; productRef = 5313A37E6B8A90076F23F638 /* ChallengeSyncKit */; };
@@ -199,6 +200,7 @@
 		557F2F1170B82026D783FA04 /* SetupScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupScreen.swift; sourceTree = "<group>"; };
 		561DBA9112CBBD002B405AE8 /* BrandLogo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandLogo.swift; sourceTree = "<group>"; };
 		5B1B9630EEC07846CBAA2EDB /* TodayScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayScreen.swift; sourceTree = "<group>"; };
+		5C8EEAB0C6F94C2AD880578A /* SyncFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncFixtures.swift; sourceTree = "<group>"; };
 		5F1304E7C9C7EACDB3CCF4A8 /* PhoneExtrasViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneExtrasViews.swift; sourceTree = "<group>"; };
 		606F989341B80E8E6D29320F /* JourneyMapLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyMapLayout.swift; sourceTree = "<group>"; };
 		61FDF9718370A45B2B02D0E5 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
@@ -306,6 +308,7 @@
 				E447F3DFBA6DC39838282822 /* PrivacyInfo.xcprivacy */,
 				61FDF9718370A45B2B02D0E5 /* RootView.swift */,
 				557F2F1170B82026D783FA04 /* SetupScreen.swift */,
+				5C8EEAB0C6F94C2AD880578A /* SyncFixtures.swift */,
 				5B1B9630EEC07846CBAA2EDB /* TodayScreen.swift */,
 				AD37C5240A8F46410383F40F /* Journey */,
 				DC5B55B0B7FDEED36D04E0D2 /* Jug */,
@@ -810,6 +813,7 @@
 				020C3A54C6C677677A59CFE3 /* PhoneSharedStore.swift in Sources */,
 				949581B4C183D9FA008FE263 /* RootView.swift in Sources */,
 				58F3A2FBEC7A81137375B980 /* SetupScreen.swift in Sources */,
+				5CB94EB043945FBFB6BAA8E4 /* SyncFixtures.swift in Sources */,
 				FFBCD490AA49FE71B037B62C /* TodayAfterMiss.swift in Sources */,
 				B90F8B735027C9E496A9ED01 /* TodayFeel.swift in Sources */,
 				D9A8097F32FE0929FF83F4DB /* TodayFixtures.swift in Sources */,

@@ -17,6 +17,10 @@ import Foundation
 /// - `todayBadge`: day 14 with four of five done; the reading earns the 14-day badge.
 /// - `todayDay75`: day 75 with four of five done after 74 finished days; the reading earns the last badge.
 /// - `todayAfter75`: day 78, all 77 preceding days finished, today in progress.
+/// - `todayDay82`: day 82 with no streak. Days 1 to 9 were finished, ten later days were left part done and
+///   the last six were missed; today has 3,150 ml, the workout and the diet. 121 drops, level 4, three badges.
+///
+/// `-after-miss-away` starts with the note after a missed day already put away.
 ///
 /// On any Today fixture whose day is finished: `-day-done` opens "Day is done" at launch,
 /// `-day-ending <0…7>` picks its ending, `-day-done-time <seconds>` holds its confetti and drops at
@@ -25,8 +29,10 @@ import Foundation
 extension PhoneFixtures {
     static var todayScenes: Set<Screen> {
         [.todayStreak, .todayEmpty, .todayAlmost, .todayDone, .todayAfterMiss, .todayBeforeStart, .todayBadge, .todayDay75,
-         .todayAfter75]
+         .todayAfter75, .todayDay82]
     }
+
+    static var afterMissPutAway: Bool { isFixtureLaunch && ProcessInfo.processInfo.arguments.contains("-after-miss-away") }
 
     static var showingDayDone: Bool { isFixtureLaunch && ProcessInfo.processInfo.arguments.contains("-day-done") }
 
@@ -85,6 +91,12 @@ extension PhoneFixtures {
             history(from: -74, finish: -74 ... -1)
         case .todayAfter75:
             history(from: -77, finish: -77 ... -1)
+        case .todayDay82:
+            // 90 drops from the nine finished days, 29 from the days left part done, 2 from today.
+            history(from: -81, finish: -81 ... -73)
+            let three: [Challenge.Action] = [.pour(4_000), .setHabit(.workout, completed: true), .setHabit(.walk, completed: true)]
+            for offset in [-70, -66, -61, -55, -48, -40, -33, -25, -16] { _ = try? store.record(all: three, on: day(offset), at: now) }
+            _ = try? store.record(all: Array(three.dropFirst()), on: day(-9), at: now)
         default:
             // Day 12 of the design: eleven finished days behind it.
             history(from: -11, finish: -11 ... -1)
