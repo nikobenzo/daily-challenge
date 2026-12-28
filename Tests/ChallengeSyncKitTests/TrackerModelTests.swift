@@ -1,5 +1,6 @@
 import ChallengeCore
 import Foundation
+import Observation
 import Testing
 @testable import ChallengeSyncKit
 
@@ -73,6 +74,19 @@ private func date(_ string: String) -> Date { ISO8601DateFormatter().date(from: 
         #expect(model.summary?.waterMillilitres == 0)
         model.showToday()
         #expect(model.canEdit)
+    }
+}
+
+@Test @MainActor func returningToTodayRefreshesEditabilityEvenWhenTheDateIsUnchanged() async throws {
+    try await confirmation("The locked controls observe the return to Today") { changed in
+        try withTracker { model, _, _, clock in
+            model.startChallenge(on: clock.now)
+            model.selectHistoryDay(clock.now)
+            let editable = withObservationTracking { model.canEdit } onChange: { changed() }
+            #expect(!editable)
+            model.showToday()
+            #expect(model.canEdit)
+        }
     }
 }
 

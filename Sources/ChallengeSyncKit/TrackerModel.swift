@@ -102,11 +102,13 @@ public final class TrackerModel {
     public private(set) var now: Date
     public private(set) var selectedDay: Date
     public private(set) var isEditingHistory = false
+    // Today and a locked history view can show the same date. Controls observing canEdit
+    // still need to refresh when we switch between them without a clock or date change.
+    private var followsToday = true
     public private(set) var errorMessage: String?
     @ObservationIgnored private let access: (any TrackerStoreAccess)?
     @ObservationIgnored private let directory: URL
     @ObservationIgnored private let clock: () -> Date
-    @ObservationIgnored private var followsToday = true
     @ObservationIgnored private var transport: (any ChallengeTransport)?
     @ObservationIgnored private var automaticRequests = false
     @ObservationIgnored private var monitor: NWPathMonitor?

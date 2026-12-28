@@ -58,7 +58,10 @@ final class JourneyUITests: XCTestCase {
         XCTAssertTrue(app.buttons["account-welcome-replay"].waitForExistence(timeout: 5))
         app.buttons["tab-today"].tap()
         XCTAssertTrue(add.wait(for: \.isEnabled, toEqual: true, timeout: 5))
-        XCTAssertEqual(app.descendants(matching: .any)["ring-water"].value as? String, "3,150 of 4,000 millilitres")
+        let water = app.descendants(matching: .any)["ring-water"]
+        XCTAssertEqual(water.value as? String, "3,150 of 4,000 millilitres")
+        add.tap()
+        XCTAssertEqual(water.value as? String, "3,600 of 4,000 millilitres")
     }
 
     @MainActor func testPathOpensOnTodayAndCorrectionChangesTheStep() {
