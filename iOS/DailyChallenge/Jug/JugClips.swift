@@ -40,60 +40,9 @@ struct JugClip: Equatable, Sendable {
     fileprivate let offset: Int
 }
 
-/// The water inside the jug: which blend shape does what, and how big a wave still fits.
-struct JugWaterShapes: Sendable {
-    /// The blend shape names in the order the model stores their weights.
-    let shapes: [String]
-    /// What a full day's water looks like. The moves were drawn for this level, so the water never
-    /// reaches the neck when the jug leans.
-    let designFill: Float
-    /// The level shapes from low to full, and the four wave shapes (slosh, its lean, ripple, its
-    /// lean). `JugClipLibrary` checks both lists against `shapes` when it reads the file.
-    fileprivate let fillKeys: [String]
-    fileprivate let waveKeys: [String]
-    fileprivate let sloshAmp: Float
-    fileprivate let rippleAmp: Float
-    fileprivate let waveMax: Float
-    fileprivate let room: [Float]
-    fileprivate let head: [Float]
-    fileprivate let lean: [Float]
-
-    /// The weights for a level (0 a puddle ... 1 brim-full) and two waves of about -1...1: `slosh`
-    /// tilts the surface up at the spout, `ripple` is the lazy S of the brand art. In `shapes` order.
-    func weights(fill: Float, slosh: Float = 0, ripple: Float = 0) -> [Float] {
-        let level = min(max(fill, 0), 1)
-        var named: [String: Float] = [:]
-        // The level is cross-faded between the two nearest of the evenly spaced fill shapes.
-        let steps = fillKeys.count
-        let position = level * Float(steps)
-        let step = min(Int(position), steps - 1)
-        let part = position - Float(step)
-        if step >= 1 { named[fillKeys[step - 1]] = 1 - part }
-        named[fillKeys[step]] = part
-        // Waves shrink where they would not fit: near the fixed bottom, and under the neck.
-        let size = abs(slosh) * sloshAmp + abs(ripple) * rippleAmp
-        let gain = size > 0
-            ? max(0, min(1, table(room, level) / size, table(head, level) / size, waveMax / size))
-            : 1
-        let tilt = table(lean, level)
-        named[waveKeys[0]] = slosh * gain
-        named[waveKeys[1]] = slosh * gain * tilt
-        named[waveKeys[2]] = ripple * gain
-        named[waveKeys[3]] = ripple * gain * tilt
-        return shapes.map { named[$0] ?? 0 }
-    }
-
-    private func table(_ values: [Float], _ level: Float) -> Float {
-        guard values.count > 1 else { return values.first ?? 0 }
-        let position = level * Float(values.count - 1)
-        let index = min(Int(position), values.count - 2)
-        return values[index] + (values[index + 1] - values[index]) * (position - Float(index))
-    }
-}
-
-/// Every move of the jug, read from `JugClips.bin` (written by the model's build; see
-/// docs/jug-character.md). The values are in the model's own joint space, so they go to the
-/// skeleton as they are.
+/// Every move of the jug and the inside of its glass, read from `JugClips.bin` (written by the
+/// model's build; see docs/jug-character.md). The values are in the model's own joint space, so
+/// they go to the skeleton as they are.
 struct JugClipLibrary: Sendable {
     enum Failure: Error, Equatable {
         case notAJugFile
@@ -101,7 +50,7 @@ struct JugClipLibrary: Sendable {
         case damaged(String)
     }
 
-    static let version = 1
+    static let version = 2
     /// Floats in one joint sample: translation xyz, rotation xyzw, scale xyz.
     private static let stride = 10
 
@@ -116,7 +65,14 @@ struct JugClipLibrary: Sendable {
     let expressions: [String]
     /// The expressions with open eyes, which can therefore blink.
     let blinking: Set<String>
-    let water: JugWaterShapes
+    /// The inside of the glass, which the water is cut from (`JugWater.swift`).
+    let water: JugVessel
+    /// For each joint the joint it hangs from, or -1 for a root. A parent always comes first.
+    let parents: [Int]
+    /// The clips that put an expression on (`Face_<name>`) and blink it (`Blink_<name>`), by the
+    /// expression's name, so the director never builds a clip's name while it runs.
+    let faces: [String: JugClip]
+    let blinks: [String: JugClip]
     private let layers: [JugLayer: [Int]]
     private let values: [Float]
 
@@ -130,21 +86,24 @@ struct JugClipLibrary: Sendable {
             let offset: Int
         }
         struct Water: Decodable {
-            let shapes: [String]
-            let fillKeys: [String]
-            let waveKeys: [String]
-            let sloshAmp: Float
-            let rippleAmp: Float
-            let waveMax: Float
-            let table: Int
-            let room: Int
-            let head: Int
-            let lean: Int
-            let designFill: Float
+            let joint: String
+            let up: [Float]
+            let rows: Int
+            let columns: Int
+            let points: Int
+            let normals: Int
+            let levels: Int
+            let levelCount: Int
+            let brim: Float
+            let floor: Float
+            let spout: [Float]
+            let spoutColumn: Int
+            let lowColumn: Int
         }
         let version: Int
         let fps: Float
         let joints: [String]
+        let parents: [Int]
         let rest: Int
         let layers: [String: [Int]]
         let clips: [Clip]
@@ -211,16 +170,13 @@ struct JugClipLibrary: Sendable {
             clips[clip.name] = JugClip(name: clip.name, layer: clip.layer, frames: clip.frames,
                                        loops: clip.loop, face: clip.face, offset: clip.offset)
         }
-        let water = header.water
-        guard water.table >= 2 else { throw Failure.damaged("the water tables are missing") }
-        // `JugWaterShapes.weights` picks shapes by these names without looking again, so a file whose
-        // lists do not add up is refused here and the flat jug stays on screen.
-        guard !water.fillKeys.isEmpty, water.waveKeys.count == 4 else {
-            throw Failure.damaged("the water needs its fill shapes and four wave shapes")
+        guard header.parents.count == jointCount,
+              header.parents.enumerated().allSatisfy({ $1 >= -1 && $1 < $0 }) else {
+            throw Failure.damaged("the joints' parents do not add up")
         }
-        guard Set(water.fillKeys + water.waveKeys).isSubset(of: water.shapes) else {
-            throw Failure.damaged("the water names a shape the model does not have")
-        }
+        // `JugWaterMesh` and the director use the vessel without looking again, so a file whose water
+        // does not add up is refused here and the still picture stays on screen.
+        let water = try Self.vessel(header.water, joints: header.joints, parents: header.parents, slice: slice)
 
         self.fps = header.fps
         self.jointNames = header.joints
@@ -230,15 +186,70 @@ struct JugClipLibrary: Sendable {
         self.blinkTimes = header.blinkTimes
         self.expressions = header.expressions
         self.blinking = Set(header.blinking)
-        self.water = JugWaterShapes(
-            shapes: water.shapes, designFill: water.designFill, fillKeys: water.fillKeys,
-            waveKeys: water.waveKeys, sloshAmp: water.sloshAmp, rippleAmp: water.rippleAmp,
-            waveMax: water.waveMax,
-            room: Array(try slice(water.room, water.table, "the water tables")),
-            head: Array(try slice(water.head, water.table, "the water tables")),
-            lean: Array(try slice(water.lean, water.table, "the water tables")))
+        self.water = water
+        self.parents = header.parents
+        var faces: [String: JugClip] = [:], blinks: [String: JugClip] = [:]
+        for name in header.expressions {
+            faces[name] = clips["Face_\(name)"]
+            blinks[name] = clips["Blink_\(name)"]
+        }
+        self.faces = faces
+        self.blinks = blinks
         self.layers = layers
         self.values = floats
+    }
+
+    /// Reads the inside of the glass and checks every promise the app's water relies on.
+    private static func vessel(_ water: Header.Water, joints: [String], parents: [Int],
+                               slice: (Int, Int, String) throws -> ArraySlice<Float>) throws -> JugVessel {
+        guard water.rows >= 4, water.columns >= 8, water.levelCount >= 2 else {
+            throw Failure.damaged("the water's vessel has no grid or no levels")
+        }
+        guard water.spout.count == 3, water.up.count == 3,
+              (0..<water.columns).contains(water.spoutColumn), (0..<water.columns).contains(water.lowColumn) else {
+            throw Failure.damaged("the water's vessel names a place it does not have")
+        }
+        guard var joint = joints.firstIndex(of: water.joint) else {
+            throw Failure.damaged("the water's vessel turns with a joint the moves do not have")
+        }
+        var chain = [joint]
+        while parents[joint] >= 0 {
+            joint = parents[joint]
+            chain.append(joint)
+        }
+        let count = water.rows * water.columns
+        func vectors(_ offset: Int, _ what: String) throws -> [SIMD3<Float>] {
+            let values = try slice(offset, count * 3, what)
+            return (0..<count).map { SIMD3(values[values.startIndex + $0 * 3], values[values.startIndex + $0 * 3 + 1],
+                                           values[values.startIndex + $0 * 3 + 2]) }
+        }
+        let points = try vectors(water.points, "the water's vessel")
+        let normals = try vectors(water.normals, "the water's vessel")
+        let levels = Array(try slice(water.levels, water.levelCount, "the water's levels"))
+        guard points.allSatisfy({ $0.x.isFinite && $0.y.isFinite && $0.z.isFinite }),
+              normals.allSatisfy({ abs(($0 * $0).sum() - 1) < 0.02 }) else {
+            throw Failure.damaged("the water's vessel is not a surface")
+        }
+        // Standing upright, every column must cross a level surface once: it rises from row to row.
+        for column in 0..<water.columns {
+            for row in 2..<water.rows where points[row * water.columns + column].y <= points[(row - 1) * water.columns + column].y {
+                throw Failure.damaged("a column of the water's vessel does not rise")
+            }
+        }
+        guard zip(levels, levels.dropFirst()).allSatisfy({ $0 < $1 }),
+              abs(levels[0] - water.floor) < 1e-5, abs(levels[levels.count - 1] - water.brim) < 1e-5 else {
+            throw Failure.damaged("the water's levels do not rise from the floor to the brim")
+        }
+        let rim = points[((water.rows - 1) * water.columns)...].map(\.y).min() ?? 0
+        guard water.floor < water.brim, water.brim <= rim, water.floor >= points[0].y - 1e-3 else {
+            throw Failure.damaged("the water's brim is not inside the glass")
+        }
+        let up = SIMD3(water.up[0], water.up[1], water.up[2])
+        guard abs((up * up).sum() - 1) < 1e-3 else { throw Failure.damaged("the water's up is not a direction") }
+        return JugVessel(chain: chain.reversed(), rows: water.rows, columns: water.columns, points: points,
+                         normals: normals, levels: levels, floor: water.floor, brim: water.brim,
+                         spout: SIMD3(water.spout[0], water.spout[1], water.spout[2]),
+                         spoutColumn: water.spoutColumn, lowColumn: water.lowColumn, up: up)
     }
 
     /// The joints a layer owns, as indices into `jointNames`.

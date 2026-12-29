@@ -21,13 +21,28 @@ private let emptyDay = JugStage.Day(millilitres: 0, goal: 4_000, reduceMotion: f
     return nil
 }
 
-@MainActor private func waterMaterial(of model: ModelEntity) throws -> any RealityKit.Material {
-    let component = try #require(model.model)
-    let part = try #require(component.mesh.contents.models.flatMap(\.parts).first { $0.id == "Jug_Water" })
-    return component.materials[part.materialIndex]
+/// The water the app draws, and the pieces of it that run over.
+@MainActor private func named(_ name: String, in root: Entity) -> Entity? {
+    var waiting = [root]
+    while let entity = waiting.popLast() {
+        if entity.name == name { return entity }
+        waiting.append(contentsOf: entity.children)
+    }
+    return nil
 }
 
-@MainActor @Test func theBundledModelLoadsWithEveryJointWaterShapeAndPartTheAppNeeds() async throws {
+/// The ids of every part of every mesh under `root`.
+@MainActor private func parts(in root: Entity) -> [String] {
+    var found: [String] = []
+    var waiting = [root]
+    while let entity = waiting.popLast() {
+        waiting.append(contentsOf: entity.children)
+        found += entity.components[ModelComponent.self]?.mesh.contents.models.flatMap(\.parts).map(\.id) ?? []
+    }
+    return found
+}
+
+@MainActor @Test func theBundledModelLoadsWithEveryJointAndPartTheAppNeedsAndItsWaterFitsItsGlass() async throws {
     let stage = JugStage()
     let root = await stage.load()
     #expect(root != nil)
@@ -35,12 +50,26 @@ private let emptyDay = JugStage.Day(millilitres: 0, goal: 4_000, reduceMotion: f
     let fit = try #require(stage.fit)
     #expect(fit.missingJoints == [])
     #expect(fit.joints == 50)
-    #expect(fit.missingWaterShapes == [])
-    #expect(fit.waterShapes == 12)
     #expect(fit.missingParts == [])
+    // The vessel the moves file describes lies in this model's glass, the right way up.
+    #expect(fit.water == [])
+    // What the water costs to draw: the wall's two triangles a cell and the surface's fan; and the
+    // pieces that can run over.
+    #expect(fit.waterTriangles == 36 * 72 * 2 + 72)
+    #expect(fit.spillTriangles == 9 * 224)
+    // Loading again answers with the same jug.
+    #expect(await stage.load() === root)
+    // The model's own water (a ball that could not reach the neck) is not drawn any more.
+    let all = try #require(root)
+    #expect(parts(in: all).contains("Jug_Glass"))
+    #expect(!parts(in: all).contains("Jug_Water"))
+    #expect(named("JugWater", in: all) != nil)
+    // Eight pieces to fall, and the puddle they leave.
+    #expect(named("JugSpill", in: all)?.children.count == JugSpill.pieces + 1)
+    #expect(named("JugPuddle", in: all)?.isEnabled == false)
 }
 
-@MainActor @Test func theStillPoseOnTheModelIsTheDirectorsJointForJointAndShapeForShape() async throws {
+@MainActor @Test func theStillPoseOnTheModelIsTheDirectorsJointForJointAndItsWaterStandsAtTheBrim() async throws {
     let file = try #require(Bundle.main.url(forResource: "JugClips", withExtension: "bin"))
     let moves = try JugClipLibrary(data: Data(contentsOf: file))
     // Reduce Motion and a full day: one pose, with nothing left to time.
@@ -48,10 +77,11 @@ private let emptyDay = JugStage.Day(millilitres: 0, goal: 4_000, reduceMotion: f
     stage.dayChanged(from: emptyDay, to: JugStage.Day(millilitres: 4_000, goal: 4_000, reduceMotion: true, visible: true))
     let root = try #require(await stage.load())
     let model = try #require(skinned(in: root))
+    // The still picture stays until the renderer has shown two frames of the model.
     #expect(!stage.hasDrawn)
-    stage.tick(1.0 / 60)
+    stage.presented(1)
     #expect(!stage.hasDrawn)
-    stage.tick(1.0 / 60)
+    stage.presented(2)
     #expect(stage.hasDrawn)
     var director = try #require(JugDirector(library: moves, progress: 1))
     director.reduceMotion = true
@@ -66,42 +96,324 @@ private let emptyDay = JugStage.Day(millilitres: 0, goal: 4_000, reduceMotion: f
         #expect(abs(abs(simd_dot(got.rotation.vector, joint.rotation)) - 1) < 1e-4, "\(name)")
         #expect(simd_distance(got.scale, joint.scale) < 1e-5, "\(name)")
     }
-    let shapes = try #require(model.components[BlendShapeWeightsComponent.self]?.weightSet.default)
-    #expect(shapes.weightNames.count == 12)
-    for (index, name) in shapes.weightNames.enumerated() {
-        let source = try #require(moves.water.shapes.firstIndex(of: name), "\(name)")
-        #expect(abs(shapes.weights[index] - want.water[source]) < 1e-5, "\(name)")
+    // The water is where the director says the glass is, and full to the brim.
+    let water = try #require(named("JugWater", in: root))
+    #expect(water.isEnabled)
+    #expect(water.parent?.components[ModelComponent.self]?.mesh.contents.models.flatMap(\.parts)
+        .contains { $0.id == "Jug_Glass" } == true)
+    let placed = water.transform.matrix
+    for column in 0..<4 {
+        #expect(simd_distance(placed[column], want.vessel[column]) < 1e-5, "column \(column)")
     }
-    #expect(want.water.contains { $0 > 0.5 })
-    #expect(try waterMaterial(of: model) is PhysicallyBasedMaterial)
+    #expect(stage.fill == 1)
+    #expect(abs(want.water.height - moves.water.brim) < 1e-3)
+    // In the picture's own space the glass stands all but upright (the idle loop's first pose leans
+    // it by under a degree), and its middle is the belly's: 0.11 m above the floor.
+    let up = water.convert(direction: SIMD3<Float>(0, 1, 0), to: nil)
+    #expect(simd_distance(up, SIMD3<Float>(0, 1, 0)) < 0.02)
+    // The surface itself is level to the picture, whatever the glass does.
+    let level = water.convert(direction: want.water.normal, to: nil)
+    #expect(simd_distance(level, SIMD3<Float>(0, 1, 0)) < 1e-4)
+    let middle = water.convert(position: SIMD3<Float>.zero, to: nil)
+    #expect(simd_distance(middle, SIMD3<Float>(0, 0.110, 0)) < 2e-3)
+    // Standing still, nothing more is drawn once the pose has been.
+    var beats: [JugStage.Beat] = []
+    for _ in 0..<12 { beats.append(stage.tick(1.0 / 60)) }
+    #expect(beats.filter(\.draws).count <= 3)
+    #expect(beats.last == JugStage.Beat(draws: false, rests: true))
 }
 
-@MainActor @Test func aTapMovesTheSkeletonAnEmptyDayDrawsNoWaterAndAHiddenAppHoldsThePose() async throws {
+@MainActor @Test func aTapMovesTheSkeletonAnEmptyDayDrawsNoWaterAndAHiddenJugDoesNothingAtAll() async throws {
     let stage = JugStage()
     let root = try #require(await stage.load())
     let model = try #require(skinned(in: root))
-    // Nothing drunk yet: the puddle the model keeps is not drawn.
-    #expect(try waterMaterial(of: model) is UnlitMaterial)
+    let water = try #require(named("JugWater", in: root))
+    // Nothing drunk yet: no water is drawn.
+    #expect(!water.isEnabled)
 
     let standing = model.jointTransforms
     stage.tapped()
-    for _ in 0..<45 { stage.tick(1.0 / 60) }
+    for _ in 0..<45 { #expect(stage.tick(1.0 / 60) == JugStage.Beat(draws: true, rests: false, rate: JugStage.livelyRate)) }
     #expect(model.jointTransforms != standing)
 
     let glass = JugStage.Day(millilitres: 450, goal: 4_000, reduceMotion: false, visible: true)
     stage.dayChanged(from: emptyDay, to: glass)
     for _ in 0..<120 { stage.tick(1.0 / 60) }
-    #expect(try waterMaterial(of: model) is PhysicallyBasedMaterial)
+    #expect(water.isEnabled)
+    #expect(stage.fill == 450.0 / 4_000)
 
+    // Hidden (the app is not active, another tab shows, the jug is scrolled away): no pose is worked
+    // out, nothing is put on the model, nothing is to be drawn, and the clock is told to stop.
     var hidden = glass
     hidden.visible = false
     stage.dayChanged(from: glass, to: hidden)
+    #expect(!stage.isVisible)
     let held = model.jointTransforms
-    for _ in 0..<30 { stage.tick(1.0 / 60) }
+    let advances = stage.advances, poses = stage.poses
+    for _ in 0..<30 { #expect(stage.tick(1.0 / 60) == JugStage.Beat(draws: false, rests: true)) }
     #expect(model.jointTransforms == held)
-    stage.dayChanged(from: hidden, to: glass)
+    #expect(stage.advances == advances && stage.poses == poses)
+    // Water added meanwhile waits, with its bounce, for the jug to be seen again.
+    var more = hidden
+    more.millilitres = 900
+    stage.dayChanged(from: hidden, to: more)
+    for _ in 0..<30 { stage.tick(1.0 / 60) }
+    #expect(stage.advances == advances && stage.poses == poses)
+    #expect(stage.fill == 450.0 / 4_000)
+    var back = more
+    back.visible = true
+    stage.dayChanged(from: more, to: back)
+    #expect(stage.currentMove == JugDirector.glassMove)
     for _ in 0..<30 { stage.tick(1.0 / 60) }
     #expect(model.jointTransforms != held)
+    #expect(stage.advances == advances + 30)
+    for _ in 0..<240 { stage.tick(1.0 / 60) }
+    #expect(stage.fill == 900.0 / 4_000)
+    // Idle again: the slow clock, every frame of it drawn.
+    #expect(stage.tick(1.0 / 30) == JugStage.Beat(draws: true, rests: false, rate: JugStage.idleRate))
+    #expect(JugStage.idleRate == 30 && JugStage.livelyRate == 60)
+}
+
+@MainActor @Test func savingPowerTheJugStandsStillIsDrawnOnlyWhenItChangesAndSpillsNothing() async throws {
+    let low = JugStage.Day(millilitres: 3_600, goal: 4_000, reduceMotion: false, visible: true, saving: true)
+    let stage = JugStage()
+    stage.dayChanged(from: emptyDay, to: low)
+    let root = try #require(await stage.load())
+    let model = try #require(skinned(in: root))
+    stage.presented(2)
+    // The real level at once: no glide from the still picture's.
+    #expect(stage.fill == 0.9)
+    var beats: [JugStage.Beat] = []
+    for _ in 0..<10 { beats.append(stage.tick(1.0 / 60)) }
+    #expect(beats.filter(\.draws).count <= 3)
+    #expect(beats.last == JugStage.Beat(draws: false, rests: true))
+    let pose = model.jointTransforms, poses = stage.poses
+    for _ in 0..<120 { #expect(!stage.tick(1.0 / 60).draws) }
+    #expect(model.jointTransforms == pose && stage.poses == poses)
+    // A tap and a cue move nothing.
+    stage.tapped()
+    stage.play(JugCue(.dance))
+    #expect(stage.currentMove == JugDirector.idle)
+    // The glass over the goal: no cheer, no water in the air; the level eases up over a few frames
+    // and the jug rests again.
+    var over = low
+    over.millilitres = 4_050
+    stage.dayChanged(from: low, to: over)
+    #expect(stage.currentMove == JugDirector.idle)
+    #expect(!stage.isSpilling)
+    var drawn = 0
+    for _ in 0..<60 { if stage.tick(1.0 / 60).draws { drawn += 1 } }
+    #expect(drawn > 3 && drawn < 45)
+    #expect(stage.fill == 1)
+    #expect(stage.tick(1.0 / 60) == JugStage.Beat(draws: false, rests: true))
+    #expect(named("JugSpill", in: root)?.children.allSatisfy { !$0.isEnabled || $0.name == "JugPuddle" } == true)
+    // Over its goal all the same: the puddle is there, at once.
+    #expect(named("JugPuddle", in: root)?.isEnabled == true)
+    // The body has not moved; only the drop at the lip hangs heavier over a jug that has run over.
+    let rested = pose[try #require(model.jointNames.firstIndex { $0.hasSuffix("/body") })]
+    #expect(try joint("body", of: model) == rested)
+    #expect(try joint("drop", of: model).scale.x > 1.2)
+    // Power is back: the jug idles again.
+    var lively = over
+    lively.saving = false
+    stage.dayChanged(from: over, to: lively)
+    #expect(stage.tick(1.0 / 30) == JugStage.Beat(draws: true, rests: false, rate: JugStage.idleRate))
+    for _ in 0..<30 { stage.tick(1.0 / 30) }
+    #expect(model.jointTransforms != pose)
+}
+
+@MainActor @Test func waterPastTheGoalRunsOverOnlyForAJugThatReactsToWater() async throws {
+    let near = JugStage.Day(millilitres: 3_800, goal: 4_000, reduceMotion: false, visible: true)
+    let stage = JugStage()
+    stage.dayChanged(from: emptyDay, to: near)
+    let root = try #require(await stage.load())
+    let pieces = try #require(named("JugSpill", in: root)).children.filter { $0.name != "JugPuddle" }
+    #expect(pieces.count == JugSpill.pieces)
+    stage.presented(2)
+    var over = near
+    over.millilitres = 4_250
+    stage.dayChanged(from: near, to: over)
+    #expect(stage.currentMove == JugDirector.goalMove)
+    #expect(stage.isSpilling)
+    var flying = 0
+    for _ in 0..<240 {
+        stage.tick(1.0 / 60)
+        flying = max(flying, pieces.count(where: \.isEnabled))
+    }
+    #expect(flying > 0 && flying <= JugSpill.pieces)
+    #expect(pieces.allSatisfy { !$0.isEnabled })
+    #expect(!stage.isSpilling)
+    #expect(stage.fill == 1)
+    // What stays: the puddle beside the jug.
+    #expect(named("JugPuddle", in: root)?.isEnabled == true)
+
+    // Told not to react, the same water only fills the jug.
+    var quiet = near
+    quiet.reactsToWater = false
+    let other = JugStage()
+    other.dayChanged(from: emptyDay, to: quiet)
+    let otherRoot = try #require(await other.load())
+    other.presented(2)
+    var quietOver = quiet
+    quietOver.millilitres = 4_250
+    other.dayChanged(from: quiet, to: quietOver)
+    #expect(other.currentMove == JugDirector.idle)
+    #expect(!other.isSpilling)
+    for _ in 0..<240 { other.tick(1.0 / 60) }
+    #expect(other.fill == 1)
+    #expect(named("JugSpill", in: otherRoot)?.children.allSatisfy { !$0.isEnabled || $0.name == "JugPuddle" } == true)
+}
+
+/// The water mesh's points as they stand in the vessel's space, turned as its body is: the wall's
+/// first, then the surface's edge and its middle.
+@MainActor private func waterPoints(_ water: JugWaterMesh) throws -> [SIMD3<Float>] {
+    let body = try #require(water.entity.children.first { $0.name == "JugWaterBody" })
+    let mesh = try #require(body.components[ModelComponent.self]?.mesh.lowLevelMesh)
+    var points: [SIMD3<Float>] = []
+    mesh.withUnsafeBytes(bufferIndex: 0) { raw in
+        let numbers = raw.bindMemory(to: Float.self)
+        for vertex in 0..<(numbers.count / 6) {
+            points.append(body.orientation.act(SIMD3(numbers[vertex * 6], numbers[vertex * 6 + 1], numbers[vertex * 6 + 2])))
+        }
+    }
+    return points
+}
+
+@MainActor @Test func waterInTheBellyIsTurnedInsteadOfWrittenAndStandsWhereItWasAsked() throws {
+    let movesFile = try #require(Bundle.main.url(forResource: "JugClips", withExtension: "bin"))
+    let vessel = try JugClipLibrary(data: Data(contentsOf: movesFile)).water
+    let water = try JugWaterMesh(vessel: vessel)
+    let wall = vessel.rows * vessel.columns
+    let radius = simd_length(vessel.point(row: 1, column: 0))
+    let height = vessel.height(share: 0.6)
+    #expect(water.show(JugWaterSurface(normal: SIMD3(0, 1, 0), height: height, isEmpty: false)))
+    #expect(water.writes == 1)
+    // The idle loop's sway and more: leaning up to five degrees, every way round.
+    for step in 1...24 {
+        let lean = Float(step) / 24 * 5 * .pi / 180, round = Float(step) * 1.1
+        let normal = SIMD3<Float>(sin(lean) * cos(round), cos(lean), sin(lean) * sin(round))
+        #expect(water.show(JugWaterSurface(normal: normal, height: height, isEmpty: false)))
+        #expect(water.writes == 1, "written again at step \(step)")
+        let points = try waterPoints(water)
+        #expect(points.count == wall + vessel.columns + 1)
+        // The surface lies where it was asked, level with the ground.
+        #expect(points[wall...].allSatisfy { abs(simd_dot(normal, $0) - height) < 2e-5 }, "step \(step)")
+        // The body under it is still the belly's ball (a point on the water's edge lies on a chord
+        // of the grid, a twentieth of a millimetre inside), and none of it stands above the surface.
+        #expect(points[..<wall].allSatisfy { simd_length($0) <= radius + 1e-5 && simd_length($0) > radius - 0.0001 })
+        #expect(points[..<wall].allSatisfy { simd_dot(normal, $0) - height < 2e-5 }, "step \(step)")
+    }
+    // A level that moved is written.
+    #expect(water.show(JugWaterSurface(normal: SIMD3(0, 1, 0), height: vessel.height(share: 0.65), isEmpty: false)))
+    #expect(water.writes == 2)
+
+    // Water that reaches the neck cannot be turned: the neck is no ball. A lean too slight to see
+    // (0.04 mm at the lip) leaves it as it is; one that can be seen is written, and stands as asked.
+    let high = vessel.height(share: 0.97)
+    #expect(water.show(JugWaterSurface(normal: SIMD3(0, 1, 0), height: high, isEmpty: false)))
+    #expect(water.writes == 3)
+    let slight = simd_normalize(SIMD3<Float>(0.0005, 1, 0))
+    #expect(!water.show(JugWaterSurface(normal: slight, height: high, isEmpty: false)))
+    #expect(water.writes == 3)
+    let plain = simd_normalize(SIMD3<Float>(0.01, 1, 0.004))
+    #expect(water.show(JugWaterSurface(normal: plain, height: high, isEmpty: false)))
+    #expect(water.writes == 4)
+    #expect(try waterPoints(water)[wall...].allSatisfy { abs(simd_dot(plain, $0) - high) < 2e-5 })
+    // Slight leans do not add up: each is measured from what was last written.
+    var drifting = plain
+    for _ in 0..<40 {
+        drifting = simd_normalize(drifting + SIMD3<Float>(0.0004, 0, 0))
+        water.show(JugWaterSurface(normal: drifting, height: high, isEmpty: false))
+    }
+    #expect(water.writes > 4)
+    let last = try waterPoints(water)
+    #expect(last[wall...].allSatisfy { abs(simd_dot(drifting, $0) - high) <= JugWaterMesh.unseen * 1.5 })
+
+    // A surface wanted exactly is written however little it moved (the still pictures).
+    let before = water.writes
+    #expect(water.show(JugWaterSurface(normal: simd_normalize(drifting + SIMD3<Float>(0.0001, 0, 0)), height: high, isEmpty: false),
+                       exactly: true))
+    #expect(water.writes == before + 1)
+    // No water: nothing is drawn, and water that comes back is written afresh.
+    #expect(water.show(JugWaterSurface()))
+    #expect(!water.entity.isEnabled)
+    #expect(water.show(JugWaterSurface(normal: SIMD3(0, 1, 0), height: height, isEmpty: false)))
+    #expect(water.entity.isEnabled)
+    #expect(water.writes == before + 2)
+    // What is left unwritten is under a tenth of a point at Today's size, and well inside the room
+    // the full jug's water keeps from the rim.
+    #expect(JugWaterMesh.unseen * Float(JugStage.pointsPerMetre(height: 194)) < 0.1)
+    #expect(JugWaterMesh.unseen < vessel.clearance / 3)
+}
+
+@MainActor @Test func aJugThatOnlyBreathesAndSwaysDoesNotWriteItsWaterAtEveryFrame() async throws {
+    // Up to about seven eighths of the goal the water lies in the belly: the idle loop is drawn at
+    // every beat of the slow clock and writes no vertex at all.
+    let half = JugStage.Day(millilitres: 2_250, goal: 4_000, reduceMotion: false, visible: true)
+    let stage = JugStage()
+    stage.dayChanged(from: emptyDay, to: half)
+    _ = try #require(await stage.load())
+    stage.presented(2)
+    for _ in 0..<180 { stage.tick(1.0 / 60) }
+    #expect(stage.currentMove == JugDirector.idle)
+    var before = (poses: stage.poses, writes: stage.waterWrites)
+    for _ in 0..<300 { #expect(stage.tick(1.0 / 30).draws) }
+    #expect(stage.poses - before.poses == 300)
+    #expect(stage.waterWrites == before.writes)
+    // A glass arriving moves the water for all to see: it is written with nearly every frame.
+    stage.dayChanged(from: half, to: JugStage.Day(millilitres: 2_700, goal: 4_000, reduceMotion: false, visible: true))
+    before.writes = stage.waterWrites
+    for _ in 0..<20 { stage.tick(1.0 / 60) }
+    #expect(stage.waterWrites - before.writes >= 18)
+
+    // A full jug's water stands in the neck, which is no ball, and at the rim, whose lowest point
+    // moves as the jug sways: it is written whenever it has visibly moved, which in the idle loop
+    // is most frames (about three in four) and never more than once a frame.
+    let full = JugStage()
+    full.dayChanged(from: emptyDay, to: JugStage.Day(millilitres: 4_000, goal: 4_000, reduceMotion: false, visible: true))
+    _ = try #require(await full.load())
+    full.presented(2)
+    for _ in 0..<180 { full.tick(1.0 / 60) }
+    before = (poses: full.poses, writes: full.waterWrites)
+    for _ in 0..<300 { full.tick(1.0 / 30) }
+    let written = full.waterWrites - before.writes
+    #expect(written > 0, "the full jug's water still follows the sway")
+    #expect(written < 300, "the full jug's water was written \(written) times in 300 idle frames")
+}
+
+@MainActor @Test func theLiveJugTakesOverAtTheStillPicturesLevelAndThenFindsItsOwn() async throws {
+    // 3,150 of 4,000: the still picture shows six eighths, the truth is 0.7875.
+    let day = JugStage.Day(millilitres: 3_150, goal: 4_000, reduceMotion: false, visible: true)
+    #expect(JugCharacterView.Still.eighths(millilitres: 3_150, goal: 4_000) == 6)
+    let stage = JugStage()
+    stage.dayChanged(from: emptyDay, to: day)
+    _ = try #require(await stage.load())
+    #expect(stage.fill == 0.75)
+    // While the still is on top the level waits.
+    for _ in 0..<20 { stage.tick(1.0 / 60) }
+    #expect(stage.fill == 0.75)
+    #expect(!stage.tick(1.0 / 60).rests)
+    stage.presented(2)
+    #expect(stage.hasDrawn)
+    var levels: [Float] = []
+    for _ in 0..<180 {
+        stage.tick(1.0 / 60)
+        levels.append(try #require(stage.fill))
+    }
+    #expect(levels == levels.sorted())
+    #expect(levels.last == 3_150.0 / 4_000)
+    #expect(stage.currentMove == JugDirector.idle)
+    // With Reduce Motion the real level is there from the first frame.
+    var reduced = day
+    reduced.reduceMotion = true
+    let still = JugStage()
+    still.dayChanged(from: emptyDay, to: reduced)
+    _ = try #require(await still.load())
+    #expect(still.fill == 3_150.0 / 4_000)
+    // Every eighth the pictures show is a level the live jug can stand at.
+    for eighths in 0...8 {
+        #expect(JugCharacterView.Still.eighths(millilitres: eighths * 500, goal: 4_000) == eighths)
+    }
 }
 
 @MainActor private func joint(_ name: String, of model: ModelEntity) throws -> Transform {
@@ -153,13 +465,13 @@ private let emptyDay = JugStage.Day(millilitres: 0, goal: 4_000, reduceMotion: f
     let stage = JugStage()
     stage.dayChanged(from: emptyDay, to: quiet)
     let root = try #require(await stage.load())
-    let model = try #require(skinned(in: root))
     var full = quiet
     full.millilitres = 4_000
     stage.dayChanged(from: quiet, to: full)
     #expect(stage.currentMove == JugDirector.idle)
-    for _ in 0..<120 { stage.tick(1.0 / 60) }
-    #expect(try waterMaterial(of: model) is PhysicallyBasedMaterial)
+    for _ in 0..<180 { stage.tick(1.0 / 60) }
+    #expect(named("JugWater", in: root)?.isEnabled == true)
+    #expect(stage.fill == 1)
     // Left to itself the same glass is worth a cheer.
     var lively = full
     lively.reactsToWater = true

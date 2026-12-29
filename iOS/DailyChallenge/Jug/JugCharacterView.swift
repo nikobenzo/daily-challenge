@@ -2,15 +2,18 @@ import OSLog
 import RealityKit
 import simd
 import SwiftUI
+import UIKit
 
-/// The water jug as a 3D character: it idles, glances about and blinks, its water follows the day's
-/// total, it bounces for a glass, cheers for the goal and waves when tapped.
+/// The water jug as a 3D character: it idles, glances about and blinks, its water stands where the
+/// day's total really stands in a jug that is full at the goal, it bounces for a glass, cheers for
+/// the goal, runs over for water past the goal and waves when tapped.
 ///
 /// It can be any size (`height`), and a screen can direct it: `cue` starts a move, `expression` sets
 /// its face, `lookAt` turns its eyes, `wavesOnTap` and `reactsToWater` switch off what it does by
-/// itself. A still picture of the jug at the same water level (`JugFill0` … `JugFill8`) shows while
-/// the model loads and stays if it cannot load, so the slot is never empty. `JugDirector` decides
-/// the pose; this view only draws it.
+/// itself. A still picture of the jug at about the same water level (`JugFill0` … `JugFill8`) shows
+/// while the model loads and stays if it cannot load, so the slot is never empty. `JugDirector`
+/// decides the pose and the water; this view only draws them, and only while it can be seen
+/// (`JugCanvas`).
 struct JugCharacterView: View {
     let millilitres: Int
     /// The day's water goal: a full jug.
@@ -30,15 +33,20 @@ struct JugCharacterView: View {
     var lookAt: CGPoint?
     /// A tap makes the jug wave.
     var wavesOnTap = true
-    /// More water makes the jug bounce, and the glass that reaches the goal makes it cheer. Without
-    /// it only the level follows.
+    /// More water makes the jug bounce, the glass that reaches the goal makes it cheer, and water
+    /// past the goal runs over the lip. Without it only the level follows.
     var reactsToWater = true
     @Environment(\.trackerReduceMotionOverride) private var reduceMotionOverride
     @Environment(\.trackerPopupVisible) private var visible
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.jugSavingOverride) private var savingOverride
     @State private var stage = JugStage()
+    /// False while the jug is scrolled out of view.
+    @State private var onScreen = true
     private var reduceMotion: Bool { reduceMotionOverride ?? systemReduceMotion }
+    /// Low Power Mode or a hot phone: the cheapest presentation.
+    private var saving: Bool { savingOverride ?? JugPower.shared.isSaving }
 
     /// The room the jug takes in the layout at its standard size. It is drawn in a larger area
     /// (`JugStage.viewSize`) that overhangs the top and the sides, so a jump or a lean is not cut off
@@ -83,10 +91,14 @@ struct JugCharacterView: View {
         /// The picture for a water level, in eighths of the day's goal: `JugFill0` only with no water
         /// at all and `JugFill8` only once the goal is reached.
         nonisolated static func name(millilitres: Int, goal: Int) -> String {
-            guard millilitres > 0, goal > 0 else { return "JugFill0" }
-            guard millilitres < goal else { return "JugFill8" }
-            let eighths = (Double(millilitres) / Double(goal) * 8).rounded()
-            return "JugFill\(min(7, max(1, Int(eighths))))"
+            "JugFill\(eighths(millilitres: millilitres, goal: goal))"
+        }
+
+        /// The eighths of the goal the picture for a day shows, 0...8.
+        nonisolated static func eighths(millilitres: Int, goal: Int) -> Int {
+            guard millilitres > 0, goal > 0 else { return 0 }
+            guard millilitres < goal else { return 8 }
+            return min(7, max(1, Int((Double(millilitres) / Double(goal) * 8).rounded())))
         }
     }
 
@@ -104,28 +116,13 @@ struct JugCharacterView: View {
                 .blur(radius: layout.shadowBlur * (1 + lift))
                 .offset(layout.shadowOffset)
             if stage.phase != .failed {
-                RealityView { content in
-                    content.camera = .virtual
-                    // Plain, sharp drawing in the app's own colours: no lens effects, no extended range.
-                    content.renderingEffects.antialiasing = .multisample4X
-                    content.renderingEffects.motionBlur = .disabled
-                    content.renderingEffects.depthOfField = .disabled
-                    content.renderingEffects.cameraGrain = .disabled
-                    content.renderingEffects.dynamicRange = .standard
-                    guard let jug = await stage.load() else { return }
-                    content.add(jug)
-                    // The stage keeps this subscription, so the subscription must not keep the stage.
-                    // (Written out as `stage = stage`: the short form draws a compiler warning here.)
-                    stage.updates = content.subscribe(to: SceneEvents.Update.self) { [weak stage = stage] event in
-                        let seconds = event.deltaTime
-                        MainActor.assumeIsolated { stage?.tick(seconds) }
-                    }
-                }
-                .frame(width: layout.view.width, height: layout.view.height)
-                // The model is there at once; the still fades away over it, so the jug never thins out.
-                .opacity(stage.phase == .ready ? 1 : 0)
-                .animation(nil, value: stage.phase)
-                .allowsHitTesting(false)
+                JugCanvas(stage: stage)
+                    .frame(width: layout.view.width, height: layout.view.height)
+                    // The model is there at once; the still fades away over it, so the jug never thins out.
+                    .opacity(stage.phase == .ready ? 1 : 0)
+                    .animation(nil, value: stage.phase)
+                    .allowsHitTesting(false)
+                    .task { await stage.load() }
             }
             if !stage.hasDrawn {
                 Image(Still.name(millilitres: millilitres, goal: goal))
@@ -142,8 +139,10 @@ struct JugCharacterView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(goal == 4_000 ? "Four-litre water jug" : "Water jug")
         .accessibilityValue("\(millilitres) of \(goal.formatted()) millilitres\(millilitres > goal ? ", goal exceeded" : "")")
-        .onChange(of: JugStage.Day(millilitres: millilitres, goal: goal, reduceMotion: reduceMotion, visible: visible,
-                                   dark: colorScheme == .dark, reactsToWater: reactsToWater),
+        .onScrollVisibilityChange(threshold: 0.02) { onScreen = $0 }
+        .onChange(of: JugStage.Day(millilitres: millilitres, goal: goal, reduceMotion: reduceMotion,
+                                   visible: visible && onScreen, dark: colorScheme == .dark,
+                                   reactsToWater: reactsToWater, saving: saving),
                   initial: true) { old, new in
             stage.dayChanged(from: old, to: new)
         }
@@ -173,22 +172,27 @@ struct JugCharacterView: View {
     nonisolated static let farthestLook: Float = 0.8
 }
 
-/// Owns the loaded model and puts the director's pose on it once per drawn frame.
+/// Owns the loaded model and puts the director's pose and water on it, once for each frame that
+/// differs from the one before. `JugCanvas` asks it what to draw and when.
 @MainActor @Observable
 final class JugStage {
     enum Phase { case loading, ready, failed }
 
-    /// What Today tells the jug.
+    /// What a screen tells the jug.
     struct Day: Equatable {
         var millilitres: Int
         var goal: Int
         var reduceMotion: Bool
-        /// False while the app is not on screen: the jug holds its pose.
+        /// False while the jug cannot be seen (the app is not active, another tab or screen shows, it
+        /// is scrolled out of view): nothing is worked out and nothing is drawn.
         var visible: Bool
         /// The ground behind the jug is dark: the glass is tinted to show against it.
         var dark = false
-        /// More water is worth a bounce or a cheer; without it only the level follows.
+        /// More water is worth a bounce or a cheer, and runs over past the goal; without it only the
+        /// level follows.
         var reactsToWater = true
+        /// Low Power Mode or a hot phone: the jug stands still and is drawn only when it changes.
+        var saving = false
     }
 
     /// How much of what the moves name the model actually has. Anything missing fails the load.
@@ -196,11 +200,23 @@ final class JugStage {
         /// Joints of the moves found in the model's skeleton, and the names of those that were not.
         var joints = 0
         var missingJoints: [String] = []
-        /// Water blend shapes found on the model, and the names of those that were not.
-        var waterShapes = 0
-        var missingWaterShapes: [String] = []
         /// Parts of the model the look below is put on by name, and are not there.
         var missingParts: [String] = []
+        /// What is wrong between the model's glass and the water made for it; empty when it fits.
+        var water: [String] = []
+        /// Triangles of the water's body and of the pieces that run over, for the record.
+        var waterTriangles = 0
+        var spillTriangles = 0
+    }
+
+    /// What the canvas does after a moment has passed.
+    struct Beat: Equatable {
+        /// The picture differs from the one shown: draw it.
+        var draws = false
+        /// Nothing changes until the jug is told something: the clock can stop.
+        var rests = true
+        /// Frames a second the jug needs meanwhile.
+        var rate = JugStage.idleRate
     }
 
     // MARK: Framing. One number sets the jug's size; the camera follows from it.
@@ -216,8 +232,20 @@ final class JugStage {
     /// The same in points: how far left of the view's middle the jug's own centre is drawn.
     nonisolated static var centreOffset: CGFloat { CGFloat(centreX / metresPerPoint) }
     nonisolated static var shadowWidth: CGFloat { CGFloat(0.088 / metresPerPoint) }
+    /// Points on screen for a metre of the model, for a slot of `height` points.
+    nonisolated static func pointsPerMetre(height: CGFloat) -> CGFloat {
+        height / JugCharacterView.slot.height / CGFloat(metresPerPoint)
+    }
     /// A long lens, close to the flat view of the artwork.
     private static let fieldOfView: Float = 20
+
+    // MARK: Pace. Frames a second: a move or moving water, and the idle loop. Never the screen's
+    // fastest for a character that only breathes.
+
+    nonisolated static let livelyRate = 60
+    nonisolated static let idleRate = 30
+    /// Frames drawn after the last change: the skeleton reaches the mesh on the renderer's update.
+    private static let settleFrames = 3
 
     // MARK: Look. What the phone's renderer needs to draw the model like the artwork (the model file
     // carries the materials of the Blender scene; see docs/jug-character.md).
@@ -235,30 +263,38 @@ final class JugStage {
     }
     private static let glassOnLight = Glass(tint: UIColor(red: 0.15, green: 0.40, blue: 0.98, alpha: 1), opacity: 0.30)
     private static let glassOnDark = Glass(tint: UIColor(red: 0.33, green: 0.55, blue: 1.00, alpha: 1), opacity: 0.16)
-    private static let waterGlow: Float = 0.3
     /// The joint that lifts the whole jug in a jump, and the height (metres) at which the floor shadow
     /// is at its faintest: about the plain jump's.
     private static let carrierJoint = "cog"
     private static let liftRange: Float = 0.05
-    private static let glassPart = "Jug_Glass", waterPart = "Jug_Water", solidParts = ["Jug_Handle", "Jug_Drop"]
-    /// The model keeps a puddle at the lowest level, to cover the tops of the legs inside the glass. Below
-    /// this level (0...1 of the glass) the water thins out, so a day without water shows an empty jug.
-    private static let puddleFade: Float = 0.01
+    private static let glassPart = "Jug_Glass", solidParts = ["Jug_Handle", "Jug_Drop"]
+    /// The water the model file brought along. The app draws its own (`JugWaterMesh`); this one goes.
+    private static let modelWaterPart = "Jug_Water"
 
     private(set) var phase = Phase.loading
-    // Loading the USD and showing its pixels are separate steps. Keep the still over RealityView
-    // until it has had a frame to render, including in a held pose or with Reduce Motion.
+    // Loading the model and showing its pixels are separate steps. The still stays over the canvas
+    // until the renderer has shown frames of it, also in a held pose or with Reduce Motion.
     private(set) var hasDrawn = false
-    @ObservationIgnored private var receivedUpdate = false
     /// How far off the floor the jug is, 0 (standing) ... 1 (a jump's height or more), in steps:
     /// what the floor shadow follows.
     private(set) var lift: CGFloat = 0
     /// Set by `load()`, also when the load fails for an incomplete fit.
     @ObservationIgnored private(set) var fit: Fit?
-    /// Keeps the per-frame subscription alive for as long as the view shows.
-    @ObservationIgnored var updates: EventSubscription?
+    /// Everything to draw, and the camera to draw it with, once loaded.
+    @ObservationIgnored private(set) var root: Entity?
+    @ObservationIgnored private(set) var camera: Entity?
+    /// Called when there is something new to draw: the canvas starts its clock again.
+    @ObservationIgnored var wake: (@MainActor () -> Void)?
+    /// How many times the director was moved on and the model was posed: what the tests of "nothing
+    /// happens while the jug is hidden" count.
+    @ObservationIgnored private(set) var advances = 0
+    @ObservationIgnored private(set) var poses = 0
+    /// How many times the water's vertices were written (`JugWaterMesh.unseen`).
+    var waterWrites: Int { water?.writes ?? 0 }
     @ObservationIgnored private var day = Day(millilitres: 0, goal: 4_000, reduceMotion: false, visible: true)
     @ObservationIgnored private var director: JugDirector?
+    /// The pose in hand; the director writes into it again and again.
+    @ObservationIgnored private var frame = JugDirector.Frame(joints: [])
     /// What was asked from outside, kept for a model that is still loading.
     @ObservationIgnored private var cue: JugCue?
     @ObservationIgnored private var mood = JugExpression.open
@@ -266,18 +302,21 @@ final class JugStage {
     /// The joint that carries the whole jug, and how high it stands at rest (metres).
     @ObservationIgnored private var carrier: (joint: Int, rest: Float)?
     @ObservationIgnored private var skins: [Skin] = []
-    @ObservationIgnored private var water: Water?
     @ObservationIgnored private var glass: [(entity: Entity, material: Int)] = []
-    @ObservationIgnored private var waterSurface: [(entity: Entity, material: Int)] = []
-    @ObservationIgnored private var waterOpacity: Float?
+    @ObservationIgnored private var water: JugWaterMesh?
+    @ObservationIgnored private var spill: JugSpillPieces?
     /// A capture asked for one moment of a move: time stands still.
     @ObservationIgnored private var held = false
-    @ObservationIgnored private var shown: JugDirector.Frame?
+    /// Frames still to draw although nothing changes any more.
+    @ObservationIgnored private var pending = 0
+    /// The first live frames show the still picture's level; the real one follows once they are seen.
+    @ObservationIgnored private var showsStillLevel = false
+    @ObservationIgnored private var loading = false
     private static let log = Logger(subsystem: "app.daily-challenge.ios", category: "jug")
 
     private enum LoadFailure: Error {
         case filesMissing, noIdleMove, noSkeleton
-        case jointsMissing([String]), waterShapesMissing([String]), partsMissing([String])
+        case jointsMissing([String]), partsMissing([String]), waterDoesNotFit([String])
     }
 
     /// A part of the model that bends with the skeleton, reached through whichever of the two joint
@@ -288,33 +327,28 @@ final class JugStage {
             case poses(Entity)
         }
         let reach: Reach
-        /// The joints as loaded, and for each the matching joint of the moves (nil: left as loaded).
-        let loaded: [Transform]
+        /// For each joint of the model the matching joint of the moves (nil: left as loaded).
         let source: [Int?]
-    }
+        /// The joints in hand, written again for every pose. They start as loaded.
+        var transforms: [Transform]
 
-    private struct Water {
-        let entity: Entity
-        /// For each weight of the model's blend shape, its place in `JugWaterShapes.shapes`.
-        let source: [Int?]
+        var entity: Entity {
+            switch reach {
+            case .model(let model): model
+            case .poses(let entity): entity
+            }
+        }
     }
 
     // MARK: Loading
 
-    /// Loads the model and its moves, and returns everything to put in the view. Nil when a file is
-    /// missing or is not what the code expects, the still picture stays.
-    func load() async -> Entity? {
-        hasDrawn = false
-        receivedUpdate = false
-        skins = []
-        water = nil
-        glass = []
-        waterSurface = []
-        waterOpacity = nil
-        shown = nil
-        held = false
-        fit = nil
-        carrier = nil
+    /// Loads the model and its moves, and returns everything to draw. Nil when a file is missing or
+    /// is not what the code expects: the still picture stays. Loads once; asked again, it answers
+    /// with what it has.
+    @discardableResult func load() async -> Entity? {
+        if phase != .loading || loading { return root }
+        loading = true
+        defer { loading = false }
         let started = ContinuousClock.now
         #if DEBUG
         // `-jug-still` on a fixture launch: the model is not loaded, so the still picture stays, as it
@@ -330,50 +364,30 @@ final class JugStage {
                 throw LoadFailure.filesMissing
             }
             let library = try JugClipLibrary(data: Data(contentsOf: movesFile))
-            let progress = JugDirector.progress(millilitres: day.millilitres, goal: day.goal)
-            guard var director = JugDirector(library: library, progress: progress) else {
-                throw LoadFailure.noIdleMove
-            }
+            guard var director = JugDirector(library: library, progress: 0) else { throw LoadFailure.noIdleMove }
             let jug = try await Entity(contentsOf: modelFile)
             var fit = bind(jug, to: library)
             fit.missingParts = dress(jug)
-            self.fit = fit
-            guard !skins.isEmpty else { throw LoadFailure.noSkeleton }
-            // A jug that moves only in part, whose level stands still or whose glass hides the water is
-            // worse than the still picture.
-            guard fit.missingJoints.isEmpty else { throw LoadFailure.jointsMissing(fit.missingJoints) }
-            guard fit.missingWaterShapes.isEmpty else { throw LoadFailure.waterShapesMissing(fit.missingWaterShapes) }
-            guard fit.missingParts.isEmpty else { throw LoadFailure.partsMissing(fit.missingParts) }
-
-            // The day may have changed while the model loaded, and a screen may have asked for a face,
-            // a look or a move already.
-            director.reduceMotion = day.reduceMotion
-            director.setProgress(JugDirector.progress(millilitres: day.millilitres, goal: day.goal), animated: false)
-            director.mood = mood.rawValue
-            director.gaze = gaze
-            if let cue { director.play(cue.move.rawValue, then: cue.then?.rawValue) }
-            carrier = library.jointNames.firstIndex(of: Self.carrierJoint).map { ($0, library.rest[$0].translation.y) }
-            #if DEBUG
-            // `-jug-pose` on a fixture launch: one moment of a move, the same on every run.
-            if let pose = PhoneFixtures.jugPose {
-                director.play(pose.move)
-                var left = pose.seconds
-                while left > 0 {
-                    _ = director.advance(by: min(left, 1.0 / 60))
-                    left -= 1.0 / 60
-                }
-                // No time passes in a held pose, so the face and the eyes are where they were asked to be.
-                director.settleFace()
-                held = true
+            guard !skins.isEmpty else {
+                self.fit = fit
+                throw LoadFailure.noSkeleton
             }
-            #endif
-            let first = director.advance(by: 0)
-            self.director = director
-            apply(first, fill: director.fill)
+            // What is left holds the main thread for some hundredths of a second, step by step. Each
+            // step takes a turn of its own, so a touch that arrives meanwhile is answered in between.
+            try await Self.nextTurn()
+            pour(into: &fit, library: library)
+            self.fit = fit
+            // A jug that moves only in part, whose glass hides the water or whose water does not lie in
+            // its glass is worse than the still picture.
+            guard fit.missingJoints.isEmpty else { throw LoadFailure.jointsMissing(fit.missingJoints) }
+            guard fit.missingParts.isEmpty else { throw LoadFailure.partsMissing(fit.missingParts) }
+            guard fit.water.isEmpty else { throw LoadFailure.waterDoesNotFit(fit.water) }
 
+            try await Self.nextTurn()
             let root = Entity()
+            let camera = Self.makeCamera()
             root.addChild(jug)
-            root.addChild(Self.camera())
+            root.addChild(camera)
             root.addChild(Self.keyLight())
             if let studio = Self.studio() {
                 root.addChild(studio)
@@ -385,14 +399,61 @@ final class JugStage {
             } else {
                 Self.log.notice("The jug's studio light could not be made; it is lit by the default light.")
             }
+            try await Self.nextTurn()
+
+            // The day may have changed while the model loaded, and a screen may have asked for a face,
+            // a look or a move already.
+            director.reduceMotion = day.reduceMotion
+            director.saving = day.saving
+            director.setProgress(JugDirector.progress(millilitres: day.millilitres, goal: day.goal), animated: false)
+            director.mood = mood.rawValue
+            director.gaze = gaze
+            if let cue { director.play(cue.move.rawValue, then: cue.then?.rawValue) }
+            carrier = library.jointNames.firstIndex(of: Self.carrierJoint).map { ($0, library.rest[$0].translation.y) }
+            frame = JugDirector.Frame(joints: library.rest)
+            #if DEBUG
+            // `-jug-pose` on a fixture launch: one moment of a move, the same on every run.
+            if let pose = PhoneFixtures.jugPose {
+                director.play(pose.move)
+                var left = pose.seconds
+                while left > 0 {
+                    director.advance(by: min(left, 1.0 / 60), into: &frame)
+                    left -= 1.0 / 60
+                }
+                // No time passes in a held pose, so the face and the eyes are where they were asked to be.
+                director.settleFace()
+                held = true
+            }
+            #endif
+            if !held, !day.reduceMotion, !day.saving {
+                // The still picture shows the nearest eighth of the goal. The live jug takes over at that
+                // level and lets the water find its real one, so nothing jumps at the hand-over.
+                let eighths = JugCharacterView.Still.eighths(millilitres: day.millilitres, goal: day.goal)
+                director.setProgress(Float(eighths) / 8, animated: false)
+                showsStillLevel = true
+            }
+            director.advance(by: 0, into: &frame)
+            self.director = director
+            apply(frame)
+            self.root = root
+            self.camera = camera
+            pending = Self.settleFrames
             phase = .ready
-            Self.log.debug("The 3D jug is ready after \(String(describing: ContinuousClock.now - started), privacy: .public).")
+            Self.log.notice("The 3D jug is ready after \(String(describing: ContinuousClock.now - started), privacy: .public).")
+            wake?()
             return root
         } catch {
             Self.log.error("The 3D jug could not be loaded: \(String(describing: error), privacy: .public)")
             phase = .failed
             return nil
         }
+    }
+
+    /// Lets the main thread answer what is waiting for it (a touch, a scroll) before the load goes on.
+    /// A short sleep and not `Task.yield()`: a task that only yields can be picked up again before the
+    /// main thread has looked at anything else.
+    private static func nextTurn() async throws {
+        try await Task.sleep(for: .milliseconds(1))
     }
 
     private func bind(_ jug: Entity, to library: JugClipLibrary) -> Fit {
@@ -406,35 +467,16 @@ final class JugStage {
         while let entity = waiting.popLast() {
             waiting.append(contentsOf: entity.children)
             if let model = entity as? ModelEntity, !model.jointNames.isEmpty {
-                skins.append(Skin(reach: .model(model), loaded: model.jointTransforms, source: sources(model.jointNames)))
+                skins.append(Skin(reach: .model(model), source: sources(model.jointNames), transforms: model.jointTransforms))
             } else if let pose = entity.components[SkeletalPosesComponent.self]?.poses.default {
                 let all = pose.jointTransforms
-                skins.append(Skin(reach: .poses(entity), loaded: (all.startIndex..<all.endIndex).map { all[$0] },
-                                  source: sources(pose.jointNames)))
+                skins.append(Skin(reach: .poses(entity), source: sources(pose.jointNames),
+                                  transforms: (all.startIndex..<all.endIndex).map { all[$0] }))
             }
-            if water == nil { water = Self.water(on: entity, shapes: library.water.shapes) }
         }
         let found = Set(skins.flatMap { $0.source.compactMap { $0 } })
-        let shapes = Set(water?.source.compactMap { $0 } ?? [])
         return Fit(joints: found.count,
-                   missingJoints: library.jointNames.indices.filter { !found.contains($0) }.map { library.jointNames[$0] },
-                   waterShapes: shapes.count,
-                   missingWaterShapes: library.water.shapes.indices.filter { !shapes.contains($0) }
-                       .map { library.water.shapes[$0] })
-    }
-
-    private static func water(on entity: Entity, shapes: [String]) -> Water? {
-        if entity.components[BlendShapeWeightsComponent.self] == nil, let model = entity.components[ModelComponent.self] {
-            // A model from a file can arrive without the component; it is made from the mesh.
-            let made = BlendShapeWeightsComponent(weightsMapping: BlendShapeWeightsMapping(meshResource: model.mesh))
-            guard !made.weightSet.isEmpty else { return nil }
-            entity.components.set(made)
-        }
-        guard let names = entity.components[BlendShapeWeightsComponent.self]?.weightSet.default?.weightNames else {
-            return nil
-        }
-        let source = names.map { name in shapes.firstIndex { name == $0 || name.hasSuffix($0) } }
-        return source.contains { $0 != nil } ? Water(entity: entity, source: source) : nil
+                   missingJoints: library.jointNames.indices.filter { !found.contains($0) }.map { library.jointNames[$0] })
     }
 
     /// Gives the model's surfaces the look above. A part is found by the name the model file gave it;
@@ -457,19 +499,96 @@ final class JugStage {
                 model.materials[index] = solid
                 found.insert(part)
             }
+            if let index = materialOf[Self.modelWaterPart] {
+                if materialOf.count == 1 {
+                    // The model's own water is a part by itself: it is not drawn, bent or shaped at all.
+                    skins.removeAll { $0.entity === entity }
+                    entity.removeFromParent()
+                    continue
+                }
+                // It shares a mesh with parts that are needed: a see-through surface still shines, so
+                // nothing at all has to be a material without light.
+                var nothing = UnlitMaterial(color: .clear)
+                nothing.blending = .transparent(opacity: .init(floatLiteral: 0))
+                nothing.writesDepth = false
+                model.materials[index] = nothing
+            }
             entity.components.set(model)
             if let index = materialOf[Self.glassPart], model.materials[index] is PhysicallyBasedMaterial {
                 glass.append((entity, index))
                 found.insert(Self.glassPart)
             }
-            if let index = materialOf[Self.waterPart] {
-                waterSurface.append((entity, index))
-                found.insert(Self.waterPart)
-            }
         }
         tintGlass()
-        showWater(1)
-        return ([Self.glassPart, Self.waterPart] + Self.solidParts).filter { !found.contains($0) }
+        return ([Self.glassPart] + Self.solidParts).filter { !found.contains($0) }
+    }
+
+    /// Makes the water and puts it into the glass: in the space the glass's skeleton lives in, which
+    /// is where the director says the glass is. Writes into `fit` what does not agree.
+    private func pour(into fit: inout Fit, library: JugClipLibrary) {
+        guard let shell = glass.first?.entity else { return }
+        let vessel = library.water
+        // The moves' idea of the glass's joints has to be the model's: the same joints, each where
+        // the moves think it is (the pose may differ a little; a joint turned another way round may not).
+        if let skin = skins.first(where: { $0.entity === shell }) {
+            for joint in vessel.chain {
+                guard let index = skin.source.firstIndex(of: joint), index < skin.transforms.count else {
+                    fit.water.append("the glass does not bend with the joint \(library.jointNames[joint])")
+                    continue
+                }
+                let loaded = skin.transforms[index], rest = library.rest[joint]
+                let turned = abs(simd_dot(loaded.rotation.vector, rest.rotation))
+                if simd_distance(loaded.translation, rest.translation) > 0.0005 || turned < 0.99 {
+                    fit.water.append("the joint \(library.jointNames[joint]) rests elsewhere in the model than in the moves")
+                }
+            }
+        } else {
+            fit.water.append("the glass has no skeleton")
+        }
+        // Where the glass's joint stands as the model was built, by the model's own account: there
+        // the vessel has to lie in the glass's own points.
+        let name = vessel.chain.last.map { library.jointNames[$0] } ?? ""
+        let built = shell.components[ModelComponent.self]?.mesh.contents.skeletons.lazy.flatMap(\.joints)
+            .first { $0.name.split(separator: "/").last.map(String.init) == name }?.inverseBindPoseMatrix.inverse
+        if built == nil { fit.water.append("the model does not say where the joint \(name) was built") }
+        // The moves' up has to be the picture's up.
+        let up = shell.convert(direction: vessel.up, to: nil)
+        if simd_length(up) < 1e-6 || simd_normalize(up).y < 0.999 {
+            fit.water.append("the water's up is not the model's")
+        }
+        // The vessel has to lie in this glass: inside it, and nearly as large.
+        let place = built ?? matrix_identity_float4x4
+        var low = SIMD3<Float>(repeating: .infinity), high = SIMD3<Float>(repeating: -.infinity)
+        for point in vessel.points {
+            let placed = place * SIMD4(point, 1)
+            low = simd_min(low, SIMD3(placed.x, placed.y, placed.z))
+            high = simd_max(high, SIMD3(placed.x, placed.y, placed.z))
+        }
+        var glassLow = SIMD3<Float>(repeating: .infinity), glassHigh = SIMD3<Float>(repeating: -.infinity)
+        for part in shell.components[ModelComponent.self]?.mesh.contents.models.flatMap(\.parts) ?? []
+        where part.id == Self.glassPart {
+            for position in part.positions.elements {
+                glassLow = simd_min(glassLow, position)
+                glassHigh = simd_max(glassHigh, position)
+            }
+        }
+        let margin = SIMD3<Float>(repeating: 0.0003)
+        let inside = all(low .>= glassLow - margin) && all(high .<= glassHigh + margin)
+        let fills = all((high - low) .>= (glassHigh - glassLow) * 0.9)
+        if !inside || !fills { fit.water.append("the water's vessel does not lie in the model's glass") }
+        guard fit.water.isEmpty else { return }
+        do {
+            let water = try JugWaterMesh(vessel: vessel)
+            let spill = try JugSpillPieces(up: vessel.up)
+            shell.addChild(water.entity)
+            shell.addChild(spill.entity)
+            self.water = water
+            self.spill = spill
+            fit.waterTriangles = water.triangles
+            fit.spillTriangles = spill.triangles
+        } catch {
+            fit.water.append("the water's mesh could not be made: \(error)")
+        }
     }
 
     /// The glass for the ground behind it: blue on the light one, a lighter blue on the dark one.
@@ -491,33 +610,7 @@ final class JugStage {
         }
     }
 
-    /// Draws the water solid (1), thinned, or not at all (0).
-    private func showWater(_ opacity: Float) {
-        guard opacity != waterOpacity else { return }
-        waterOpacity = opacity
-        for (entity, index) in waterSurface {
-            guard var model = entity.components[ModelComponent.self], index < model.materials.count else { continue }
-            if opacity <= 0 {
-                // A see-through surface still shines; nothing at all has to be a material without light.
-                var nothing = UnlitMaterial(color: .clear)
-                nothing.blending = .transparent(opacity: .init(floatLiteral: 0))
-                nothing.writesDepth = false
-                model.materials[index] = nothing
-            } else {
-                var water = PhysicallyBasedMaterial()
-                water.baseColor = .init(tint: Self.cobalt)
-                water.emissiveColor = .init(color: Self.cobalt)
-                water.emissiveIntensity = Self.waterGlow * opacity
-                water.roughness = 0.5
-                water.specular = .init(floatLiteral: 0.5 * opacity)
-                water.blending = opacity >= 1 ? .opaque : .transparent(opacity: .init(floatLiteral: opacity))
-                model.materials[index] = water
-            }
-            entity.components.set(model)
-        }
-    }
-
-    private static func camera() -> Entity {
+    private static func makeCamera() -> Entity {
         let height = Float(viewSize.height) * metresPerPoint
         let centre = SIMD3<Float>(centreX, height / 2 - Float(floorInset) * metresPerPoint, 0)
         let distance = height / 2 / tan(fieldOfView / 2 * .pi / 180)
@@ -557,38 +650,65 @@ final class JugStage {
 
     // MARK: Running
 
+    /// The jug can be seen, as far as its screen knows. The canvas adds what only a view can know:
+    /// its window, the app's state and whether something is presented over it.
+    var isVisible: Bool { day.visible }
+
+    /// Frames a second the jug needs now.
+    var rate: Int { director?.pace == .lively ? Self.livelyRate : Self.idleRate }
+
     func dayChanged(from old: Day, to new: Day) {
         day = new
-        if new.dark != old.dark { tintGlass() }
+        if new.dark != old.dark {
+            tintGlass()
+            pending = Self.settleFrames
+        }
+        defer { wake?() }
         guard var director else { return }
         director.reduceMotion = new.reduceMotion
+        director.saving = new.saving
+        let progress = JugDirector.progress(millilitres: new.millilitres, goal: new.goal)
+        let waterChanged = new.goal != old.goal || new.millilitres != old.millilitres
+        if waterChanged { showsStillLevel = false }
         if held {
-            director.setProgress(JugDirector.progress(millilitres: new.millilitres, goal: new.goal), animated: false)
-            apply(director.advance(by: 0), fill: director.fill)
+            director.setProgress(progress, animated: false)
+            director.settleWater()
+            director.advance(by: 0, into: &frame)
+            apply(frame)
         } else if new.goal != old.goal {
-            director.setProgress(JugDirector.progress(millilitres: new.millilitres, goal: new.goal))
+            director.setProgress(progress)
         } else if new.millilitres != old.millilitres {
             if new.reactsToWater {
                 director.waterChanged(from: old.millilitres, to: new.millilitres, goal: new.goal)
             } else {
-                director.setProgress(JugDirector.progress(millilitres: new.millilitres, goal: new.goal))
+                director.setProgress(progress)
             }
+        } else if showsStillLevel, new.reduceMotion || new.saving {
+            // Standing still, the real level shows at once.
+            showsStillLevel = false
+            director.setProgress(progress, animated: false)
         }
         self.director = director
     }
 
     func tapped() {
         director?.play(JugDirector.tapMove)
+        wake?()
     }
 
     /// The body move playing now; nil until the model has loaded.
     var currentMove: String? { director?.currentMove }
+    /// The share of the jug's volume that shows now; nil until the model has loaded.
+    var fill: Float? { director?.fill }
+    /// Water is running over the lip, or about to.
+    var isSpilling: Bool { director?.isSpilling ?? false }
 
     /// Starts a move asked for from outside (`JugCharacterView.cue`). A held capture pose stays.
     func play(_ cue: JugCue) {
         self.cue = cue
         guard !held else { return }
         director?.play(cue.move.rawValue, then: cue.then?.rawValue)
+        wake?()
     }
 
     /// Sets the expression worn while no move brings its own.
@@ -609,58 +729,102 @@ final class JugStage {
         // No time passes in a held capture pose: the change is there at once, and is drawn now.
         if held {
             director.settleFace()
-            apply(director.advance(by: 0), fill: director.fill)
+            director.advance(by: 0, into: &frame)
+            apply(frame)
         }
         self.director = director
+        wake?()
     }
 
-    /// One drawn frame has passed.
-    func tick(_ seconds: TimeInterval) {
-        guard phase == .ready else { return }
-        if !hasDrawn {
-            hasDrawn = receivedUpdate
-            receivedUpdate = true
+    /// The canvas has shown this many frames of the model. With the second the still picture can go,
+    /// and the water finds its real level.
+    func presented(_ frames: Int) {
+        guard phase == .ready, !hasDrawn, frames >= 2 else { return }
+        hasDrawn = true
+        guard showsStillLevel else { return }
+        showsStillLevel = false
+        director?.setProgress(JugDirector.progress(millilitres: day.millilitres, goal: day.goal), stirred: false)
+    }
+
+    /// The picture has to be drawn again although the jug did not change: its size did.
+    func redraw() {
+        pending = Self.settleFrames
+        wake?()
+    }
+
+    /// The renderer cannot draw the model: the still picture takes its place for good.
+    func drawingFailed() {
+        hasDrawn = false
+        phase = .failed
+    }
+
+    /// A moment has passed on the canvas's clock. Works out the pose for it, puts it on the model if
+    /// it differs, and says whether to draw and whether to go on. Hidden, it does nothing at all.
+    @discardableResult func tick(_ seconds: TimeInterval) -> Beat {
+        guard phase == .ready, day.visible else { return Beat() }
+        guard !held, director != nil else {
+            let draws = pending > 0
+            if draws { pending -= 1 }
+            return Beat(draws: draws, rests: pending == 0 && hasDrawn)
         }
-        guard day.visible, !held, var director else { return }
-        let frame = director.advance(by: Float(seconds))
-        self.director = director
-        apply(frame, fill: director.fill)
+        // In place: a copy of the director would copy its tables as soon as it wrote to them.
+        director?.advance(by: Float(seconds), into: &frame)
+        advances += 1
+        let pace = director?.pace ?? .still
+        let changed = director?.frameChanged ?? false
+        if changed {
+            apply(frame)
+            pending = Self.settleFrames
+        }
+        let draws = pending > 0
+        if draws { pending -= 1 }
+        return Beat(draws: draws, rests: pace == .still && pending == 0 && hasDrawn,
+                    rate: pace == .lively ? Self.livelyRate : Self.idleRate)
     }
 
-    private func apply(_ frame: JugDirector.Frame, fill: Float) {
-        guard frame != shown else { return }
-        shown = frame
+    /// Puts one pose on the model, with still water at `share` of what the jug holds: for pictures
+    /// drawn outside the app's own clock (design/brand-art).
+    func hold(_ joints: [JugTransform], share: Float) {
+        guard let library = director?.library else { return }
+        held = true
+        var frame = JugDirector.Frame(joints: joints)
+        let place = JugDirector.place(joints, along: library.water.chain)
+        frame.vessel = place
+        frame.water = JugWaterMotion(share: share).surface(in: library.water, turn: JugDirector.turn(place),
+                                                           side: JugDirector.side(of: library))
+        apply(frame, exactly: true)
+        pending = Self.settleFrames
+    }
+
+    private func apply(_ frame: JugDirector.Frame, exactly: Bool = false) {
+        poses += 1
         if let carrier {
             // In tenths, so the view is asked to draw the shadow again only when it would look different.
             let height = (frame.joints[carrier.joint].translation.y - carrier.rest) / Self.liftRange
             let steps = CGFloat((min(1, max(0, height)) * 10).rounded() / 10)
             if steps != lift { lift = steps }
         }
-        showWater(min(1, max(0, fill / Self.puddleFade)))
-        for skin in skins {
-            var transforms = skin.loaded
-            for (index, source) in skin.source.enumerated() where index < transforms.count {
-                if let source { transforms[index] = Transform(frame.joints[source]) }
+        for index in skins.indices {
+            let source = skins[index].source
+            for joint in source.indices where joint < skins[index].transforms.count {
+                if let from = source[joint] { skins[index].transforms[joint] = Transform(frame.joints[from]) }
             }
-            switch skin.reach {
+            switch skins[index].reach {
             case .model(let model):
-                model.jointTransforms = transforms
+                model.jointTransforms = skins[index].transforms
             case .poses(let entity):
                 guard var component = entity.components[SkeletalPosesComponent.self],
                       var pose = component.poses.default else { continue }
-                pose.jointTransforms = JointTransforms(transforms)
+                pose.jointTransforms = JointTransforms(skins[index].transforms)
                 component.poses.default = pose
                 entity.components.set(component)
             }
         }
-        if let water, var component = water.entity.components[BlendShapeWeightsComponent.self],
-           var shape = component.weightSet.default {
-            for (index, source) in water.source.enumerated() where index < shape.weights.endIndex {
-                if let source, source < frame.water.count { shape.weights[index] = frame.water[source] }
-            }
-            component.weightSet.default = shape
-            water.entity.components.set(component)
+        if let water {
+            water.entity.transform.matrix = frame.vessel
+            water.show(frame.water, exactly: exactly)
         }
+        spill?.show(frame.spill, puddle: frame.puddle, size: frame.puddleSize)
     }
 }
 
