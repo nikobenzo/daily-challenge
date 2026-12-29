@@ -32,6 +32,8 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
     private let available: () -> Bool
     private let afterCopy: () throws -> Void
     private var binding: PhoneSharedAccount?
+    /// The app reloads the widgets here: after the account changes, and after a transaction that
+    /// changed the history.
     var onCommitted: (() -> Void)?
 
     init(root: URL?, legacy: URL? = nil, available: @escaping () -> Bool = { true },
@@ -72,13 +74,29 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
                   try readAccount(root) == binding else { throw PhoneSharedStoreError.staleAccount }
             var store = try ChallengeStore(ownerID: ownerID, directory: root)
             guard store.record?.id == binding.challengeID else { throw PhoneSharedStoreError.staleAccount }
+            let before = Published(store)
             let result = try operation(&store)
             let updated = PhoneSharedAccount(ownerID: ownerID, generation: binding.generation, challengeID: store.record?.id)
             try protectFiles(root)
             try writeAccount(updated, root: root)
             self.binding = updated
-            onCommitted?()
+            // One sync is four transactions, and most transactions only read: the widgets are
+            // told when there is something new for them to draw, not every time.
+            if Published(store) != before { onCommitted?() }
             return (store, result)
+        }
+    }
+
+    /// What the widgets draw of a history. Entries are only ever added (a correction or an undo
+    /// is one more entry), so their number, with the challenge they belong to, tells whether a
+    /// transaction changed anything a widget shows. Uploads acknowledged by a sync do not.
+    private struct Published: Equatable {
+        let challenge: UUID?
+        let entries: Int
+
+        init(_ store: ChallengeStore) {
+            challenge = store.record?.id
+            entries = store.challenge?.allActivities.count ?? 0
         }
     }
 
