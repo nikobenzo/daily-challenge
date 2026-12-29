@@ -19,7 +19,7 @@ Version 2: the water is no longer a mesh of the model with blend shapes. The app
 the glass's inner shape, which jug/vessel.py describes (a grid of points, and the height the surface
 stands at for each share of the volume). tools/export_water.py writes the same section into an existing
 moves file without Blender. The model the app ships has its own water mesh taken out afterwards, by
-tools/strip_app_water.py.
+tools/strip_app_water.py, and its legs ended at the glass by tools/seat_app_legs.py.
 """
 import json
 import math

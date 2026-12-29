@@ -493,3 +493,36 @@ private let emptyDay = JugStage.Day(millilitres: 0, goal: 4_000, reduceMotion: f
         #expect(UIImage(named: JugCharacterView.Still.name(millilitres: millilitres, goal: 4_000)) != nil)
     }
 }
+
+// MARK: The legs
+
+@MainActor @Test func theLegsEndAtTheGlassSoAnEmptyBowlShowsNothingOfThem() async throws {
+    let movesFile = try #require(Bundle.main.url(forResource: "JugClips", withExtension: "bin"))
+    let vessel = try JugClipLibrary(data: Data(contentsOf: movesFile)).water
+    let modelFile = try #require(Bundle.main.url(forResource: "Jug", withExtension: "usdz"))
+    let jug = try await Entity(contentsOf: modelFile)
+    // The bowl is a ball about the place where the joint "body" was built; its radius is how far
+    // below that place the inside of the glass's bottom lies.
+    let bowl = -vessel.floor
+    #expect(abs(bowl - 0.0554) < 1e-5)
+    var legs: [String: Float] = [:]
+    var waiting = [jug]
+    while let entity = waiting.popLast() {
+        waiting.append(contentsOf: entity.children)
+        guard let mesh = entity.components[ModelComponent.self]?.mesh else { continue }
+        let built = mesh.contents.skeletons.lazy.flatMap(\.joints)
+            .first { $0.name.split(separator: "/").last == "body" }?.inverseBindPoseMatrix.inverse
+        for part in mesh.contents.models.flatMap(\.parts) where part.id.hasPrefix("Leg_") {
+            let middle = try #require(built, "\(part.id) has no joint body").columns.3
+            let nearest = part.positions.elements.map { simd_distance($0, SIMD3(middle.x, middle.y, middle.z)) }.min()
+            legs[part.id] = try #require(nearest)
+        }
+    }
+    #expect(legs.keys.sorted() == ["Leg_L", "Leg_R"])
+    // In the model as it came from Blender each hose ended in a ball that reached 6 mm into the
+    // bowl. Now it ends in the wall of the glass, 2.3 mm outside the bowl (design/jug-3d,
+    // tools/seat_app_legs.py).
+    for (leg, nearest) in legs {
+        #expect(nearest > bowl + 0.002, "\(leg) comes within \(nearest * 1000) mm of the belly's middle; the bowl is \(bowl * 1000) mm")
+    }
+}
