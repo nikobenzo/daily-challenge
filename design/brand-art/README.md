@@ -113,12 +113,14 @@ wrong look on that ground.
 
 ### Retouched
 
-- `jug-fill-0`, both looks: in the model the tops of the legs reach into the bowl, and with no water
-  they show through the empty glass as two pink bumps. The empty jug was drawn a second time without
-  legs, and that picture is used wherever its glass covers a pixel, so the legs end at the glass as
-  they do in every other still.
-- `jug-fill-0`, light look: a few dark blue pixels in the middle of the empty glass (6 at twice the
-  final size) were replaced by their surroundings.
+- `jug-fill-0`, both looks: a few dark blue pixels in the middle of the empty glass (3 in each, at
+  twice the final size) were replaced by their surroundings.
+
+Nothing else. The empty jug's legs were retouched as long as their tops reached into the bowl and
+showed through the glass as two pink bumps; that still then ended them at the belly's outline, which
+the live jug did not. The app's model now ends them in the wall of the glass
+(`design/jug-3d/tools/seat_app_legs.py`), so every still, the empty one too, is the app's own
+picture of the legs: the end of each leg shows in the wall, with or without water.
 
 ## How they were made
 
@@ -227,7 +229,7 @@ The last argument of `finish` is optional; without it the stills are made and no
 Journey tab and the widgets show.
 
 The render builds the app and its tests (some minutes the first time, half a minute after that)
-and draws 32 pictures; `finish` takes about 7 minutes, most of it squeezing the PNG files. Made with
+and draws 30 pictures; `finish` takes about 7 minutes, most of it squeezing the PNG files. Made with
 Xcode 27.2 and the iOS 27.0 simulator on macOS 27.3.
 
 To draw other poses, add them to `STILLS` in `tools/jug_stills.py`: a `move` and `time` from
