@@ -253,12 +253,26 @@ struct Story {
     let only = ProcessInfo.processInfo.environment["DC_STORY_SEED"].flatMap(Int.init)
     var seen: Set<String> = []
     var requests = 0
+    var quietSyncs = 0
     for seed in only.map({ $0...$0 }) ?? 0...44 {
         let story = Story(seed: seed)
         let access = AccessKind.allCases[seed % 3]
         let worlds = await tell(story, access: access, label: "seed \(seed), \(access)")
         seen.formUnion(worlds.old.seen)
         requests += worlds.old.server.log.count
+        // Every story ends with two quiet syncs. One more: where the code at c419efb wrote the
+        // file again (so the sync went through and merged), today's code leaves it alone.
+        let before = (old: FileStamp(worlds.old.file), new: FileStamp(worlds.new.file))
+        await worlds.old.sync(true)
+        await worlds.new.sync(true)
+        await worlds.old.settle()
+        await worlds.new.settle()
+        if before.old != nil, FileStamp(worlds.old.file) != before.old {
+            quietSyncs += 1
+            #expect(FileStamp(worlds.new.file) == before.new, "seed \(seed): a sync that brought nothing wrote the file")
+        }
+        let was = worlds.old.report(), now = worlds.new.report()
+        #expect(was == now, "seed \(seed), after one more quiet sync: \(firstDifference(was, now))")
         #expect(worlds.old.server.log.count > 20, "seed \(seed) made few requests")
         worlds.old.cleanUp()
         worlds.new.cleanUp()
@@ -266,6 +280,7 @@ struct Story {
     if ProcessInfo.processInfo.environment["DC_STORY_SEEN"] != nil { print("requests \(requests)\n" + seen.sorted().joined(separator: "\n")) }
     guard only == nil else { return }
     #expect(requests > 3_000)
+    #expect(quietSyncs > 30, "only \(quietSyncs) stories ended in a sync that merged")
     // Between them the stories met every refusal, every state and a finished day.
     for expected in ["sync error: The server could not be reached.", "sync error: Different challenges were found",
                      "sync error: A challenge sync record is invalid", "sync error: The sync session or record belongs",

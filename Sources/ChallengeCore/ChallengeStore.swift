@@ -36,6 +36,32 @@ public struct ChallengeStore {
     }
     private let ownerID: UUID
     private let fileURL: URL
+    /// The file as it was when it was last known to hold exactly what saving `snapshot` writes:
+    /// after this value's last save, or after a merge compared the two. Nil when that is not
+    /// known, which is the case for a history that has only been read.
+    private var written: FileState?
+
+    /// Which file a path leads to and its state. A save replaces the file, so the file last
+    /// written is still there exactly when none of these has changed.
+    private struct FileState: Equatable {
+        let device: dev_t
+        let inode: ino_t
+        let size: off_t
+        let modified: [Int]
+        let born: [Int]
+        let permissions: mode_t
+
+        init?(_ file: URL) {
+            var status = stat()
+            guard stat(file.path, &status) == 0 else { return nil }
+            device = status.st_dev
+            inode = status.st_ino
+            size = status.st_size
+            modified = [status.st_mtimespec.tv_sec, status.st_mtimespec.tv_nsec]
+            born = [status.st_birthtimespec.tv_sec, status.st_birthtimespec.tv_nsec]
+            permissions = status.st_mode & 0o7777
+        }
+    }
 
     public init(ownerID: UUID, directory: URL) throws {
         self.ownerID = ownerID
@@ -151,15 +177,36 @@ public struct ChallengeStore {
                 throw ChallengeSyncError.invalidRecord
             }
         }
-        try next.challenge.merge(events.map(\.activity))
+        let historyChanged = try next.challenge.merging(events.map(\.activity))
         // Every sync refetches the full history, so the warning reflects only this
         // Mac's uploads that this merge acknowledges. It clears on the next merge
         // whose acknowledged uploads are clean, including a flag from an older file.
         let acknowledged = events.filter { next.pendingIDs!.contains($0.id) }
         for event in events { next.pendingIDs!.remove(event.id) }
+        let settingsWerePending = next.headerPending
+        let hadClockWarning = next.clockWarning
         next.headerPending = false
         next.clockWarning = acknowledged.contains(where: \.hasClockWarning)
+        // Most syncs bring nothing: the history, the queue, the settings flag and the warning
+        // are all as they were, so `next` is `snapshot`. If the file still holds that, saving it
+        // again would write the same bytes over themselves.
+        if snapshot != nil, !historyChanged, acknowledged.isEmpty, settingsWerePending == false,
+           hadClockWarning == next.clockWarning, fileHolds(next) { return }
         try commit(next)
+    }
+
+    /// Whether the file is known to hold, byte for byte, what saving `next` would write, with
+    /// the permissions a save leaves. True right after this value's own save while the file is
+    /// untouched. A history that was only read is compared with its file once: an older file
+    /// can differ (one from before challenges had a timezone gains it on its next save), and
+    /// then the save goes ahead as it always did.
+    private mutating func fileHolds(_ next: Snapshot) -> Bool {
+        guard let state = FileState(fileURL), state.permissions == 0o600 else { return false }
+        if let written { return written == state }
+        guard let saved = try? Data(contentsOf: fileURL), let fresh = try? Self.encoded(next), saved == fresh,
+              FileState(fileURL) == state else { return false }
+        written = state
+        return true
     }
 
     public func exportData() throws -> Data {
@@ -210,9 +257,14 @@ public struct ChallengeStore {
     private mutating func commit(_ next: Snapshot) throws {
         try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true,
                                                  attributes: [.posixPermissions: 0o700])
-        let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        try encoder.encode(next).write(to: fileURL, options: .atomic)
+        try Self.encoded(next).write(to: fileURL, options: .atomic)
         try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: fileURL.path)
         snapshot = next
+        written = FileState(fileURL)
+    }
+
+    private static func encoded(_ snapshot: Snapshot) throws -> Data {
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return try encoder.encode(snapshot)
     }
 }

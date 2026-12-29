@@ -242,3 +242,165 @@ struct ServerSpec {
     #expect(pair.merge(record, rows).old == .done)
     #expect(pair.difference() == nil, "seed \(seed): \(pair.difference() ?? "")")
 }
+
+// MARK: Nothing new, nothing written
+
+/// A pair with a few entries, all sent and acknowledged: the state most syncs find.
+private func settledPair(seed: UInt64, entries: Int = 12) throws -> (pair: StorePair, record: RecordSpec, server: ServerSpec, maker: HistoryMaker) {
+    var maker = HistoryMaker(seed: seed, zone: jersey, days: 6)
+    var pair = try StorePair(owner: UUID())
+    try pair.start(on: maker.start, zone: jersey, at: maker.start.addingTimeInterval(60))
+    let record = RecordSpec(pair.old.record!)
+    var server = ServerSpec()
+    for _ in 0..<entries {
+        _ = pair.record(maker.valid())
+        maker.accept((pair.old.challenge?.allActivities ?? []).map(ActivitySpec.init))
+    }
+    server.receive(pair.old.pending, rng: &maker.rng)
+    #expect(pair.merge(record, server.all).old == .done)
+    #expect(pair.old.pendingCount == 0 && pair.difference() == nil)
+    return (pair, record, server, maker)
+}
+
+@Test func aSyncThatBringsNothingLeavesTheFileAlone() throws {
+    var (pair, record, server, maker) = try settledPair(seed: 301)
+    defer { pair.cleanUp() }
+    for round in 0..<6 {
+        let oldBefore = FileStamp(pair.oldFile), newBefore = FileStamp(pair.newFile)
+        #expect(pair.merge(record, maker.rng.shuffled(server.all)).new == .done)
+        // The code at c419efb wrote the file again, with the same bytes.
+        #expect(FileStamp(pair.oldFile) != oldBefore, "round \(round)")
+        #expect(FileStamp(pair.newFile) == newBefore, "round \(round): the file was written though nothing changed")
+        #expect(pair.difference() == nil, "round \(round): \(pair.difference() ?? "")")
+        // Reopened, the history has only been read: the first sync compares it with its
+        // file, finds the same bytes, and again writes nothing.
+        if round % 2 == 1 { try pair.reload() }
+    }
+    // A subset, a row twice: still nothing new.
+    let before = FileStamp(pair.newFile)
+    #expect(pair.merge(record, Array(server.all.prefix(5)) + Array(server.all.prefix(2))).new == .done)
+    #expect(pair.merge(record, []).new == .done)
+    #expect(FileStamp(pair.newFile) == before)
+    #expect(pair.difference() == nil)
+}
+
+@Test func whatASyncChangesIsStillSaved() throws {
+    var (pair, record, server, maker) = try settledPair(seed: 302)
+    defer { pair.cleanUp() }
+    func expectSaved(_ what: String, _ body: (inout StorePair) -> Void) {
+        let before = FileStamp(pair.newFile)
+        body(&pair)
+        #expect(FileStamp(pair.newFile) != before, "\(what): not saved")
+        #expect(pair.difference() == nil, "\(what): \(pair.difference() ?? "")")
+    }
+    // An upload acknowledged.
+    expectSaved("an acknowledgement") { pair in
+        _ = pair.record(maker.valid())
+        maker.accept((pair.old.challenge?.allActivities ?? []).map(ActivitySpec.init))
+        server.receive(pair.old.pending, rng: &maker.rng)
+        #expect(pair.merge(record, server.all).old == .done)
+        #expect(pair.new.pendingCount == 0)
+    }
+    // Another device's entry.
+    expectSaved("an entry from elsewhere") { pair in
+        let entry = maker.valid(devices: ["mac"])
+        server.rows[entry.id] = EventSpec(activity: entry, owner: pair.owner, challenge: record.id, receivedAt: serverTime(entry.recordedAt))
+        #expect(pair.merge(record, server.all).old == .done)
+    }
+    // A clock warning raised by an acknowledgement, then cleared by the next sync, which
+    // brings no entry and still has something to save.
+    expectSaved("a clock warning raised") { pair in
+        _ = pair.record(maker.valid())
+        server.receive(pair.old.pending, rng: &maker.rng, ahead: true)
+        #expect(pair.merge(record, server.all).old == .done)
+        #expect(pair.new.hasClockWarning)
+    }
+    expectSaved("a clock warning cleared") { pair in
+        #expect(pair.merge(record, server.all).old == .done)
+        #expect(!pair.new.hasClockWarning)
+    }
+    // And then, at last, nothing.
+    let before = FileStamp(pair.newFile)
+    #expect(pair.merge(record, server.all).old == .done)
+    #expect(FileStamp(pair.newFile) == before)
+}
+
+@Test func theSettingsStopWaitingAtTheFirstSyncAsBefore() throws {
+    // Just started: no entry is waiting, but the settings are. The first merge has no entry
+    // to add and must still save that the settings arrived.
+    var pair = try StorePair(owner: UUID())
+    defer { pair.cleanUp() }
+    let start = HistoryMaker(seed: 1, zone: jersey, days: 3).start
+    try pair.start(on: start, zone: jersey, at: start.addingTimeInterval(60))
+    #expect(pair.new.pendingCount == 1)
+    let record = RecordSpec(pair.old.record!)
+    let before = FileStamp(pair.newFile)
+    #expect(pair.merge(record, []).new == .done)
+    #expect(pair.new.pendingCount == 0)
+    #expect(FileStamp(pair.newFile) != before)
+    #expect(pair.difference() == nil)
+    let after = FileStamp(pair.newFile)
+    #expect(pair.merge(record, []).new == .done)
+    #expect(FileStamp(pair.newFile) == after)
+}
+
+@Test func aFileSomeoneElseTouchedIsSavedOverAsBefore() throws {
+    // The store believes the file holds what it last wrote. When the file is no longer that
+    // file, a sync that brings nothing must still save, as it always did: whatever is there
+    // then is replaced by what this store holds.
+    for meddling in 0..<6 {
+        var (pair, record, server, maker) = try settledPair(seed: UInt64(310 + meddling))
+        defer { pair.cleanUp() }
+        let earlier = try (Data(contentsOf: pair.oldFile), Data(contentsOf: pair.newFile))
+        _ = pair.record(maker.valid())
+        server.receive(pair.old.pending, rng: &maker.rng)
+        #expect(pair.merge(record, server.all).old == .done)
+        if meddling == 5 { try pair.reload() }
+        for file in [pair.oldFile, pair.newFile] {
+            let fm = FileManager.default
+            switch meddling {
+            case 0: try Data(contentsOf: file).write(to: file, options: .atomic)        // the same bytes, another file
+            case 1: try (file == pair.oldFile ? earlier.0 : earlier.1).write(to: file, options: .atomic)  // an older history
+            case 2: try fm.removeItem(at: file)                                          // gone
+            case 3: try fm.setAttributes([.posixPermissions: 0o644], ofItemAtPath: file.path)  // readable by others
+            case 4: try Data("{}".utf8).write(to: file, options: .atomic)                 // not a history at all
+            default: try fm.setAttributes([.posixPermissions: 0o640], ofItemAtPath: file.path)  // read, not written, by this store
+            }
+        }
+        #expect(pair.merge(record, server.all).new == .done, "meddling \(meddling)")
+        #expect(pair.difference() == nil, "meddling \(meddling): \(pair.difference() ?? "")")
+        for file in [pair.oldFile, pair.newFile] {
+            let permissions = try FileManager.default.attributesOfItem(atPath: file.path)[.posixPermissions] as? Int
+            #expect(permissions == 0o600, "meddling \(meddling)")
+        }
+        #expect(try Data(contentsOf: pair.newFile) == Data(contentsOf: pair.oldFile), "meddling \(meddling)")
+    }
+}
+
+@Test func anOlderFileGainsItsZoneAtTheFirstSyncAsBefore() throws {
+    // A file from before each challenge chose its timezone has none written; it is read as
+    // Jersey and the zone is written on the next save. The first sync is that save, even
+    // when it brings nothing.
+    var (pair, record, server, _) = try settledPair(seed: 320)
+    defer { pair.cleanUp() }
+    for file in [pair.oldFile, pair.newFile] {
+        var object = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+        var challenge = try #require(object["challenge"] as? [String: Any])
+        var settings = try #require(object["record"] as? [String: Any])
+        challenge.removeValue(forKey: "timeZone")
+        settings.removeValue(forKey: "time_zone")
+        object["challenge"] = challenge
+        object["record"] = settings
+        try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys]).write(to: file, options: .atomic)
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
+    }
+    try pair.reload()
+    #expect(!String(decoding: try Data(contentsOf: pair.newFile), as: UTF8.self).contains("timeZone"))
+    #expect(pair.merge(record, server.all).new == .done)
+    #expect(String(decoding: try Data(contentsOf: pair.newFile), as: UTF8.self).contains("\"timeZone\" : \"Europe\\/Jersey\""))
+    #expect(pair.difference() == nil)
+    #expect(try Data(contentsOf: pair.newFile) == Data(contentsOf: pair.oldFile))
+    let after = FileStamp(pair.newFile)
+    #expect(pair.merge(record, server.all).new == .done)
+    #expect(FileStamp(pair.newFile) == after)
+}
