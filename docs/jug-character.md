@@ -139,6 +139,35 @@ and Journey are not the jug's code and were left as they are.
 
 Measured costs are in "The water" under Acceptance below.
 
+## If the phone cannot draw it
+
+The still picture lies under the live jug from the start (`JugCharacterView.body`) and is taken
+away only when a first frame has been shown. A jug that cannot be drawn leaves it there, at the
+day's level, and it goes on following the day as any picture does. Four things end that way:
+
+| What goes wrong | Caught in |
+| --- | --- |
+| The model does not load, does not fit the moves or the glass, or its water cannot be made | `JugStage.load` |
+| The layer has no Metal device, or RealityKit's renderer cannot be made | `JugCanvasView.makeRenderer` |
+| The layer has no picture to draw into, twice running | `JugCanvasView.draw` |
+| Drawing a frame throws | `JugCanvasView.draw` |
+
+Each is for good for that jug. The clock is taken away and the renderer and the model are let go
+(`JugCanvasView.cannotDraw`, `JugStage.drawingFailed`), one line goes to the log, and the phone is
+asked for nothing more, whatever the day, the screen or the app does next: no try on a later frame,
+a tap, a new glass, a change of size or a return to the app. A jug made anew (the next launch, a
+screen built again) tries once. A load that SwiftUI cancels because its screen went away is not a
+failure; the jug loads when the screen is back.
+
+Two limits. The layer waits up to a second for a picture before it says there is none, on the main
+thread, so that one failure can hold Today for up to two seconds before the still is there to stay.
+And RealityKit gives the code no error for a frame it accepted and did not finish; unfinished
+frames can only show up as that same shortage, once the layer's three pictures are all held. That
+case has no test.
+
+`-jug-fault <water|layer|renderer|drawable|frame>` on a Debug fixture launch takes one of them away
+(`JugFault`); a release build has no such switch.
+
 ## How it is built
 
 - `iOS/DailyChallenge/Jug/Jug.usdz` is the model: one 50-joint skeleton, the glass, handle, drop,
@@ -198,19 +227,25 @@ The shape of the glass is not tuned here: it comes from `design/jug-3d` (`jug/ve
   overflow rules (the goal's glass, each later glass, exactly on the goal, undo, a little over);
   Reduce Motion and saving; the surface stays level and settles within two seconds; the pace; the
   power switch with injected readings; no table is copied while the jug runs.
-- `JugStageTests` (11 tests, inside the app on a simulator): the bundled model loads with every
+- `JugStageTests` (17 tests, inside the app on a simulator): the bundled model loads with every
   joint and part and its water fits its glass; the still pose and a brim-full jug on the model;
   a hidden jug does nothing at all; saving draws only on a change and spills nothing; water past
   the goal runs over only for a jug that reacts to water; the water is turned, not written, in the
   belly, and stands where it was asked; the live jug takes over at the still's level; every
-  stand-in picture is in the app.
+  stand-in picture is in the app; each leg ends in the wall of the glass, just outside the bowl.
+  Each failure is injected (no Metal device, no renderer, no picture to draw into, a frame that
+  throws over a jug that was showing, water that cannot be made) and must leave the still picture,
+  the clock gone, the model let go and not one more request to the phone after a tap, a move, new
+  water, a new size and a return to the app; a cancelled load is not a failure; the canvas draws
+  at the screen's own scale, in the layer's format and colour space, and follows its size.
 - `TodayScreenUITests`: the jug takes a tap and its value follows a pour and an undo.
 
 Looking at it (Debug builds, on the Today fixtures):
 
 - `-fixture-water <ml>` sets the day's water. `-jug-pose <move>:<seconds>` holds the jug at one
   moment of a move (`Idle:1`, `Hello:0.9`, `Cheer:0.75`); `-jug-still` shows the stand-in;
-  `-reduce-motion` and `-jug-low-power` show those presentations.
+  `-reduce-motion` and `-jug-low-power` show those presentations; `-jug-fault <name>` makes the
+  live jug fail in one way (see "If the phone cannot draw it").
 - `-jug-meter` makes the jug say in the log what it draws:
 
   ```text
@@ -248,6 +283,30 @@ Looking at it (Debug builds, on the Today fixtures):
   picture on every run.
 
 ## Acceptance
+
+### The legs in an empty jug, and a jug the phone cannot draw (29 December 2026)
+
+Before build 1.2 (18). The same Xcode, simulator and Mac as below; fixtures only. **Nothing here
+ran on a real iPhone**, the new drawing path least of all (see Still open).
+
+**The legs.** Build 1.2 (17) had them too: with no water the round top of each leg stood in the
+bowl, 13 × 8.3 points on Today (83 square points), Light and Dark. Each leg now ends in the wall
+of the glass. What shows of it there, 13 × 2.7 points (29 square points), is what every level with
+water has always shown; nothing stands in the bowl, through the idle sway either. Twelve amounts
+against the commit before, Light and Dark: at each of the eleven with water about 750 pixels of
+the screenshot differ at all and 26 to 30 by more than a tenth of the range, inside 48 × 7 points
+at the hips; the rest is the same pixel for pixel. The stills were drawn again, and the empty one
+shows what the live jug shows (it was retouched to show no legs in the glass at all). Nothing is
+added to a frame: it is the model file that changed.
+
+**A jug that cannot be drawn.** Each of the five failures, injected on Today at 3,150 ml, leaves a
+screen that is pixel for pixel the one `-jug-still` gives, and one line in the log. A walk with no
+picture to draw into (three glasses, an undo, a tap, a scroll, a change of tab, the background and
+back, a glass) kept the still at the day's level, 7/8 and then 8/8, and logged the failure once.
+
+**Tests.** `xcodebuild test` on the whole scheme passes at the first run: 170 unit tests (156
+Swift Testing tests, 52 of them the jug's, and 14 XCTest tests) and 45 UI tests; 8 more UI tests
+are opt-in and were skipped.
 
 ### The water (28 December 2026)
 
@@ -363,6 +422,17 @@ the simulator's home indicator, which the older pictures of the other screens do
   renderer is not the phone's. To check on a phone: the level against the table above, a spill, a
   minute of scrolling Today, heat and battery over a few minutes, Low Power Mode switched on and
   off while Today shows, and an iPhone 11 or SE for the same.
+- **The drawing path has not run on a phone** (`RealityRenderer` into a `CAMetalLayer`). What the
+  simulator could not show: the jug's colours and the glass's see-through edge on a phone's own
+  display, in Light and Dark (in the simulator the picture is `RealityView`'s to within a level of
+  255); whether a frame handed to the renderer just before the app leaves the foreground can be
+  finished after it has left (no frame is started once the scene is not active); how often a
+  phone has no picture to draw into. If any of it fails outright, the still picture stays (see
+  "If the phone cannot draw it").
+- The renderer, the model and the layer's three pictures are kept for as long as the jug's screen
+  exists, also while it is hidden or the app is in the background: about 27 MB more than the still
+  picture needs, in the simulator. Nothing lets them go after a time, and nothing answers a memory
+  warning.
 - The frame rates asked for (30 standing, 60 moving) are a request; what a phone gives was not
   seen.
 - A full jug still writes its water's mesh on about three of four idle frames (the neck is no ball,
@@ -379,8 +449,13 @@ the simulator's home indicator, which the older pictures of the other screens do
   sooner; `WelcomeUITests` now waits for the hand-over before it taps Undo.
 - Under the welcome's cover Today's jug cannot know that it is hidden, so it runs its idle loop
   there.
-- At 0 ml the tops of the legs show through the empty glass of the live jug as two small pink
-  bumps. Hiding them needs a change to the model; the stills are retouched.
+- With an empty bowl, a leg swung far out (the wave, the walk, sleep, thirsty) still shows pink
+  in the bowl: the hose itself passes through the wall there. In the wave it is 78 square points
+  on Today where it was 106 (Dark: 85 where it was 112), and its end is cut off where the old one
+  was round; the other moves were judged by eye only. Standing, nothing of a leg is in the bowl:
+  the model's legs end in the wall of the glass (`seat_app_legs.py`), and that end, 13 × 2.7
+  points, shows through the glass at every level, the empty one too. Ending both needs the hips
+  moved out of the wall: a Blender build and new moves.
 - `design/jug-3d/tools/export_app_assets.py` writes the glass for a full Blender build but has not
   been run since it was changed (no Blender on the Mac this was written on). The app's files were
   brought up to date by `export_water.py` and `strip_app_water.py`.
