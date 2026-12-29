@@ -493,3 +493,228 @@ private let emptyDay = JugStage.Day(millilitres: 0, goal: 4_000, reduceMotion: f
         #expect(UIImage(named: JugCharacterView.Still.name(millilitres: millilitres, goal: 4_000)) != nil)
     }
 }
+
+// MARK: The legs
+
+@MainActor @Test func theLegsEndInTheWallOfTheGlassSoNothingOfThemStandsInAnEmptyBowl() async throws {
+    let movesFile = try #require(Bundle.main.url(forResource: "JugClips", withExtension: "bin"))
+    let vessel = try JugClipLibrary(data: Data(contentsOf: movesFile)).water
+    let modelFile = try #require(Bundle.main.url(forResource: "Jug", withExtension: "usdz"))
+    let jug = try await Entity(contentsOf: modelFile)
+    // The bowl is a ball about the place where the joint "body" was built; its radius is how far
+    // below that place the inside of the glass's bottom lies.
+    let bowl = -vessel.floor
+    #expect(abs(bowl - 0.0554) < 1e-5)
+    var legs: [String: Float] = [:]
+    var waiting = [jug]
+    while let entity = waiting.popLast() {
+        waiting.append(contentsOf: entity.children)
+        guard let mesh = entity.components[ModelComponent.self]?.mesh else { continue }
+        let built = mesh.contents.skeletons.lazy.flatMap(\.joints)
+            .first { $0.name.split(separator: "/").last == "body" }?.inverseBindPoseMatrix.inverse
+        for part in mesh.contents.models.flatMap(\.parts) where part.id.hasPrefix("Leg_") {
+            let middle = try #require(built, "\(part.id) has no joint body").columns.3
+            let nearest = part.positions.elements.map { simd_distance($0, SIMD3(middle.x, middle.y, middle.z)) }.min()
+            legs[part.id] = try #require(nearest)
+        }
+    }
+    #expect(legs.keys.sorted() == ["Leg_L", "Leg_R"])
+    // In the model as it came from Blender each hose ended in a ball that reached 6 mm into the
+    // bowl. Now it ends in the wall of the glass, 0.3 mm outside the bowl (design/jug-3d,
+    // tools/seat_app_legs.py): not in the bowl, and no further out either, so that a jug with
+    // water in it shows as much of its legs in the wall as it always did.
+    for (leg, nearest) in legs {
+        #expect(nearest > bowl + 0.0002, "\(leg) comes within \(nearest * 1000) mm of the belly's middle; the bowl is \(bowl * 1000) mm")
+        #expect(nearest < bowl + 0.0005, "\(leg) ends \((nearest - bowl) * 1000) mm outside the bowl: less of it shows in the glass's wall than before")
+    }
+}
+
+// MARK: When the phone cannot draw the jug
+
+/// A canvas for `stage` in a window of the tests' own app, as a screen shows it: in a window, in an
+/// active scene, with nothing over it.
+@MainActor private func shown(_ stage: JugStage, scale: CGFloat = 1) throws -> (window: UIWindow, canvas: JugCanvasView) {
+    let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        .first { $0.activationState == .foregroundActive }, "the tests' app has no active scene")
+    let window = UIWindow(windowScene: scene)
+    window.frame = CGRect(x: 0, y: 0, width: 400, height: 440)
+    let canvas = JugCanvasView(stage: stage)
+    canvas.frame = CGRect(x: 0, y: 0, width: JugStage.viewSize.width * scale, height: JugStage.viewSize.height * scale)
+    window.addSubview(canvas)
+    window.isHidden = false
+    canvas.layoutIfNeeded()
+    return (window, canvas)
+}
+
+/// Lets the app run, the canvas's clock with it, until `done` or for `seconds` at most.
+@MainActor private func wait(upTo seconds: Double = 5, until done: () -> Bool) async {
+    let end = ContinuousClock.now + .seconds(seconds)
+    while !done(), ContinuousClock.now < end { try? await Task.sleep(for: .milliseconds(10)) }
+}
+
+private let someDay = JugStage.Day(millilitres: 3_150, goal: 4_000, reduceMotion: false, visible: true)
+
+/// What every jug that cannot be drawn comes to: the still picture's turn, for good, and nothing kept.
+@MainActor private func expectTheStillPictureForGood(_ stage: JugStage, _ canvas: JugCanvasView) async {
+    // `JugCharacterView` shows the still picture while `hasDrawn` is false and takes the canvas
+    // away once the phase is `failed`.
+    #expect(stage.phase == .failed)
+    #expect(!stage.hasDrawn)
+    #expect(!canvas.isRunning)
+    // The model is let go, and the shadow is a standing jug's.
+    #expect(stage.root == nil && stage.camera == nil)
+    #expect(stage.currentMove == nil && stage.fill == nil)
+    #expect(stage.lift == 0)
+    // Left alone: whatever the screen tells the jug from now on, the phone is asked for nothing.
+    let asks = canvas.asks
+    stage.tapped()
+    stage.play(JugCue(.jump))
+    var more = someDay
+    more.millilitres = 3_600
+    stage.dayChanged(from: someDay, to: more)
+    more.dark = true
+    stage.dayChanged(from: someDay, to: more)
+    stage.redraw()
+    canvas.frame.size.width += 20
+    canvas.layoutIfNeeded()
+    canvas.wake()
+    try? await Task.sleep(for: .milliseconds(250))
+    #expect(canvas.asks == asks)
+    #expect(!canvas.isRunning)
+    #expect(stage.phase == .failed && !stage.hasDrawn)
+    #expect(stage.tick(1.0 / 60) == JugStage.Beat(draws: false, rests: true))
+    #expect(await stage.load() == nil)
+    // The picture that stands in is the day's own: 3,600 of 4,000 is seven eighths.
+    #expect(JugCharacterView.Still.name(millilitres: more.millilitres, goal: more.goal) == "JugFill7")
+}
+
+@MainActor @Test(arguments: [JugFault.layer, .renderer, .drawable])
+func aJugThePhoneCannotDrawGivesWayToTheStillPictureOnceAndAsksForNothingMore(_ fault: JugFault) async throws {
+    let stage = JugStage()
+    stage.injected = fault
+    stage.dayChanged(from: emptyDay, to: someDay)
+    _ = try #require(await stage.load())
+    #expect(stage.phase == .ready)
+    let (window, canvas) = try shown(stage)
+    defer { window.isHidden = true }
+    await wait { stage.phase == .failed }
+    // No Metal device or no renderer: asked once. No picture to draw into: the renderer, then the
+    // layer twice, a frame apart, and no third time.
+    #expect(canvas.asks == (fault == .drawable ? 3 : 1))
+    await expectTheStillPictureForGood(stage, canvas)
+}
+
+@MainActor @Test func aFrameThatCannotBeDrawnBringsTheStillPictureBackOverAJugThatWasShowing() async throws {
+    let stage = JugStage()
+    stage.dayChanged(from: emptyDay, to: someDay)
+    _ = try #require(await stage.load())
+    let (window, canvas) = try shown(stage)
+    defer { window.isHidden = true }
+    // The real thing first: the renderer draws into the layer and two frames are shown, so the
+    // still picture goes and the idle loop runs.
+    await wait(upTo: 20) { stage.hasDrawn }
+    #expect(stage.hasDrawn)
+    #expect(canvas.isRunning)
+    #expect(stage.currentMove == JugDirector.idle)
+    let drawn = canvas.asks
+    #expect(drawn >= 3)
+    // In the middle of a jump the next frame throws.
+    stage.play(JugCue(.jump))
+    await wait { stage.lift > 0.3 }
+    #expect(stage.lift > 0.3)
+    stage.injected = .frame
+    await wait { stage.phase == .failed }
+    #expect(canvas.asks > drawn)
+    await expectTheStillPictureForGood(stage, canvas)
+}
+
+@MainActor @Test func aModelWhoseWaterCannotBeMadeLeavesTheStillPictureAndKeepsNothingOfTheModel() async throws {
+    let stage = JugStage()
+    stage.injected = .water
+    stage.dayChanged(from: emptyDay, to: someDay)
+    #expect(await stage.load() == nil)
+    // The model itself was whole: every joint and part was found before the water failed.
+    let fit = try #require(stage.fit)
+    #expect(fit.joints == 50 && fit.missingJoints == [] && fit.missingParts == [])
+    #expect(fit.water.count == 1 && fit.water[0].hasPrefix("the water's mesh could not be made"))
+    // A canvas for it has nothing to do, and never asks the phone for anything.
+    let (window, canvas) = try shown(stage)
+    defer { window.isHidden = true }
+    try await Task.sleep(for: .milliseconds(150))
+    #expect(canvas.asks == 0)
+    await expectTheStillPictureForGood(stage, canvas)
+}
+
+@MainActor @Test func aLoadWhoseScreenWentAwayIsNotAFailureAndTheJugLoadsWhenItIsBack() async throws {
+    // Another tab is chosen while the model is being read: SwiftUI cancels the task that loads it.
+    let stage = JugStage()
+    let first = Task { await stage.load() }
+    first.cancel()
+    _ = await first.value
+    #expect(stage.phase != .failed)
+    // Back on the jug's screen it is loaded, once: one skeleton's joints, one water.
+    let root = try #require(await stage.load())
+    #expect(stage.phase == .ready)
+    let fit = try #require(stage.fit)
+    #expect(fit.joints == 50 && fit.missingJoints == [] && fit.missingParts == [] && fit.water == [])
+    var waters = 0
+    var waiting = [root]
+    while let entity = waiting.popLast() {
+        waiting.append(contentsOf: entity.children)
+        if entity.name == "JugWater" { waters += 1 }
+    }
+    #expect(waters == 1)
+    // Cancelled after the model has arrived, the load is finished all the same.
+    let other = JugStage()
+    let second = Task { @MainActor in
+        let loading = Task { await other.load() }
+        for _ in 0..<200 where other.fit == nil { try? await Task.sleep(for: .milliseconds(5)) }
+        loading.cancel()
+        return await loading.value
+    }
+    _ = await second.value
+    #expect(other.phase == .ready)
+}
+
+@MainActor @Test func theCanvasDrawsAtTheScreensOwnScaleInTheLayersColoursAndFollowsItsSize() async throws {
+    // Standing still (Reduce Motion), so that every frame asked for here has a reason.
+    var day = someDay
+    day.reduceMotion = true
+    let stage = JugStage()
+    stage.dayChanged(from: emptyDay, to: day)
+    _ = try #require(await stage.load())
+    let (window, canvas) = try shown(stage)
+    defer { window.isHidden = true }
+    let layer = try #require(canvas.layer as? CAMetalLayer)
+    let scale = window.screen.scale
+    #expect(scale >= 2)
+    #expect(canvas.contentScaleFactor == scale)
+    #expect(layer.drawableSize == CGSize(width: (176 * scale).rounded(), height: (196 * scale).rounded()))
+    // What the page shows through: bytes coded as sRGB, read as Display P3, colour already
+    // multiplied by its own cover, three pictures at most.
+    #expect(layer.pixelFormat == .bgra8Unorm_srgb)
+    #expect(layer.colorspace?.name == CGColorSpace.displayP3)
+    #expect(!layer.isOpaque && !canvas.isOpaque)
+    #expect(layer.maximumDrawableCount == 3)
+    #expect(layer.device != nil)
+    await wait(upTo: 20) { stage.hasDrawn && !canvas.isRunning }
+    #expect(stage.hasDrawn)
+    // Nothing moves: the clock stands, and nothing more is asked of the phone.
+    #expect(!canvas.isRunning)
+    let asks = canvas.asks
+    try await Task.sleep(for: .milliseconds(200))
+    #expect(canvas.asks == asks)
+    // The welcome screens' size (300 points of height against 140): the layer follows, the picture
+    // is drawn again at that size, a few frames and no more, and the clock stands again.
+    let larger = 300.0 / 140
+    canvas.frame.size = CGSize(width: 176 * larger, height: 196 * larger)
+    canvas.layoutIfNeeded()
+    #expect(layer.drawableSize == CGSize(width: (176 * larger * scale).rounded(), height: (196 * larger * scale).rounded()))
+    await wait { canvas.asks > asks && !canvas.isRunning }
+    #expect(canvas.asks > asks && canvas.asks <= asks + 4)
+    #expect(!canvas.isRunning)
+    #expect(stage.phase == .ready)
+    // Out of its window (another screen pushed over it, its tab left), nothing runs.
+    canvas.removeFromSuperview()
+    #expect(!canvas.isRunning)
+}

@@ -41,8 +41,9 @@ private struct JugStillsPlan: Decodable {
         /// Adds three small unlit squares (pure red, green, blue) in the top left corner, to read
         /// back what the renderer does to a known colour.
         var probe: Bool?
-        /// Joints shrunk to nothing, with all that hangs on them: ["hip_L", "hip_R", "foot_L", "foot_R"]
-        /// takes the legs and boots away (for the retouch of the empty glass, see jug_stills.py).
+        /// Joints shrunk to nothing, with all that hangs on them. The plan no longer asks for it:
+        /// the empty glass needs no retouch since the model's legs end in the wall of the glass, and
+        /// the caps at the hips follow the belly, so shrinking the hips does not take a whole leg away.
         var hide: [String]?
     }
 

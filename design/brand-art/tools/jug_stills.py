@@ -39,7 +39,6 @@ INK = np.array([0x10, 0x1B, 0x34]) / 255
 P3_TO_SRGB = np.array(
     [[1.2249401, -0.2249404, 0.0], [-0.0420569, 1.0420571, 0.0], [-0.0196376, -0.0786361, 1.0982735]]
 )
-LEGS = ["hip_L", "hip_R", "foot_L", "foot_R"]
 
 # name -> what the harness draws. Levels 0...8 are eighths of the day's goal.
 STILLS = {f"fill-{level}": {"millilitres": GOAL * level // 8} for level in range(9)}
@@ -67,7 +66,6 @@ def plan():
     for look in ("light", "dark"):
         for name in ORDER:
             shots.append({"name": f"{name}-{look}", "dark": look == "dark", **STILLS[name]})
-        shots.append({"name": f"fill-0-nolegs-{look}", "dark": look == "dark", "hide": LEGS, **STILLS["fill-0"]})
         shots.append({"name": f"check-{look}", "dark": look == "dark", **CHECK})
     return {
         "width": round(POINTS[0] * DENSITY * OVERSAMPLE),
@@ -106,20 +104,6 @@ def despeckle(picture):
             picture[blob] = around[blob]
             removed += int(blob.sum())
     return removed
-
-
-def without_leg_tops(picture, legless):
-    """The empty jug with its legs ending at the glass, as they do when water hides their tops.
-
-    `legless` is the same picture drawn without legs and boots. Wherever its glass covers a pixel,
-    that pixel is taken from it; the edge of the glass decides how much. The glass is far thinner
-    in the dark look (alpha about 0.13) than in the light one (about 0.5), so "covers" is measured
-    against the look's own glass.
-    """
-    alpha = legless[..., 3]
-    glass = np.median(alpha[(alpha > 0.02) & (alpha < 0.98)])
-    cover = np.clip(alpha / (0.5 * glass), 0, 1)[..., None]
-    return cover * legless + (1 - cover) * picture
 
 
 def prepared(picture):
@@ -248,10 +232,10 @@ def finish(source, out, screenshots):
         for name in ORDER:
             picture = drawn(source / f"{name}-{look}.png")
             if name == "fill-0":
-                legless = drawn(source / f"fill-0-nolegs-{look}.png")
-                specks = despeckle(picture) + despeckle(legless)
-                picture = without_leg_tops(picture, legless)
-                print(f"fill-0 ({look}): leg tops taken out of the glass, {specks} speck pixels replaced")
+                # The legs need no retouch: the app's model ends them in the wall of the glass
+                # (design/jug-3d/tools/seat_app_legs.py), and what the empty glass shows of them
+                # there is what the live jug shows. Only the specks are taken out.
+                print(f"fill-0 ({look}): {despeckle(picture)} speck pixels replaced")
             finished = still(*prepared(picture), dark)
             file = f"jug-{name}{'-dark' if dark else ''}.png"
             save(finished, out / file)

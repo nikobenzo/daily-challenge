@@ -20,6 +20,31 @@ struct JugCanvas: UIViewRepresentable {
     static func dismantleUIView(_ view: JugCanvasView, coordinator: ()) { view.close() }
 }
 
+/// What can be taken away from the live jug to see that the still picture takes its place and
+/// stays: by a test (`JugStage.injected`), or with `-jug-fault <name>` on a Debug fixture launch.
+/// A release build takes nothing away.
+enum JugFault: String, CaseIterable {
+    /// The water's mesh cannot be made, though the model has loaded.
+    case water
+    /// The phone gives the layer no Metal device to draw with.
+    case layer
+    /// RealityKit's renderer cannot be made.
+    case renderer
+    /// The layer hands out no picture to draw into.
+    case drawable
+    /// Drawing a frame throws.
+    case frame
+
+    #if DEBUG
+    @MainActor static let launched: JugFault? = {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard PhoneFixtures.isFixtureLaunch, let flag = arguments.firstIndex(of: "-jug-fault"),
+              arguments.indices.contains(flag + 1) else { return nil }
+        return JugFault(rawValue: arguments[flag + 1])
+    }()
+    #endif
+}
+
 final class JugCanvasView: UIView {
     /// Why the clock stands, or nil while it runs.
     enum Rest: String, Equatable {
@@ -29,6 +54,7 @@ final class JugCanvasView: UIView {
         case covered = "something is presented over the jug"
         case hidden = "the jug's screen is not showing, or it is scrolled out of view"
         case still = "nothing moves"
+        case cannotDraw = "the phone cannot draw the jug"
     }
 
     private let stage: JugStage
@@ -40,8 +66,20 @@ final class JugCanvasView: UIView {
     private var outputs: [(texture: ObjectIdentifier, output: RealityRenderer.CameraOutput)] = []
     private let presenter = Presenter()
     private var failed = false
+    /// Frames in a row for which the layer had no picture to draw into.
+    private var misses = 0
+    /// How often the phone was asked for something to draw with: a renderer, a picture to draw into.
+    /// A jug that could not be drawn asks for nothing more; the tests count on it.
+    private(set) var asks = 0
     private var meter = Meter()
     private static let log = Logger(subsystem: "app.daily-challenge.ios", category: "jug")
+    /// The layer waits up to a second for a picture to draw into before it says there is none. One
+    /// such frame can be a hiccup; after the second in a row the jug stops asking.
+    private static let missesAllowed = 2
+
+    private enum Failure: Error {
+        case nothingToDraw, noMetalDevice, noDrawable, asked(JugFault)
+    }
 
     override class var layerClass: AnyClass { CAMetalLayer.self }
     private var metal: CAMetalLayer? { layer as? CAMetalLayer }
@@ -71,7 +109,10 @@ final class JugCanvasView: UIView {
 
     @available(*, unavailable) required init?(coder: NSCoder) { nil }
 
-    /// The view is leaving for good.
+    /// The clock runs: there is something to draw and the jug can be seen.
+    var isRunning: Bool { link.map { !$0.isPaused } ?? false }
+
+    /// The view is leaving for good, or the jug cannot be drawn: the clock and the renderer go.
     func close() {
         link?.invalidate()
         link = nil
@@ -110,6 +151,7 @@ final class JugCanvasView: UIView {
 
     /// Why the jug is not to be drawn now, whatever it is doing.
     private var unseen: Rest? {
+        if failed { return .cannotDraw }
         guard stage.phase == .ready else { return .notLoaded }
         guard let window else { return .noWindow }
         if let scene = window.windowScene, scene.activationState != .foregroundActive { return .appNotActive }
@@ -177,6 +219,8 @@ final class JugCanvasView: UIView {
         if !stage.hasDrawn { stage.presented(presenter.presented) }
         let beat = stage.tick(seconds)
         if beat.draws { draw(seconds) }
+        // The jug could not be drawn: the clock has gone, and the still picture is back.
+        if failed { return }
         if meter.isOn, let report = meter.count(drew: beat.draws, water: stage.waterWrites, at: now) {
             let shown = presenter.takeCount()
             Self.log.notice("""
@@ -185,7 +229,8 @@ final class JugCanvasView: UIView {
                 again in \(report.water)
                 """)
         }
-        if beat.rests {
+        // A frame the layer had no picture for is still owed (`draw`): the clock goes on for it.
+        if beat.rests, misses == 0 {
             pause(.still)
         } else {
             setRate(beat.rate)
@@ -193,8 +238,11 @@ final class JugCanvasView: UIView {
     }
 
     private func makeRenderer() {
-        guard let root = stage.root, let camera = stage.camera else { return }
+        asks += 1
         do {
+            guard let root = stage.root, let camera = stage.camera else { throw Failure.nothingToDraw }
+            guard metal?.device != nil, stage.fault != .layer else { throw Failure.noMetalDevice }
+            if stage.fault == .renderer { throw Failure.asked(.renderer) }
             let renderer = try RealityRenderer()
             renderer.entities.append(root)
             renderer.activeCamera = camera
@@ -209,11 +257,20 @@ final class JugCanvasView: UIView {
 
     private func draw(_ seconds: TimeInterval) {
         guard !failed, let renderer, let metal, metal.drawableSize.width >= 1 else { return }
+        asks += 1
         do {
-            guard let drawable = metal.nextDrawable() else { return }
+            guard let drawable = stage.fault == .drawable ? nil : metal.nextDrawable() else {
+                misses += 1
+                if misses >= Self.missesAllowed { throw Failure.noDrawable }
+                // This frame is owed: asked for again at the next beat, and only then given up.
+                stage.redraw()
+                return
+            }
+            misses = 0
             let output = try output(for: drawable.texture)
             presenter.take(drawable)
             do {
+                if stage.fault == .frame { throw Failure.asked(.frame) }
                 try renderer.updateAndRender(deltaTime: seconds, cameraOutput: output, onComplete: presenter.present)
             } catch {
                 presenter.giveBack()
@@ -224,10 +281,13 @@ final class JugCanvasView: UIView {
         }
     }
 
-    /// Without a picture the still stays where it is.
+    /// Without a picture the still picture takes the jug's place, once and for good: the clock and
+    /// the renderer go, nothing is asked of the phone again, and the stage lets the model go.
     private func cannotDraw(_ error: any Error) {
+        guard !failed else { return }
         failed = true
         Self.log.error("The 3D jug could not be drawn: \(String(describing: error), privacy: .public)")
+        close()
         stage.drawingFailed()
     }
 
