@@ -951,3 +951,120 @@ private struct Dice {
     #expect(ticked.hasPrefix("Day 16, today, 1 of 5 done") && ticked.hasSuffix("JugFill0"), "\(ticked)")
     #expect(tracker.challenge?.summary(on: clock.now, asOf: clock.now).completedHabits == [.walk])
 }
+
+// MARK: Another writer during a sync's waits, and the first launch
+//
+// Two tests by an independent reviewer of the sync and storage changes, taken in as written.
+//
+// Another writer saves while a sync is waiting: after the settings were fetched, after the upload,
+// and after the history arrived (where a sync with enough receipt times to read now waits for them). The real
+// `PhoneSharedStore`, watched by `WatchedStore`, with a history large enough for the receipt
+// times really to be read on another thread.
+
+/// A server that lets something happen as each request of a sync returns.
+@MainActor private final class MeddledServer: ChallengeTransport {
+    let inner: FixtureServer
+    var after: [String: () -> Void] = [:]
+    private(set) var uploads: [[UUID]] = []
+    init(_ inner: FixtureServer) { self.inner = inner }
+    private func fire(_ name: String) { let body = after[name]; after[name] = nil; body?() }
+    func fetchChallenge(ownerID: UUID) async throws -> ChallengeRecord? {
+        let answer = try await inner.fetchChallenge(ownerID: ownerID); fire("settings"); return answer
+    }
+    func insertChallenge(_ record: ChallengeRecord) async throws { try await inner.insertChallenge(record) }
+    func upload(_ events: [ChallengeEvent], ownerID: UUID) async throws {
+        uploads.append(events.map(\.id))
+        try await inner.upload(events, ownerID: ownerID); fire("upload")
+    }
+    func fetchEvents(ownerID: UUID, challengeID: UUID) async throws -> RemoteEvents {
+        let answer = try await inner.fetchEvents(ownerID: ownerID, challengeID: challengeID); fire("history"); return answer
+    }
+}
+
+@Test @MainActor func anotherWriterSavingAtAnyWaitOfASyncIsKeptFlushedAndSent() async throws {
+    var cases = 0
+    for wait in ["settings", "upload", "history"] {
+        for writer in [OtherWriter.widgetPour, .widgetTick, .widgetDiet, .widgetExtra, .secondAccessor] {
+            for elsewhere in [0, 45] {
+                let comment = Comment(rawValue: "\(writer.rawValue) after \(wait), \(elsewhere) entries from elsewhere")
+                let phone = Phone(owner: UUID()); defer { phone.remove() }
+                let fixture = server()
+                let remote = MeddledServer(fixture)
+                let extra = phone.liveADay()
+                phone.tracker.configureSync(remote)
+                await phone.tracker.sync(force: true)
+                #expect(phone.tracker.syncError == nil && phone.tracker.store?.pendingCount == 0, comment)
+                // Entries another device sent: their receipt times have never been read here.
+                if elsewhere > 0 {
+                    let owner = try #require(phone.tracker.ownerID), record = try #require(phone.tracker.store?.record)
+                    let day = try #require(phone.tracker.challenge?.startDate)
+                    let others = (0..<elsewhere).map { number in
+                        ChallengeEvent(ownerID: owner, challengeID: record.id,
+                                       activity: Challenge.Activity(id: UUID(), day: day,
+                                                                    recordedAt: PhoneFixtures.now.addingTimeInterval(Double(number) + 0.123),
+                                                                    action: .pour(10 + number), undonePourID: nil, deviceID: "other-device"))
+                    }
+                    try await fixture.upload(others, ownerID: owner)
+                }
+                // A glass poured in the app waits to be sent.
+                let base = try onDisk(phone).count
+                phone.tracker.addWater(123)
+                #expect(phone.tracker.store?.pendingCount == 1, comment)
+                let mine = try #require(phone.tracker.store?.pending.first?.id)
+                var theirs: Set<UUID> = []
+                remote.after[wait] = { theirs = (try? phone.write(writer, extra: extra)) ?? [] }
+                let usesBefore = phone.watch.uses
+                await phone.tracker.sync(force: true)
+                #expect(phone.tracker.syncError == nil, comment)
+                #expect(theirs.count == 1, comment)
+                #expect(phone.watch.uses - usesBefore == 4, comment)
+                let disk = try onDisk(phone)
+                // Both the app's glass and the other writer's entry are in the file and on the screen.
+                #expect(disk[mine] != nil && theirs.allSatisfy { disk[$0] != nil }, comment)
+                #expect(phone.inMemory == disk, comment)
+                #expect(disk.count == base + 1 + 1 + elsewhere, "\(disk.count) entries: \(comment)")
+                // The app's glass went up. The other writer's entry went up too if it was saved
+                // before the app read what waits; else it still waits, in memory and in the file.
+                #expect(fixture.events[mine] != nil, comment)
+                let sentInTime = wait == "settings"
+                #expect(theirs.allSatisfy { (fixture.events[$0] != nil) == sentInTime }, comment)
+                #expect(phone.tracker.store?.pendingCount == (sentInTime ? 0 : 1), comment)
+                let waiting = Set((try ChallengeStore(ownerID: try #require(phone.tracker.ownerID), directory: phone.group)).pending.map(\.id))
+                #expect(waiting == (sentInTime ? [] : theirs), comment)
+                // The next sync sends it, once, and then nothing waits anywhere.
+                await phone.tracker.sync(force: true)
+                #expect(phone.tracker.syncError == nil && phone.tracker.store?.pendingCount == 0, comment)
+                #expect(theirs.allSatisfy { fixture.events[$0] != nil }, comment)
+                #expect(remote.uploads.flatMap { $0 }.filter { theirs.contains($0) }.count == 1, comment)
+                #expect(remote.uploads.flatMap { $0 }.filter { $0 == mine }.count == 1, comment)
+                #expect(try onDisk(phone) == disk, comment)
+                #expect(phone.inMemory == disk, comment)
+                cases += 1
+            }
+        }
+    }
+    #expect(cases == 30)
+}
+
+/// First launch: nothing exists yet, not even the folder above the group folder.
+@Test @MainActor func firstLaunchCreatesAndProtectsWhatItAlwaysDid() throws {
+    let phone = Phone(owner: UUID()); defer { phone.remove() }
+    let fm = FileManager.default
+    #expect(phone.tracker.errorMessage == nil && phone.tracker.store != nil)
+    func mode(_ url: URL) throws -> Int { try #require(try fm.attributesOfItem(atPath: url.path)[.posixPermissions] as? Int) }
+    #expect(try mode(phone.group) == 0o700)
+    #expect(fm.fileExists(atPath: phone.group.appendingPathComponent("shared.lock").path))
+    #expect(fm.fileExists(atPath: phone.group.appendingPathComponent("active-account.json").path))
+    #expect(fm.fileExists(atPath: phone.group.appendingPathComponent("relocation-complete.json").path))
+    phone.tracker.startChallenge(on: PhoneFixtures.now, timeZone: PhoneFixtures.zone)
+    phone.tracker.addWater()
+    #expect(phone.tracker.errorMessage == nil)
+    for name in try fm.contentsOfDirectory(atPath: phone.group.path) where name != "shared.lock" {
+        #expect(try mode(phone.group.appendingPathComponent(name)) == 0o600, "\(name)")
+    }
+    // A second launch (a new accessor and tracker on the same folder) reads what the first saved.
+    let again = PhoneSharedStore(root: phone.group)
+    let tracker = TrackerModel(directory: phone.directory, clock: { PhoneFixtures.now }, access: again)
+    tracker.activate(ownerID: phone.tracker.ownerID)
+    #expect(tracker.summary?.waterMillilitres == 450 && tracker.store?.pendingCount == 2)
+}
