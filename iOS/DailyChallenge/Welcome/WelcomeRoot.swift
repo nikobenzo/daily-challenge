@@ -109,20 +109,26 @@ struct WelcomeSignedIn: ViewModifier {
             .allowsHitTesting(!flow.coversApp && !waiting)
             .accessibilityHidden(flow.coversApp || waiting)
             .overlay {
-                if flow.coversApp {
-                    WelcomeView(app: app)
-                        // The last scene folds away into Today.
-                        .transition(.asymmetric(insertion: .opacity,
-                                                removal: reduceMotion ? .opacity
-                                                    : .opacity.combined(with: .scale(scale: 0.9, anchor: .top))))
-                        .accessibilityElement(children: .contain)
-                        .accessibilityAddTraits(.isModal)
-                } else if waiting {
-                    WelcomeChecking(app: app)
-                        .transition(.opacity)
-                        .accessibilityElement(children: .contain)
-                        .accessibilityAddTraits(.isModal)
+                ZStack {
+                    if flow.coversApp {
+                        WelcomeView(app: app)
+                            // The last scene folds away into Today.
+                            .transition(.asymmetric(insertion: .opacity,
+                                                    removal: reduceMotion ? .opacity
+                                                        : .opacity.combined(with: .scale(scale: 0.9, anchor: .top))))
+                            .accessibilityElement(children: .contain)
+                            .accessibilityAddTraits(.isModal)
+                    } else if waiting {
+                        WelcomeChecking(app: app)
+                            .transition(.opacity)
+                            .accessibilityElement(children: .contain)
+                            .accessibilityAddTraits(.isModal)
+                    }
                 }
+                // A scene that is folding away is only a picture of itself: it stays until its
+                // spring has quite settled, nearly two seconds, and used to take every touch
+                // meant for Today under it until then.
+                .allowsHitTesting(flow.coversApp || waiting)
             }
             .onChange(of: moment, initial: true) { _, _ in
                 flow.resolve(auth: app.auth, tracker: tracker)

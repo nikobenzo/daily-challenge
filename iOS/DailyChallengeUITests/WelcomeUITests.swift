@@ -157,7 +157,6 @@ final class WelcomeUITests: XCTestCase {
         XCTAssertFalse(app.buttons["setup-start-challenge"].exists)
         XCTAssertEqual(primary(app).label, "Go to Today")
         primary(app).tap()
-        let leftTheWelcome = Date()
 
         // Today: the two glasses are there, undoable, and the walk is yoga.
         let ring = app.descendants(matching: .any)["ring-water"]
@@ -165,10 +164,6 @@ final class WelcomeUITests: XCTestCase {
         XCTAssertEqual(ring.value as? String, "900 of 4,000 millilitres")
         XCTAssertFalse(headline(app).exists)
         XCTAssertTrue(app.buttons["ring-walk"].label.contains("Yoga"))
-        // The welcome's last scene folds away over Today (`WelcomeRoot`), and until that hand-over has
-        // quite finished, nearly two seconds after the tap, a touch on Today is not taken. Today is
-        // already in the accessibility tree by then, so nothing here can be waited for but the time.
-        Thread.sleep(forTimeInterval: max(0, 2.5 - Date().timeIntervalSince(leftTheWelcome)))
         app.buttons["water-undo"].tap()
         XCTAssertEqual(ring.value as? String, "450 of 4,000 millilitres")
         app.terminate()
