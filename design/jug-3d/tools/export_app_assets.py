@@ -1,4 +1,4 @@
-"""Write what the iPhone app plays: every move as plain joint samples, and the numbers for the water.
+"""Write what the iPhone app plays: every move as plain joint samples, and the glass's inner shape for the water.
 
     ./bl -b -P tools/export_app_assets.py
 
@@ -14,6 +14,12 @@ samples and does the mixing.
 File layout (little-endian): "JUGC", uint32 version, uint32 header length, header (JSON, UTF-8), zero
 padding to a multiple of 4, then float32 values. A joint sample is 10 floats: translation xyz, rotation
 xyzw, scale xyz. Offsets in the header count floats from the start of the values.
+
+Version 2: the water is no longer a mesh of the model with blend shapes. The app draws it itself inside
+the glass's inner shape, which jug/vessel.py describes (a grid of points, and the height the surface
+stands at for each share of the volume). tools/export_water.py writes the same section into an existing
+moves file without Blender. The model the app ships has its own water mesh taken out afterwards, by
+tools/strip_app_water.py.
 """
 import json
 import math
@@ -23,16 +29,14 @@ import sys
 
 from pxr import Usd, UsdGeom, UsdSkel
 
-from jug import spec
-from jug.parts import body
+from jug import spec, vessel
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 USD = os.path.join(ROOT, "out", "jug", "jug.usdz")
 MANIFEST = os.path.join(ROOT, "viewer", "jug.json")
 OUT = os.path.join(ROOT, "out", "app")
-VERSION = 1
-TABLE = 65                                   # water tables: this many fills, evenly from 0 to 1
+VERSION = 2
 
 manifest = json.load(open(MANIFEST))
 ranges = manifest["usdRanges"]
@@ -140,27 +144,9 @@ for clip, (start, end) in ranges.items():
             golden["samples"].append({"clip": clip, "frame": at, "joint": names[joint],
                                       "value": [round(v, 6) for v in frames[at][joint]]})
 
-# ---- water: which shape does what, and the tables the wave limits need
-shapes = [str(s) for s in anim.GetBlendShapesAttr().Get()]
-fills = [i / (TABLE - 1) for i in range(TABLE)]
-floor = body.C[2] + body.RW * math.sin(body.W_LAT_BOT)
-ceiling = body.C[2] + body.RW * math.sin(body.LAT_MAX - math.radians(1.0))
-header["water"] = {
-    "shapes": shapes,
-    "fillKeys": list(body.FILL_KEYS),
-    "waveKeys": list(body.WAVE_KEYS),
-    "sloshAmp": body.SLOSH_AMP, "rippleAmp": body.RIPPLE_AMP, "waveMax": body.WAVE_MAX,
-    "table": TABLE,
-    "room": put([0.5 * (body.water_level(f) - floor) for f in fills]),
-    "head": put([ceiling - body.water_level(f) for f in fills]),
-    "lean": put([math.tan(body.water_lat(f)) for f in fills]),
-    "designFill": 0.85,
-}
-for fill, slosh, ripple in [(0.0, 0.0, 0.0), (0.05, 0.6, 1.0), (0.3, 0.0, 1.0), (0.5, -0.8, 0.4), (0.62, 0.0, 1.0),
-                            (0.85, 1.0, 1.0), (0.97, 0.5, -1.0), (1.0, 0.0, 0.0)]:
-    w = body.fill_weights(fill, slosh, ripple)
-    golden["water"].append({"fill": fill, "slosh": slosh, "ripple": ripple,
-                            "weights": [round(w[name], 6) for name in shapes]})
+# ---- water: the inside of the glass, for the app to fill (the same section tools/export_water.py writes)
+header["water"] = vessel.section(put)
+golden["water"] = vessel.golden()
 
 blob = json.dumps(header, separators=(",", ":")).encode("utf-8")
 blob += b" " * (-len(blob) % 4)
@@ -190,4 +176,4 @@ print("APP joints", len(names), "| clips", len(header["clips"]), "| floats", len
       "| bytes", os.path.getsize(os.path.join(OUT, "JugClips.bin")))
 print("APP layers", {k: len(v) for k, v in layers.items()})
 print("APP where", where)
-print("APP shapes", shapes)
+print("APP water", header["water"]["rows"], "x", header["water"]["columns"], "points |", header["water"]["levelCount"], "levels")
