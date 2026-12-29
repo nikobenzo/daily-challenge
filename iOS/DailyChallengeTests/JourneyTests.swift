@@ -65,7 +65,8 @@ import Testing
         try check(.journeyDay1) { _, snapshot in
             let progress = snapshot.progress
             #expect(progress.day == 1)
-            #expect(snapshot.jug == "JugFill1")
+            // 900 of 4,000 ml is nearer two eighths than one: the still Today shows for it.
+            #expect(snapshot.jug == "JugFill2")
             #expect(progress.comeback == .unavailable)
             #expect(JourneyBadgePlan(progress).marks[1] == .next(1, daysLeft: 1))
             #expect(snapshot.week.waterMillilitres == 900)
@@ -175,5 +176,22 @@ import Testing
             tracker.selectHistoryDay(snapshot.progress.days[10].date)
             #expect(tracker.summary?.targets == .standard)
         }
+    }
+}
+
+/// Journey's jug on today's step and the still Today's jug stands in for are one picture, by one
+/// rule: empty only with no water at all, full only once the goal is reached.
+@Test @MainActor func theJugOnTodaysStepIsTheStillTodayShows() throws {
+    let now = PhoneFixtures.now
+    for millilitres in [0, 1, 249, 450, 900, 1_999, 2_000, 3_750, 3_999, 4_000, 4_450] {
+        var challenge = Challenge(ownerID: UUID(), startDate: now, timeZone: PhoneFixtures.zone)
+        if millilitres > 0 { _ = try challenge.record(.pour(millilitres), on: now, at: now, id: UUID(), deviceID: "test") }
+        let summary = challenge.summary(on: now, asOf: now)
+        let goal = summary.targets.water.goal
+        let name = JourneySnapshot.jug(summary, complete: false)
+        #expect(name == JugCharacterView.Still.name(millilitres: millilitres, goal: goal), "\(millilitres) ml")
+        #expect((name == "JugFill0") == (millilitres == 0), "\(millilitres) ml")
+        #expect((name == "JugFill8") == (millilitres >= goal), "\(millilitres) ml")
+        #expect(JourneySnapshot.jug(summary, complete: true) == "JugHappy")
     }
 }

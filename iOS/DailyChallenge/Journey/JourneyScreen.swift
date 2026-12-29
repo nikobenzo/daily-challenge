@@ -17,12 +17,13 @@ struct JourneySnapshot {
         jug = Self.jug(challenge.summary(on: now, asOf: now), complete: progress.today.isComplete)
     }
 
-    /// `JugFill0` … `JugFill8` are the jug at eighths of the day's goal; the last one only once
-    /// the goal is reached. `JugHappy` is the full jug of a finished day.
+    /// `JugFill0` … `JugFill8` are the jug at eighths of the day's goal, chosen by the rule
+    /// Today's jug uses for its own still (`JugCharacterView.Still`), so the two screens show the
+    /// same jug: the empty one only with no water at all, the full one only once the goal is
+    /// reached. `JugHappy` is the full jug of a finished day.
     static func jug(_ today: Challenge.DailySummary, complete: Bool) -> String {
         if complete { return "JugHappy" }
-        let goal = max(1, today.targets.water.goal)
-        return "JugFill\(today.waterComplete ? 8 : min(7, today.waterMillilitres * 8 / goal))"
+        return JugCharacterView.Still.name(millilitres: today.waterMillilitres, goal: today.targets.water.goal)
     }
 }
 
