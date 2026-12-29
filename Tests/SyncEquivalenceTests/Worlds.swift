@@ -69,6 +69,8 @@ struct Names {
     var settings: ((RecordSpec?) -> RecordSpec?)?
     /// How far the server's clock is behind the device's.
     var behind: TimeInterval = 0
+    /// Something that happens while the model waits for the history, whichever request that is.
+    var duringEvents: (() -> Void)?
 
     /// Times each stretch the model runs between two waits (`SyncBenchmark.swift`).
     var watch: Stopwatch?
@@ -78,7 +80,7 @@ struct Names {
     func begin() {
         request = 0
         down = []; lostReplies = []; during = [:]
-        skipped = 0; answer = nil; settings = nil; behind = 0
+        skipped = 0; answer = nil; settings = nil; behind = 0; duringEvents = nil
     }
 
     private func enter(_ line: String) async throws -> Int {
@@ -122,6 +124,9 @@ struct Names {
     func fetchEvents(owner: UUID, challenge: UUID) async throws -> (events: [EventSpec], skipped: Int) {
         let number = try await enter("fetchEvents \(owner) \(challenge)")
         try leave(number)
+        let landing = duringEvents
+        duringEvents = nil
+        landing?()
         let held = rows.filter { $0.owner == owner && $0.challenge == challenge }
         return (answer.map { $0(held) } ?? held, skipped)
     }
@@ -173,6 +178,7 @@ enum AccessKind: CaseIterable {
     let centre = Lines()
     var names = Names()
     private var reported = 0
+    private var pendingReminders = "none"
     /// What the last tap answered: the reason nothing was saved, if it gave one.
     var answers: [String] = []
     var challengeStart = Date(timeIntervalSince1970: 0)
@@ -185,6 +191,18 @@ enum AccessKind: CaseIterable {
     var sync: (Bool) async -> Void = { _ in }
     var settle: () async -> Void = {}
     var state: () -> [String] = { [] }
+    /// Today's code reads the fetched entries' receipt times on another thread before it merges
+    /// them: one more wait, after the history has arrived. `whilePreparing` happens during it.
+    var prepares = false
+    var whilePreparing: (() -> Void)?
+    /// How often the views were told the store had changed.
+    var publications: () -> Int = { 0 }
+
+    /// Something that happens after the history has been fetched and before it is merged: for
+    /// the code at c419efb that is the end of the fetch, for today's the preparation.
+    func betweenFetchAndMerge(_ body: (() -> Void)?) {
+        if prepares { whilePreparing = body } else { server.duringEvents = body }
+    }
 
     init(owner: UUID, clock: TestClock) {
         self.owner = owner
@@ -204,7 +222,11 @@ enum AccessKind: CaseIterable {
         lines += answers
         answers = []
         lines += state()
-        lines += centre.take()
+        // What the notification centre is left holding. How many times it was told to forget
+        // everything on the way there depends on when the reminders' own task happens to run
+        // between two waits of a sync, in the code at c419efb as well; where it ends does not.
+        for line in centre.take() { pendingReminders = line == "reminders cancelled" ? "none" : line }
+        lines.append("notification centre: \(pendingReminders)")
         for line in lines where ["sync error: ", "celebration: ", "clock warning: ", "skipped: ", "error: ", "answered: ", "sync state: "]
             .contains(where: line.hasPrefix) {
             seen.insert(String(line.prefix(48)))

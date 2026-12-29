@@ -1,6 +1,7 @@
 import ChallengeCore
 import ChallengeSyncKit
 import Foundation
+import Observation
 
 // The glue between a `World` and today's code. `OldWorld.swift` is this file with the module
 // names changed (scripts/check-sync-reference.sh checks that it still is).
@@ -201,6 +202,26 @@ private final class NewAccess: ChallengeSyncKit.TrackerStoreAccess {
     }
 }
 
+/// Counts how often the model tells its observers that the store has changed.
+@MainActor private final class NewWatcher {
+    private(set) var count = 0
+    private let model: ChallengeSyncKit.TrackerModel
+
+    init(_ model: ChallengeSyncKit.TrackerModel) {
+        self.model = model
+        watch()
+    }
+
+    private func watch() {
+        withObservationTracking { _ = model.store } onChange: { [weak self] in
+            Task { @MainActor in
+                self?.count += 1
+                self?.watch()
+            }
+        }
+    }
+}
+
 /// A world run by today's code.
 @MainActor func makeNewWorld(owner: UUID, clock: TestClock, access: AccessKind) -> World {
     let world = World(owner: owner, clock: clock)
@@ -222,5 +243,14 @@ private final class NewAccess: ChallengeSyncKit.TrackerStoreAccess {
         defaults.removePersistentDomain(forName: suite)
     }
     world.state = { newState(model) }
+    let watcher = NewWatcher(model)
+    world.publications = { watcher.count }
+    world.prepares = true  // today only
+    model.prepare = { [unowned world] events in  // today only
+        await ChallengeCore.ChallengeEvent.readReceipts(of: events)  // today only
+        let landing = world.whilePreparing  // today only
+        world.whilePreparing = nil  // today only
+        landing?()  // today only
+    }  // today only
     return world
 }

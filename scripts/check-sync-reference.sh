@@ -13,11 +13,12 @@ done
 for file in Tests/ReferenceSyncKit/*.swift; do
   diff <(git show "$BASELINE:Sources/ChallengeSyncKit/$(basename "$file")" | sed 's/^import ChallengeCore$/import ReferenceCore/') "$file" || status=1
 done
-# The glue for the reference is the glue for today's code with the module names changed.
+# The glue for the reference is the glue for today's code with the module names changed, less
+# the lines marked as today's only (the reference has no step to prepare fetched entries).
 old_world() {
-  sed -e 's/ChallengeCore/ReferenceCore/g' -e 's/ChallengeSyncKit/ReferenceSyncKit/g' \
+  grep -v '// today only$' Tests/SyncEquivalenceTests/NewWorld.swift | sed -e 's/ChallengeCore/ReferenceCore/g' -e 's/ChallengeSyncKit/ReferenceSyncKit/g' \
       -e 's/New\([A-Z]\)/Old\1/g' -e 's/new\([A-Z]\)/old\1/g' -e 's/\.new\([^A-Za-z]\)/.old\1/g' -e 's/\.new$/.old/' \
-      -e "s/today's code/the code at c419efb/" Tests/SyncEquivalenceTests/NewWorld.swift
+      -e "s/today's code/the code at c419efb/"
 }
 if [ "${1:-}" = "--write" ]; then old_world > Tests/SyncEquivalenceTests/OldWorld.swift; fi
 diff <(old_world) Tests/SyncEquivalenceTests/OldWorld.swift || status=1

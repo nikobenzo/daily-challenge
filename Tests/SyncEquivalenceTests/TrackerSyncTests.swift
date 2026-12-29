@@ -30,6 +30,8 @@ enum Trouble {
     case leaveDuring(Int)
     /// The device's clock is days ahead of the server's.
     case clockAhead
+    /// A tap lands, or the account changes, after the history has arrived and before it is merged.
+    case tapBeforeMerge(Tap), leaveBeforeMerge
 }
 
 enum Step {
@@ -113,7 +115,7 @@ struct Story {
                 steps += ["workout", "walk", "bibleReading"].map { .tap(.habit($0)) } + [.tap(.diet("clean"))]
             case 62..<64: steps.append(.leaveAndReturn)
             default:
-                let trouble: Trouble = switch rng.int(0...31) {
+                let trouble: Trouble = switch rng.int(0...33) {
                 case 0...9: .none
                 case 10, 11: .down(rng.int(0...3))
                 case 12, 13: .lostReply(rng.int(0...3))
@@ -127,8 +129,10 @@ struct Story {
                 case 26: .otherOwner
                 case 27: rng.chance(0.5) ? .laterStart : .strangeZone
                 case 28: .vanished
-                case 29, 30: .leaveDuring(rng.int(0...3))
-                default: .clockAhead
+                case 29: .leaveDuring(rng.int(0...3))
+                case 30: .clockAhead
+                default: rng.chance(0.75) ? .tapBeforeMerge(rng.pick([.glass, .habit("walk"), .undo, .water(330), .diet("clean")]))
+                    : .leaveBeforeMerge
                 }
                 steps.append(.sync(force: rng.chance(0.75), trouble))
             }
@@ -217,10 +221,16 @@ struct Story {
         case .vanished: server.settings = { _ in nil }
         case .leaveDuring(let request): server.during[request] = { [unowned world] in world.activate(story.other) }
         case .clockAhead: server.behind = 864_000
+        case .tapBeforeMerge(let tap): world.betweenFetchAndMerge { [unowned world] in world.tap(tap) }
+        case .leaveBeforeMerge: world.betweenFetchAndMerge { [unowned world] in world.activate(story.other) }
         }
         await world.sync(force)
         server.begin()
-        if case .leaveDuring = trouble { world.activate(story.owner) }
+        world.betweenFetchAndMerge(nil)
+        switch trouble {
+        case .leaveDuring, .leaveBeforeMerge: world.activate(story.owner)
+        default: break
+        }
     }
 }
 
@@ -291,4 +301,81 @@ struct Story {
                      "answered: saved", "answered: An extra's name must be", "answered: A goal needs a name"] {
         #expect(seen.contains { $0.hasPrefix(expected) }, "no story met «\(expected)»")
     }
+}
+
+/// What a world's file holds: how many entries, and how many of them still wait to be sent.
+@MainActor private func onDisk(_ world: World) -> (entries: Int, waiting: Int) {
+    guard let data = try? Data(contentsOf: world.file),
+          let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return (-1, -1) }
+    let challenge = object["challenge"] as? [String: Any]
+    return ((challenge?["activities"] as? [Any])?.count ?? -1, (object["pendingIDs"] as? [Any])?.count ?? -1)
+}
+
+/// Today's code waits once more than the code at c419efb did: after the history has arrived,
+/// while the receipt times are read on another thread. A tap that lands in that wait changes the
+/// store. The merge must then start from the store with the tap in it, exactly as it does when
+/// a tap lands during the fetch: the tap is kept, saved, still waiting, and sent by the next sync.
+@Test(arguments: AccessKind.allCases) @MainActor func aTapWhileFetchedEntriesArePreparedIsNeitherLostNorOverwritten(access: AccessKind) async {
+    let taps: [Tap] = [.glass, .habit("walk"), .undo, .diet("clean"), .addExtra("Stretch", weekdays: nil, every: nil), .waterGoal(3_000, 250)]
+    for (number, tap) in taps.enumerated() {
+        var story = Story(seed: 900, length: 0)
+        var maker = HistoryMaker(seed: UInt64(900 + number), zone: story.zone, days: 12)
+        let label = "\(access), a tap of kind \(number)"
+        let opening: [Step] = [.tap(.start), .sync(force: true, .none), .tap(.start), .sync(force: true, .none),
+                               .tap(.glass), .tap(.glass), .tap(.habit("workout")), .sync(force: true, .none)]
+        // Two entries from another device are on the server, and a glass waits here.
+        let elsewhere: [Step] = (0..<2).map { _ in
+            let entry = maker.valid(devices: ["mac"])
+            maker.accept([entry])
+            return .remote(entry)
+        }
+        story.steps = opening + elsewhere + [.tap(.glass)]
+        let worlds = await tell(story, access: access, label: label)
+        defer { worlds.old.cleanUp(); worlds.new.cleanUp() }
+        let before = onDisk(worlds.new)
+        #expect(before.waiting == 1, "\(label)")
+        let sent = worlds.new.server.rows.count
+        // The sync: the glass is sent, the history arrives, and the tap lands before the merge.
+        for world in [worlds.old, worlds.new] { await take(.sync(force: true, .tapBeforeMerge(tap)), in: world, story: story) }
+        await worlds.old.settle()
+        await worlds.new.settle()
+        var was = worlds.old.report(), now = worlds.new.report()
+        #expect(was == now, "\(label), after the sync: \(firstDifference(was, now))")
+        let after = onDisk(worlds.new)
+        // Two entries merged in from elsewhere, and the tap: not lost.
+        #expect(after.entries == before.entries + 3, "\(label): \(before.entries) entries, then \(after.entries)")
+        // The glass was acknowledged; the tap was not on the server and still waits: not overwritten.
+        #expect(after.waiting == 1, "\(label): \(after.waiting) waiting")
+        #expect(worlds.new.server.rows.count == sent + 1, "\(label)")
+        // The next sync sends it.
+        for world in [worlds.old, worlds.new] { await take(.sync(force: true, .none), in: world, story: story) }
+        await worlds.old.settle()
+        await worlds.new.settle()
+        was = worlds.old.report()
+        now = worlds.new.report()
+        #expect(was == now, "\(label), after the next sync: \(firstDifference(was, now))")
+        #expect(onDisk(worlds.new).waiting == 0 && onDisk(worlds.new).entries == after.entries, "\(label)")
+        #expect(worlds.new.server.rows.count == sent + 2, "\(label)")
+    }
+}
+
+/// The same wait, with the account changed during it: the history that arrived belongs to the
+/// account that was left, and must not be merged into anything.
+@Test(arguments: AccessKind.allCases) @MainActor func theAccountChangingWhileFetchedEntriesArePreparedStopsTheMerge(access: AccessKind) async {
+    var story = Story(seed: 900, length: 0)
+    var maker = HistoryMaker(seed: 950, zone: story.zone, days: 12)
+    let entry = maker.valid(devices: ["mac"])
+    story.steps = [.tap(.start), .sync(force: true, .none), .tap(.start), .sync(force: true, .none), .tap(.glass),
+                   .sync(force: true, .none), .remote(entry)]
+    let worlds = await tell(story, access: access, label: "\(access)")
+    defer { worlds.old.cleanUp(); worlds.new.cleanUp() }
+    let before = onDisk(worlds.new), bytes = try? Data(contentsOf: worlds.new.file)
+    for world in [worlds.old, worlds.new] { await take(.sync(force: true, .leaveBeforeMerge), in: world, story: story) }
+    await worlds.old.settle()
+    await worlds.new.settle()
+    let was = worlds.old.report(), now = worlds.new.report()
+    #expect(was == now, "\(access): \(firstDifference(was, now))")
+    // The other device's entry was fetched and never merged: the file is as it was.
+    #expect(onDisk(worlds.new).entries == before.entries)
+    #expect((try? Data(contentsOf: worlds.new.file)) == bytes)
 }

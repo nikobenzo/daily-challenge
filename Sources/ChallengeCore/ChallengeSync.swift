@@ -77,6 +77,18 @@ public struct ChallengeEvent: Codable, Sendable {
     }
 }
 
+extension ChallengeEvent {
+    /// Reads when the server received each of these entries, on another thread, and returns
+    /// when that is done. The answers are remembered (`ReceiptDates`), so a merge that follows
+    /// finds them without reading a text itself. Nothing here touches a store.
+    package static func readReceipts(of events: [ChallengeEvent]) async {
+        guard !events.isEmpty else { return }
+        await Task.detached(priority: Task.currentPriority) {
+            for event in events { _ = event.receiptDate }
+        }.value
+    }
+}
+
 /// Reads the server's `received_at` texts: with fractional seconds, or else without.
 ///
 /// Every sync fetches the whole history and a merge asks for each entry's receipt. Making a

@@ -1,6 +1,7 @@
 import ReferenceCore
 import ReferenceSyncKit
 import Foundation
+import Observation
 
 // The glue between a `World` and the code at c419efb. `OldWorld.swift` is this file with the module
 // names changed (scripts/check-sync-reference.sh checks that it still is).
@@ -201,6 +202,26 @@ private final class OldAccess: ReferenceSyncKit.TrackerStoreAccess {
     }
 }
 
+/// Counts how often the model tells its observers that the store has changed.
+@MainActor private final class OldWatcher {
+    private(set) var count = 0
+    private let model: ReferenceSyncKit.TrackerModel
+
+    init(_ model: ReferenceSyncKit.TrackerModel) {
+        self.model = model
+        watch()
+    }
+
+    private func watch() {
+        withObservationTracking { _ = model.store } onChange: { [weak self] in
+            Task { @MainActor in
+                self?.count += 1
+                self?.watch()
+            }
+        }
+    }
+}
+
 /// A world run by the code at c419efb.
 @MainActor func makeOldWorld(owner: UUID, clock: TestClock, access: AccessKind) -> World {
     let world = World(owner: owner, clock: clock)
@@ -222,5 +243,7 @@ private final class OldAccess: ReferenceSyncKit.TrackerStoreAccess {
         defaults.removePersistentDomain(forName: suite)
     }
     world.state = { oldState(model) }
+    let watcher = OldWatcher(model)
+    world.publications = { watcher.count }
     return world
 }

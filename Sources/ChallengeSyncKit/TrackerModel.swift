@@ -123,6 +123,11 @@ public final class TrackerModel {
     @ObservationIgnored private var failures = 0
     @ObservationIgnored private var generation = UUID()
     @ObservationIgnored private var hasActivated = false
+    /// What is done with fetched entries before they are merged. Tests replace it to have
+    /// something happen during that wait.
+    @ObservationIgnored package var prepare: @MainActor ([ChallengeEvent]) async -> Void = {
+        await ChallengeEvent.readReceipts(of: $0)
+    }
 
     public var canStartChallenge: Bool { !syncActive || (setupChecked && !isSyncing && syncError == nil) }
     /// The one sync state. The footer and the Account tab are two wordings of it.
@@ -197,6 +202,13 @@ public final class TrackerModel {
                 try await transport.upload(pending, ownerID: ownerID)
                 guard generation == token else { return }
                 let fetched = try await transport.fetchEvents(ownerID: ownerID, challengeID: remote.id)
+                guard generation == token else { return }
+                // The one slow thing a merge asks of fetched entries, when the server received
+                // each, is read on another thread first. This is one more wait, like the fetch
+                // before it: a tap may land meanwhile and the account may change. So the
+                // account is checked again, and the merge below starts, as it always did, from
+                // the store as it is at that moment.
+                await prepare(fetched.events)
                 guard generation == token else { return }
                 // Only events that decoded are merged, so only they acknowledge pending uploads.
                 try transact { try $0.merge(record: remote, events: fetched.events) }
