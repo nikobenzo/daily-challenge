@@ -314,9 +314,23 @@ final class JugStage {
     @ObservationIgnored private var loading = false
     private static let log = Logger(subsystem: "app.daily-challenge.ios", category: "jug")
 
+    /// What is taken away from this jug to see that the still picture stays (`JugFault`). Always nil
+    /// in a release build.
+    var fault: JugFault? {
+        #if DEBUG
+        injected
+        #else
+        nil
+        #endif
+    }
+    #if DEBUG
+    @ObservationIgnored var injected = JugFault.launched
+    #endif
+
     private enum LoadFailure: Error {
         case filesMissing, noIdleMove, noSkeleton
         case jointsMissing([String]), partsMissing([String]), waterDoesNotFit([String])
+        case asked(JugFault)
     }
 
     /// A part of the model that bends with the skeleton, reached through whichever of the two joint
@@ -374,7 +388,7 @@ final class JugStage {
             }
             // What is left holds the main thread for some hundredths of a second, step by step. Each
             // step takes a turn of its own, so a touch that arrives meanwhile is answered in between.
-            try await Self.nextTurn()
+            await Self.nextTurn()
             pour(into: &fit, library: library)
             self.fit = fit
             // A jug that moves only in part, whose glass hides the water or whose water does not lie in
@@ -383,7 +397,7 @@ final class JugStage {
             guard fit.missingParts.isEmpty else { throw LoadFailure.partsMissing(fit.missingParts) }
             guard fit.water.isEmpty else { throw LoadFailure.waterDoesNotFit(fit.water) }
 
-            try await Self.nextTurn()
+            await Self.nextTurn()
             let root = Entity()
             let camera = Self.makeCamera()
             root.addChild(jug)
@@ -399,7 +413,7 @@ final class JugStage {
             } else {
                 Self.log.notice("The jug's studio light could not be made; it is lit by the default light.")
             }
-            try await Self.nextTurn()
+            await Self.nextTurn()
 
             // The day may have changed while the model loaded, and a screen may have asked for a face,
             // a look or a move already.
@@ -442,8 +456,15 @@ final class JugStage {
             Self.log.notice("The 3D jug is ready after \(String(describing: ContinuousClock.now - started), privacy: .public).")
             wake?()
             return root
+        } catch is CancellationError {
+            // The jug's screen went away while the model was being read (another tab, say). Nothing
+            // is wrong with the model: the still picture stays for now, and the jug loads when its
+            // screen is back.
+            letGo()
+            return nil
         } catch {
             Self.log.error("The 3D jug could not be loaded: \(String(describing: error), privacy: .public)")
+            letGo()
             phase = .failed
             return nil
         }
@@ -451,9 +472,25 @@ final class JugStage {
 
     /// Lets the main thread answer what is waiting for it (a touch, a scroll) before the load goes on.
     /// A short sleep and not `Task.yield()`: a task that only yields can be picked up again before the
-    /// main thread has looked at anything else.
-    private static func nextTurn() async throws {
-        try await Task.sleep(for: .milliseconds(1))
+    /// main thread has looked at anything else. A load whose screen has gone away meanwhile does not
+    /// wait and is finished all the same: its jug is ready when the screen is back.
+    private static func nextTurn() async {
+        try? await Task.sleep(for: .milliseconds(1))
+    }
+
+    /// The model is not going to be drawn (it did not load whole, or the phone cannot draw it):
+    /// nothing of it is kept.
+    private func letGo() {
+        root = nil
+        camera = nil
+        director = nil
+        carrier = nil
+        skins.removeAll()
+        glass.removeAll()
+        water = nil
+        spill = nil
+        pending = 0
+        if lift != 0 { lift = 0 }
     }
 
     private func bind(_ jug: Entity, to library: JugClipLibrary) -> Fit {
@@ -578,6 +615,7 @@ final class JugStage {
         if !inside || !fills { fit.water.append("the water's vessel does not lie in the model's glass") }
         guard fit.water.isEmpty else { return }
         do {
+            if fault == .water { throw LoadFailure.asked(.water) }
             let water = try JugWaterMesh(vessel: vessel)
             let spill = try JugSpillPieces(up: vessel.up)
             shell.addChild(water.entity)
@@ -752,10 +790,13 @@ final class JugStage {
         wake?()
     }
 
-    /// The renderer cannot draw the model: the still picture takes its place for good.
+    /// The phone cannot draw the model: the still picture takes its place for good, at the day's
+    /// level and with the shadow of a standing jug, and the model is let go.
     func drawingFailed() {
-        hasDrawn = false
+        guard phase != .failed else { return }
+        if hasDrawn { hasDrawn = false }
         phase = .failed
+        letGo()
     }
 
     /// A moment has passed on the canvas's clock. Works out the pose for it, puts it on the model if
