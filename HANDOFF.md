@@ -13,7 +13,8 @@ in `VERSION`.
 **Submitted to App Review on 29 December 2026 at 17:20 GMT:** version 1.2, build 19, with new
 [text and screenshots](docs/app-store-listing.md). App Store Connect showed `WAITING_FOR_REVIEW`.
 It is released automatically once approved, without a phased release; 1.1 (11) stays live until
-then. When 1.2 is live, publish the site's new wording from the local branch `site-1.2`.
+then. The site already says **Me** for the iPhone's
+Account tab, with a note for people still on 1.1.
 
 ## iPhone 1.2 (18) · 29 December 2026
 
