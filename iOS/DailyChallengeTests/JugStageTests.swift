@@ -496,7 +496,7 @@ private let emptyDay = JugStage.Day(millilitres: 0, goal: 4_000, reduceMotion: f
 
 // MARK: The legs
 
-@MainActor @Test func theLegsEndAtTheGlassSoAnEmptyBowlShowsNothingOfThem() async throws {
+@MainActor @Test func theLegsEndInTheWallOfTheGlassSoNothingOfThemStandsInAnEmptyBowl() async throws {
     let movesFile = try #require(Bundle.main.url(forResource: "JugClips", withExtension: "bin"))
     let vessel = try JugClipLibrary(data: Data(contentsOf: movesFile)).water
     let modelFile = try #require(Bundle.main.url(forResource: "Jug", withExtension: "usdz"))
@@ -520,10 +520,12 @@ private let emptyDay = JugStage.Day(millilitres: 0, goal: 4_000, reduceMotion: f
     }
     #expect(legs.keys.sorted() == ["Leg_L", "Leg_R"])
     // In the model as it came from Blender each hose ended in a ball that reached 6 mm into the
-    // bowl. Now it ends in the wall of the glass, 2.3 mm outside the bowl (design/jug-3d,
-    // tools/seat_app_legs.py).
+    // bowl. Now it ends in the wall of the glass, 0.3 mm outside the bowl (design/jug-3d,
+    // tools/seat_app_legs.py): not in the bowl, and no further out either, so that a jug with
+    // water in it shows as much of its legs in the wall as it always did.
     for (leg, nearest) in legs {
-        #expect(nearest > bowl + 0.002, "\(leg) comes within \(nearest * 1000) mm of the belly's middle; the bowl is \(bowl * 1000) mm")
+        #expect(nearest > bowl + 0.0002, "\(leg) comes within \(nearest * 1000) mm of the belly's middle; the bowl is \(bowl * 1000) mm")
+        #expect(nearest < bowl + 0.0005, "\(leg) ends \((nearest - bowl) * 1000) mm outside the bowl: less of it shows in the glass's wall than before")
     }
 }
 

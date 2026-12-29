@@ -1,29 +1,38 @@
-"""End the legs at the glass in the app's model file.
+"""End the legs in the wall of the glass in the app's model file.
 
     python3 tools/seat_app_legs.py <Jug.usdz> [<out Jug.usdz>]
 
 The Blender build ends each leg's hose in a ball around its hip (jug/parts/boots.py). The hip sits
-in the wall of the glass, so most of that ball lies inside the bowl: 6 mm of it. The design renders
-hide it under a puddle that is there even at 0 % (spec.WATER_MIN_Z). The app's water is truthful, so
-an empty jug has none, and the two balls showed through the empty glass as pink bumps.
+in the wall of the glass, so the upper half of that ball lies inside the bowl: 6 mm of it. The
+design renders hide it under a puddle that is there even at 0 % (spec.WATER_MIN_Z). The app's water
+is truthful, so an empty jug has none, and the two balls showed through the empty glass as pink
+bumps.
 
-This ends each hose at the glass instead, as a hose cut off where it meets the belly:
+This makes the hip a ball joint whose ball belongs to the belly:
 
-- Every point of a leg that lies inside a ball 0.3 mm under the belly's outer surface, or within
-  1.5 mm of that ball, is put on the hose's own wall, straight below or above where it was, where
-  that wall meets that ball: in the wall of the glass.
-- Those points follow "cog" from then on, the joint the belly's ball is centred on, and no longer
-  their hip. So the hose's end stays on the glass however the hip turns, and the rest of the hose
-  turns about the hip as before. The 1.5 mm are there so that the first ring of the hose that still
-  turns is not so close to the glass that the idle loop's few degrees fold a face over.
-- The faces that lie wholly between such points are taken away. They closed the hose's end; seen
-  from the app's camera, which looks down on the hips through the glass, they showed as a pink band.
+- The half ball above the hip is laid out again as a cap: all of the ball around the hip that lies
+  outside the bowl, and nothing of it inside. The same points; the cap begins in the wall of the
+  glass, 0.3 mm outside the bowl. It is a hair smaller than the hose (1.5 %). These points follow
+  "cog", the joint the belly's ball is centred on, and no longer the hip. When the hose swings,
+  the cap is the round shoulder it turns on, where the hose's own ball was when that turned with
+  it.
+- The hose ends on the cap's ball, all the way round, so that its end slides on the cap however
+  the hip turns. Towards the middle of the jug the bowl comes lower than the hip, and the hose ran
+  on into it there: every point of the hose inside the bowl goes to where the cap begins. Points
+  that come to lie in one place share the joints of the lowest of them, so they stay in one place
+  however the hose bends. Elsewhere the hose ends at the hip's height, as it did, drawn in by the
+  same hair. The hose turns about the hip as before, and nothing of it is stretched.
+- The faces that joined the two are taken away.
 
-The points, their order and the skeleton stay as they are. Nothing else in the file changes.
+Standing, what the wall of the glass holds of each leg is what it held before, so a jug with water
+in it looks as it did; an empty one shows that part too, and no longer the ball in the bowl.
+
+The number of points, their order and the skeleton stay as they are. Nothing else in the file
+changes.
 
 What it does not do: in a move that swings a leg far out (a wave, a walk), the hose itself still
-passes through the wall, as it always did, and that part shows in an empty bowl. Moving the hips
-out of the wall would mend that; it needs a Blender build and new moves.
+passes through the wall into the bowl, as it always did, and that part shows in an empty bowl.
+Moving the hips out of the wall would mend that; it needs a Blender build and new moves.
 
 Run it on the file tools/export_app_assets.py wrote, after tools/strip_app_water.py and before the
 file goes to iOS/DailyChallenge/Jug. Run again on a seated file it changes nothing.
@@ -46,12 +55,17 @@ from jug import spec  # noqa: E402
 
 LEGS = ("Leg_L", "Leg_R")
 CENTRE = spec.BODY_C
-# Where the hose ends: inside the wall, just under the outer surface, so that no light shows
-# between the hose and the glass and next to nothing of the hose is seen through the glass.
-SEAT = spec.BODY_R - 0.0003
-# Points this close to that ball go onto it too (see above).
-GRIP = 0.0015
+# Where the hose ends and the cap begins: inside the wall, just outside the bowl. Nothing of a leg
+# is left in the bowl, and what the wall holds of it is what it held before, so a jug with water in
+# it looks as it did. (Just under the outer surface instead, BODY_R - 0.0003, the legs stop at the
+# belly's outline: a cleaner empty jug, but every level loses the 2 points of leg seen in the wall,
+# and in a wave the cap shows as a corner beside the hose.)
+SEAT = spec.BODY_R - spec.GLASS_T + 0.0003
+# The cap's radius in the hose's. The hose is drawn with flat faces, which lie up to 0.9 % inside
+# its radius; the cap stays inside those where the hose still covers it.
+SHRINK = 0.985
 CARRIER = "root/cog"
+HIPS = {"Leg_L": "root/cog/hip_L", "Leg_R": "root/cog/hip_R"}
 BELLY = "root/cog/spin/body"
 
 POINTS = "point3f[] points"
@@ -133,11 +147,14 @@ def skeleton(lines):
         stands = bind[joints.index(name)][3][:3]
         if max(abs(stands[i] - CENTRE[i]) for i in range(3)) > 1e-6:
             raise SystemExit("%s does not stand at the middle of the belly; the legs were left alone" % name)
-    return joints.index(CARRIER)
+    for name in HIPS.values():
+        if name not in joints:
+            raise SystemExit("the skeleton has no joint %s" % name)
+    return joints.index(CARRIER), {leg: bind[joints.index(name)][3][:3] for leg, name in HIPS.items()}
 
 
-def seat(lines, name, carrier):
-    """Seats one leg in `lines`. Returns what it did, or None when the leg ends at the glass already."""
+def seat(lines, name, carrier, hip):
+    """Seats one leg in `lines`. Returns what it did, or None when the leg ends in the glass's wall already."""
     outer_first, outer_last = block(lines, r'^\s*def Xform "%s"\s*$' % name)
     if any("xformOp" in line for line in lines[outer_first:outer_last]):
         raise SystemExit("%s is moved by its own transform; its points are not where they are drawn" % name)
@@ -160,42 +177,106 @@ def seat(lines, name, carrier):
 
     if not any(distance(p) < SEAT - 1e-7 for p in points):
         return None
-    inside = [distance(p) < SEAT + GRIP for p in points]
     deepest = max(spec.BODY_R - spec.GLASS_T - distance(p) for p in points)
-    # The hose stands upright as the model was built: its axis and its radius are those of its points.
+    # The hose stands upright under its hip as the model was built: its axis and its radius are
+    # those of its points.
     axis = [(min(p[i] for p in points) + max(p[i] for p in points)) / 2 for i in range(2)]
     radius = (max(p[0] for p in points) - min(p[0] for p in points)) / 2
-    if abs(radius - spec.LEG_R) > 1e-5 or abs(abs(axis[0]) - spec.HIP_X) > 1e-5 or abs(axis[1]) > 1e-5:
+    if (abs(radius - spec.LEG_R) > 1e-5 or abs(abs(axis[0]) - spec.HIP_X) > 1e-5 or abs(axis[1]) > 1e-5
+            or abs(hip[0] - axis[0]) > 1e-5 or abs(hip[1] - axis[1]) > 1e-5 or abs(hip[2] - spec.HIP_Z) > 1e-5):
         raise SystemExit("%s is not the upright hose under its hip that was expected" % name)
-    outward = {}
+
+    # The hose's own ball is what lies above the hip: its top, then rings of points, level by level.
+    above = [at for at, p in enumerate(points) if p[2] > hip[2] + 1e-6]
+    levels = sorted({round(points[at][2], 6) for at in above}, reverse=True)
+    rings = [[at for at in above if round(points[at][2], 6) == level] for level in levels]
+    rim = [at for at, p in enumerate(points) if abs(p[2] - hip[2]) <= 1e-6]
+    round_ball = all(abs(math.dist(points[at], hip) - radius) < 1e-5 for at in above)
+    if (len(rings) < 3 or len(rings[0]) != 1 or len({len(ring) for ring in rings[1:]} | {len(rim)}) != 1 or not round_ball
+            or any(abs(math.hypot(points[at][0] - axis[0], points[at][1] - axis[1]) - radius) > 1e-5 for at in rim)):
+        raise SystemExit("%s does not end in the ball around its hip that was expected" % name)
+
+    # The cap: the same rings on a ball of the cap's size about the hip, from its point straight
+    # away from the belly's middle round to where that ball meets the seat.
+    reach = math.dist(hip, CENTRE)
+    out = [(hip[i] - CENTRE[i]) / reach for i in range(3)]
+    if abs(out[1]) > 1e-6:
+        raise SystemExit("%s: its hip is not beside the belly's middle" % name)
+    across = [out[2], 0.0, -out[0]]  # with (0, 1, 0) and `out`, the hose's own three directions turned
+    cap_radius = radius * SHRINK
+    edge = math.acos((SEAT ** 2 - reach ** 2 - cap_radius ** 2) / (2 * reach * cap_radius))
+    cap = {}
+    for row, ring in enumerate(rings):
+        down = edge * row / (len(rings) - 1)
+        for at in ring:
+            turn = math.atan2(points[at][1] - axis[1], points[at][0] - axis[0])
+            side = [math.cos(turn) * across[0], math.sin(turn), math.cos(turn) * across[2]]
+            cap[at] = [single(math.cos(down) * out[i] + math.sin(down) * side[i]) for i in range(3)]
+            points[at] = [single(hip[i] + cap_radius * cap[at][i]) for i in range(3)]
+            indices[at * size:(at + 1) * size] = [carrier] + [0] * (size - 1)
+            weights[at * size:(at + 1) * size] = [1] + [0] * (size - 1)
+    # The hose ends on the cap's ball, so that its end slides on the cap however the hip turns and
+    # never stands off it. Towards the middle of the jug, where the seat's ball comes lower than
+    # the hip, what lies inside it goes to where the cap begins: the ring in which the cap's ball
+    # and the seat's ball meet. The rest of the ring at the hip's height is drawn in onto the cap's
+    # ball where it is, and the cap rises over it as the hose's own ball did.
+    def where_the_cap_begins(turn):
+        """The point of that ring that lies the same way round the hose as `turn`."""
+        ahead = cap_radius * math.cos(edge) * out[0]
+        wide = cap_radius * math.sin(edge)
+        size_, lean = math.hypot(wide * across[0] * math.sin(turn), wide * math.cos(turn)), math.atan2(
+            wide * math.cos(turn), wide * across[0] * math.sin(turn))
+        for sign in (1, -1):
+            round_ = sign * math.acos(max(-1.0, min(1.0, -ahead * math.sin(turn) / size_))) - lean
+            side = [math.cos(round_) * across[0], math.sin(round_), math.cos(round_) * across[2]]
+            point = [hip[i] + cap_radius * (math.cos(edge) * out[i] + math.sin(edge) * side[i]) for i in range(3)]
+            if (point[0] - axis[0]) * math.cos(turn) + (point[1] - axis[1]) * math.sin(turn) > 0:
+                return point
+        raise SystemExit("%s: the cap's ring has no point that way round the hose" % name)
+
+    seated, drawn_in = {}, 0
     for at, point in enumerate(points):
-        if not inside[at]:
+        if at in cap:
             continue
         away = math.hypot(point[0] - axis[0], point[1] - axis[1])
-        if away > 1e-6:
-            # Onto the hose's wall, the same way round the hose.
-            outward[at] = [(point[0] - axis[0]) / away, (point[1] - axis[1]) / away, 0.0]
-            point[0] = single(axis[0] + outward[at][0] * radius)
-            point[1] = single(axis[1] + outward[at][1] * radius)
-        reach = SEAT ** 2 - (point[0] - CENTRE[0]) ** 2 - (point[1] - CENTRE[1]) ** 2
-        if reach <= 0:
-            raise SystemExit("%s: a point inside the glass is not above its wall" % name)
-        point[2] = single(CENTRE[2] - math.sqrt(reach))
-        indices[at * size:(at + 1) * size] = [carrier] + [0] * (size - 1)
-        weights[at * size:(at + 1) * size] = [1] + [0] * (size - 1)
-    # The faces between seated points only are the hose's closed end: they go. A face that still
-    # reaches the free hose stays, and where it ends on the glass it faces the way the hose's wall does.
+        if at in rim:
+            # Drawn in first; it may then lie inside the seat's ball.
+            point[0] = axis[0] + (point[0] - axis[0]) * SHRINK
+            point[1] = axis[1] + (point[1] - axis[1]) * SHRINK
+        if distance(point) >= SEAT:
+            if at in rim:
+                points[at] = [single(v) for v in point]
+                drawn_in += 1
+            continue
+        if abs(away - radius) > 1e-5:
+            raise SystemExit("%s: a point inside the glass is not on the hose's wall" % name)
+        # Points one above the other come to lie in one place. They are kept together in every pose
+        # by the joints of the lowest of them, the one that was nearest to that place.
+        turn = math.atan2(point[1] - axis[1], point[0] - axis[0])
+        seated.setdefault(round(turn, 5), []).append((point[2], at))
+    for turn, stack in seated.items():
+        place = [single(v) for v in where_the_cap_begins(turn)]
+        lowest = min(stack)[1]
+        for _, at in stack:
+            points[at] = list(place)
+            if at != lowest:
+                indices[at * size:(at + 1) * size] = indices[lowest * size:(lowest + 1) * size]
+                weights[at * size:(at + 1) * size] = weights[lowest * size:(lowest + 1) * size]
+    seated = sum(len(stack) for stack in seated.values())
+    # A face between the cap and the hose would be stretched whenever the hip turns: those go. The
+    # cap's own faces look the way its ball does.
     kept_faces, kept_counts, kept_normals = [], [], []
     corner = 0
     for count in counts:
         face = faces[corner:corner + count]
-        if not all(inside[v] for v in face):
+        capped = [vertex in cap for vertex in face]
+        if all(capped) or not any(capped):
             kept_faces += face
             kept_counts.append(count)
-            for offset, vertex in enumerate(face):
-                normal = outward.get(vertex) if inside[vertex] else None
-                kept_normals.append([single(v) for v in normal] if normal else normals[corner + offset])
+            kept_normals += [cap[vertex] if vertex in cap else normals[corner + offset] for offset, vertex in enumerate(face)]
         corner += count
+    if len(counts) - len(kept_counts) != len(rim):
+        raise SystemExit("%s: its ball is not joined to its hose by one row of faces" % name)
     used = set(kept_faces)
     low = [min(points[v][i] for v in used) for i in range(3)]
     high = [max(points[v][i] for v in used) for i in range(3)]
@@ -207,7 +288,7 @@ def seat(lines, name, carrier):
     put(lines, extent_at, EXTENT, tuples([low, high]))
     put(lines, faces_at, FACES, flat(kept_faces, lambda v: "%d" % v))
     put(lines, counts_at, COUNTS, flat(kept_counts, lambda v: "%d" % v))
-    return {"seated": sum(inside), "points": len(points), "deepest": deepest, "top": high[2],
+    return {"cap": len(cap), "seated": seated, "drawn": drawn_in, "points": len(points), "deepest": deepest, "top": high[2],
             "faces": len(counts), "gone": len(counts) - len(kept_counts),
             "values": {POINTS: points, INDICES: indices, WEIGHTS: weights, NORMALS: kept_normals, EXTENT: [low, high],
                        FACES: kept_faces, COUNTS: kept_counts}}
@@ -243,13 +324,13 @@ def main(argv):
         run("usdcat", "-o", text_file, os.path.join(work, layers[0]))
         before = open(text_file, encoding="utf-8").read().splitlines(keepends=True)
         lines = list(before)
-        carrier = skeleton(lines)
-        done = {name: seat(lines, name, carrier) for name in LEGS}
+        carrier, hips = skeleton(lines)
+        done = {name: seat(lines, name, carrier, hips[name]) for name in LEGS}
         if not any(done.values()):
-            print("the legs end at the glass already in %s; nothing to do" % source)
+            print("the legs end in the glass's wall already in %s; nothing to do" % source)
             return
         if not all(done.values()):
-            raise SystemExit("one leg ends at the glass and the other does not; nothing was written")
+            raise SystemExit("one leg ends in the glass's wall and the other does not; nothing was written")
         seated = os.path.join(work, "seated.usda")
         open(seated, "w", encoding="utf-8").write("".join(lines))
         packing = os.path.join(work, "packing")
@@ -276,7 +357,7 @@ def main(argv):
             _, points = find(back, first, last, POINTS)
             _, faces = find(back, first, last, FACES)
             if min(distance(points[v]) for v in set(faces)) < SEAT - 1e-6:
-                raise SystemExit("%s still reaches into the glass; nothing was written" % name)
+                raise SystemExit("%s still reaches into the bowl; nothing was written" % name)
         if not changed <= meant:
             raise SystemExit("lines other than the legs' changed (%d of them); nothing was written" % len(changed - meant))
 
@@ -287,10 +368,11 @@ def main(argv):
         os.replace(packed, out)
         for name in LEGS:
             leg = done[name]
-            print("%s: %d of %d points seated in the glass's wall and carried by %s, %d of %d faces taken away; it "
-                  "reached %.2f mm into the bowl, its top is now %.2f mm above the floor"
-                  % (name, leg["seated"], leg["points"], CARRIER.split("/")[-1], leg["gone"], leg["faces"],
-                     leg["deepest"] * 1000, leg["top"] * 1000))
+            print("%s: of %d points %d end the hose where the cap begins in the glass's wall, %d end it on the cap "
+                  "at the hip's height, and %d are the cap, carried by %s; %d of %d faces taken away; it reached "
+                  "%.2f mm into the bowl, its top is now %.2f mm above the floor"
+                  % (name, leg["points"], leg["seated"], leg["drawn"], leg["cap"], CARRIER.split("/")[-1], leg["gone"],
+                     leg["faces"], leg["deepest"] * 1000, leg["top"] * 1000))
         print("%d -> %d bytes | %s" % (size, os.path.getsize(out), out))
 
 
