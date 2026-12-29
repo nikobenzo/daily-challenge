@@ -6,7 +6,7 @@ scripts in `tools/`. Nothing was sent to an online service.
 
 All pictures are sRGB PNG files (no colour profile embedded) with a transparent background, colour
 and alpha stored apart, the ordinary way. Two colours are used for checking them: Pearl `#F8F9FC`
-and Ink `#101B34`. The folder is 11.2 MB: 2.0 MB of badges, 9.1 MB of jug stills.
+and Ink `#101B34`. The folder is 11.0 MB: 2.0 MB of badges, 8.9 MB of jug stills.
 
 ## Badges: `badges/`
 
@@ -45,7 +45,8 @@ Solid outline of each badge inside the canvas (left, top, right, bottom):
 ## Jug stills: `jug/`
 
 Drawn from the real model: the app's own `JugStage` (model, materials, key light, studio light,
-camera position), posed from `JugClips.bin`, drawn offscreen with real alpha.
+camera position), posed from `JugClips.bin` and filled with the app's own water, drawn offscreen
+with real alpha.
 
 | File | What |
 | --- | --- |
@@ -74,28 +75,31 @@ camera position), posed from `JugClips.bin`, drawn offscreen with real alpha.
 
 ### Water levels
 
-The number is eighths of the day's goal. In the model's terms: `progress` is millilitres over the
-goal (0…1), and the water's `fill` is `progress × designFill`, where `designFill` is 0.85 of the
-glass (`JugWaterShapes.designFill`, "what a full day's water looks like"). Each step is 500 ml of a
-4,000 ml day and 0.10625 of the glass.
+The number is eighths of the day's goal, and the water in the picture is that share of what the
+glass holds: the surface stands where that much of the inner volume really stands, empty at 0 and at
+the brim (the lowest point of the rim) at the goal. It is the app's own water, put on the model by
+`JugStage.hold(_:share:)`; docs/jug-character.md says how the level is worked out. The belly is a
+ball, so equal steps of water are not equal steps of height: the first and the last eighth rise most.
 
-| Still | Millilitres of 4,000 | `progress` | Model `fill` |
-| --- | --- | --- | --- |
-| `jug-fill-0` | 0 (no water is drawn) | 0 | 0 |
-| `jug-fill-1` | 500 | 0.125 | 0.10625 |
-| `jug-fill-2` | 1,000 | 0.25 | 0.2125 |
-| `jug-fill-3` | 1,500 | 0.375 | 0.31875 |
-| `jug-fill-4` | 2,000 | 0.5 | 0.425 |
-| `jug-fill-5` | 2,500 | 0.625 | 0.53125 |
-| `jug-fill-6` | 3,000 | 0.75 | 0.6375 |
-| `jug-fill-7` | 3,500 | 0.875 | 0.74375 |
-| `jug-fill-8` | 4,000 (goal reached) | 1 | 0.85 |
+| Still | Millilitres of 4,000 | Share of the glass | Surface above the glass's floor | Of the way to the brim |
+| --- | --- | --- | --- | --- |
+| `jug-fill-0` | 0 (no water is drawn) | 0 | 0 | 0% |
+| `jug-fill-1` | 500 | 0.125 | 25.0 mm | 22.6% |
+| `jug-fill-2` | 1,000 | 0.25 | 37.0 mm | 33.4% |
+| `jug-fill-3` | 1,500 | 0.375 | 47.2 mm | 42.6% |
+| `jug-fill-4` | 2,000 | 0.5 | 56.9 mm | 51.4% |
+| `jug-fill-5` | 2,500 | 0.625 | 66.7 mm | 60.2% |
+| `jug-fill-6` | 3,000 | 0.75 | 77.3 mm | 69.7% |
+| `jug-fill-7` | 3,500 | 0.875 | 90.4 mm | 81.6% |
+| `jug-fill-8` | 4,000 (goal reached) | 1 | 110.8 mm | 100% |
 
-Level 8 is the app's full jug, which is the top of the bowl and not the brim of the spout: the app
-never fills the model past 0.85, so that the water stays out of the neck when the jug leans.
+The millimetres are the model's (the jug is 0.17 m tall); in a still a millimetre is 6.5 pixels.
+Level 8 is the brim. A day above its goal has no still of its own: the live jug shows it with a
+heavier drop at the lip and a small puddle by the boots, the stills stay at level 8.
 
 The standing stills are the app's own picture of the jug with Reduce Motion on: `Idle` at 0 s, open
-eyes looking ahead, the water's surface in its still wave (`ripple` 0.9).
+eyes looking ahead, the water still. In the poses that tip the jug (`hello`, `cheer`, `jump`,
+`sleep`) the water lies level with the ground, as it does in the app.
 
 ### Two looks
 
@@ -142,8 +146,9 @@ wrong look on that ground.
 2. `tools/jug_stills.py finish` turns the drawn pictures into the stills. Three things about the
    renderer's output were measured, not assumed:
    - **Settings.** The renderer's defaults (tone mapping on, the stage's own lights, 4× multisample)
-     give the app's picture. Drawn that way, the pose of `docs/screenshots/ios/today-jug-half-light.png`
-     differs from that screenshot by 0.55 levels of 255 on average (tone mapping off: 8.4).
+     give the app's picture. Drawn that way, the pose of the app's own screenshot (below) differed
+     from that screenshot by 0.55 levels of 255 on average when this was first measured (tone
+     mapping off: 8.4).
    - **Colour space.** The texture is in Display P3 (a pure sRGB red square comes back as
      234, 51, 35). It is converted to sRGB; no colour of the jug lies outside sRGB.
    - **Alpha.** It is real: about 0.51 through the light look's glass, about 0.13 through the dark
@@ -154,15 +159,24 @@ wrong look on that ground.
      app shows there (its alpha is raised a little where that is needed).
 3. Drawn at twice the final size and averaged down, on top of the 4× multisample.
 
-Checked end to end against the app's own screenshots of the same pose (2,000 ml, `Idle` at 1 s):
+Checked end to end against the app's own screenshots of the same pose (2,000 ml, `Idle` at 1 s, the
+jug at its plain size of 140 points):
 
 | Look | Compared with | Mean difference | 95% of pixels within |
 | --- | --- | --- | --- |
-| light | `today-jug-half-light.png` | 1.21 of 255 | 3.3 |
-| dark | `today-jug-half-dark.png` | 2.56 of 255 | 13.4 |
+| light | `today-jug-half-light.png` | 0.82 of 255 | 3.1 |
+| dark | `today-jug-half-dark.png` | 0.73 of 255 | 3.4 |
 
-The dark figure is higher because the dark stills are solved for Ink and the app's dark card is a
-slightly different colour; through thin glass that shows.
+The two screenshots for this check have to show the app as it is now. The ones in
+`docs/screenshots/ios` were taken before the water stood at its true level and were not refreshed
+with these stills, so the figures above come from fresh ones, made like this and not kept:
+
+```sh
+xcrun simctl launch <id> <bundle id> -fixture today -jug-gallery -jug-height 140 -fixture-water 2000 -jug-pose Idle:1
+xcrun simctl io <id> screenshot gallery-light.png     # and again with `simctl ui <id> appearance dark`
+# cut 480 x 500 pixels around the jug (left 365, top 1110 on an iPhone 17) and name the two files
+# today-jug-half-light.png and today-jug-half-dark.png in one folder
+```
 
 ## Making them again
 
@@ -198,11 +212,19 @@ DerivedData/art-venv/bin/python design/brand-art/tools/jug_stills.py plan Derive
 DEVICE_ID=<id> bash design/brand-art/tools/render-jug-stills.sh \
   DerivedData/art-work/jug-plan.json DerivedData/art-work/jug-drawn
 DerivedData/art-venv/bin/python design/brand-art/tools/jug_stills.py finish \
-  DerivedData/art-work/jug-drawn design/brand-art/jug docs/screenshots/ios
+  DerivedData/art-work/jug-drawn design/brand-art/jug <folder with the two screenshots>
+
+bash design/brand-art/tools/jug-stills-to-catalogue.sh    # the app's and the widgets' copies, 604 x 780 at 3x
 
 xcrun simctl delete <id>
-git status --short iOS    # prints nothing: the test file was put back
+git status --short iOS    # prints only iOS/Shared/Brand.xcassets: the test file was put back
 ```
+
+The last argument of `finish` is optional; without it the stills are made and nothing is measured.
+`jug-stills-to-catalogue.sh` scales each still with macOS's `sips` into
+`iOS/Shared/Brand.xcassets` (`JugFill0` … `JugFill8`, `JugHello`, `JugCheer`, `JugJump`, `JugHappy`,
+`JugSleep`, each with its dark appearance), which is what the app's stand-in for the live jug, the
+Journey tab and the widgets show.
 
 The render builds the app and its tests (some minutes the first time, half a minute after that)
 and draws 32 pictures; `finish` takes about 7 minutes, most of it squeezing the PNG files. Made with

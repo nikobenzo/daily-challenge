@@ -8,8 +8,9 @@
 //
 // What it does: loads the app's own jug through `JugStage.load()` (the model, the materials, the key
 // light, the studio light and the camera position are the app's, untouched), puts one pose from
-// `JugClips.bin` on the skeleton, and draws it with RealityKit's `RealityRenderer` into a texture,
-// which is saved as it comes. The plan (a JSON file) says which poses, at what size, on what ground.
+// `JugClips.bin` and the day's water on it through the stage's own `hold(_:share:)`, and draws it
+// with RealityKit's `RealityRenderer` into a texture, which is saved as it comes. The plan (a JSON
+// file) says which poses, at what size, on what ground.
 
 import CoreGraphics
 import ImageIO
@@ -31,9 +32,6 @@ private struct JugStillsPlan: Decodable {
         var face: String?
         /// The moment in the eyes' idle glance (Eyes_LookAround), in seconds. Default 0.
         var gaze: Float?
-        /// The two waves on the water, about -1...1. Defaults: 0 and 0.9 (the app's still surface).
-        var slosh: Float?
-        var ripple: Float?
         /// Red, green, blue, alpha (0...1) behind the jug. Default: the plan's.
         var background: [Double]?
         /// These replace the plan's for one picture (used to find the settings that match the app).
@@ -124,48 +122,21 @@ private struct JugStillsFailure: Error, CustomStringConvertible {
             pose[joint].scale = .zero
         }
 
-        var skinned: ModelEntity?
-        var shaped: Entity?
         var camera: Entity?
         var studio: Entity?
         var waiting: [Entity] = [root]
         while let entity = waiting.popLast() {
             waiting.append(contentsOf: entity.children)
-            if skinned == nil, let model = entity as? ModelEntity, !model.jointNames.isEmpty { skinned = model }
-            if shaped == nil, entity.components[BlendShapeWeightsComponent.self] != nil { shaped = entity }
             if entity.components[PerspectiveCameraComponent.self] != nil { camera = entity }
             if entity.components[ImageBasedLightComponent.self] != nil { studio = entity }
         }
-        guard let skinned, let shaped, let camera else {
-            throw JugStillsFailure("\(shot.name): the stage has no skinned model, water shapes or camera")
-        }
-        var transforms = skinned.jointTransforms
-        for (index, path) in skinned.jointNames.enumerated() {
-            let name = String(path.split(separator: "/").last ?? "")
-            guard let source = library.jointNames.firstIndex(of: name) else {
-                throw JugStillsFailure("\(shot.name): the moves have no joint \(name)")
-            }
-            let joint = pose[source]
-            transforms[index] = Transform(scale: joint.scale,
-                                          rotation: simd_quatf(ix: joint.rotation.x, iy: joint.rotation.y,
-                                                               iz: joint.rotation.z, r: joint.rotation.w),
-                                          translation: joint.translation)
-        }
-        skinned.jointTransforms = transforms
+        guard let camera else { throw JugStillsFailure("\(shot.name): the stage has no camera") }
 
-        // The water's surface, by the app's own tables. Whether water is drawn at all was decided by
-        // the stage from the millilitres.
-        let level = JugDirector.progress(millilitres: shot.millilitres, goal: 4_000) * library.water.designFill
-        let weights = library.water.weights(fill: level, slosh: shot.slosh ?? 0, ripple: shot.ripple ?? 0.9)
-        if var component = shaped.components[BlendShapeWeightsComponent.self], var shapes = component.weightSet.default {
-            for (index, name) in shapes.weightNames.enumerated() where index < shapes.weights.endIndex {
-                if let source = library.water.shapes.firstIndex(where: { name == $0 || name.hasSuffix($0) }) {
-                    shapes.weights[index] = weights[source]
-                }
-            }
-            component.weightSet.default = shapes
-            shaped.components.set(component)
-        }
+        // The pose and the water go on the model the way the app puts them there: still water at the
+        // day's share of what the jug holds (the true share of its volume, full at the goal), level
+        // with the ground whatever the pose. No water is drawn for a day with none.
+        let share = min(1, JugDirector.progress(millilitres: shot.millilitres, goal: 4_000))
+        stage.hold(pose, share: share)
 
         // The app's camera stays where it is and looks where it looks. Only its field of view changes,
         // to take in the whole picture at the asked density: the app shows 196 points of height in 20
@@ -223,7 +194,7 @@ private struct JugStillsFailure: Error, CustomStringConvertible {
             throw JugStillsFailure("\(shot.name): no texture of \(plan.width) x \(plan.height)")
         }
         let output = try RealityRenderer.CameraOutput(.singleProjection(colorTexture: texture))
-        // More than one frame: the skeleton and the blend shapes reach the mesh on an update.
+        // More than one frame: the skeleton and the water reach the meshes on an update.
         for _ in 0..<max(plan.frames ?? 4, 1) {
             let failure: String? = await withCheckedContinuation { waiting in
                 do {
@@ -255,7 +226,7 @@ private struct JugStillsFailure: Error, CustomStringConvertible {
         }
         renderer.entities.removeAll()
         let floor = Double(plan.height) / 2 + (Double(JugStage.viewSize.height) / 2 - Double(JugStage.floorInset)) * plan.pixelsPerPoint
-        return "\(shot.name)\tmove=\(moveName)@\(shot.time ?? 0)\tface=\(faceName)\tml=\(shot.millilitres)\tlevel=\(level)"
+        return "\(shot.name)\tmove=\(moveName)@\(shot.time ?? 0)\tface=\(faceName)\tml=\(shot.millilitres)\tshare=\(share)"
             + "\tfov=\(lens.fieldOfViewInDegrees)\tappFov=\(appFieldOfView)\tfloorY=\(floor)"
             + "\tcentreOffsetPx=\(Double(JugStage.centreOffset) * plan.pixelsPerPoint)"
             + "\ttoneMapping=\(renderer.cameraSettings.isToneMappingEnabled) (default \(toneMappingBefore))\tlighting=\(lighting)"
