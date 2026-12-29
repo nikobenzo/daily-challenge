@@ -23,7 +23,7 @@ import WidgetKit
         case todayStreak, todayEmpty, todayAlmost, todayDone, todayAfterMiss, todayBeforeStart, todayBadge, todayDay75, todayAfter75
         case todayDay82
         /// Day 60 with a history as long as a person's (PerfFixtures.swift).
-        case todayLived
+        case todayLived, todayLivedLong
     }
 
     static var isFixtureLaunch: Bool { ProcessInfo.processInfo.arguments.contains("-fixture") }

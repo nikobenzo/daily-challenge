@@ -18,6 +18,7 @@ import Foundation
 /// - `todayDay75`: day 75 with four of five done after 74 finished days; the reading earns the last badge.
 /// - `todayAfter75`: day 78, all 77 preceding days finished, today in progress.
 /// - `todayLived`: day 60 with a history as long as a person's, for measuring (PerfFixtures.swift).
+/// - `todayLivedLong`: day 120 of the same, a history twice the size.
 /// - `todayDay82`: day 82 with no streak. Days 1 to 9 were finished, ten later days were left part done and
 ///   the last six were missed; today has 3,150 ml, the workout and the diet. 121 drops, level 4, three badges.
 ///
@@ -30,7 +31,7 @@ import Foundation
 extension PhoneFixtures {
     static var todayScenes: Set<Screen> {
         [.todayStreak, .todayEmpty, .todayAlmost, .todayDone, .todayAfterMiss, .todayBeforeStart, .todayBadge, .todayDay75,
-         .todayAfter75, .todayDay82, .todayLived]
+         .todayAfter75, .todayDay82, .todayLived, .todayLivedLong]
     }
 
     static var afterMissPutAway: Bool { isFixtureLaunch && ProcessInfo.processInfo.arguments.contains("-after-miss-away") }
@@ -100,6 +101,8 @@ extension PhoneFixtures {
             _ = try? store.record(all: Array(three.dropFirst()), on: day(-9), at: now)
         case .todayLived:
             seedLivedHistory(into: &store, day: day)
+        case .todayLivedLong:
+            seedLivedHistory(into: &store, days: 119, day: day)
         default:
             // Day 12 of the design: eleven finished days behind it.
             history(from: -11, finish: -11 ... -1)

@@ -10,6 +10,8 @@ import WidgetKit
 ///
 /// - `-fixture todayLived`: day 60 as a person logs it. Each of the 59 days behind today has nine
 ///   glasses and the four marks, so the history is about 780 entries, not the 60 of `todayStreak`.
+/// - `-fixture todayLivedLong`: the same person on day 120, with a history twice that size (about
+///   1,560 entries): what is still quick at 780 entries and slow at twice as many grows too fast.
 /// - `-fixture-store shared` on any fixture with a challenge: the seeded history is opened as the
 ///   real app opens it, through `PhoneSharedStore` (the lock, the account file, a widget reload
 ///   after every commit), and the clock runs. Each use of the store is counted (`PerfProbe`).
@@ -75,13 +77,14 @@ extension PhoneFixtures {
         return app
     }
 
-    /// The 59 days behind `todayLived`: nine glasses and the four marks on each, one save a day.
-    static func seedLivedHistory(into store: inout ChallengeStore, day: (Int) -> Date) {
-        try? store.start(on: day(-59), timeZone: zone, at: day(-59))
+    /// The days behind `todayLived` (59 of them) and `todayLivedLong` (119): nine glasses and the
+    /// four marks on each, one save a day.
+    static func seedLivedHistory(into store: inout ChallengeStore, days: Int = 59, day: (Int) -> Date) {
+        try? store.start(on: day(-days), timeZone: zone, at: day(-days))
         let lived: [Challenge.Action] = Array(repeating: .pour(450), count: 9)
             + [.setHabit(.workout, completed: true), .setHabit(.walk, completed: true), .setDiet(.clean),
                .setHabit(.bibleReading, completed: true)]
-        for offset in -59 ... -1 {
+        for offset in -days ... -1 {
             _ = try? store.record(all: lived, on: day(offset), at: day(offset).addingTimeInterval(8 * 3_600))
         }
     }
