@@ -35,6 +35,16 @@ struct PopupResizeTests {
         panel.contentView?.layoutSubtreeIfNeeded()
     }
 
+    /// Goes on settling until `done`, for at most `seconds`. The other suites of this target run
+    /// on the main actor at the same time (one draws every screen for several seconds): the
+    /// sheet's animation and the fit that follows it then finish late, and a fixed wait fails on
+    /// a busy Mac though the popup does what it should.
+    private func settle(_ panel: NSPanel, upTo seconds: TimeInterval, until done: () -> Bool) async throws {
+        let clock = ContinuousClock()
+        let deadline = clock.now.advanced(by: .seconds(seconds))
+        while !done(), clock.now < deadline { try await settle(panel, 0.05) }
+    }
+
     /// The minimum size MenuBarExtra sized its window from: it must be the sheet's width.
     @Test func popupRootReportsTheSheetWidth() async throws {
         try await fixture { model, auth, appearance, _ in
@@ -122,6 +132,7 @@ struct PopupResizeTests {
             try await settle(panel, 0.08)
             #expect(abs(panel.frame.height - grown) < 0.5, "Mid-animation the window still holds the taller glass")
             try await settle(panel, 0.6)
+            try await settle(panel, upTo: 20) { abs(panel.frame.height - signInHeight) < 1 }
             #expect(abs(panel.frame.height - signInHeight) < 1, "After the animation the window fits the shorter sheet")
             #expect(abs(panel.frame.maxY - top) < 0.5)
             try expectFitted(panel, top: top, name: "sign-in again")
