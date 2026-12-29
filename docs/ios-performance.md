@@ -105,6 +105,17 @@ real one. `-jug-still` leaves the 3D jug out, so the rest of the app can be read
     `ChallengeEvent.hasReceiptsWorthAnotherThread`). `SyncWaitTests` runs the tracker with the
     `prepare` it comes with, beside the frozen copy of the code before this work.
 
+## Known, and left
+
+- **On the Mac, a history that was only read is compared with its file at every sync that
+  brings nothing, until the first save.** `ChallengeStore.fileHolds` remembers its answer in the
+  store it was asked on. The Mac's tracker keeps its own store and hands a copy to the merge
+  (`TrackerModel.transact` without an accessor); when the merge changed nothing that copy is
+  dropped, and the answer with it, so the next sync reads the file and encodes the history
+  again. In the package benchmark such a sync takes 3.5 ms on the Mac's path and 1.2 ms on the
+  iPhone's at 785 entries, 6.5 ms and 1.8 ms at 1,570. The iPhone's accessor keeps the store
+  that was asked, and any save ends it on the Mac.
+
 ## What a simulator cannot show
 
 - **The time before the app's own code runs.** On a simulator it is about 1.5 seconds of the
