@@ -21,6 +21,8 @@ private final class Count: @unchecked Sendable {
     let shared: PhoneSharedStore
     let tracker: TrackerModel
     let widgetReloads = Count()
+    /// An earlier state of the history file, for the writer that puts one back.
+    var olderHistory: Data?
 
     init(owner: UUID) {
         shared = PhoneSharedStore(root: directory.appendingPathComponent("group"))
@@ -142,4 +144,283 @@ private final class Count: @unchecked Sendable {
     #expect(phone.tracker.summary?.waterMillilitres == 900)
     #expect(try PhoneSharedStore(root: phone.directory.appendingPathComponent("group")).readActive()?.1
         .challenge?.summary(on: PhoneFixtures.now, asOf: PhoneFixtures.now).waterMillilitres == 900)
+}
+
+// MARK: Who else writes the history
+//
+// The app keeps the history it last read or wrote and reads the file again only when the file is
+// another file or was written into. A copy that stayed in use after someone else had saved would
+// write over their entry. Everything that can write the file besides the app's own accessor is
+// here, each followed at once by each kind of save the app makes: the other writer's change must
+// be in the file after the app's save, and in what the app shows.
+
+/// A writer that is not the app's own accessor.
+private enum OtherWriter: String, CaseIterable {
+    /// The widgets' process: a button's intent, through the recorder the intents use.
+    case widgetPour, widgetUndo, widgetTick, widgetDiet, widgetExtra
+    /// Another accessor in the app's own process.
+    case secondAccessor
+    /// The file replaced by one of the same size, with the same modification time.
+    case replacedSameSizeAndTime
+    /// Written into in place: an older, shorter history put back.
+    case inPlaceShorter
+    /// Written into in place with one amount changed: the same size, the modification time put back.
+    case inPlaceSameSizeAndTime
+
+    var addsAnEntry: Bool {
+        switch self {
+        case .replacedSameSizeAndTime, .inPlaceShorter, .inPlaceSameSizeAndTime: false
+        default: true
+        }
+    }
+}
+
+/// What the app does next: each is a read of the history followed by a save.
+private enum NextSave: String, CaseIterable {
+    case tick, glass, undo, extra, goals, reloadThenTick, sync
+}
+
+/// The history as a new process reads it from the file.
+@MainActor private func onDisk(_ phone: Phone) throws -> [UUID: Challenge.Activity] {
+    let store = try ChallengeStore(ownerID: try #require(phone.tracker.ownerID), directory: phone.group)
+    return Dictionary(uniqueKeysWithValues: (store.challenge?.allActivities ?? []).map { ($0.id, $0) })
+}
+
+private extension Phone {
+    var group: URL { directory.appendingPathComponent("group") }
+    var file: URL { group.appendingPathComponent("challenge-\(tracker.ownerID!.uuidString.lowercased()).json") }
+    var inMemory: [UUID: Challenge.Activity] {
+        Dictionary(uniqueKeysWithValues: (tracker.challenge?.allActivities ?? []).map { ($0.id, $0) })
+    }
+
+    /// A day with something of everything in it, saved by the app.
+    func liveADay() -> UUID {
+        tracker.startChallenge(on: PhoneFixtures.now, timeZone: PhoneFixtures.zone)
+        #expect(tracker.addExtra("Call home") == nil)
+        tracker.addWater()
+        tracker.addWater(777)
+        tracker.toggle(.workout)
+        return tracker.activeExtras[0].id
+    }
+
+    /// The other writer saves. Says which entries it added.
+    func write(_ writer: OtherWriter, extra: UUID, mustSave: Bool = true) throws -> Set<UUID> {
+        let before = Set(try onDisk(self).keys)
+        let other = PhoneSharedStore(root: group)
+        let account = try #require(other.readActive()?.0)
+        let binding = WidgetActionBinding(generation: account.generation, challengeID: try #require(account.challengeID))
+        func widget(_ action: WidgetActionRequest.Action) throws {
+            let recorder = WidgetActionRecorder(store: other, clock: { PhoneFixtures.now })
+            guard case .recorded = try recorder.perform(WidgetActionRequest(action, binding: binding)) else {
+                if mustSave { Issue.record("the widget's \(writer.rawValue) was not saved") }
+                return
+            }
+        }
+        var was = stat()
+        #expect(stat(file.path, &was) == 0)
+        switch writer {
+        case .widgetPour: try widget(.pour)
+        case .widgetUndo: try widget(.undoPour)
+        case .widgetTick: try widget(.toggleHabit(.walk))
+        case .widgetDiet: try widget(.toggleDiet)
+        case .widgetExtra: try widget(.toggleExtra(extra))
+        case .secondAccessor:
+            _ = try other.transaction(account: account) { try $0.record(.pour(250), on: PhoneFixtures.now, at: PhoneFixtures.now) }
+        case .replacedSameSizeAndTime, .inPlaceSameSizeAndTime:
+            // The 777 ml glass becomes 666 ml: the same number of bytes. (Found by what is written
+            // around the amount; three sevens alone can also turn up in an entry's identifier.)
+            let text = try #require(String(data: try Data(contentsOf: file), encoding: .utf8))
+            let glass = try #require(text.firstRange(of: /"_0"\s*:\s*777\b/))
+            #expect(text.ranges(of: /"_0"\s*:\s*777\b/).count == 1)
+            let changed = Data(text.replacingCharacters(in: glass, with: text[glass].replacingOccurrences(of: "777", with: "666")).utf8)
+            if writer == .replacedSameSizeAndTime {
+                try changed.write(to: file, options: .atomic)
+            } else {
+                let handle = try FileHandle(forWritingTo: file)
+                try handle.write(contentsOf: changed)
+                try handle.close()
+            }
+            // The modification time is put back to the nanosecond, and the permissions are a save's.
+            var times = [was.st_atimespec, was.st_mtimespec]
+            #expect(utimensat(AT_FDCWD, file.path, &times, 0) == 0)
+            #expect(chmod(file.path, 0o600) == 0)
+            var now = stat()
+            #expect(stat(file.path, &now) == 0)
+            #expect(now.st_size == was.st_size && now.st_mtimespec.tv_sec == was.st_mtimespec.tv_sec
+                && now.st_mtimespec.tv_nsec == was.st_mtimespec.tv_nsec)
+            // In place it is the same file still; replaced, it is another.
+            #expect((now.st_ino == was.st_ino) == (writer == .inPlaceSameSizeAndTime))
+        case .inPlaceShorter:
+            let older = try #require(olderHistory)
+            guard older.count < Int(was.st_size) else { return [] }
+            let handle = try FileHandle(forWritingTo: file)
+            try handle.truncate(atOffset: 0)
+            try handle.write(contentsOf: older)
+            try handle.close()
+        }
+        return Set(try onDisk(self).keys).subtracting(before)
+    }
+}
+
+@Test @MainActor func everyOtherWriterOfTheHistoryIsSeenBeforeTheAppsNextSave() async throws {
+    for writer in OtherWriter.allCases {
+        for next in NextSave.allCases {
+            // A history put back, or changed where it stands, no longer agrees with the server's
+            // copy of the same entries; what a sync makes of that is the sync's own matter.
+            if next == .sync, !writer.addsAnEntry { continue }
+            let phone = Phone(owner: UUID()); defer { phone.remove() }
+            let remote = server()
+            let extra = phone.liveADay()
+            phone.olderHistory = try Data(contentsOf: phone.file)
+            phone.tracker.addWater(300)
+            if next == .sync {
+                phone.tracker.configureSync(remote)
+                await phone.tracker.sync(force: true)
+                #expect(phone.tracker.syncError == nil && phone.tracker.store?.pendingCount == 0)
+            }
+            let reads = phone.shared.historyReads
+            let comment = Comment(rawValue: "\(writer.rawValue), then \(next.rawValue)")
+
+            let added = try phone.write(writer, extra: extra)
+            #expect(added.count == (writer.addsAnEntry ? 1 : 0), comment)
+            let theirs = try onDisk(phone)
+            #expect(phone.inMemory != theirs, "the app has not looked yet: \(comment)")
+
+            switch next {
+            case .tick: phone.tracker.toggle(.bibleReading)
+            case .glass: phone.tracker.addWater()
+            case .undo: phone.tracker.undoWater()
+            case .extra: phone.tracker.toggleExtra(extra)
+            case .goals:
+                var targets = phone.tracker.todayTargets
+                targets.water = Challenge.WaterTarget(goal: 3_500, glass: 300)
+                #expect(phone.tracker.setTargets(targets) == nil, comment)
+            case .reloadThenTick:
+                phone.tracker.reload()
+                #expect(phone.inMemory == theirs, comment)
+                phone.tracker.toggle(.bibleReading)
+            case .sync:
+                await phone.tracker.sync(force: true)
+                #expect(phone.tracker.syncError == nil && phone.tracker.store?.pendingCount == 0, comment)
+                // The other writer's entry went up with the app's sync.
+                #expect(added.allSatisfy { remote.events[$0] != nil }, comment)
+            }
+
+            // The file was read again, once, before the app saved.
+            #expect(phone.shared.historyReads == reads + 1, comment)
+            let after = try onDisk(phone)
+            // Everything the other writer left is still there, as they left it ...
+            for (id, activity) in theirs { #expect(after[id] == activity, comment) }
+            // ... with what the app added, and nothing they had taken away.
+            #expect(after.count == theirs.count + (next == .sync ? 0 : 1), comment)
+            // And the app shows what the file holds.
+            #expect(phone.inMemory == after, comment)
+            #expect(phone.tracker.errorMessage == nil, comment)
+        }
+    }
+}
+
+@Test @MainActor func anAccountOpenedByASecondAccessorStopsTheFirstRatherThanLettingItSaveAStaleCopy() throws {
+    // Two accessors cannot both hold the account: opening it again publishes a new generation,
+    // and the first is refused, and reads afresh once it has opened the account again (as the app
+    // does when its session changes).
+    let phone = Phone(owner: UUID()); defer { phone.remove() }
+    _ = phone.liveADay()
+    let owner = try #require(phone.tracker.ownerID)
+    let second = PhoneSharedStore(root: phone.group)
+    _ = try second.activate(ownerID: owner)
+    _ = try second.transaction(ownerID: owner) { try $0.record(.pour(250), on: PhoneFixtures.now, at: PhoneFixtures.now) }
+    let theirs = try onDisk(phone)
+
+    phone.tracker.addWater()
+    #expect(phone.tracker.errorMessage != nil)
+    #expect(try onDisk(phone) == theirs)
+    phone.tracker.activate(ownerID: nil)
+    phone.tracker.activate(ownerID: owner)
+    #expect(phone.tracker.errorMessage == nil && phone.inMemory == theirs)
+    phone.tracker.addWater()
+    let after = try onDisk(phone)
+    #expect(after.count == theirs.count + 1 && phone.inMemory == after)
+    for (id, activity) in theirs { #expect(after[id] == activity) }
+}
+
+/// Numbers that are the same for the same seed, on any machine.
+private struct Dice {
+    private var state: UInt64
+    init(_ seed: UInt64) {
+        state = seed
+        state = next() ^ 0x1234_5678_9ABC_DEF1
+    }
+    mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+        return z ^ (z >> 31)
+    }
+    mutating func pick<T>(_ from: [T]) -> T { from[Int(next() % UInt64(from.count))] }
+}
+
+@Test @MainActor func inAnyOrderOfWritersTheAppNeverSavesOverSomeoneElsesEntry() async throws {
+    var appSaves = 0, otherSaves = 0, syncs = 0
+    for seed in 0..<40 as Range<UInt64> {
+        var dice = Dice(seed)
+        let phone = Phone(owner: UUID()); defer { phone.remove() }
+        let remote = server()
+        let extra = phone.liveADay()
+        phone.olderHistory = try Data(contentsOf: phone.file)
+        // Odd stories sync too; even ones also have the file put back or changed where it stands
+        // (which a server's copy of the same entries would contradict).
+        let syncing = seed % 2 == 1
+        if syncing { phone.tracker.configureSync(remote) }
+        let writers = OtherWriter.allCases.filter { $0.addsAnEntry || (!syncing && $0 != .inPlaceSameSizeAndTime
+                                                                     && $0 != .replacedSameSizeAndTime) }
+        let saves = NextSave.allCases.filter { syncing || $0 != .sync }
+        var goal = 3_000
+
+        for step in 0..<40 {
+            let comment = Comment(rawValue: "seed \(seed), step \(step)")
+            if dice.next() % 5 < 2 {
+                let writer = dice.pick(writers)
+                // A widget's button may find nothing to do (no glass to take back); that is no save.
+                _ = try? phone.write(writer, extra: extra, mustSave: false)
+                // Now and then the history that is put back next time is this one.
+                if dice.next() % 3 == 0 { phone.olderHistory = try Data(contentsOf: phone.file) }
+                otherSaves += 1
+                continue
+            }
+            let before = try onDisk(phone)
+            let save = dice.pick(saves)
+            switch save {
+            case .tick: phone.tracker.toggle(dice.pick(Challenge.Habit.allCases))
+            case .glass: phone.tracker.addWater()
+            case .undo: phone.tracker.undoWater()
+            case .extra: phone.tracker.toggleExtra(extra)
+            case .goals:
+                goal += 100
+                var targets = phone.tracker.todayTargets
+                targets.water = Challenge.WaterTarget(goal: goal, glass: 300)
+                _ = phone.tracker.setTargets(targets)
+            case .reloadThenTick:
+                phone.tracker.reload()
+                #expect(phone.inMemory == before, comment)
+                phone.tracker.toggle(.walk)
+            case .sync:
+                await phone.tracker.sync(force: true)
+                #expect(phone.tracker.syncError == nil, comment)
+                syncs += 1
+            }
+            appSaves += 1
+            let after = try onDisk(phone)
+            // Nothing that was in the file is gone or different, whoever put it there.
+            for (id, activity) in before where after[id] != activity {
+                Issue.record("\(comment): \(save.rawValue) lost or changed an entry that was in the file")
+            }
+            #expect(after.count - before.count <= 1, comment)
+            #expect(phone.inMemory == after, comment)
+        }
+    }
+    // The stories did what they are about.
+    #expect(appSaves > 600 && otherSaves > 400 && syncs > 50)
+    print("SMOOTH-WRITERS \(appSaves) saves by the app, \(syncs) of them syncs, among \(otherSaves) by other writers")
 }

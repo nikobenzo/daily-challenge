@@ -67,6 +67,7 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
             let store = try history(ownerID: ownerID, root: root)
             let account = PhoneSharedAccount(ownerID: ownerID, generation: UUID(), challengeID: store.record?.id)
             try protectFiles(root)
+            remember(store, ownerID: ownerID, root: root)
             try writeAccount(account, root: root)
             binding = account
             return store
@@ -81,9 +82,12 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
             guard store.record?.id == binding.challengeID else { throw PhoneSharedStoreError.staleAccount }
             let before = Published(store)
             let result = try operation(&store)
-            remember(store, ownerID: ownerID, root: root)
             let updated = PhoneSharedAccount(ownerID: ownerID, generation: binding.generation, challengeID: store.record?.id)
             try protectFiles(root)
+            // Only now: setting the files' attributes again is a change of the file's state too.
+            // (If it throws, the older copy stays remembered with the older state, and the next
+            // use reads the file.)
+            remember(store, ownerID: ownerID, root: root)
             try writeAccount(updated, root: root)
             self.binding = updated
             // One sync is four transactions, and most transactions only read: the widgets are
@@ -118,6 +122,7 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
             let result = ledger.observe(challenge, challengeID: record.id, now: now,
                                         localCompletionDay: localCompletionDay, localExtrasDay: localExtrasDay)
             try protectFiles(root)
+            remember(store, ownerID: ownerID, root: root)
             return result
         }
     }
@@ -186,20 +191,36 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
     /// times more, each on the main thread. The file is replaced whole on every save, here and
     /// in the widgets' process, so a file that is still the one last read holds what was last
     /// read: only a changed file is read again. Always called under the lock.
+    ///
+    /// Who else writes the file, and how each is seen (SmoothnessTests):
+    /// - a widget button (`WidgetActionRecorder`, in the widgets' process) and any other accessor
+    ///   in this process save through `ChallengeStore`, which replaces the file: another inode;
+    /// - this app in the background (a refresh) is this same accessor;
+    /// - an account that is activated again, relocated or removed forgets the copy outright;
+    /// - nothing in the app writes into the file in place. If something ever does, the file's
+    ///   size, modification time or change time differs (the change time moves on any write and
+    ///   cannot be put back), and it is read again.
     private struct Remembered {
         let ownerID: UUID
         let file: FileIdentity
         let store: ChallengeStore
     }
 
-    /// Which file a path leads to, and its state: a save replaces the file (another inode), and a
-    /// write into it in place changes its size or its time.
+    /// Which file a path leads to, and its state: a save replaces the file (another inode, born
+    /// at another time), and a write into it in place changes its size or its times. The change
+    /// time is the one a writer cannot set: it moves on every write, also on one that keeps the
+    /// size and puts the modification time back. It moves when the file's permissions or
+    /// protection are set as well, which is why the state is taken after `protectFiles`.
     private struct FileIdentity: Equatable {
         let device: dev_t
         let inode: ino_t
         let size: off_t
         let modifiedSeconds: Int
         let modifiedNanoseconds: Int
+        let changedSeconds: Int
+        let changedNanoseconds: Int
+        let bornSeconds: Int
+        let bornNanoseconds: Int
 
         init?(_ file: URL) {
             var status = stat()
@@ -209,6 +230,10 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
             size = status.st_size
             modifiedSeconds = status.st_mtimespec.tv_sec
             modifiedNanoseconds = status.st_mtimespec.tv_nsec
+            changedSeconds = status.st_ctimespec.tv_sec
+            changedNanoseconds = status.st_ctimespec.tv_nsec
+            bornSeconds = status.st_birthtimespec.tv_sec
+            bornNanoseconds = status.st_birthtimespec.tv_nsec
         }
     }
 
