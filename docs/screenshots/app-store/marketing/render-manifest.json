@@ -1,198 +1,170 @@
 [
   {
-    "output": "docs/screenshots/app-store/marketing/iphone-6.9/01-daily-goal.png",
+    "output": "docs/screenshots/app-store/marketing/iphone-6.9/01-today.png",
     "size": [
       1320,
       2868
     ],
-    "source": "docs/screenshots/app-store/raw/01-today-goals-light.png",
+    "source": "docs/screenshots/app-store/raw/01-today-light.png",
     "source_size": [
       1320,
       2868
     ],
-    "source_sha256": "e25e7661c7de605e4e1bb55af9b9b96f3ff250a146066e0deb3c5a9f97dbc728",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":100,\\\"y\\\":92,\\\"width\\\":308.453125,\\\"height\\\":62},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":100,\\\"y\\\":240,\\\"width\\\":1136,\\\"height\\\":352.84375},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":190,\\\"y\\\":755,\\\"width\\\":940,\\\"height\\\":2009.515625},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":100,\\\"y\\\":2794,\\\"width\\\":1120,\\\"height\\\":26}]\""
+    "source_sha256": "247d3e309bd57cecac547a0bd29510133cf392039ef37c03dcf2f25deb3a8fd4",
+    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":100,\\\"y\\\":92,\\\"width\\\":329.53125,\\\"height\\\":66},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":100,\\\"y\\\":236,\\\"width\\\":1136,\\\"height\\\":371.71875},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":190,\\\"y\\\":775,\\\"width\\\":940,\\\"height\\\":2009.515625},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":100,\\\"y\\\":2808,\\\"width\\\":1120,\\\"height\\\":26}]\""
   },
   {
-    "output": "docs/screenshots/app-store/marketing/iphone-6.9/02-home-screen.png",
+    "output": "docs/screenshots/app-store/marketing/iphone-6.9/02-day-done.png",
     "size": [
       1320,
       2868
     ],
-    "source": "docs/screenshots/app-store/raw/04-widgets-home-light.png",
+    "source": "docs/screenshots/app-store/raw/02-day-done-light.png",
     "source_size": [
       1320,
       2868
     ],
-    "source_sha256": "b0b5fe8f39b97f208c088b3842486690c02daae56ca397a3cb3b00675e45f774",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":100,\\\"y\\\":92,\\\"width\\\":308.453125,\\\"height\\\":62},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":100,\\\"y\\\":240,\\\"width\\\":1136,\\\"height\\\":352.84375},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":190,\\\"y\\\":755,\\\"width\\\":940,\\\"height\\\":2009.515625},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":100,\\\"y\\\":2794,\\\"width\\\":1120,\\\"height\\\":26}]\""
+    "source_sha256": "d993cc24b5f2270f421c4dc6cb0a4e319af0083c2ea79ac09e97a79b4698ae04",
+    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":100,\\\"y\\\":92,\\\"width\\\":329.53125,\\\"height\\\":66},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":100,\\\"y\\\":236,\\\"width\\\":1136,\\\"height\\\":371.71875},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":190,\\\"y\\\":775,\\\"width\\\":940,\\\"height\\\":2009.515625},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":100,\\\"y\\\":2808,\\\"width\\\":1120,\\\"height\\\":26}]\""
   },
   {
-    "output": "docs/screenshots/app-store/marketing/iphone-6.9/03-water.png",
+    "output": "docs/screenshots/app-store/marketing/iphone-6.9/03-journey.png",
     "size": [
       1320,
       2868
     ],
-    "source": "docs/screenshots/app-store/raw/01-today-goals-light.png",
+    "source": "docs/screenshots/app-store/raw/03-journey-light.png",
     "source_size": [
       1320,
       2868
     ],
-    "source_sha256": "e25e7661c7de605e4e1bb55af9b9b96f3ff250a146066e0deb3c5a9f97dbc728",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":100,\\\"y\\\":92,\\\"width\\\":308.453125,\\\"height\\\":62},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":100,\\\"y\\\":240,\\\"width\\\":1136,\\\"height\\\":352.84375},{\\\"class\\\":\\\"phone water\\\",\\\"x\\\":250,\\\"y\\\":760,\\\"width\\\":820,\\\"height\\\":1748.796875},{\\\"class\\\":\\\"zoom water\\\",\\\"x\\\":90,\\\"y\\\":1500,\\\"width\\\":1140,\\\"height\\\":670},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":100,\\\"y\\\":2794,\\\"width\\\":1120,\\\"height\\\":26}]\""
+    "source_sha256": "be6d640113ba853951522fa42ec16b59c6cc94c9c7b981274ca469e72496ba3a",
+    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":100,\\\"y\\\":92,\\\"width\\\":329.53125,\\\"height\\\":66},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":100,\\\"y\\\":236,\\\"width\\\":1136,\\\"height\\\":371.71875},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":190,\\\"y\\\":775,\\\"width\\\":940,\\\"height\\\":2009.515625},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":100,\\\"y\\\":2808,\\\"width\\\":1120,\\\"height\\\":26}]\""
   },
   {
-    "output": "docs/screenshots/app-store/marketing/iphone-6.9/04-extras.png",
+    "output": "docs/screenshots/app-store/marketing/iphone-6.9/04-badges.png",
     "size": [
       1320,
       2868
     ],
-    "source": "docs/screenshots/app-store/raw/07-today-recurring-light.png",
+    "source": "docs/screenshots/app-store/raw/04-badges-light.png",
     "source_size": [
       1320,
       2868
     ],
-    "source_sha256": "8b771cdadf1edcc9486898c66aaddea77048b06ff1d5e624c12e57e09910d3b1",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":100,\\\"y\\\":92,\\\"width\\\":308.453125,\\\"height\\\":62},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":100,\\\"y\\\":240,\\\"width\\\":1136,\\\"height\\\":352.84375},{\\\"class\\\":\\\"phone extras\\\",\\\"x\\\":250,\\\"y\\\":760,\\\"width\\\":820,\\\"height\\\":1748.796875},{\\\"class\\\":\\\"zoom extras\\\",\\\"x\\\":90,\\\"y\\\":1530,\\\"width\\\":1140,\\\"height\\\":740},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":100,\\\"y\\\":2794,\\\"width\\\":1120,\\\"height\\\":26}]\""
+    "source_sha256": "f43d98a31e78ae141c2c380262105e2aa66419a82d8ada51f7fe6b0e551e686b",
+    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":100,\\\"y\\\":92,\\\"width\\\":329.53125,\\\"height\\\":66},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":100,\\\"y\\\":236,\\\"width\\\":1136,\\\"height\\\":371.71875},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":190,\\\"y\\\":775,\\\"width\\\":940,\\\"height\\\":2009.515625},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":100,\\\"y\\\":2808,\\\"width\\\":1120,\\\"height\\\":26}]\""
   },
   {
-    "output": "docs/screenshots/app-store/marketing/iphone-6.9/05-history.png",
+    "output": "docs/screenshots/app-store/marketing/iphone-6.9/05-widgets.png",
     "size": [
       1320,
       2868
     ],
-    "source": "docs/screenshots/app-store/raw/02-history-goals-light.png",
+    "source": "docs/screenshots/app-store/raw/05-widgets-light.png",
     "source_size": [
       1320,
       2868
     ],
-    "source_sha256": "b54c5402614ef2346623f0e8977c313a8ec11262d907d70baf1dd7c338947ab3",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":100,\\\"y\\\":92,\\\"width\\\":308.453125,\\\"height\\\":62},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":100,\\\"y\\\":240,\\\"width\\\":1136,\\\"height\\\":352.84375},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":190,\\\"y\\\":755,\\\"width\\\":940,\\\"height\\\":2009.515625},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":100,\\\"y\\\":2794,\\\"width\\\":1120,\\\"height\\\":26}]\""
+    "source_sha256": "b0cd0908d7a03fffd904022ad5fc2dc760b89a098ae9cb4fe830dec7e2451246",
+    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":100,\\\"y\\\":92,\\\"width\\\":329.53125,\\\"height\\\":66},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":100,\\\"y\\\":236,\\\"width\\\":1136,\\\"height\\\":371.71875},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":190,\\\"y\\\":775,\\\"width\\\":940,\\\"height\\\":2009.515625},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":100,\\\"y\\\":2808,\\\"width\\\":1120,\\\"height\\\":26}]\""
   },
   {
-    "output": "docs/screenshots/app-store/marketing/iphone-6.9/06-dark-mode.png",
+    "output": "docs/screenshots/app-store/marketing/iphone-6.9/06-dark.png",
     "size": [
       1320,
       2868
     ],
-    "source": "docs/screenshots/app-store/raw/07-today-recurring-dark.png",
+    "source": "docs/screenshots/app-store/raw/06-today-goals-dark.png",
     "source_size": [
       1320,
       2868
     ],
-    "source_sha256": "2b1706e53d0cb63dc3d435e6cb67f975087094a79f07d82e7a51dbfc3e667a2e",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":100,\\\"y\\\":92,\\\"width\\\":308.453125,\\\"height\\\":62},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":100,\\\"y\\\":240,\\\"width\\\":1136,\\\"height\\\":352.84375},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":190,\\\"y\\\":755,\\\"width\\\":940,\\\"height\\\":2009.515625},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":100,\\\"y\\\":2794,\\\"width\\\":1120,\\\"height\\\":26}]\""
+    "source_sha256": "08c5a0f2b47ad5e894eb63e61871e866fc748f0ef5494a2bfc70228a69ee562b",
+    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":100,\\\"y\\\":92,\\\"width\\\":329.53125,\\\"height\\\":66},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":100,\\\"y\\\":236,\\\"width\\\":1136,\\\"height\\\":371.71875},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":190,\\\"y\\\":775,\\\"width\\\":940,\\\"height\\\":2009.515625},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":100,\\\"y\\\":2808,\\\"width\\\":1120,\\\"height\\\":26}]\""
   },
   {
-    "output": "docs/screenshots/app-store/marketing/iphone-6.9/07-complete.png",
-    "size": [
-      1320,
-      2868
-    ],
-    "source": "docs/screenshots/app-store/raw/06-today-complete-light.png",
-    "source_size": [
-      1320,
-      2868
-    ],
-    "source_sha256": "d060daadb3f645daa297d2e799f74f4f641f9fe4a6f8337b9777f308a6362d9b",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":100,\\\"y\\\":92,\\\"width\\\":308.453125,\\\"height\\\":62},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":100,\\\"y\\\":240,\\\"width\\\":1136,\\\"height\\\":352.84375},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":190,\\\"y\\\":755,\\\"width\\\":940,\\\"height\\\":2009.515625},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":100,\\\"y\\\":2794,\\\"width\\\":1120,\\\"height\\\":26}]\""
-  },
-  {
-    "output": "docs/screenshots/app-store/marketing/iphone-medium/01-daily-goal.png",
+    "output": "docs/screenshots/app-store/marketing/iphone-medium/01-today.png",
     "size": [
       1206,
       2622
     ],
-    "source": "docs/screenshots/app-store/raw/01-today-goals-light.png",
+    "source": "docs/screenshots/app-store/raw/01-today-light.png",
     "source_size": [
       1320,
       2868
     ],
-    "source_sha256": "e25e7661c7de605e4e1bb55af9b9b96f3ff250a146066e0deb3c5a9f97dbc728",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":84.05455017089844,\\\"width\\\":281.8139953613281,\\\"height\\\":56.64544677734375},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":219.27273559570312,\\\"width\\\":1037.890869140625,\\\"height\\\":322.3708801269531},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":173.59091186523438,\\\"y\\\":689.7954711914062,\\\"width\\\":858.818115234375,\\\"height\\\":1835.966552734375},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":2554.384521484375,\\\"width\\\":1023.272705078125,\\\"height\\\":23.754638671875}]\""
+    "source_sha256": "247d3e309bd57cecac547a0bd29510133cf392039ef37c03dcf2f25deb3a8fd4",
+    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":84.05455017089844,\\\"width\\\":301.0717468261719,\\\"height\\\":60.30000305175781},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":215.61819458007812,\\\"width\\\":1037.890869140625,\\\"height\\\":339.6157531738281},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":173.59091186523438,\\\"y\\\":708.0681762695312,\\\"width\\\":858.818115234375,\\\"height\\\":1835.966796875},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":2567.175537109375,\\\"width\\\":1023.272705078125,\\\"height\\\":23.75439453125}]\""
   },
   {
-    "output": "docs/screenshots/app-store/marketing/iphone-medium/02-home-screen.png",
+    "output": "docs/screenshots/app-store/marketing/iphone-medium/02-day-done.png",
     "size": [
       1206,
       2622
     ],
-    "source": "docs/screenshots/app-store/raw/04-widgets-home-light.png",
+    "source": "docs/screenshots/app-store/raw/02-day-done-light.png",
     "source_size": [
       1320,
       2868
     ],
-    "source_sha256": "b0b5fe8f39b97f208c088b3842486690c02daae56ca397a3cb3b00675e45f774",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":84.05455017089844,\\\"width\\\":281.8139953613281,\\\"height\\\":56.64544677734375},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":219.27273559570312,\\\"width\\\":1037.890869140625,\\\"height\\\":322.3708801269531},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":173.59091186523438,\\\"y\\\":689.7954711914062,\\\"width\\\":858.818115234375,\\\"height\\\":1835.966552734375},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":2554.384521484375,\\\"width\\\":1023.272705078125,\\\"height\\\":23.754638671875}]\""
+    "source_sha256": "d993cc24b5f2270f421c4dc6cb0a4e319af0083c2ea79ac09e97a79b4698ae04",
+    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":84.05455017089844,\\\"width\\\":301.0717468261719,\\\"height\\\":60.30000305175781},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":215.61819458007812,\\\"width\\\":1037.890869140625,\\\"height\\\":339.6157531738281},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":173.59091186523438,\\\"y\\\":708.0681762695312,\\\"width\\\":858.818115234375,\\\"height\\\":1835.966796875},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":2567.175537109375,\\\"width\\\":1023.272705078125,\\\"height\\\":23.75439453125}]\""
   },
   {
-    "output": "docs/screenshots/app-store/marketing/iphone-medium/03-water.png",
+    "output": "docs/screenshots/app-store/marketing/iphone-medium/03-journey.png",
     "size": [
       1206,
       2622
     ],
-    "source": "docs/screenshots/app-store/raw/01-today-goals-light.png",
+    "source": "docs/screenshots/app-store/raw/03-journey-light.png",
     "source_size": [
       1320,
       2868
     ],
-    "source_sha256": "e25e7661c7de605e4e1bb55af9b9b96f3ff250a146066e0deb3c5a9f97dbc728",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":84.05455017089844,\\\"width\\\":281.8139953613281,\\\"height\\\":56.64544677734375},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":219.27273559570312,\\\"width\\\":1037.890869140625,\\\"height\\\":322.3708801269531},{\\\"class\\\":\\\"phone water\\\",\\\"x\\\":228.4091033935547,\\\"y\\\":694.3636474609375,\\\"width\\\":749.1818237304688,\\\"height\\\":1597.7645263671875},{\\\"class\\\":\\\"zoom water\\\",\\\"x\\\":82.2272720336914,\\\"y\\\":1370.45458984375,\\\"width\\\":1041.54541015625,\\\"height\\\":612.1363525390625},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":2554.384521484375,\\\"width\\\":1023.272705078125,\\\"height\\\":23.754638671875}]\""
+    "source_sha256": "be6d640113ba853951522fa42ec16b59c6cc94c9c7b981274ca469e72496ba3a",
+    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":84.05455017089844,\\\"width\\\":301.0717468261719,\\\"height\\\":60.30000305175781},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":215.61819458007812,\\\"width\\\":1037.890869140625,\\\"height\\\":339.6157531738281},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":173.59091186523438,\\\"y\\\":708.0681762695312,\\\"width\\\":858.818115234375,\\\"height\\\":1835.966796875},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":2567.175537109375,\\\"width\\\":1023.272705078125,\\\"height\\\":23.75439453125}]\""
   },
   {
-    "output": "docs/screenshots/app-store/marketing/iphone-medium/04-extras.png",
+    "output": "docs/screenshots/app-store/marketing/iphone-medium/04-badges.png",
     "size": [
       1206,
       2622
     ],
-    "source": "docs/screenshots/app-store/raw/07-today-recurring-light.png",
+    "source": "docs/screenshots/app-store/raw/04-badges-light.png",
     "source_size": [
       1320,
       2868
     ],
-    "source_sha256": "8b771cdadf1edcc9486898c66aaddea77048b06ff1d5e624c12e57e09910d3b1",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":84.05455017089844,\\\"width\\\":281.8139953613281,\\\"height\\\":56.64544677734375},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":219.27273559570312,\\\"width\\\":1037.890869140625,\\\"height\\\":322.3708801269531},{\\\"class\\\":\\\"phone extras\\\",\\\"x\\\":228.4091033935547,\\\"y\\\":694.3636474609375,\\\"width\\\":749.1818237304688,\\\"height\\\":1597.7645263671875},{\\\"class\\\":\\\"zoom extras\\\",\\\"x\\\":82.2272720336914,\\\"y\\\":1397.8636474609375,\\\"width\\\":1041.54541015625,\\\"height\\\":676.0909423828125},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":2554.384521484375,\\\"width\\\":1023.272705078125,\\\"height\\\":23.754638671875}]\""
+    "source_sha256": "f43d98a31e78ae141c2c380262105e2aa66419a82d8ada51f7fe6b0e551e686b",
+    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":84.05455017089844,\\\"width\\\":301.0717468261719,\\\"height\\\":60.30000305175781},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":215.61819458007812,\\\"width\\\":1037.890869140625,\\\"height\\\":339.6157531738281},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":173.59091186523438,\\\"y\\\":708.0681762695312,\\\"width\\\":858.818115234375,\\\"height\\\":1835.966796875},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":2567.175537109375,\\\"width\\\":1023.272705078125,\\\"height\\\":23.75439453125}]\""
   },
   {
-    "output": "docs/screenshots/app-store/marketing/iphone-medium/05-history.png",
+    "output": "docs/screenshots/app-store/marketing/iphone-medium/05-widgets.png",
     "size": [
       1206,
       2622
     ],
-    "source": "docs/screenshots/app-store/raw/02-history-goals-light.png",
+    "source": "docs/screenshots/app-store/raw/05-widgets-light.png",
     "source_size": [
       1320,
       2868
     ],
-    "source_sha256": "b54c5402614ef2346623f0e8977c313a8ec11262d907d70baf1dd7c338947ab3",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":84.05455017089844,\\\"width\\\":281.8139953613281,\\\"height\\\":56.64544677734375},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":219.27273559570312,\\\"width\\\":1037.890869140625,\\\"height\\\":322.3708801269531},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":173.59091186523438,\\\"y\\\":689.7954711914062,\\\"width\\\":858.818115234375,\\\"height\\\":1835.966552734375},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":2554.384521484375,\\\"width\\\":1023.272705078125,\\\"height\\\":23.754638671875}]\""
+    "source_sha256": "b0cd0908d7a03fffd904022ad5fc2dc760b89a098ae9cb4fe830dec7e2451246",
+    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":84.05455017089844,\\\"width\\\":301.0717468261719,\\\"height\\\":60.30000305175781},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":215.61819458007812,\\\"width\\\":1037.890869140625,\\\"height\\\":339.6157531738281},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":173.59091186523438,\\\"y\\\":708.0681762695312,\\\"width\\\":858.818115234375,\\\"height\\\":1835.966796875},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":2567.175537109375,\\\"width\\\":1023.272705078125,\\\"height\\\":23.75439453125}]\""
   },
   {
-    "output": "docs/screenshots/app-store/marketing/iphone-medium/06-dark-mode.png",
+    "output": "docs/screenshots/app-store/marketing/iphone-medium/06-dark.png",
     "size": [
       1206,
       2622
     ],
-    "source": "docs/screenshots/app-store/raw/07-today-recurring-dark.png",
+    "source": "docs/screenshots/app-store/raw/06-today-goals-dark.png",
     "source_size": [
       1320,
       2868
     ],
-    "source_sha256": "2b1706e53d0cb63dc3d435e6cb67f975087094a79f07d82e7a51dbfc3e667a2e",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":84.05455017089844,\\\"width\\\":281.8139953613281,\\\"height\\\":56.64544677734375},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":219.27273559570312,\\\"width\\\":1037.890869140625,\\\"height\\\":322.3708801269531},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":173.59091186523438,\\\"y\\\":689.7954711914062,\\\"width\\\":858.818115234375,\\\"height\\\":1835.966552734375},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":2554.384521484375,\\\"width\\\":1023.272705078125,\\\"height\\\":23.754638671875}]\""
-  },
-  {
-    "output": "docs/screenshots/app-store/marketing/iphone-medium/07-complete.png",
-    "size": [
-      1206,
-      2622
-    ],
-    "source": "docs/screenshots/app-store/raw/iphone-medium/06-today-complete-light.png",
-    "source_size": [
-      1206,
-      2622
-    ],
-    "source_sha256": "04eb279e7e8b085fb09c6071f85b1d5f93435df0b80ffe04a64de5616ab71507",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":84.05455017089844,\\\"width\\\":281.8139953613281,\\\"height\\\":56.64544677734375},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":219.27273559570312,\\\"width\\\":1037.890869140625,\\\"height\\\":322.3708801269531},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":173.59091186523438,\\\"y\\\":689.7954711914062,\\\"width\\\":858.818115234375,\\\"height\\\":1837.13720703125},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":2554.384521484375,\\\"width\\\":1023.272705078125,\\\"height\\\":23.754638671875}]\""
+    "source_sha256": "08c5a0f2b47ad5e894eb63e61871e866fc748f0ef5494a2bfc70228a69ee562b",
+    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":84.05455017089844,\\\"width\\\":301.0717468261719,\\\"height\\\":60.30000305175781},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":215.61819458007812,\\\"width\\\":1037.890869140625,\\\"height\\\":339.6157531738281},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":173.59091186523438,\\\"y\\\":708.0681762695312,\\\"width\\\":858.818115234375,\\\"height\\\":1835.966796875},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":2567.175537109375,\\\"width\\\":1023.272705078125,\\\"height\\\":23.75439453125}]\""
   }
 ]

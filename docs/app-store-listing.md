@@ -1,6 +1,7 @@
 # App Store listing drafts (iPhone)
 
-Drafts for App Store Connect. Nothing here has been entered, uploaded or submitted. The app is **free**,
+The text of the iPhone listing. The promotional text, description, What's New, review notes and screenshots below
+were entered in the App Store Connect draft of **1.2 (19)** on 29 December 2026; it is not submitted. The app is **free**,
 available in **all countries and regions**, and the wording is generic ("75-day challenge"): the "75 Hard"
 trademark is not used anywhere in the app or this listing.
 
@@ -22,36 +23,36 @@ Limits and requirements were checked on developer.apple.com on 11 October 2026 (
 
 Check in App Store Connect that "Daily Challenge" is free to claim; if not, add a suffix such as "Daily Challenge: 75 Days".
 
-## Promotional text (154 / 170)
+## Promotional text (164 / 170)
 
-Five daily goals for your 75-day challenge: use the standard set or make them your own. Log water, add repeating extras, and tick things off from widgets.
+Five daily goals for your 75-day challenge: use the standard set or make them your own. Watch the jug fill, collect streak badges, and tick things off from widgets.
 
-## Description (2,233 / 4,000)
+## Description (2,542 / 4,000)
 
 ```text
 Daily Challenge keeps a 75-day challenge simple. Every day you have five things to do. Log them in a few taps, and see your streak grow.
 
+TODAY
+One calm screen for the day: a friendly jug, your streak and your five goals. The jug fills to your real water level as you log, and spills over when you go past your goal. Finish all five and the day ends with a small celebration.
+
 YOUR DAILY FIVE
 Start with the standard five, or make them your own.
-• Water: a drawn jug fills as you log glasses towards your goal, 4 litres by default. Add a glass in one tap (450 ml unless you change it), or log any amount.
-• Workout and walk: by default a 45-minute workout and a 45-minute walk. Mark each one done, or undo it.
-• Diet: mark the day as pending, clean or missed.
+• Water: 4 litres by default. Add a glass in one tap (450 ml unless you change it), or log any amount.
+• Workout and walk: by default a 45-minute workout and a 45-minute walk. Tick each one when it is done, or undo it.
+• Diet: say whether you kept to your own rules today.
 • Reading: by default 10 Bible pages. Tick it off when you have read.
 
 MAKE THEM YOURS
 Rename the two activities and the reading goal, with an optional amount, unit and icon. Pick a preset such as yoga, Pilates, stretching or audiobook, or type your own. Rename your diet. Set your own water goal from 1 to 5 litres and the size of your glass. Choose them when you start, and change them later from today: earlier days keep the goals they had. There are always five, the 75 days stay the same, and every goal has to be met for a day to count.
 
-YOUR STREAK
-See your current streak out of 75, your best streak, and milestones along the way. Tracking carries on after day 75.
+JOURNEY
+See your 75 days as a path or a calendar, with your current streak and your best one. Look back at your week, and collect badges for streaks from your first finished day to all 75. A missed day restarts your streak, but you keep your badges. Tap any past day, then Edit this day, to fix a missed tick or a pour you forgot. Tracking carries on after day 75.
 
 EXTRAS
 Add up to ten personal extras of your own. A one-off extra carries over, marked Late, until you finish it. An extra can also repeat: every day, on weekdays, on days you choose, or every few days. A repeating extra is never late. Extras never count towards a complete day or your streak.
 
-HISTORY
-Open the monthly calendar to see every day at a glance, and tap Edit this day to fix a missed tick or a pour you forgot.
-
 HOME SCREEN AND LOCK SCREEN WIDGETS
-Log a glass of water, tick your goals under their own names and check off extras without opening the app. A Lock Screen ring shows today's water.
+Log a glass of water, tick your goals under their own names and check off extras without opening the app. A small Lock Screen jug shows today's water.
 
 WATER REMINDERS
 Optional reminders at the times you choose, which stop once you reach your goal.
@@ -65,20 +66,26 @@ No ads, no tracking and no analytics. You can delete your account and all of you
 Free, with no purchases.
 ```
 
-## What's New (draft for the next iPhone version, 630 / 4,000)
+## What's New (1.2, 635 / 4,000)
 
-The first App Store version needs no What's New text. Use this for the update that adds your own goals and repeating extras; check the version number against the build when it is uploaded.
+Personalised goals and repeating extras were already in 1.1, so they are not listed as new.
 
 ```text
-Make the challenge yours.
+Daily Challenge has a new look.
 
-• Choose your own daily five when you start, or change them later from today. Rename the two activities and the reading goal with an amount, unit and icon, rename your diet, and set your own water goal (1 to 5 litres) and glass size. The standard five are still one tap. Earlier days keep the goals they had.
-• Extras can now repeat: every day, on weekdays, on days you choose, or every few days. A repeating extra is never late.
-• The + button and the Water widget pour your own glass size, and the widgets show your goal names.
-• The 75 days are unchanged, and a missed day still restarts your streak.
+• Meet the new jug. It fills to your real water level as you log, and spills over when you go past your goal.
+• A calmer Today: the day, your streak, your water and your five goals. Finish all five and the day ends with a small celebration.
+• Journey takes over from History. See your days as a path or a calendar, look back at your week, and collect badges for your streaks. A missed day restarts your streak, but you keep your badges.
+• The widgets have the new look too.
+• The app opens faster, and scrolling is smoother.
+
+Account is now called Me. Your history, goals and extras are all still here.
 ```
 
 ## Keywords (92 / 100 bytes)
+
+A draft. The store has `habit,water,hydration,streak,75 day,workout,walk,diet,checklist,routine,widget,goals,reminder`,
+which 1.2 keeps.
 
 ```text
 habit,water,hydration,tracker,streak,75 day,workout,walk,diet,checklist,routine,widget,goals
@@ -101,7 +108,7 @@ The support page lists a contact email, as Apple requires.
 
 - Price: **Free** (price tier 0), no in-app purchases, no subscriptions.
 - Availability: **all countries and regions** (leave every storefront selected).
-- Release: manual release after approval is recommended for the first version.
+- Release: 1.2 is set to release automatically once approved, without a phased release (1.1 was manual).
 
 ## Age rating
 
@@ -121,6 +128,9 @@ chance-based activities.
 | Mature or suggestive themes, sexual content or nudity | None |
 | Violence of every kind, guns or other weapons | None |
 | Gambling, simulated gambling, contests, loot boxes | None / No |
+
+Two questions added since 1.1 have no answer yet, and Apple asks for them with every update: **Shared Location** and
+**Dating and Relationships**. The app has neither; the owner answers them.
 
 Expected result: 4+. If "Health or wellness topics: Yes" raises the rating in the current form, accept the rating
 App Store Connect calculates; do not answer No to lower it. Not Made for Kids.
@@ -153,75 +163,73 @@ both if the owner picks "Health"; (3) that no SDK has been added since this draf
 each declare a `PrivacyInfo.xcprivacy` privacy manifest (see [docs/ios-testflight.md](ios-testflight.md)); it
 matches this table.
 
-## App Review notes (1.1, 4,000 bytes max)
+## App Review notes (1.2, 2,386 / 4,000 bytes)
 
-The paste-ready Notes text for **1.1 (11)** is in [app-review-1.1.md](app-review-1.1.md#2-app-review-information-notes)
-(3,026 bytes with the `[DEMO EMAIL]` and `[DEMO PASSWORD]` placeholders), together with the reply to App Review,
-the screen-recording shot list and the demo account steps. It replaces the build 1.0 (9) notes: it describes the
-standard five as the default, Account › Daily goals (water goal 1,000 to 5,000 ml, glass size from presets or
-Other…, renamed activities, diet and reading), repeating extras, and deletion through Account › Delete account.
+These replace the 1.1 notes in [app-review-1.1.md](app-review-1.1.md), whose steps name the old tabs. The contact
+and the demo account stay in their own App Store Connect fields; never commit them. The demo account is a separate
+account kept for reviews and is never deleted ([how it was made](app-review-1.1.md#4-demo-account)).
 
-Tick **Sign-in required** and enter the demo account there too. The demo account is a separate, dedicated
-account, not the owner's, with a start date 8 to 10 days back, populated history, at least one personalised goal
-and a repeating extra, and it is never deleted ([steps](app-review-1.1.md#4-demo-account)). Apply the account
-deletion and custom goals server updates before creating it. The owner supplies the credentials; never commit them.
+```text
+Daily Challenge is a personal tracker for a 75-day daily challenge. Each day has five goals: water, two activities, a diet and a reading. By default: 4 litres of water, a 45-minute workout, a 45-minute walk, a clean diet and 10 pages of reading. Users can rename them and set their own amounts, water goal and glass size. Optional personal to-dos ("extras") can repeat on chosen days. Free, no purchases, no ads, no content shared with other users, iPhone only.
+
+SIGNING IN
+Version 1.2 has a new design. A fresh install opens on a short welcome: tap "I already have an account" and sign in with the demo account in the Sign-In Information fields. Its challenge is already in progress, so no setup and no emailed code are needed. Please do not delete the demo account; it is needed for future reviews. To try Delete account, create a new account in the app (email, password, then a code sent by email).
+
+THE THREE TABS
+- Today: tap + to add a glass of water (the jug fills towards the day's goal), - to undo the latest pour, or ... to log any amount in ml. Below it, tap a goal to tick it, and answer the diet. Extras are under the goals; Manage extras adds, renames, archives (up to 10) and sets how an extra repeats.
+- Journey (called History before 1.2): progress, the path or the calendar, this week and the badges. Tap a past day, then "Edit this day", to correct it. The ? button explains how progress works.
+- Me (called Account before 1.2): sync, water reminders (optional local notifications; permission is asked only when they are turned on), appearance, Daily goals, Extras, Play the welcome again, Sign out on this iPhone, Delete account, and the version.
+- Widgets: touch and hold the Home Screen, tap Edit > Add Widget, search "Daily Challenge": Water, Daily requirements and Extras. They use the same data and need no extra sign-in.
+
+ACCOUNT DELETION
+Me > Delete account > "Delete account..." > "Delete account" in the alert. This permanently deletes the account, its email address and all its challenge data from the server, and the copy on the iPhone. It needs a network connection.
+
+EXTERNAL SERVICES
+Supabase (sign-in, storage and sync of the user's entries); Resend (sign-up and password-reset code emails); GitHub Pages (privacy policy and support pages). No analytics, ads, payments or AI services, and no other third-party SDKs. No HealthKit and no medical advice.
+```
 
 ## Screenshots
 
-Apple's [specification](https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications):
-PNG or JPEG, no alpha channel, one to ten screenshots per device size, portrait or landscape. The page groups
-sizes by display: the **6.9-inch class (iPhone 17 Pro Max, 16 Pro Max, Air and similar) accepts 1260 × 2736,
-1290 × 2796 or 1320 × 2868** and is optional (App Store Connect scales it down); **Dynamic Island (medium,
-1179 × 2556 or 1206 × 2622) is listed as required with at least one screenshot**, and the 6.5-inch group
-(1284 × 2778 or 1242 × 2688) is required if no 6.9-inch screenshots are given. App Store Connect scales larger
-sizes down when the UI is the same, so the 6.9-inch set below should satisfy it; confirm in App Store Connect
-when uploading, and supply a 1206 × 2622 set if it asks.
+Apple's [specification](https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications)
+(checked 29 December 2026) requires at least one screenshot for the medium iPhone with Dynamic Island, one to ten per
+size, PNG or JPEG without alpha. Both sizes are filled: 1320 × 2868 (6.9-inch, `APP_IPHONE_67` in the API) and
+1206 × 2622 (medium, `APP_IPHONE_61`).
 
-Upload the composed frames in [`docs/screenshots/app-store/marketing/`](screenshots/app-store/marketing/README.md):
-seven 1320 × 2868 PNGs in `iphone-6.9/` and seven 1206 × 2622 PNGs in `iphone-medium/`, in file order, all opaque
-RGB. For 1.1 they show the personalised goals (Gym, Yoga, No sugar, Audiobook, a 3,000 ml goal and a 330 ml
-glass) on Today, the water close-up and History, and repeating extras beside a Late to-do on the extras close-up and
-the Dark frame. The Home Screen widgets and the all-complete frame keep the standard five, which every new
-challenge starts with.
+Upload the six frames of [`docs/screenshots/app-store/marketing/`](screenshots/app-store/marketing/README.md), from
+`iphone-6.9/` and `iphone-medium/`, in file order. Their screens are real captures of the Debug app on invented data:
 
-Raw captures (no captions, frames or marketing layout) are in
-[`docs/screenshots/app-store/raw/`](screenshots/app-store/raw/): iPhone 17 Pro Max simulator, iOS 26.4,
-1320 × 2868, no alpha, status bar fixed at 9:41 with full signal and battery, synthetic fixture data. Light mode
-is primary, with a `-dark` twin of each.
+| Frame | Capture in `raw/` | Shows |
+| --- | --- | --- |
+| `01-today` | `01-today-light.png` | Today on day 12: 3,150 of 4,000 ml, two goals ticked |
+| `02-day-done` | `02-day-done-light.png` | The celebration of a finished day 12 |
+| `03-journey` | `03-journey-light.png` | Journey's path on day 12 |
+| `04-badges` | `04-badges-light.png` | The badges on day 40, after one missed day |
+| `05-widgets` | `05-widgets-light.png` | Water, Daily requirements and Extras on the Home Screen |
+| `06-dark` | `06-today-goals-dark.png` | Today in Dark with personal goals |
 
-| File | Shows |
-| --- | --- |
-| `01-today-goals-{light,dark}.png` | Today with personalised goals: Gym, Yoga, No sugar, Audiobook, 2,250 / 3,000 ml, + 330 ml |
-| `02-history-goals-{light,dark}.png` | History: calendar, today's card with the personalised goals and the goal changes in Activity |
-| `07-today-recurring-{light,dark}.png` | Today: extras repeating every day, on weekdays and on Fridays, beside a **Late** to-do |
-| `01-today-{light,dark}.png` | Today with the standard five: rings, jug, extras with two **Late** items, streak |
-| `02-history-{light,dark}.png` | History: monthly calendar and a complete day with extras |
-| `03-account-{light,dark}.png` | Account: sync state, water reminders, appearance, Daily goals, extras, version |
-| `04-widgets-home-{light,dark}.png` | Home Screen: Water, Daily requirements and Extras widgets placed |
-| `05-widgets-home-carry-over-{light,dark}.png` | Home Screen widgets with Late extras |
-| `06-today-complete-{light,dark}.png` | All five complete (also native 1206 × 2622 in `iphone-medium/`) |
+To make them again, on a disposable iPhone 17 Pro Max simulator:
 
-Reproduce with `bash iOS/scripts/capture-app-store-screenshots.sh` (app screens; `DEVICE` and `MEDIUM_DEVICE` name
-the simulators), `.build/app-store-venv/bin/python scripts/render-app-store-marketing.py` (frames, then `--header`)
-and
-`WIDGET_SIMULATOR_ID=<disposable iPhone 17 Pro Max> WIDGET_CAPTURE_MODE=phase5 WIDGET_LAYOUT=a WIDGET_PLACE=1 WIDGET_VARIANTS=partial,carry-over APPEARANCE=light bash iOS/scripts/capture-widgets.sh`
-(then `dark`), which writes into `docs/screenshots/ios/widgets/` from where the headline captures were copied.
-Caveats: the fixtures show "Local only" on Today and History because they run offline, and the fixture's challenge
-day differs between the in-app screens (Day 12) and the widget fixtures (Day 1 and Day 3). Each frame is an
-independent example; the gallery makes no claim that they are one session.
+```sh
+DEVICE_ID=<udid> bash iOS/scripts/capture-app-store-screenshots.sh
+WIDGET_SIMULATOR_ID=<udid> WIDGET_OUT=build/widgets WIDGET_CAPTURE_MODE=phase5 WIDGET_LAYOUT=a WIDGET_PLACE=1 \
+  WIDGET_VARIANTS=store APPEARANCE=light bash iOS/scripts/capture-widgets.sh
+# The widgets stay on the Home Screen: set the status bar, then take the picture.
+xcrun simctl status_bar <udid> override --time 9:41 --dataNetwork wifi --wifiBars 3 \
+  --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
+xcrun simctl io <udid> screenshot docs/screenshots/app-store/raw/05-widgets-light.png
+.build/app-store-venv/bin/python scripts/render-app-store-marketing.py
+```
+
+Look at every frame at full size. The live jug fades in over its still picture, so a capture taken too soon shows two.
 
 ## Build for review
 
-The build for review is **1.1 (11)** ([review pack](app-review-1.1.md#owner-steps-before-replying)). Upload an App Store build with `bash scripts/ios-archive.sh --app-store`
-([steps](ios-testflight.md#app-store-builds---app-store)); the default export is internal TestFlight only and
-cannot be submitted.
+**1.2 (19)**, App Store eligible, is attached to the 1.2 draft ([build](ios-testflight.md#build-12-19-for-the-app-store)).
 
 ## Open items
 
-- **Custom goals need the server update.** The Description, What's New and review notes describe your own goals and repeating extras. Apply `20261012000100_custom_targets_action_kinds.sql` once before any build that writes them reaches the demo account or the public ([owner step](production-sync.md#custom-goals-update-owner-only-once)), and re-check the wording against that build.
-- **Screenshots** were re-rendered for 1.1 (13 October): Today, the water close-up and History show personalised goals, and the extras close-up and the Dark frame show repeating extras. The Home Screen widget frame still shows the standard five; a placed-widget capture with personalised goals would need a new widget fixture.
-
-- **Account deletion** is in the iPhone app (Account > Delete account, landed in 184a0f1), matching the privacy policy and review notes. Re-check the wording against the released build.
-- **Privacy manifest:** done. `iOS/DailyChallenge/PrivacyInfo.xcprivacy` and `iOS/DailyChallengeWidgets/PrivacyInfo.xcprivacy` exist and `scripts/ios-archive.sh --check` verifies them in the archive. Re-check them against the App Privacy answers before submitting.
-- **Contact email, owner name, published URLs and demo account** are placeholders.
-- The GitHub repository description still says "75 Hard"; the public repository text is not part of the app but is visible next to the Pages site. Change it in the repository settings.
+- The two age-rating questions [above](#age-rating), before 1.2 can be submitted.
+- The public site says **Account** where the iPhone app says **Me** from 1.2 on. The change waits on the local branch
+  `site-1.2` until 1.2 is live.
+- The optional product-page [header](screenshots/app-store/marketing/header/README.md) and the README's pictures still
+  show the design before 1.2.

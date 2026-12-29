@@ -1,91 +1,74 @@
 [
   {
-    "id": "01-daily-goal",
+    "id": "01-today",
     "tag": "75-DAY CHALLENGE",
     "headline": [
       "One day.",
       "Five clear goals."
     ],
-    "detail": "Use the standard five or make them your own.",
-    "source": "docs/screenshots/app-store/raw/01-today-goals-light.png",
+    "detail": "Tap + for a glass and watch the jug fill.",
+    "source": "docs/screenshots/app-store/raw/01-today-light.png",
     "theme": "light",
     "layout": "phone"
   },
   {
-    "id": "02-home-screen",
+    "id": "02-day-done",
+    "tag": "DAY COMPLETE",
+    "headline": [
+      "Finish all five.",
+      "Enjoy the moment."
+    ],
+    "detail": "A small celebration for every finished day.",
+    "source": "docs/screenshots/app-store/raw/02-day-done-light.png",
+    "theme": "soft",
+    "layout": "phone"
+  },
+  {
+    "id": "03-journey",
+    "tag": "YOUR JOURNEY",
+    "headline": [
+      "75 days,",
+      "step by step."
+    ],
+    "detail": "See how far you have come, and what is next.",
+    "source": "docs/screenshots/app-store/raw/03-journey-light.png",
+    "theme": "light",
+    "layout": "phone"
+  },
+  {
+    "id": "04-badges",
+    "tag": "STREAK BADGES",
+    "headline": [
+      "Badges you keep.",
+      "Even after a miss."
+    ],
+    "detail": "From your first finished day to all 75.",
+    "source": "docs/screenshots/app-store/raw/04-badges-light.png",
+    "theme": "soft",
+    "layout": "phone"
+  },
+  {
+    "id": "05-widgets",
     "tag": "HOME SCREEN WIDGETS",
     "headline": [
       "Check in.",
       "Keep moving."
     ],
     "detail": "Log water and tick off goals from your Home Screen.",
-    "source": "docs/screenshots/app-store/raw/04-widgets-home-light.png",
+    "source": "docs/screenshots/app-store/raw/05-widgets-light.png",
     "theme": "blue",
     "layout": "phone"
   },
   {
-    "id": "03-water",
-    "tag": "WATER TRACKING",
+    "id": "06-dark",
+    "tag": "MAKE IT YOURS",
     "headline": [
-      "Every pour",
-      "adds up."
-    ],
-    "detail": "See your progress. Add your own glass with a tap.",
-    "source": "docs/screenshots/app-store/raw/01-today-goals-light.png",
-    "theme": "light",
-    "layout": "water"
-  },
-  {
-    "id": "04-extras",
-    "tag": "YOUR DAILY EXTRAS",
-    "headline": [
-      "Small extras.",
-      "Less to forget."
-    ],
-    "detail": "Repeat them on your days. To-dos carry over.",
-    "source": "docs/screenshots/app-store/raw/07-today-recurring-light.png",
-    "theme": "light",
-    "layout": "extras",
-    "zoom_top": 0.545,
-    "zoom_height": 740
-  },
-  {
-    "id": "05-history",
-    "tag": "HISTORY & STREAKS",
-    "headline": [
-      "See your",
-      "streak grow."
-    ],
-    "detail": "A clear calendar of the days you complete.",
-    "source": "docs/screenshots/app-store/raw/02-history-goals-light.png",
-    "theme": "light",
-    "layout": "phone"
-  },
-  {
-    "id": "06-dark-mode",
-    "tag": "LIGHT & DARK",
-    "headline": [
-      "Your routine.",
+      "Your goals.",
       "Your look."
     ],
-    "detail": "A clear view of your day, in light or dark.",
-    "source": "docs/screenshots/app-store/raw/07-today-recurring-dark.png",
+    "detail": "Rename them, set the amounts, go light or dark.",
+    "source": "docs/screenshots/app-store/raw/06-today-goals-dark.png",
     "theme": "dark",
-    "layout": "phone"
-  },
-  {
-    "id": "07-complete",
-    "tag": "DAILY PROGRESS",
-    "headline": [
-      "Five goals.",
-      "One good day."
-    ],
-    "detail": "Complete your requirements and build your streak.",
-    "source": "docs/screenshots/app-store/raw/06-today-complete-light.png",
-    "source_by_size": {
-      "iphone-medium": "docs/screenshots/app-store/raw/iphone-medium/06-today-complete-light.png"
-    },
-    "theme": "light",
     "layout": "phone"
   }
 ]

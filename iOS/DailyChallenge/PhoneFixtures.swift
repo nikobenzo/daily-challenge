@@ -312,11 +312,23 @@ import WidgetKit
         }
         tracker.activate(ownerID: owner)
         let twoDaysAgo = now.addingTimeInterval(-2 * 86_400)
-        tracker.startChallenge(on: variant == "carry-over" ? twoDaysAgo : now, timeZone: zone)
+        // `store`: the App Store's widgets, on the same day 12 as `todayStreak`.
+        let daysBefore = variant == "store" ? 11 : variant == "carry-over" ? 2 : 0
+        tracker.startChallenge(on: now.addingTimeInterval(-Double(daysBefore) * 86_400), timeZone: zone)
+        if variant == "store" {
+            for offset in stride(from: daysBefore, to: 0, by: -1) {
+                clock.now = now.addingTimeInterval(-Double(offset) * 86_400); tracker.showToday()
+                tracker.addWater(4_000)
+                for habit in [Challenge.Habit.workout, .walk, .bibleReading] { tracker.toggle(habit) }
+                tracker.setDiet(.clean)
+            }
+            clock.now = now; tracker.showToday()
+        }
         let amount: Int = switch variant {
         case "empty", "pending", "extras-empty": 0
         case "full", "complete": 4_000
         case "overflow": 4_500
+        case "store": 3_150
         default: 2_250
         }
         if amount > 0 { tracker.addWater(amount) }

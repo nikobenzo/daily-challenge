@@ -522,7 +522,7 @@ final class WidgetPlacementUITests: XCTestCase {
 
     /// What VoiceOver reads from the placed widgets for each fixture variant.
     static func spoken(_ variant: String, layout: String) -> [String] {
-        let water = ["empty": "0", "pending": "0", "extras-empty": "0", "full": "4,000", "complete": "4,000", "overflow": "4,500"][variant] ?? "2,250"
+        let water = ["empty": "0", "pending": "0", "extras-empty": "0", "full": "4,000", "complete": "4,000", "overflow": "4,500", "store": "3,150"][variant] ?? "2,250"
         switch variant {
         case "signed-out": return ["Open Daily Challenge to sign in"]
         case "setup": return ["Open Daily Challenge to set up"]

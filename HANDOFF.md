@@ -7,8 +7,9 @@ Updated: 29 December 2026. Project: the owner's clone of this repository.
 The App Store build of 1.2: the same code as build 18, archived from `b800b52` (tag
 `testflight-1.2-19`) with `scripts/ios-archive.sh --app-store`. App Store Connect showed it
 `VALID` and `APP_STORE_ELIGIBLE`; build 18 was internal only and can never be submitted. It
-has not been submitted for review, and App Store Connect has no 1.2 version yet: 1.1 (11) is
-live. From this build on, the redesign and everything since is on `main` on GitHub. The next
+is attached to the 1.2 draft in App Store Connect with new [text and screenshots](docs/app-store-listing.md),
+released automatically once approved. **Not submitted:** the owner first answers two age-rating
+questions. 1.1 (11) is live. The site's wording for 1.2 waits on the local branch `site-1.2`. From this build on, the redesign and everything since is on `main` on GitHub. The next
 iPhone upload needs at least 20 in `VERSION`.
 
 ## iPhone 1.2 (18) · 29 December 2026

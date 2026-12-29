@@ -1,5 +1,7 @@
 # App Review pack for Daily Challenge iOS 1.1 (11)
 
+> For 1.1 only. The notes for 1.2 are in [app-store-listing.md](app-store-listing.md#app-review-notes-12-2386--4000-bytes).
+
 Apple asked for more information about iOS 1.0 (9) (Guideline 2.1, new developer account). Since build 9 the
 app gained personalised daily goals, a water goal and glass size of your own in millilitres, and repeating
 extras. Build 9 cannot read data written by those features, so the answer goes out with **1.1 (11)** and a

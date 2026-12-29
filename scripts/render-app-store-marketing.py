@@ -138,26 +138,13 @@ def main():
             source = ROOT / source_path
             with Image.open(source) as im:
                 sw, sh = im.size
-            zoom_width = 1140 / .92
-            # frames.json may move the enlarged detail when its content sits elsewhere in the capture.
-            zoom_top = -(sh / sw) * zoom_width * frame.get('zoom_top', .285 if frame['layout'] == 'water' else .53)
-            zoom = ''
-            if frame['layout'] in ('water', 'extras'):
-                zoom_style = f' style="height:{frame["zoom_height"]}px"' if 'zoom_height' in frame else ''
-                zoom = ('<div class="zoom ' + frame['layout'] + '"' + zoom_style + '><img src="__SOURCE__" '
-                        'alt="Enlarged detail from the same capture"></div>'
-                        '<div class="zoom-note">A closer look at ' +
-                        ('water tracking.' if frame['layout'] == 'water' else 'your extras.') + '</div>')
             values = {'WIDTH': width, 'HEIGHT': height, 'SCALE': width / 1320, 'CANVAS_HEIGHT': height * 1320 / width,
-                      'THEME': frame['theme'], 'LAYOUT': frame['layout'], 'ZOOM': zoom,
-                      'ZOOM_WIDTH': zoom_width, 'ZOOM_LEFT': -.04 * zoom_width,
-                      'ZOOM_TOP': zoom_top, 'TAG': html.escape(frame['tag']),
+                      'THEME': frame['theme'], 'LAYOUT': frame['layout'],
+                      'TAG': html.escape(frame['tag']),
                       'HEADLINE': ''.join('<span>'+html.escape(s)+'</span>' for s in frame['headline']),
                       'DETAIL': html.escape(frame['detail']), 'SOURCE': source.as_uri(),
-                      'ICON': (ROOT/'Resources/AppIcon/icon_1024.png').as_uri(), 'NUMBER': f'{index:02}', 'TOTAL': f'{len(frames):02}'}
+                      'ICON': (ROOT/'iOS/DailyChallenge/Assets.xcassets/AppIcon.appiconset/icon_1024.png').as_uri(), 'NUMBER': f'{index:02}', 'TOTAL': f'{len(frames):02}'}
             page = template
-            # ZOOM first, because its fragment contains the SOURCE placeholder.
-            page = page.replace('__ZOOM__', zoom)
             for key, value in values.items():
                 page = page.replace('__'+key+'__', str(value))
             target = directory / (frame['id'] + '.html')
@@ -169,8 +156,8 @@ def main():
             target.write_text(page)
             run('open', target.as_uri())
             run('eval', 'async () => { await document.fonts.ready; await Promise.all(Array.from(document.images).map(i => i.decode())); return {width:innerWidth,height:innerHeight}; }')
-            run('eval', '''() => { const safe = document.querySelector('.canvas').getBoundingClientRect(); for (const e of document.querySelectorAll('.brand,.copy,.footer,.zoom,.phone,.zoom-note')) { const r=e.getBoundingClientRect(); if(r.left<0 || r.top<0 || r.right>safe.right+1 || r.bottom>safe.bottom+1) throw Error('Clipped '+e.className); } for(const d of document.querySelectorAll('.detail,h1 span')) if(d.scrollWidth>d.clientWidth) throw Error('Clipped caption'); return 'Layout safe'; }''')
-            bounds = run('eval', '() => Array.from(document.querySelectorAll(".brand,.copy,.footer,.zoom,.phone")).map(e=>{const r=e.getBoundingClientRect();return {class:e.className,x:r.x,y:r.y,width:r.width,height:r.height}})')
+            run('eval', '''() => { const safe = document.querySelector('.canvas').getBoundingClientRect(); for (const e of document.querySelectorAll('.brand,.copy,.footer,.phone')) { const r=e.getBoundingClientRect(); if(r.left<0 || r.top<0 || r.right>safe.right+1 || r.bottom>safe.bottom+1) throw Error('Clipped '+e.className); } for(const d of document.querySelectorAll('.detail,h1 span')) if(d.scrollWidth>d.clientWidth) throw Error('Clipped caption'); return 'Layout safe'; }''')
+            bounds = run('eval', '() => Array.from(document.querySelectorAll(".brand,.copy,.footer,.phone")).map(e=>{const r=e.getBoundingClientRect();return {class:e.className,x:r.x,y:r.y,width:r.width,height:r.height}})')
             output = directory / (frame['id'] + '.png')
             run('screenshot', output)
             with Image.open(output) as im:
@@ -183,7 +170,7 @@ def main():
                              'bounds': bounds.split('\nhelp')[0]})
             print(f'Rendered {size}/{frame["id"]}', flush=True)
         if not args.frame:
-            sheet = Image.new('RGB', (len(frames)*280, 660), '#f6f8fd')
+            sheet = Image.new('RGB', (len(frames)*280, 660), '#ffffff')
             draw = ImageDraw.Draw(sheet)
             for index, frame in enumerate(frames):
                 with Image.open(directory/(frame['id']+'.png')) as im:
