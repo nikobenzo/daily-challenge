@@ -33,6 +33,18 @@ let package = Package(
             // scripts/build-proof.sh embeds Sparkle.framework in Contents/Frameworks.
             linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]
         ),
+        // The two libraries as they were at c419efb (Tests/ReferenceCore/README.md): what the
+        // equivalence tests compare today's code with. Nothing ships them.
+        .target(name: "ReferenceCore", path: "Tests/ReferenceCore", exclude: ["README.md"]),
+        .target(
+            name: "ReferenceSyncKit",
+            dependencies: ["ReferenceCore", .product(name: "Supabase", package: "supabase-swift")],
+            path: "Tests/ReferenceSyncKit"
+        ),
+        .testTarget(
+            name: "SyncEquivalenceTests",
+            dependencies: ["ChallengeCore", "ChallengeSyncKit", "ReferenceCore", "ReferenceSyncKit"]
+        ),
         .testTarget(name: "ProbeCoreTests", dependencies: ["ProbeCore"]),
         .testTarget(name: "ChallengeCoreTests", dependencies: ["ChallengeCore"]),
         .testTarget(
