@@ -356,6 +356,17 @@ public struct Challenge: Codable, Sendable {
             undonePourID = try c.decodeIfPresent(UUID.self, forKey: .undonePourID)
             deviceID = try c.decodeIfPresent(String.self, forKey: .deviceID)
         }
+        /// For two entries that are equal: whether they are also written alike, so that saved
+        /// they give the same bytes. Equal is not always that: zero has a sign, and a letter
+        /// with an accent is one character or two.
+        func isWritten(like other: Activity) -> Bool {
+            func alike(_ first: String, _ second: String) -> Bool { first.utf8.elementsEqual(second.utf8) }
+            return day.timeIntervalSinceReferenceDate.bitPattern == other.day.timeIntervalSinceReferenceDate.bitPattern
+                && recordedAt.timeIntervalSinceReferenceDate.bitPattern == other.recordedAt.timeIntervalSinceReferenceDate.bitPattern
+                && alike(deviceID ?? "", other.deviceID ?? "")
+                && Challenge.texts(of: action).elementsEqual(Challenge.texts(of: other.action), by: alike)
+        }
+
         public func encode(to encoder: any Encoder) throws {
             var c = encoder.container(keyedBy: CodingKeys.self)
             try c.encode(id, forKey: .id)
@@ -364,6 +375,15 @@ public struct Challenge: Codable, Sendable {
             try c.encode(action, forKey: .action)
             try c.encodeIfPresent(undonePourID, forKey: .undonePourID)
             try c.encodeIfPresent(deviceID, forKey: .deviceID)
+        }
+    }
+
+    /// The texts an action carries: the only parts of one where equal does not mean written alike.
+    private static func texts(of action: Action) -> [String] {
+        switch action {
+        case .defineExtra(_, let title): [title]
+        case .setTarget(_, let name, _, _, let icon): [name, icon ?? ""]
+        case .pour, .undoLatestPour, .setHabit, .setDiet, .archiveExtra, .setExtra, .setWater, .scheduleExtra: []
         }
     }
 
@@ -424,6 +444,10 @@ public struct Challenge: Codable, Sendable {
     public let timeZone: TimeZone
     public let calendar: Calendar
     private var activities: [Activity] = []
+    /// True while `activities` is what a merge left of entries that all name their device:
+    /// every entry checked against every rule, and all of them in their one possible order.
+    /// A merge then has only its new entries to check (`merging`). An empty history is settled.
+    private var settled = true
 
     public init(ownerID: UUID, startDate: Date, timeZone: TimeZone) {
         self.ownerID = ownerID
@@ -550,7 +574,12 @@ public struct Challenge: Codable, Sendable {
             target = last.id
         }
         let record = Activity(id: id, day: day(date), recordedAt: now, action: action, undonePourID: target, deviceID: deviceID)
-        if deviceID != nil { try merge([record]) } else { activities.append(record) }
+        if deviceID != nil {
+            try merge([record])
+        } else {
+            activities.append(record)
+            settled = false
+        }
         return record.id
     }
 
@@ -558,7 +587,125 @@ public struct Challenge: Codable, Sendable {
 
     /// Union immutable events, then derive state. Undo targets are never replayed as
     /// commands: two devices undoing one pour must not remove two different pours.
-    public mutating func merge(_ incoming: [Activity]) throws {
+    public mutating func merge(_ incoming: [Activity]) throws { try merging(incoming) }
+
+    /// `merge`, saying whether the history is any different for it: an entry more, or a known
+    /// entry written another way. False means not one byte of a saved history would change.
+    ///
+    /// Every sync merges the whole fetched history into a history that already holds it, and
+    /// checking and sorting all of it again was most of what was left of a sync's main-thread
+    /// time. A settled history (see `settled`) was checked when it was merged, and no rule
+    /// about a known entry can be broken by adding entries: its own content cannot change (the
+    /// same id with other content is refused, as before), what it points at stays, and a day's
+    /// water only needs adding up again when the day gains a pour. So only the new entries are
+    /// checked, against everything, by the same rules in the same order; the result is sorted
+    /// by the same comparison, which for entries that all name a device has one outcome.
+    /// Anything else takes `mergeAll`, the code as it was.
+    @discardableResult
+    mutating func merging(_ incoming: [Activity]) throws -> Bool {
+        guard settled, incoming.allSatisfy({ $0.deviceID != nil }) else {
+            try mergeAll(incoming)
+            return true
+        }
+        // Where each known entry is: a place below `merged.count` is in `merged`, others in `fresh`.
+        var places = Dictionary(uniqueKeysWithValues: activities.indices.map { (activities[$0].id, $0) })
+        var merged = activities
+        var fresh: [Activity] = []
+        var rewritten = false
+        for event in incoming {
+            guard let place = places[event.id] else {
+                places[event.id] = merged.count + fresh.count
+                fresh.append(event)
+                continue
+            }
+            let existing = place < merged.count ? merged[place] : fresh[place - merged.count]
+            if existing != event { throw ChallengeError.conflictingActivity }
+            // Equal entries can still be written differently. The one that came last is kept,
+            // as it always was.
+            guard !existing.isWritten(like: event) else { continue }
+            if place < merged.count {
+                merged[place] = event
+                rewritten = true
+            } else {
+                fresh[place - merged.count] = event
+            }
+        }
+        guard !fresh.isEmpty else {
+            if rewritten { activities = merged }
+            return rewritten
+        }
+        func known(_ id: UUID) -> Activity? {
+            places[id].map { $0 < merged.count ? merged[$0] : fresh[$0 - merged.count] }
+        }
+        // Order-independent on purpose, as in `mergeAll`: only an extra never defined anywhere
+        // in the union is invalid. Worked out when a new entry first asks.
+        var definedExtras: Set<UUID>?
+        func isDefined(_ extraID: UUID) -> Bool {
+            if definedExtras == nil {
+                var defined: Set<UUID> = []
+                for list in [merged, fresh] {
+                    for event in list { if case .defineExtra(let id, _) = event.action { defined.insert(id) } }
+                }
+                definedExtras = defined
+            }
+            return definedExtras!.contains(extraID)
+        }
+        var pourDays: Set<Date> = []
+        for event in fresh {
+            guard event.day.timeIntervalSince1970.isFinite,
+                  event.recordedAt.timeIntervalSince1970.isFinite,
+                  day(event.day) == event.day, event.day >= startDate,
+                  event.day <= day(event.recordedAt) else { throw ChallengeError.dateOutsideChallenge }
+            switch event.action {
+            case .pour(let amount):
+                guard amount > 0, event.undonePourID == nil else { throw ChallengeError.invalidWaterAmount }
+                pourDays.insert(event.day)
+            case .undoLatestPour:
+                guard let target = event.undonePourID, let pour = known(target),
+                      case .pour = pour.action, pour.day == event.day else { throw ChallengeError.conflictingActivity }
+            case .setHabit, .setDiet:
+                guard event.undonePourID == nil else { throw ChallengeError.conflictingActivity }
+            case .defineExtra(_, let title):
+                guard event.undonePourID == nil else { throw ChallengeError.conflictingActivity }
+                guard Self.extraTitle(title) == title else { throw ChallengeError.invalidExtraTitle }
+            case .archiveExtra(let extraID), .setExtra(let extraID, _):
+                guard event.undonePourID == nil else { throw ChallengeError.conflictingActivity }
+                guard isDefined(extraID) else { throw ChallengeError.unknownExtra }
+            case .setTarget, .setWater:
+                guard event.undonePourID == nil else { throw ChallengeError.conflictingActivity }
+                if let problem = event.action.contentError { throw problem }
+            case .scheduleExtra(let extraID, _, _):
+                guard event.undonePourID == nil else { throw ChallengeError.conflictingActivity }
+                if let problem = event.action.contentError { throw problem }
+                guard isDefined(extraID) else { throw ChallengeError.unknownExtra }
+            }
+        }
+        // A day's water must stay a number. Only a day that gains a pour can pass the limit:
+        // an undo takes water away. Every amount is above zero, so the order of adding up
+        // does not matter.
+        if !pourDays.isEmpty {
+            var undone: Set<UUID> = []
+            for list in [merged, fresh] {
+                for event in list { if let target = event.undonePourID { undone.insert(target) } }
+            }
+            var totals: [Date: Int] = [:]
+            for list in [merged, fresh] {
+                for event in list where pourDays.contains(event.day) {
+                    guard case .pour(let amount) = event.action, !undone.contains(event.id) else { continue }
+                    let sum = (totals[event.day] ?? 0).addingReportingOverflow(amount)
+                    guard !sum.overflow else { throw ChallengeError.invalidWaterAmount }
+                    totals[event.day] = sum.partialValue
+                }
+            }
+        }
+        merged.append(contentsOf: fresh)
+        merged.sort(by: Self.comesBefore)
+        activities = merged
+        return true
+    }
+
+    /// The whole union checked and sorted, as every merge did.
+    private mutating func mergeAll(_ incoming: [Activity]) throws {
         var known = Dictionary(uniqueKeysWithValues: activities.map { ($0.id, $0) })
         for event in incoming {
             if let existing = known[event.id], existing != event { throw ChallengeError.conflictingActivity }
@@ -605,11 +752,15 @@ public struct Challenge: Codable, Sendable {
                 guard definedExtras.contains(extraID) else { throw ChallengeError.unknownExtra }
             }
         }
-        activities = known.values.sorted {
-            if $0.recordedAt != $1.recordedAt { return $0.recordedAt < $1.recordedAt }
-            if $0.deviceID != $1.deviceID { return ($0.deviceID ?? "") < ($1.deviceID ?? "") }
-            return $0.id.uuidString < $1.id.uuidString
-        }
+        activities = known.values.sorted(by: Self.comesBefore)
+        settled = activities.allSatisfy { $0.deviceID != nil }
+    }
+
+    /// Event order: when it was recorded, then the device, then the entry's own id.
+    private static func comesBefore(_ first: Activity, _ second: Activity) -> Bool {
+        if first.recordedAt != second.recordedAt { return first.recordedAt < second.recordedAt }
+        if first.deviceID != second.deviceID { return (first.deviceID ?? "") < (second.deviceID ?? "") }
+        return first.id.uuidString < second.id.uuidString
     }
 
     public func history(on date: Date) -> [Activity] {
