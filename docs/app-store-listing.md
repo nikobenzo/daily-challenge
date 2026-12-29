@@ -1,7 +1,7 @@
 # App Store listing drafts (iPhone)
 
 The text of the iPhone listing. The promotional text, description, What's New, review notes and screenshots below
-were entered in the App Store Connect draft of **1.2 (19)** on 29 December 2026; it is not submitted. The app is **free**,
+were entered in the App Store Connect draft of **1.2 (19)** on 29 December 2026 and submitted for review that day. The app is **free**,
 available in **all countries and regions**, and the wording is generic ("75-day challenge"): the "75 Hard"
 trademark is not used anywhere in the app or this listing.
 
@@ -129,8 +129,8 @@ chance-based activities.
 | Violence of every kind, guns or other weapons | None |
 | Gambling, simulated gambling, contests, loot boxes | None / No |
 
-Two questions added since 1.1 have no answer yet, and Apple asks for them with every update: **Shared Location** and
-**Dating and Relationships**. The app has neither; the owner answers them.
+Two questions added since 1.1, **Shared Location** and **Dating and Relationships**, are answered No for 1.2, as the
+owner confirmed. The rating stayed 4+.
 
 Expected result: 4+. If "Health or wellness topics: Yes" raises the rating in the current form, accept the rating
 App Store Connect calculates; do not answer No to lower it. Not Made for Kids.
@@ -224,11 +224,10 @@ Look at every frame at full size. The live jug fades in over its still picture, 
 
 ## Build for review
 
-**1.2 (19)**, App Store eligible, is attached to the 1.2 draft ([build](ios-testflight.md#build-12-19-for-the-app-store)).
+**1.2 (19)**, App Store eligible, is the build submitted for 1.2 ([build](ios-testflight.md#build-12-19-for-the-app-store)).
 
 ## Open items
 
-- The two age-rating questions [above](#age-rating), before 1.2 can be submitted.
 - The public site says **Account** where the iPhone app says **Me** from 1.2 on. The change waits on the local branch
   `site-1.2` until 1.2 is live.
 - The optional product-page [header](screenshots/app-store/marketing/header/README.md) and the README's pictures still
