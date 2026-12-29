@@ -4,9 +4,43 @@ The iPhone app (`iOS/`) shares the challenge rules (`ChallengeCore`) and the aut
 reminder code (`ChallengeSyncKit`) with the Mac app, so both clients read and write the same
 events. Family members get it through **TestFlight internal testing**, not the App Store.
 
-## Testing Soft 3D in 1.2 (17)
+## Testing 1.2 (18)
 
-Check the version at the bottom of **Me**. If you are already signed in, open
+Check the version at the bottom of **Me**: 1.2 (18), built from `58e9a9d` (local tag
+`testflight-1.2-18`). It has run in the simulator only. What is new:
+
+- **Today is calmer.** Its header is the day, the streak and the date. The sync state is in
+  **Me**; drops, levels and badges are in **Journey**, where **?** opens **How progress works**
+  ([Today](ios-today.md), [Journey](ios-journey.md)).
+- **The jug shows the real water level** and spills when the goal is passed
+  ([the jug](jug-character.md)).
+- **The app should open faster and scroll and respond more smoothly**
+  ([how that is measured and kept](ios-performance.md)).
+
+On a real iPhone, please check:
+
+1. A minute of scrolling Today, and one of Journey: any stutter, and a jug that jumps when the
+   page comes to rest (while the page moves an idling jug is not drawn; it goes on where it
+   stopped).
+2. The jug at empty, half, the goal and past it, in Light and Dark; a tap, which makes it wave;
+   Low Power Mode switched on and off while Today shows; heat and battery after a few minutes.
+   If the phone cannot draw the jug, a still picture stands in its place: say so if you see
+   one. The full list is under [Still open](jug-character.md#still-open).
+3. A tick and a glass reach the Mac within a minute. In Airplane mode they are still there
+   after quitting and opening the app, and go up when the network is back (steps 2 and 3 of
+   the [owner checklist](#owner-acceptance-checklist-on-a-real-iphone)).
+4. In **Me**, "Synced at …" stands still through a tick. Today says nothing about sync unless
+   two attempts in a row failed or the iPhone's clock looks ahead.
+5. With the app left open over midnight, Today moves to the new day by itself.
+6. A tick or a glass in the app shows in the widgets, and one made in a widget shows in the app.
+
+Known in this build: with an empty jug, a leg swung far out (the wave) shows pink through the
+bowl; and at an exact tie between two still pictures (2,250 of 4,000 ml) the widget's jug
+shows the lower one where Today's still shows the higher.
+
+### Soft 3D, since 1.2 (17)
+
+If you are already signed in, open
 **Me → Play the welcome again** to see [all six scenes](ios-welcome.md). Pours and choices
 in replay leave your history, goals and reminders unchanged. A new user sees the welcome
 before signing in. An existing account keeps its challenge.

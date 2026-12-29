@@ -1,14 +1,74 @@
 # Daily Challenge — Agent Handoff
 
-Updated: 28 December 2026. Project: the owner's clone of this repository.
+Updated: 29 December 2026. Project: the owner's clone of this repository.
+
+## iPhone 1.2 (18) · 29 December 2026
+
+Available to the **Family** internal TestFlight group. App Store Connect showed `VALID` and
+`IN_BETA_TESTING`, the build among Family's, and the en-GB "What to Test" note. The uploaded
+app came from `58e9a9d` on local branch `app-smooth` (local tag `testflight-1.2-18`), which
+holds build 17's branch and everything since; `redesign-soft-3d` was fast-forwarded to that
+commit. Nothing is pushed. The next iPhone upload needs at least 19 in `VERSION`. The public
+Mac release stays 1.2 (15).
+
+Build 18 adds three things to build 17:
+
+- **A calmer Today.** Its header is the day, the streak and the date. The sync state lives in
+  Me; drops, levels and badges are Journey's, with **How progress works** to explain them
+  ([Today](docs/ios-today.md), [Journey](docs/ios-journey.md)).
+- **The jug's water.** The level is the day's real share of the goal and runs over past it; the
+  legs end in the wall of the glass; a jug the phone cannot draw leaves its still picture
+  ([the jug](docs/jug-character.md)).
+- **Speed.** The history is read from disk once. A sync that brings nothing saves, publishes
+  and flushes nothing, and fetched receipt times are read off the main thread. The widgets
+  reload only when the history changed, Journey draws again only what changed, and an idling
+  jug is not drawn while its screen scrolls. In the simulator, with a history of 785 entries,
+  the sync work alone took a tick with its sync from 401 to 186 ms of the main thread, and its
+  longest block from 250 to 21 ms ([how it is measured and kept](docs/ios-performance.md)).
+
+No file format, server protocol, conflict rule or migration changed, and a tick or a glass
+reaches disk when it did. `ChallengeCore` and `ChallengeSyncKit` changed, and the Mac app
+shares them: `swift test` holds today's code beside a frozen copy of the package at `c419efb`
+(`Tests/ReferenceCore`, `scripts/check-sync-reference.sh`), but no Mac app was built or
+released from this.
+
+On `58e9a9d`: 315 package tests and the reference check passed, as did 216 iPhone unit tests
+and 55 UI tests; 9 more UI tests, for captures, widget placement and measuring, need opt-in
+and were skipped. The Release archive holds no fixture or probe name and refuses
+`DC_PERF_FIXTURES`. An independent review tried to make the sync and storage changes lose,
+duplicate, corrupt or fail to send a record and found no way; its tests are in the branch. The
+exported IPA is 1.2 (18), its app and widget carry the App Group, and `Configuration.json`,
+`Jug.usdz` and `JugClips.bin` are inside.
+
+**Not verified on a real iPhone.** Everything above is the simulator, fixtures and fake
+servers. Still to see on a phone ([test guide](docs/ios-testflight.md#testing-12-18)):
+
+- the jug's drawing path, which has never run on a phone: its colours, the frame rates it
+  asks for, Low Power Mode, heat and battery ([Still open](docs/jug-character.md#still-open));
+- stutter and frame rate while Today and Journey scroll, and the real launch time;
+- what a save's flush costs on a phone's disk and what a widget reload costs the app
+  ([What a simulator cannot show](docs/ios-performance.md#what-a-simulator-cannot-show));
+- sync with the hosted server and real records, and build 17's remaining checks (rendering,
+  haptics, notification delivery).
+
+**Open items.**
+
+- With an empty jug, a leg swung far out shows pink through the bowl, in the wave most of all
+  (78 square points on Today). Ending it needs the hips moved out of the glass's wall: a
+  Blender build and new moves ([Still open](docs/jug-character.md#still-open)).
+- On the Mac only, a history that was only read is compared with its file at every sync that
+  brings nothing, until the first save: 3.5 ms where the iPhone takes 1.2, in the package's
+  benchmark ([Known, and left](docs/ios-performance.md#known-and-left)).
+- At an exact tie between two still pictures (2,250 of 4,000 ml) the widget's jug shows the
+  lower one and Today's still the higher; Journey always rounds down
+  ([The still pictures](docs/jug-character.md#the-still-pictures)).
 
 ## iPhone Soft 3D 1.2 (17) · 28 December 2026
 
-Available to the **Family** internal TestFlight group. App Store Connect confirmed
-`VALID` and `IN_BETA_TESTING`, group membership and the en-GB testing notes.
-The uploaded app came from `e1858d8` on local branch `redesign-soft-3d`, based on
-`main` at `5471808`. The next iPhone upload needs at least 18 in `VERSION`.
-The public Mac release stays 1.2 (15).
+Went to the **Family** internal TestFlight group on 28 December; App Store Connect confirmed
+`VALID` and `IN_BETA_TESTING`, group membership and the en-GB testing notes. Build 18 follows
+it. The uploaded app came from `e1858d8` on local branch `redesign-soft-3d`, based on
+`main` at `5471808`.
 
 Build 16 introduced the [RealityKit jug](docs/jug-character.md). Build 17 adds the
 [brand and app icon](docs/brand.md), [six welcome scenes](docs/ios-welcome.md),
