@@ -424,3 +424,138 @@ private struct Dice {
     #expect(appSaves > 600 && otherSaves > 400 && syncs > 50)
     print("SMOOTH-WRITERS \(appSaves) saves by the app, \(syncs) of them syncs, among \(otherSaves) by other writers")
 }
+
+// MARK: What makes a widget draw again
+//
+// The app asks the widgets to reload when the challenge or the number of entries changed. Every
+// way the app can change what a widget shows has to change one of the two. Here the widgets'
+// own timeline is worked out from the file after each thing the app can do: whenever it differs
+// from the one before, a reload was asked for; when it does not, none was.
+
+/// Everything a widget draws from, as the widgets' process reads it now.
+@MainActor private func widgetPicture(_ phone: Phone) -> String {
+    let provider = ChallengeWidgetProvider(store: PhoneSharedStore(root: phone.group), clock: { PhoneFixtures.now })
+    return provider.entries(now: PhoneFixtures.now).map { entry in
+        var parts = ["\(entry.date.timeIntervalSince1970)", entry.state.rawValue, "\(entry.dayNumber ?? -1)", "\(entry.streak)",
+                     entry.dateLabel, entry.binding.map { "\($0.generation) \($0.challengeID)" } ?? "no buttons"]
+        if let summary = entry.summary {
+            parts += ["\(summary.interval)", "\(summary.activePours)", summary.completedHabits.map(\.rawValue).sorted().joined(separator: ","),
+                      "\(summary.diet)", "\(summary.status)", "\(summary.targets)", "\(summary.extras)",
+                      summary.completedExtras.map(\.uuidString).sorted().joined(separator: ",")]
+        }
+        return parts.joined(separator: " | ")
+    }.joined(separator: "\n")
+}
+
+@Test @MainActor func everythingTheAppCanChangeInAWidgetAsksTheWidgetsToReload() async throws {
+    let owner = UUID(), remote = server()
+    let phone = Phone(owner: owner), other = Phone(owner: owner); defer { phone.remove(); other.remove() }
+    var shown = widgetPicture(phone)
+    var reloads = phone.widgetReloads.value
+    var changes = 0
+
+    /// One thing the app does. `draws`: whether a widget shows something else afterwards.
+    func does(_ name: String, draws: Bool, _ action: () async throws -> Void) async rethrows {
+        try await action()
+        let now = widgetPicture(phone)
+        let asked = phone.widgetReloads.value - reloads
+        #expect((now != shown) == draws, "\(name): \(draws ? "a widget shows something else" : "no widget shows anything else")")
+        if now != shown {
+            #expect(asked >= 1, "\(name) changed what a widget shows and asked for no reload")
+            changes += 1
+        } else {
+            #expect(asked == 0, "\(name) changed nothing a widget shows and asked for \(asked) reloads")
+        }
+        shown = now
+        reloads = phone.widgetReloads.value
+    }
+    func targets(_ change: (inout Challenge.Targets) -> Void) -> Challenge.Targets {
+        var targets = phone.tracker.todayTargets
+        change(&targets)
+        return targets
+    }
+
+    #expect(shown.contains("signedOut") == false && shown.contains("noChallenge"))
+    await does("starting the challenge", draws: true) {
+        phone.tracker.startChallenge(on: PhoneFixtures.now, timeZone: PhoneFixtures.zone)
+    }
+    await does("a tick", draws: true) { phone.tracker.toggle(.walk) }
+    await does("a tick taken back", draws: true) { phone.tracker.toggle(.walk) }
+    await does("a glass", draws: true) { phone.tracker.addWater() }
+    await does("a glass of another size", draws: true) { phone.tracker.addWater(300) }
+    await does("an undo", draws: true) { phone.tracker.undoWater() }
+    await does("the diet", draws: true) { phone.tracker.setDiet(.clean) }
+    await does("a new extra", draws: true) { #expect(phone.tracker.addExtra("Call home") == nil) }
+    let extra = try #require(phone.tracker.activeExtras.first?.id)
+    await does("an extra ticked", draws: true) { phone.tracker.toggleExtra(extra) }
+    await does("an extra unticked", draws: true) { phone.tracker.toggleExtra(extra) }
+    await does("an extra renamed", draws: true) { #expect(phone.tracker.renameExtra(extra, to: "Call mum") == nil) }
+    await does("an extra that repeats", draws: true) { #expect(phone.tracker.addExtra("Stretch", schedule: .every(2)) == nil) }
+    await does("an extra put away", draws: true) { #expect(phone.tracker.archiveExtra(extra) == nil) }
+    await does("another water goal", draws: true) {
+        #expect(phone.tracker.setTargets(targets { $0.water = Challenge.WaterTarget(goal: 3_000, glass: 450) }) == nil)
+    }
+    await does("another glass size", draws: true) {
+        #expect(phone.tracker.setTargets(targets { $0.water = Challenge.WaterTarget(goal: 3_000, glass: 250) }) == nil)
+    }
+    await does("another goal for a row", draws: true) {
+        #expect(phone.tracker.setTargets(targets { $0.walk = Challenge.Target(name: "Run", amount: 30, unit: .minutes) }) == nil)
+    }
+    await does("the same goals saved again", draws: false) { #expect(phone.tracker.setTargets(phone.tracker.todayTargets) == nil) }
+
+    // The server: the first sync uploads everything (nothing new to draw), and so does every
+    // sync that brings nothing.
+    phone.tracker.configureSync(remote)
+    other.tracker.configureSync(remote)
+    await does("the sync that uploads the day", draws: false) { await phone.tracker.sync(force: true) }
+    #expect(phone.tracker.syncError == nil && phone.tracker.store?.pendingCount == 0)
+    await does("a sync that brings nothing", draws: false) { await phone.tracker.sync(force: true) }
+    await does("coming back to the app", draws: false) {
+        phone.tracker.reload()
+        phone.tracker.refresh()
+    }
+    // Another device's glass, tick, goal and extra arrive.
+    await other.tracker.sync(force: true)
+    #expect(other.tracker.challenge != nil)
+    other.tracker.addWater()
+    await other.tracker.sync(force: true)
+    await does("another device's glass arriving", draws: true) { await phone.tracker.sync(force: true) }
+    other.tracker.toggle(.workout)
+    await other.tracker.sync(force: true)
+    await does("another device's tick arriving", draws: true) { await phone.tracker.sync(force: true) }
+    // A row this phone never changed, so that the other device's goal is the one in force
+    // (both devices' clocks stand at the same instant here).
+    var theirs = other.tracker.todayTargets
+    theirs.workout = Challenge.Target(name: "Gym", amount: 60, unit: .minutes)
+    #expect(other.tracker.setTargets(theirs) == nil)
+    await other.tracker.sync(force: true)
+    await does("another device's goal arriving", draws: true) { await phone.tracker.sync(force: true) }
+    #expect(other.tracker.addExtra("Read") == nil)
+    await other.tracker.sync(force: true)
+    await does("another device's extra arriving", draws: true) { await phone.tracker.sync(force: true) }
+
+    // The account: out, in again, and deleted.
+    await does("signing out", draws: true) { phone.tracker.activate(ownerID: nil) }
+    #expect(shown.contains("signedOut"))
+    await does("signing in again", draws: true) { phone.tracker.activate(ownerID: owner) }
+    try await does("the account deleted", draws: true) { try phone.tracker.removeLocalData(ownerID: owner) }
+    // Starting again: another account's challenge on the same phone.
+    let again = UUID()
+    await does("another account signing in", draws: true) { phone.tracker.activate(ownerID: again) }
+    // Setup waits for the server to say that the account has no challenge yet.
+    await does("the server check before setup", draws: false) { await phone.tracker.sync(force: true) }
+    #expect(phone.tracker.canStartChallenge && phone.tracker.challenge == nil)
+    await does("starting again", draws: true) {
+        phone.tracker.startChallenge(on: PhoneFixtures.now, timeZone: PhoneFixtures.zone)
+    }
+    #expect(phone.tracker.challenge != nil)
+    // A phone that signs in to an account whose challenge is on the server takes it over.
+    let third = Phone(owner: owner); defer { third.remove() }
+    #expect(third.tracker.challenge == nil)
+    let opened = third.widgetReloads.value, empty = widgetPicture(third)
+    third.tracker.configureSync(remote)
+    await third.tracker.sync(force: true)
+    #expect(third.tracker.challenge != nil && widgetPicture(third) != empty)
+    #expect(third.widgetReloads.value > opened)
+    #expect(changes == 25)
+}
