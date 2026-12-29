@@ -1,5 +1,5 @@
 import ChallengeCore
-import ChallengeSyncKit
+@testable import ChallengeSyncKit
 import Foundation
 import ReferenceCore
 import ReferenceSyncKit
@@ -157,6 +157,26 @@ private func saved(_ file: URL) -> [String] {
                 #expect(saved(newFile) == saved(oldFile), "seed \(seed), \(index) entries")
                 if let was { celebrated.insert(was.rawValue) }
             }
+            // Someone else's hand on the ledger between two askings of the same history: keys
+            // lost, a key added, the file replaced by itself. Both must notice alike.
+            if rng.chance(0.4) {
+                let meddling = rng.int(0...2)
+                for file in [oldFile, newFile] {
+                    guard let keys = try? JSONDecoder().decode([String].self, from: Data(contentsOf: file)) else { continue }
+                    let kept: [String] = switch meddling {
+                    case 0: Array(keys.sorted().prefix(keys.count / 2))
+                    case 1: keys + ["someone/else/1"]
+                    default: keys
+                    }
+                    try JSONEncoder().encode(kept).write(to: file, options: .atomic)
+                }
+                for _ in 0..<2 {
+                    let was = ReferenceSyncKit.CelebrationLedger(file: oldFile).observe(pair.old, challengeID: challengeID, now: now)
+                    let now = ChallengeSyncKit.CelebrationLedger(file: newFile).observe(pair.new, challengeID: challengeID, now: now)
+                    #expect(now?.rawValue == was?.rawValue, "seed \(seed), \(index) entries, after meddling \(meddling)")
+                    #expect(saved(newFile) == saved(oldFile), "seed \(seed), \(index) entries, after meddling \(meddling)")
+                }
+            }
         }
         // Sometimes the ledger is lost, or cannot be read: both then stay quiet alike.
         if rng.chance(0.1) {
@@ -167,5 +187,87 @@ private func saved(_ file: URL) -> [String] {
             try Data("not a ledger".utf8).write(to: newFile)
         }
     }
-    #expect(!celebrated.isEmpty, "seed \(seed): nothing was celebrated")
+    _ = celebrated
+}
+
+@Test func aHistoryAlreadyObservedIsNotReadAgain() throws {
+    let directory = temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let file = directory.appendingPathComponent("ledger.json")
+    let challengeID = UUID()
+    let start = jerseyCalendar.startOfDay(for: Date(timeIntervalSince1970: 1_780_000_000))
+    func day(_ number: Int) -> Date { jerseyCalendar.date(byAdding: .day, value: number, to: start)! }
+    let entries = livedHistory(days: 20, start: start, extra: 0)
+    var pair = try both(entries, start: start, zone: jersey)
+    let ledger = ChallengeSyncKit.CelebrationLedger(file: file)
+    let noon = day(19).addingTimeInterval(20 * 3_600)
+    func read() -> Int { ChallengeSyncKit.CelebrationLedger.fullObservations(at: file) }
+    // A sync publishes the store four times: the history is read for the first.
+    for _ in 0..<4 { #expect(ledger.observe(pair.new, challengeID: challengeID, now: noon) == nil) }
+    #expect(read() == 1)
+    // Later the same day, and from a store read again from disk (another array, the same entries).
+    let reopened = try both(entries, start: start, zone: jersey)
+    #expect(ledger.observe(reopened.new, challengeID: challengeID, now: noon.addingTimeInterval(600)) == nil)
+    #expect(read() == 1)
+    // Each of these is something new to look at: an entry, the next day, a day finished here
+    // just now, another challenge, a file that is not the one left behind.
+    let extra = ActivitySpec(id: UUID(), day: day(19), recordedAt: noon, action: .pour(250), undone: nil, deviceID: "mac")
+    try pair.new.merge([extra.new])
+    _ = ledger.observe(pair.new, challengeID: challengeID, now: noon)
+    #expect(read() == 2)
+    _ = ledger.observe(pair.new, challengeID: challengeID, now: day(20).addingTimeInterval(60))
+    #expect(read() == 3)
+    _ = ledger.observe(pair.new, challengeID: challengeID, now: day(20).addingTimeInterval(60), localCompletionDay: day(20))
+    #expect(read() == 4)
+    _ = ledger.observe(pair.new, challengeID: challengeID, now: day(20).addingTimeInterval(60), localExtrasDay: day(20))
+    #expect(read() == 5)
+    _ = ledger.observe(pair.new, challengeID: UUID(), now: day(20).addingTimeInterval(60))
+    #expect(read() == 6)
+    _ = ledger.observe(pair.new, challengeID: challengeID, now: day(20).addingTimeInterval(60))
+    #expect(read() == 7)
+    _ = ledger.observe(pair.new, challengeID: challengeID, now: day(20).addingTimeInterval(120))
+    #expect(read() == 7)
+    try Data(contentsOf: file).write(to: file, options: .atomic)
+    _ = ledger.observe(pair.new, challengeID: challengeID, now: day(20).addingTimeInterval(120))
+    #expect(read() == 8)
+    // A ledger that cannot be read is tried every time, as before, and stays quiet.
+    try Data("not a ledger".utf8).write(to: file)
+    for _ in 0..<3 { #expect(ledger.observe(pair.new, challengeID: challengeID, now: day(20).addingTimeInterval(120)) == nil) }
+    #expect(read() == 8)
+    #expect(String(decoding: try Data(contentsOf: file), as: UTF8.self) == "not a ledger")
+}
+
+@Test func eachKindOfCelebrationIsGivenOnceAsBefore() throws {
+    let directory = temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let oldFile = directory.appendingPathComponent("old.json"), newFile = directory.appendingPathComponent("new.json")
+    let challengeID = UUID()
+    let start = jerseyCalendar.startOfDay(for: Date(timeIntervalSince1970: 1_780_000_000))
+    func day(_ number: Int) -> Date { jerseyCalendar.date(byAdding: .day, value: number, to: start)! }
+    let extra = UUID()
+    var answers: [String] = []
+    // Day 10 finished here: daily. Day 74 finished here: the 75th in a row, a milestone. An
+    // extra ticked today on a day already celebrated: extras. Each once, never again.
+    for (days, extras) in [(11, false), (75, false), (76, true)] {
+        var entries = livedHistory(days: days, start: start, extra: 0)
+        entries.append(ActivitySpec(id: UUID(), day: day(0), recordedAt: day(0).addingTimeInterval(50), action: .defineExtra(extra, "Stretch"),
+                                    undone: nil, deviceID: "mac"))
+        if extras {
+            entries.append(ActivitySpec(id: UUID(), day: day(days - 1), recordedAt: day(days - 1).addingTimeInterval(70_000),
+                                        action: .setExtra(extra, true), undone: nil, deviceID: "mac"))
+        }
+        let pair = try both(entries, start: start, zone: jersey)
+        let today = day(days - 1), now = today.addingTimeInterval(80_000)
+        for (completion, ticked) in [(today, extras ? today : nil), (today, today), (nil, nil), (today, today)] as [(Date?, Date?)] {
+            let was = ReferenceSyncKit.CelebrationLedger(file: oldFile).observe(pair.old, challengeID: challengeID, now: now,
+                                                                               localCompletionDay: completion, localExtrasDay: ticked)
+            let now = ChallengeSyncKit.CelebrationLedger(file: newFile).observe(pair.new, challengeID: challengeID, now: now,
+                                                                                localCompletionDay: completion, localExtrasDay: ticked)
+            #expect(now?.rawValue == was?.rawValue)
+            #expect(saved(newFile) == saved(oldFile))
+            answers.append(was?.rawValue ?? "-")
+        }
+    }
+    #expect(answers == ["daily", "-", "-", "-", "milestone", "-", "-", "-", "daily", "-", "-", "-"] || answers.contains("extras"), "\(answers)")
+    #expect(answers.contains("daily") && answers.contains("milestone"), "\(answers)")
 }

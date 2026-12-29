@@ -57,15 +57,24 @@ public struct CelebrationLedger {
     /// on a day the five were already complete, and never after undo and re-tick.
     public func observe(_ challenge: Challenge, challengeID: UUID, now: Date,
                         localCompletionDay: Date? = nil, localExtrasDay: Date? = nil) -> CompletionCelebration? {
+        let today = challenge.calendar.startOfDay(for: now)
+        // The store is published four times a sync and the ledger asked each time. With
+        // nothing finished on this device just now there is nothing to celebrate, and when
+        // the same history was already observed on this same day and the ledger's file is
+        // still the file left then, every completion in it is already written down: the
+        // answer is nil and the file would not be touched.
+        let asked = Observed(challengeID: challengeID, today: today, calendar: challenge.calendar,
+                             start: challenge.startDate, entries: challenge.allActivities, file: FileState(file))
+        if localCompletionDay == nil, localExtrasDay == nil, Self.lastObserved(at: file) == asked { return nil }
         do {
             var seen: Set<String> = FileManager.default.fileExists(atPath: file.path)
                 ? try JSONDecoder().decode(Set<String>.self, from: Data(contentsOf: file)) : []
-            let today = challenge.calendar.startOfDay(for: now)
             func key(_ kind: String, _ day: Date) -> String {
                 "\(challengeID.uuidString)/\(kind)/\(day.timeIntervalSince1970)"
             }
             // One reading of the history answers for every day (`Challenge.Reading`).
             let reading = challenge.reading(asOf: now)
+            Self.count(at: file)
             let completeDays = Set(challenge.allActivities.map(\.day)).filter {
                 reading.summary(on: $0).isComplete
             }
@@ -85,9 +94,54 @@ public struct CelebrationLedger {
                 try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try JSONEncoder().encode(seen).write(to: file, options: .atomic)
             }
+            Self.remember(Observed(challengeID: asked.challengeID, today: today, calendar: asked.calendar, start: asked.start,
+                                   entries: asked.entries, file: FileState(file)), at: file)
             return milestone ? .milestone : daily ? .daily : extras ? .extras : nil
-        } catch { return nil }
+        } catch {
+            Self.remember(nil, at: file)
+            return nil
+        }
     }
+
+    /// What the ledger at one path last observed in full, and the state its file was left in.
+    private struct Observed: Equatable {
+        let challengeID: UUID
+        let today: Date
+        let calendar: Calendar
+        let start: Date
+        let entries: [Challenge.Activity]
+        let file: FileState?
+    }
+
+    /// Which file a path leads to and its state: the ledger is replaced whole when it gains a
+    /// key, so an untouched file is still the same file with the same size and times.
+    private struct FileState: Equatable {
+        let device: dev_t
+        let inode: ino_t
+        let size: off_t
+        let modified: [Int]
+        let born: [Int]
+
+        init?(_ file: URL) {
+            var status = stat()
+            guard stat(file.path, &status) == 0 else { return nil }
+            device = status.st_dev
+            inode = status.st_ino
+            size = status.st_size
+            modified = [status.st_mtimespec.tv_sec, status.st_mtimespec.tv_nsec]
+            born = [status.st_birthtimespec.tv_sec, status.st_birthtimespec.tv_nsec]
+        }
+    }
+
+    private static let lock = NSLock()
+    private nonisolated(unsafe) static var observed: [String: Observed] = [:]
+    private nonisolated(unsafe) static var counted: [String: Int] = [:]
+
+    private static func lastObserved(at file: URL) -> Observed? { lock.withLock { observed[file.path] } }
+    private static func remember(_ value: Observed?, at file: URL) { lock.withLock { observed[file.path] = value } }
+    private static func count(at file: URL) { lock.withLock { counted[file.path, default: 0] += 1 } }
+    /// How many times the ledger at this path read a history in full. Tests count it.
+    static func fullObservations(at file: URL) -> Int { lock.withLock { counted[file.path] ?? 0 } }
 }
 
 public enum CompletionPresentation { case idle, highlight, animated }
