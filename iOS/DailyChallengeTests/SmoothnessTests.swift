@@ -559,3 +559,151 @@ private struct Dice {
     #expect(third.widgetReloads.value > opened)
     #expect(changes == 25)
 }
+
+// MARK: The day changes
+//
+// Journey's parts are drawn again only when what they are given compares different. Midnight
+// changes what most of them show, with no new entry and no tap: here the day changes while the
+// app is open, and while it is away, and every compared part that then says something else is
+// shown to compare different, with Today following too.
+
+@MainActor private final class MovingClock {
+    var now: Date
+    init(_ now: Date) { self.now = now }
+}
+
+/// The parts of Journey that are compared by what they show, as the screen makes them for one moment.
+@MainActor private struct JourneyParts {
+    let snapshot: JourneySnapshot
+    let standing: JourneyStanding
+    let map: JourneyMap
+    let week: JourneyWeekCard
+    let badges: JourneyBadgeShelf
+    let headers: [JourneyStageHeader]
+    /// By day number.
+    let steps: [Int: JourneyStep]
+    let marks: [Int: JourneyBadgePlan.Mark]
+
+    init(_ snapshot: JourneySnapshot, dates: ChallengeDates) {
+        self.snapshot = snapshot
+        let progress = snapshot.progress
+        standing = JourneyStanding(progress: progress, showBadges: {}, showGuide: {})
+        map = JourneyMap(progress: progress, jug: snapshot.jug, open: { _ in })
+        week = JourneyWeekCard(recap: snapshot.week)
+        badges = JourneyBadgeShelf(progress: progress, dates: dates, open: { _ in })
+        // As `JourneyMap` and `JourneyMapRow` make them.
+        let metrics = JourneyMapMetrics.forTextSize(.large)
+        let layout = JourneyMapLayout(days: progress.days.count, columns: metrics.columns)
+        let plan = JourneyBadgePlan(progress)
+        headers = layout.sections.map {
+            JourneyStageHeader(section: $0, progress: progress, metrics: metrics, linkStage: .spark, link: nil)
+        }
+        var steps: [Int: JourneyStep] = [:]
+        for section in layout.sections {
+            for row in section.rows {
+                for column in 0..<metrics.columns {
+                    guard let number = row.day(inColumn: column, columns: metrics.columns),
+                          progress.days.indices.contains(number - 1) else { continue }
+                    let day = progress.days[number - 1]
+                    steps[number] = JourneyStep(day: day, mark: plan.marks[number], stage: section.stage, metrics: metrics,
+                                                jug: day.isToday ? snapshot.jug : nil, open: {})
+                }
+            }
+        }
+        self.steps = steps
+        marks = plan.marks
+    }
+
+    /// What a step says: its day, its state and its badge.
+    func says(_ number: Int) -> String {
+        steps[number].map { JourneyWords.stepLabel($0.day, mark: $0.mark) + ($0.jug.map { ", \($0)" } ?? "") } ?? ""
+    }
+}
+
+@Test @MainActor func midnightAndDaysAwayAreSeenByEveryComparedPartOfJourneyAndByToday() throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent("smooth-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let calendar = Challenge.calendar(for: PhoneFixtures.zone)
+    let midnight = try #require(calendar.dateInterval(of: .day, for: PhoneFixtures.now)?.end)
+    // Half a minute before midnight on day 12 of a challenge, with some of the day done.
+    let clock = MovingClock(midnight.addingTimeInterval(-30))
+    let shared = PhoneSharedStore(root: directory.appendingPathComponent("group"))
+    let tracker = TrackerModel(directory: directory, clock: { clock.now }, access: shared)
+    let owner = UUID()
+    tracker.activate(ownerID: owner)
+    tracker.startChallenge(on: try #require(calendar.date(byAdding: .day, value: -11, to: clock.now)), timeZone: PhoneFixtures.zone)
+    tracker.addWater()
+    tracker.toggle(.walk)
+    #expect(tracker.dayNumber == 12)
+    let app = PhoneApp(auth: AuthModel(fixtureOwnerID: owner), tracker: tracker, reminders: nil,
+                       defaults: try #require(UserDefaults(suiteName: "smooth-\(UUID().uuidString)")), schedulesRefresh: false)
+    let cache = JourneySnapshotCache()
+    func parts() throws -> JourneyParts { JourneyParts(try #require(cache.snapshot(tracker)), dates: tracker.dates) }
+    func today() throws -> String {
+        TodayWords.spokenDay(try #require(tracker.challenge?.progress(asOf: tracker.now)), startsIn: 0)
+    }
+
+    /// Every compared part that shows something else compares different.
+    func expectDrawnAgain(_ old: JourneyParts, _ new: JourneyParts, from: Int, to: Int) {
+        #expect(old.standing != new.standing && old.map != new.map && old.week != new.week && old.badges != new.badges)
+        #expect(zip(old.headers, new.headers).allSatisfy { $0 != $1 })
+        // The step that was today and the step that is today now are other steps ...
+        #expect(old.steps[from] != new.steps[from] && old.steps[to] != new.steps[to])
+        #expect(old.says(from).contains("today") && !new.says(from).contains("today"))
+        #expect(!old.says(to).contains("today") && new.says(to).contains("today"))
+        // ... and so is every step that says something else now (a badge a day nearer, a day missed).
+        var changed = 0
+        for number in old.steps.keys.sorted() {
+            if old.says(number) != new.says(number) {
+                changed += 1
+                #expect(old.steps[number] != new.steps[number], "day \(number) says something else and would not be drawn again")
+            }
+        }
+        #expect(changed >= 2)
+    }
+
+    let before = try parts()
+    #expect(try today().hasPrefix("Day 12 of 75"))
+    #expect(before.snapshot.progress.day == 12)
+    #expect(before.says(12).hasPrefix("Day 12, today, 1 of 5 done") && before.says(12).hasSuffix("JugFill1"), "\(before.says(12))")
+
+    // Twenty seconds on, the same day: the tracker moves its clock, and nothing compares different.
+    clock.now += 20
+    tracker.refresh()
+    let same = try parts()
+    #expect(before.standing == same.standing && before.map == same.map && before.week == same.week && before.badges == same.badges)
+    #expect(zip(before.headers, same.headers).allSatisfy { $0 == $1 })
+    #expect(before.steps.keys.allSatisfy { before.steps[$0] == same.steps[$0] })
+
+    // Midnight goes by with the app open. Until the app looks at its clock nothing moves; the
+    // root view looks at least every half minute, and at midnight itself.
+    clock.now = midnight.addingTimeInterval(30)
+    #expect(tracker.dayNumber == 12)
+    tracker.refresh()
+    let after = try parts()
+    #expect(after.snapshot.progress.day == 13)
+    expectDrawnAgain(same, after, from: 12, to: 13)
+    #expect(after.says(12).hasPrefix("Day 12, missed"), "\(after.says(12))")
+    #expect(after.says(13).hasPrefix("Day 13, today, 0 of 5 done") && after.says(13).hasSuffix("JugFill0"), "\(after.says(13))")
+    // Today is the new day: its number, its date and an empty day's water and marks.
+    #expect(try today() == "Day 13 of 75, 0 of 5 done")
+    #expect(tracker.dayNumber == 13 && tracker.selectedDay == tracker.today && tracker.today == midnight)
+    #expect(tracker.summary?.waterMillilitres == 0 && tracker.summary?.completedHabits.isEmpty == true)
+    #expect(tracker.canEdit)
+
+    // The app is away for three days and comes back.
+    clock.now += 3 * 86_400
+    #expect(tracker.dayNumber == 13)
+    app.becameActive()
+    let back = try parts()
+    #expect(back.snapshot.progress.day == 16)
+    expectDrawnAgain(after, back, from: 13, to: 16)
+    #expect(try today() == "Day 16 of 75, 0 of 5 done")
+    #expect(tracker.dayNumber == 16 && tracker.selectedDay == tracker.today)
+    #expect(tracker.summary?.waterMillilitres == 0)
+    // A tick on the new day lands on the new day.
+    tracker.toggle(.walk)
+    let ticked = try parts().says(16)
+    #expect(ticked.hasPrefix("Day 16, today, 1 of 5 done") && ticked.hasSuffix("JugFill0"), "\(ticked)")
+    #expect(tracker.challenge?.summary(on: clock.now, asOf: clock.now).completedHabits == [.walk])
+}

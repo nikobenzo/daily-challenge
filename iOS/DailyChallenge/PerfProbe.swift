@@ -110,6 +110,17 @@ import UIKit
         answer("pour") { app.tracker.addWater() }
         answer("undo") { app.tracker.undoWater() }
         answer("scroll") { scroll() }
+        // A day goes by on the fixture's running clock, and nothing else is done: the app has to
+        // notice by itself, as it does at midnight. `daysAway`: two days go by the next time the
+        // app is in the background, and it has to show the new day when it is back.
+        answer("clock.nextDay") { PhoneFixtures.clockShift += 86_400 }
+        answer("clock.daysAway") { PhoneFixtures.daysAway = 2 }
+        NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated {
+                PhoneFixtures.clockShift += TimeInterval(PhoneFixtures.daysAway) * 86_400
+                PhoneFixtures.daysAway = 0
+            }
+        }
     }
 
     private static func answer(_ name: String, _ action: @escaping @MainActor () -> Void) {

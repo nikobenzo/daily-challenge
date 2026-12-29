@@ -33,10 +33,16 @@ extension PhoneFixtures {
         FileManager.default.temporaryDirectory.appendingPathComponent("daily-challenge-fixture-shared", isDirectory: true)
     }
 
+    /// How far the running clock has been moved on by hand: days that went by while a test watched
+    /// (`PerfProbe.drive`).
+    static var clockShift: TimeInterval = 0
+    /// Days that go by the next time the app is in the background.
+    static var daysAway = 0
+
     /// The fixture's afternoon, moving on with the real clock from the moment of launch.
     static func runningClock() -> () -> Date {
         let launched = Date()
-        return { now.addingTimeInterval(Date().timeIntervalSince(launched)) }
+        return { now.addingTimeInterval(clockShift + Date().timeIntervalSince(launched)) }
     }
 
     /// A tracker on `directory` that stores as the real app does.

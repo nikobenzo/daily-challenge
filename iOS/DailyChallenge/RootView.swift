@@ -47,14 +47,19 @@ struct RootView: View {
             if tab == .today { app.tracker.showToday() }
             if tab == .history { app.tracker.selectHistoryDay(app.tracker.today) }
         }
-        .task {
-            // Midnight in the challenge's zone rolls Today over while the app stays open.
+        // Midnight in the challenge's zone rolls Today over while the app stays open. The watch is
+        // started again each time the app becomes active or stops being so. Started once, it kept
+        // the scene phase of the moment it began, before the app was active, found the app "not
+        // active" every half minute for good, and never looked at the clock: the day stayed
+        // yesterday's until the next tap.
+        .task(id: phase) {
+            guard phase == .active else { return }
             while !Task.isCancelled {
                 let current = Date()
                 let midnight = app.tracker.dates.calendar.dateInterval(of: .day, for: current)!.end
                 do { try await Task.sleep(for: .seconds(max(0.1, min(30, midnight.timeIntervalSince(current))))) }
                 catch { return }
-                if phase == .active { app.tracker.refresh() }
+                app.tracker.refresh()
             }
         }
     }

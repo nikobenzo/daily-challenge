@@ -210,6 +210,79 @@ final class SmoothnessUITests: XCTestCase {
         print("SMOOTH-JUG-SCROLL \(line.joined(separator: " | "))")
     }
 
+    // MARK: The day changes
+
+    /// A day goes by with the app open, on Today and then on Journey, and two more while the app is
+    /// away. Nothing is touched while the day changes: the app has to notice by itself (it looks at
+    /// its clock at least every half minute, at midnight, and when it comes back), and Journey's
+    /// parts, which are drawn again only when what they show differs, have to show the new day.
+    @MainActor func testTodayAndJourneyFollowTheDayWhenItChangesAndAfterDaysAway() throws {
+        continueAfterFailure = false
+        probeFile = FileManager.default.temporaryDirectory.appendingPathComponent("smooth-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: probeFile) }
+        app = XCUIApplication()
+        // The store the real app uses, and a clock that runs.
+        app.launchArguments = ["-fixture", "todayLived", "-fixture-store", "shared", "-jug-still", "-perf-probe", probeFile.path]
+        app.launch()
+        let today = app.descendants(matching: .any)["today-day"]
+        XCTAssertTrue(today.waitForExistence(timeout: 30))
+        let label = today.label
+        let first = try XCTUnwrap(Int(label.dropFirst("Day ".count).prefix { $0.isNumber }), label)
+        let water = app.descendants(matching: .any)["water-total"]
+        XCTAssertFalse(water.label.hasPrefix("0 of"), "the fixture's day has water in it")
+        let stage = app.descendants(matching: .any)["journey-stage"]
+        /// Looks, without touching, until the element says `text`.
+        func wait(_ seconds: TimeInterval, for element: XCUIElement, toSay text: String) -> Bool {
+            let end = Date().addingTimeInterval(seconds)
+            while Date() < end {
+                if element.exists, element.label.contains(text) { return true }
+                Thread.sleep(forTimeInterval: 1)
+            }
+            return false
+        }
+        func step(_ day: Int) -> XCUIElement { app.descendants(matching: .any)["journey-day-\(day)"] }
+
+        // Journey is opened once and stays alive behind the tabs from here on.
+        app.buttons["tab-history"].tap()
+        XCTAssertTrue(step(first).waitForExistence(timeout: 10))
+        XCTAssertTrue(step(first).label.contains("Day \(first), today"), step(first).label)
+        XCTAssertTrue(step(first + 1).label.contains("to come"), step(first + 1).label)
+        XCTAssertTrue(stage.label.contains("Day \(first) of 75"), stage.label)
+        app.buttons["tab-today"].tap()
+        XCTAssertTrue(today.waitForExistence(timeout: 10))
+
+        // Midnight with Today in front.
+        notify_post("app.daily-challenge.ios.perf.clock.nextDay")
+        XCTAssertTrue(wait(45, for: today, toSay: "Day \(first + 1) of 75, 0 of 5 done"), today.label)
+        XCTAssertTrue(water.label.hasPrefix("0 of"), water.label)
+        // Journey, which was behind the tabs meanwhile, shows the new day as soon as it is looked at.
+        app.buttons["tab-history"].tap()
+        XCTAssertTrue(wait(5, for: stage, toSay: "Day \(first + 1) of 75"), stage.label)
+        XCTAssertTrue(step(first + 1).label.contains("Day \(first + 1), today"), step(first + 1).label)
+        XCTAssertFalse(step(first).label.contains("today"), step(first).label)
+        XCTAssertTrue(step(first + 2).label.contains("to come"), step(first + 2).label)
+
+        // Midnight again, with Journey in front.
+        notify_post("app.daily-challenge.ios.perf.clock.nextDay")
+        XCTAssertTrue(wait(45, for: stage, toSay: "Day \(first + 2) of 75"), stage.label)
+        XCTAssertTrue(step(first + 2).label.contains("Day \(first + 2), today"), step(first + 2).label)
+        XCTAssertTrue(step(first + 1).label.contains("Day \(first + 1), missed"), step(first + 1).label)
+
+        // Two days go by while the app is in the background.
+        notify_post("app.daily-challenge.ios.perf.clock.daysAway")
+        Thread.sleep(forTimeInterval: 1)
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 4)
+        app.activate()
+        XCTAssertTrue(wait(10, for: stage, toSay: "Day \(first + 4) of 75"), stage.label)
+        XCTAssertTrue(step(first + 4).label.contains("Day \(first + 4), today"), step(first + 4).label)
+        XCTAssertFalse(step(first + 2).label.contains("today"), step(first + 2).label)
+        app.buttons["tab-today"].tap()
+        XCTAssertTrue(wait(5, for: today, toSay: "Day \(first + 4) of 75, 0 of 5 done"), today.label)
+        XCTAssertTrue(water.label.hasPrefix("0 of"), water.label)
+        print("SMOOTH-DAY from day \(first): \(first + 1) on Today, \(first + 2) on Journey, \(first + 4) after two days away")
+    }
+
     // MARK: Steps
 
     @MainActor private func run(_ step: String, count: Int, day: String) throws {
