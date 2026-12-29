@@ -38,8 +38,11 @@ cue = JugCue(.cheer, then: .dance)
 
 Height defaults to 140 points. A new cue starts a move, even the same move twice. Use
 `.idle` to end a loop. `lookAt` is in points from the slot's top left. The eyes glance about
-when it is nil. Both switches default to true. A matching `JugFill0` through `JugFill8` still
-covers model loading and remains if loading fails. See [the character](jug-character.md).
+when it is nil. Both switches default to true. With `reactsToWater`, water past the goal also
+runs over. The jug spares the phone by itself in Low Power Mode or when the phone is hot;
+`.environment(\.jugSavingOverride, true)` shows that presentation whatever the phone reports. A
+matching `JugFill0` through `JugFill8` still covers model loading and remains if loading fails.
+See [the character](jug-character.md).
 
 ## Debug fixtures
 
@@ -63,3 +66,4 @@ Use `-reduce-motion` for the settled picture, `-jug-still` for the fallback,
 `-fixture today -jug-gallery` opens the character alone. Try `-jug-height 340 -jug-cue Jump,Hello
 -jug-face Happy -jug-look 2,0.5`. The look here is in slot widths and heights.
 `-jug-outline` shows the framing and `-jug-quiet` turns both automatic reactions off.
+`-jug-low-power` forces the saving presentation and `-jug-meter` logs what the jug draws.

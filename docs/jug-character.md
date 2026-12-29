@@ -1,118 +1,298 @@
 # The jug character on Today (iPhone)
 
-On the iPhone's Today screen the water jug is a 3D character. It stands and breathes, glances
-about and blinks, and its water follows the day's total. The [iPhone widgets](ios-widgets-look.md)
-use jug stills and a silhouette. The Mac keeps its flat jug (`WaterJugView`, `JugDrawing`).
+On the iPhone the water jug is a 3D character. It stands and breathes, glances about and blinks,
+and its water shows how much of the day's goal has been drunk. Today, the welcome screens and Day
+is done draw it live; the [iPhone widgets](ios-widgets-look.md) and Journey use still pictures of
+it. The Mac keeps its flat jug (`WaterJugView`, `JugDrawing`).
 
 ## What it does
 
 | When | The jug |
 | --- | --- |
-| Always | Stands in its idle loop, looks around and blinks twice every six seconds. |
-| The day's water changes | The level eases to the new total. A full jug is the day's goal; the level stops at 85% of the glass so the surface stays visible. |
-| No water yet | The glass is empty: the puddle the model keeps at its lowest level is not drawn. |
-| A glass is added | A short bounce (`Boing`) with wide eyes. |
-| The glass that reaches the goal | A cheer (`Cheer`) with happy eyes. Glasses after the goal bounce. |
-| An entry is undone | The level drops; no other reaction. |
-| It is tapped | A wave (`Hello`). |
-| Reduce Motion (system or the app's setting) | Stands still with eyes open; the level changes at once and the surface does not move. |
-| The app is not on screen | Holds its pose (`trackerPopupVisible`). |
-| The model is loading | A still from the same stage, matched to the water level, fades out over the first live frames. |
-| The model cannot load, or no longer fits the moves | The still stays. A missing joint, water blend shape or named part is logged under subsystem `app.daily-challenge.ios`, category `jug`. |
+| Always | Stands in its idle loop, glances about and blinks. Its water lies level and calm. |
+| No water yet | The glass is empty. |
+| Below the goal | The surface stands where that share of the goal really stands in a glass of this shape. Every glass shows. |
+| At the goal | The jug is full: the surface is at the lowest point of the rim. |
+| A glass is added | A short bounce (`Boing`). The level rises to its new place in about a second; the surface is thrown, rocks back and settles. |
+| The glass that reaches the goal | A cheer (`Cheer`) with happy eyes. Landing exactly on the goal spills nothing. |
+| A glass that takes the day past its goal | The jug fills to the brim and what is over runs out at the lip: the surface runs up the spout, the drop there lets go a short stream that breaks into drops, they fall to the floor by the boots and are gone within 1.6 seconds. The goal's glass spills as the cheer's jump lands; every later glass spills as its bounce springs back. |
+| A day above its goal, at rest | Brim-full, a heavier drop at the lip, a small puddle by the boots. |
+| An entry is undone | Never spills. The jug stays brim-full until the day is below its goal, then the level falls and the puddle dries; no other reaction. |
+| The goal changes | The level moves to the new share. Nothing spills. |
+| It is tapped | A wave (`Hello`), where `wavesOnTap` is on. |
+| It leans, tips, jumps or spins | The surface stays level with the ground, swings with the move and settles within two seconds. |
+| `reactsToWater` is off | Only the level follows the water: no bounce, no cheer, no spill. |
+| Reduce Motion (system or the app's setting) | Stands still with eyes open. The level changes at once; no water flies; a day above its goal shows the heavier drop and the puddle at once. |
+| Low Power Mode, or the phone is hot | Stands still like Reduce Motion; the level takes a short ease (about a third of a second); no water flies; nothing is drawn between changes. |
+| It cannot be seen (app not active, another tab, scrolled away, a sheet or alert over it) | Nothing is worked out and nothing is drawn. It carries on when it is seen again. |
+| The model is loading | The still `JugFill0`…`JugFill8` for the day stands in and fades out over the first live frames. The live jug starts at the still's level and glides to its own. |
+| The model cannot load, or does not fit the moves or the glass | The still stays. The reason is logged under subsystem `app.daily-challenge.ios`, category `jug`. |
 
-VoiceOver reads the same label and value as the flat jug. The accessibility identifier is still
-`water-jug`. See [Today and Day is done](ios-today.md) for sizing, cues, expressions, gaze and the Debug gallery.
+VoiceOver reads "Water jug" (or "Four-litre water jug") and "3,150 of 4,000 millilitres", with
+", goal exceeded" above the goal. The accessibility identifier is `water-jug`. See
+[Today and Day is done](ios-today.md) for sizing, cues, expressions, gaze and the Debug gallery.
+
+## The water
+
+### Where the surface stands
+
+The jug shows `min(1, millilitres / goal)` of what its glass holds to the brim. `JugVessel`
+(`JugWater.swift`) turns that share into a height with a table the model's build wrote from the
+glass's own shape: the height of the surface for 129 evenly spaced shares of the volume, from the
+inside of the bottom to the brim. The brim is a full jug's surface, 0.4 mm of the model (a third of
+a point on Today) under the lowest point of the rim, which is on the handle's side; the tip of the
+spout is the rim's highest point.
+
+Physics and readability agree, so nothing is bent: the level rises strictly with the water for any
+goal and any glass. On Today (194 points tall, 4,000 ml, 450 ml glasses), measured in the simulator:
+
+| Water | Surface above the glass's bottom | Rise |
+| --- | --- | --- |
+| 450 ml | 20.9 pt | +20.9 |
+| 900 | 30.6 pt | +9.6 |
+| 1,350 | 38.9 pt | +8.3 |
+| 1,800 | 46.4 pt | +7.5 |
+| 2,250 | 54.2 pt | +7.7 |
+| 2,700 | 61.9 pt | +7.7 |
+| 3,150 | 70.5 pt | +8.6 |
+| 3,600 | 81.9 pt | +11.4 |
+| 4,000 | 95.3 pt (the brim is at 95.9) | +13.5 |
+
+The smallest rise is where the belly is widest. A glass of a twelfth of the goal or more shows as
+4 points or more for goals of 1 to 5 litres (`JugWaterTests`). The welcome screens (300 points) and
+Day is done (340) scale the same picture.
+
+Before this the level was `progress × 0.85` of a ball that could not enter the neck: the goal's
+water stood 70% of the way up and stopped there.
+
+### Past the goal
+
+`JugDirector.waterChanged(from:to:goal:)` decides. What a glass puts in above the goal is what runs
+out: `(new − max(old, goal)) / goal`, as a share of `wholeSpill` (a tenth of the goal, about a
+glass). Less spills fewer drops, down to three. Only more water spills, only where the jug reacts
+to water, and never with Reduce Motion or in the saving presentation.
+
+A day above its goal is recognisable when nothing moves: the jug is brim-full, the drop at the lip
+hangs 1.42 times as large, and a small puddle lies on the floor by the boots. The stills and the
+widgets do not show this; they show `JugFill8`.
+
+A spill is bounded. There are 8 pieces, made when the model loads and used again for every spill;
+each lives 1.1 seconds at most and the last leaves the lip after 0.5, so nothing is in the air
+after 1.6 seconds. They fall under a fixed pull; there is no physics engine and nothing is made
+while they fall.
+
+### How it moves
+
+The surface is a flat plane that stays level with the ground, in the glass's own space
+(`JugWaterSurface`). `JugWaterMotion` moves it with two damped springs, not a fluid: one leans the
+plane when the jug changes speed or turns, the other lets the level dip when the jug drops. A glass
+arriving throws the surface; the level itself eases to its place and never overshoots.
+
+`JugWaterMesh` draws the water as one mesh of 5,256 triangles: the wall of the glass up to the
+surface, and the surface. It is written again only when it has to be. While all the water lies in
+the belly, which is a ball, the mesh is turned about the ball's middle instead (the same water,
+exactly, for the cost of one transform): a standing jug below about 87% full writes nothing. In the
+neck it is written again when the surface has moved by more than a tenth of a point.
+
+### The still pictures
+
+`JugFill0`…`JugFill8` (`iOS/Shared/Brand.xcassets`, made in
+[design/brand-art](../design/brand-art/README.md)) show eighths of the goal with the same water, so
+the still and the live jug agree at the swap. They are used in three places, which do not round
+alike:
+
+| Where | Which still |
+| --- | --- |
+| Today, the welcome screens, Day is done, while the model loads or if it fails (`JugCharacterView.Still`) | 0 only with no water, 8 from the goal on, else the nearest eighth from 1 to 7, a tie going up |
+| Widgets (`WidgetJugLevel`) | The same, a tie going down |
+| Journey (`JourneyScreen`) | Eighths rounded down, 7 at most; a finished day shows `JugHappy` |
+
+So at an exact tie (2,250 of 4,000) Today's stand-in shows 5/8 and the other two 4/8, and Journey
+shows up to one eighth less than the day holds (450 of 4,000 is the empty jug there). The widget
+and Journey are not the jug's code and were left as they are.
+
+## Light on the phone
+
+- **Not seen, not drawn.** `JugCanvasView` stops its clock when the model has not loaded, the view
+  is in no window, the scene is not active, something is presented over it (its tint is dimmed), or
+  the screen says it is not visible or it is scrolled out of view (`trackerPopupVisible`,
+  `onScrollVisibilityChange`). A stopped clock means no work at all.
+- **The clock follows the jug.** `JugDirector.pace` is `still`, `idle` or `lively`. The display
+  link is asked for 30 frames a second for the idle loop and 60 while a move plays or water moves,
+  and is paused when nothing moves (Reduce Motion, the saving presentation, a held pose). It is
+  never asked for 120. `RealityView` offers none of this: it draws every frame of the screen's
+  refresh while it is in a window. So the jug is drawn with `RealityRenderer` into a `CAMetalLayer`
+  under a `CADisplayLink` (`JugCanvas.swift`).
+- **Saving.** `JugPower` listens for Low Power Mode and for a thermal state of serious or critical.
+  Either one gives the cheapest presentation: the pose is held, there is no idle loop, the level
+  takes a short ease, no water flies, and a frame is drawn only when something changed. Tests hand
+  it their own notification centre and reading; `.environment(\.jugSavingOverride, true)` forces
+  it for one jug and the Debug argument `-jug-low-power` for the app.
+- **Nothing is made per frame.** The director, the level and the slosh write into a frame that is
+  used again (`advance(by:into:)`); the presenter keeps its three pictures in room made once.
+  `design/jug-3d/tools/frame_cost.sh` proves it on an optimised build: 1,500 frames, 0 allocations.
+- **Loading does not hold up a touch for long.** Once the model has arrived, what is left runs on
+  the main thread: the water and the spill's pieces, the lights, the renderer, the first frame. Each
+  takes a turn of its own (`JugStage.load`, `JugCanvasView.tick`), so a touch or a scroll is
+  answered in between. In a Debug build in the simulator the longest of these turns is the first
+  frame, about a tenth of a second.
+
+Measured costs are in "The water" under Acceptance below.
 
 ## How it is built
 
-- `iOS/DailyChallenge/Jug/Jug.usdz` is the model: one 50-joint skeleton and 12 blend shapes on the
-  water. It carries no animation.
-- `iOS/DailyChallenge/Jug/JugClips.bin` holds every move as joint samples at 30 a second, the rest
-  pose and the tables that turn a water level into blend shape weights. `JugClipLibrary`
-  (`JugClips.swift`) reads it and refuses a file it does not understand, including one whose water
-  description names no fill shapes, fewer or more than four wave shapes, or a shape the list of
-  shapes does not have.
-- `JugDirector` (`JugDirector.swift`) decides the pose for each frame. Each joint belongs to exactly
-  one of three layers (body 18, face 30, gaze 2), so a body move, an expression and the eyes' glance
-  mix without touching each other. The director has no UI or RealityKit in it and is covered by
-  `iOS/DailyChallengeTests/JugCharacterTests.swift`.
-- `JugCharacterView` (`JugCharacterView.swift`) draws it: a RealityKit `RealityView` with its own
-  camera, which puts the director's joints on the skeleton and the water's weights on its blend
-  shapes once per drawn frame. The app moves the joints itself, rather than playing the file's
-  animation, because RealityKit plays one animation on a skeleton at a time and the three layers
-  have to mix. The view has no background of its own (the card shows through) and draws at the
-  screen's scale with 4x multisampling. The soft shadow under the boots is a SwiftUI ellipse behind
-  the view, so it stays on the floor when the jug jumps.
-- The look is set in code, in `JugStage`, not taken from the model file. RealityKit draws the
-  model's own materials (made for the Blender scene) as milky white glass over lavender water. So
-  the stage gives the jug a key light and a small studio light of its own (a grey gradient, so
-  nothing of the room around the phone tints it), paints water, handle and drop in the brand's
-  cobalt, and draws the glass as one see-through layer tinted for the ground behind it: blue on the
-  light ground (Pearl), a lighter blue on the dark one (Ink; a pale tint read as grey there). It
-  finds these parts by name (`Jug_Glass`, `Jug_Water`,
-  `Jug_Handle`, `Jug_Drop`).
+- `iOS/DailyChallenge/Jug/Jug.usdz` is the model: one 50-joint skeleton, the glass, handle, drop,
+  eyes and boots. It carries no animation and no water.
+- `iOS/DailyChallenge/Jug/JugClips.bin` (version 2) holds every move as joint samples at 30 a
+  second, the rest pose, and the inside of the glass: a grid of 37 × 72 points, the level table,
+  the brim, the spout. `JugClipLibrary` (`JugClips.swift`) reads it and refuses a file it does not
+  understand, including one whose glass does not add up.
+- `JugDirector` (`JugDirector.swift`) decides the pose, the water, the spill and the pace for each
+  frame. Each joint belongs to exactly one of three layers (body 18, face 30, gaze 2), so a body
+  move, an expression and the eyes' glance mix without touching each other. It has no UI and no
+  RealityKit in it.
+- `JugWater.swift` is the water without any drawing: `JugVessel`, `JugWaterMotion`, `JugSpill`.
+  `JugWaterMesh.swift` draws it: the water's mesh (`LowLevelMesh`), the spill's pieces and the
+  puddle.
+- `JugStage` (`JugCharacterView.swift`) loads the model, checks that it fits the moves and the
+  glass, and puts each new frame on it. `JugCanvas.swift` draws it and keeps the clock.
+  `JugCharacterView` is the SwiftUI view a screen uses. The soft shadow under the boots is a SwiftUI
+  ellipse behind the picture, so it stays on the floor when the jug jumps.
+- The look is set in code, in `JugStage`: a key light and a small studio light of its own, water,
+  handle and drop in the brand's cobalt, and the glass as one see-through layer tinted for the
+  ground behind it. It finds the parts by name (`Jug_Glass`, `Jug_Handle`, `Jug_Drop`).
 
 The model and both files are built by the scripts in [design/jug-3d](../design/jug-3d/README.md).
-The model's moves that Today does not use yet (walk, dance, jump, pour, sleep, thirsty, and the
-sleepy, sad and focused faces) are already in `JugClips.bin`.
 
 ## Tuning
 
-Everything is a constant in `JugStage` (`JugCharacterView.swift`).
+Everything is a named constant with a comment beside it.
 
-- Framing: `metresPerPoint` is the jug's size, `viewSize` the drawn area (larger than the layout
-  slot `JugCharacterView.slot`, so a jump has headroom and a lean has room at the sides),
-  `floorInset` where the boots stand, `centreX` what is centred in the slot (the middle between the
-  drop at the spout and the handle), `shadowWidth` the shadow.
-- Light and colour: `keyLightIntensity`, `studioExponent`, `cobalt`, `waterGlow`, and `glassOnLight`
-  and `glassOnDark` (tint and opacity of the glass per appearance). A transparent material keeps
-  its full shine however low its opacity, so the glass's specular and roughness matter as much as
-  its opacity.
-- `puddleFade` is the level below which the water thins out to nothing.
+- **The level and the slosh** (`JugWaterMotion`): `rise` and `savingRise` (how fast the level gets
+  there), `sloshFrequency` and `sloshDamping` (how the surface swings and how long it rings),
+  `carry` and `swing` (how much a move throws it), `steepest` (the most it leans), `bobFrequency`,
+  `bobDamping`, `weight`, `deepestBob` (the level's own dip), `pourKick` (how hard a glass stirs
+  it), `surgeLean`, `surgeIn`, `surgeHold`, `surgeOut` (the run up the lip when it overflows).
+- **The spill** (`JugSpill`): `pieces`, `life`, `releases`, `sizes`, `outward`, `upward`,
+  `sideways`, `gravity`, `splash`.
+- **When and how much** (`JugDirector`): `glassSpillDelay`, `goalSpillDelay`, `wholeSpill`,
+  `heavyDrop`, `swellTime`, `dropReach`, `puddleDrift`, `puddleTime`.
+- **Drawing the water** (`JugWaterMesh`, `JugSpillPieces`): `body`, `surface` and `glow` (the
+  water's colours), `unseen` (how far the surface may move before the mesh is written again),
+  `puddleReach`, `puddleDepth`, `puddleOpacity`, `flattened`, `drawnOut`, `longest`.
+- **Framing, light and colour** (`JugStage`): `metresPerPoint`, `viewSize`, `floorInset`,
+  `centreX`, `shadowWidth`, `keyLightIntensity`, `studioExponent`, `cobalt`, `glassOnLight`,
+  `glassOnDark`, and `idleRate` and `livelyRate` (the clock).
 
-To judge a change, hold a pose and look at it in both appearances (see Verification).
+The shape of the glass is not tuned here: it comes from `design/jug-3d` (`jug/vessel.py`,
+`tools/export_water.py`). After a change to the water's look, draw the stills again
+(design/brand-art) so the stand-in and the live jug still agree.
 
 ## Verification
 
-- `JugCharacterTests` (14 tests): the file loads, samples and water weights match values taken from
-  the model build, a file that is not the moves or whose water lists do not add up is refused, and
-  the director's behaviour in the table above.
-- `JugStageTests` (3 tests, inside the app on a simulator): the bundled model loads through
-  `JugStage.load()` with all 50 joints, all 12 water blend shapes and every named part; the still
-  pose on the model equals the director's, joint for joint; a tap moves the skeleton, an empty day
-  draws no water and a hidden app holds the pose.
-- `TodayScreenUITests`: the jug takes a tap, its value follows a pour and an undo, and an empty day
-  fills from the first glass.
-- The model file passes USD's format check with Apple's rules on, and renders of the director's
-  poses on the model file match the source model.
+- `JugCharacterTests` (21 tests): the moves load, samples and the glass match values taken from the
+  model build, a file that is not the moves or whose glass does not add up is refused, and the
+  director's moves, faces and glances.
+- `JugWaterTests` (14 tests): the level is where that share really stands; empty at nothing, full
+  at the goal and strictly rising for any goal and glass; every glass shows at Today's size; the
+  overflow rules (the goal's glass, each later glass, exactly on the goal, undo, a little over);
+  Reduce Motion and saving; the surface stays level and settles within two seconds; the pace; the
+  power switch with injected readings; no table is copied while the jug runs.
+- `JugStageTests` (11 tests, inside the app on a simulator): the bundled model loads with every
+  joint and part and its water fits its glass; the still pose and a brim-full jug on the model;
+  a hidden jug does nothing at all; saving draws only on a change and spills nothing; water past
+  the goal runs over only for a jug that reacts to water; the water is turned, not written, in the
+  belly, and stands where it was asked; the live jug takes over at the still's level; every
+  stand-in picture is in the app.
+- `TodayScreenUITests`: the jug takes a tap and its value follows a pour and an undo.
 
 Looking at it (Debug builds, on the Today fixtures):
 
-- `-fixture-water <ml>` sets the day's water, `-jug-pose <move>:<seconds>` holds the jug at one
-  moment of a move (`Idle:1`, `Hello:0.9`, `Cheer:0.75`); without it the jug is live.
-- `bash iOS/scripts/capture-screenshots.sh` holds `Idle:1` on every capture, so Today is the same
-  picture on every run, and with `CAPTURE_JUG_ONLY=1` captures only the close-ups
-  `docs/screenshots/ios/today-jug-*.png` (idle, wave, bounce, empty, half, goal; Light and Dark).
-  The close-ups are cut for the iPhone 17 screen (1206 x 2622 pixels); with another `DEVICE` the
-  script skips them and says so.
+- `-fixture-water <ml>` sets the day's water. `-jug-pose <move>:<seconds>` holds the jug at one
+  moment of a move (`Idle:1`, `Hello:0.9`, `Cheer:0.75`); `-jug-still` shows the stand-in;
+  `-reduce-motion` and `-jug-low-power` show those presentations.
+- `-jug-meter` makes the jug say in the log what it draws:
+
+  ```text
+  jug meter: 60 ticks, 60 frames drawn and 60 shown in the last second, at most 21 ms between two, the water written again in 44
+  jug meter: the clock stands, the jug is in no window
+  ```
+
+  Read it with `xcrun simctl spawn <device id> log stream --predicate 'subsystem ==
+  "app.daily-challenge.ios" AND category == "jug"'`. The same log shows "The 3D jug is ready after
+  …" on a good load and the reason on a failed one.
 - `JugWalkthroughUITests` walks the live jug through steps slowly enough to watch or record:
 
   ```bash
-  xcrun simctl io <device id> recordVideo --codec h264 jug.mp4 &   # stop it with kill -INT
-  TEST_RUNNER_JUG_WALKTHROUGH=wait,tap,add,undo TEST_RUNNER_JUG_PAUSE=3 \
+  xcrun simctl io <device id> recordVideo --codec hevc jug.mp4 &   # stop it with kill -INT
+  TEST_RUNNER_JUG_WALKTHROUGH=wait,add@2.6,add@4.5,undo TEST_RUNNER_JUG_FIXTURE_WATER=3600 \
+    TEST_RUNNER_JUG_ARGUMENTS="-jug-meter" \
     xcodebuild test -project iOS/DailyChallenge.xcodeproj -scheme DailyChallenge \
     -destination 'id=<device id>' \
     -only-testing:DailyChallengeUITests/JugWalkthroughUITests/testWalkThrough
   ```
 
-  Steps: `wait`, `tap`, `add`, `undo`, `scroll`, `background`. `TEST_RUNNER_JUG_FIXTURE_WATER`
-  sets the starting water. To cut stills from such a recording, pick frames by number; seeking by
-  time misplaces frames in these variable-rate files.
-- `xcrun simctl spawn <device id> log stream --level debug --predicate 'subsystem ==
-  "app.daily-challenge.ios" AND category == "jug"'` shows "The 3D jug is ready after …" on a good
-  load and the reason on a failed one.
+  Steps: `wait`, `tap`, `add`, `undo`, `scroll`, `away` and `back` (scrolled out of view, and
+  back), `tab`, `alert`, `background`; `step@seconds` gives one step its own pause. After each step
+  it prints what the day holds and when, and with `TEST_RUNNER_JUG_SHOTS=<folder>` it saves a
+  picture. Use those to check a recording: the simulator's recorder stamps frames unevenly, misses
+  a change that lasts one frame, and with `--codec h264` on a busy Mac has left out whole seconds.
+- `python3 design/jug-3d/tools/level_ladder.py measure <folder>` measures the surface in Light
+  screenshots of Today (`full-<ml>.png`, taken with `-jug-pose Idle:1 -fixture-water <ml>`), and
+  `sheet` lays them side by side.
+- `design/jug-3d/tools/app_cost.sh <device id> <seconds>` reads the running app's instructions,
+  energy and memory; `walk_cost.sh` does it for each step of a walkthrough (after `xcodebuild
+  build-for-testing` into the derived data folder it is given); `frame_cost.sh` counts allocations
+  in the app's own per-frame code.
+- `bash iOS/scripts/capture-screenshots.sh` holds `Idle:1` on every capture, so Today is the same
+  picture on every run.
 
-## Simulator acceptance (28 December 2026)
+## Acceptance
+
+### The water (28 December 2026)
+
+After the owner's test of build 1.2 (17): past 3,000 ml the jug did not look as full as it was, and
+past 4,000 it stayed where it was and nothing spilled. Xcode 27.2 (27B52), iOS 27.0 (24A434)
+simulator, iPhone 17, on an Apple M3 Pro Mac. Fixtures only. **Not checked on a real iPhone.**
+
+**Tests.** `xcodebuild test` on the whole scheme passes: 164 unit tests (150 Swift Testing tests,
+46 of them the jug's, and 14 XCTest tests) and 45 UI tests. 8 more UI tests are opt-in and were
+skipped (7 widget placements and the jug walkthrough). `swift build` and `swift test` at the root
+pass (275 tests). The first full run failed one UI test, `WelcomeUITests`' new person: see the
+welcome's hand-over under Still open.
+
+**Seen, Light and Dark.** Twelve amounts from 0 to 4,900 ml side by side: nine plainly different
+levels, full at the goal, and the heavier drop and the puddle above it. From empty: eight glasses,
+the goal's glass (cheer, then a small spill as it lands), two more (a bounce and a spill each),
+three undos (nothing moves for the first two, the third lets the level fall and the puddle dry).
+Reduce Motion: the same day's states with nothing moving. Low Power: the pose held, the level
+eased, no drops.
+
+**Measured** (the app's own code optimised, Debug configuration; before is the branch's base):
+
+| | Before | After |
+| --- | --- | --- |
+| The goal's water, share of the way to the brim | 70% | 99% |
+| Smallest rise for a 450 ml glass on Today | 6.6 pt | 7.5 pt |
+| Standing on Today, 3,150 ml | 760 M instructions/s, 170 mW, 56 MB | 362 M/s, 67 mW, 54 MB |
+| Eight glasses from empty | 1,808 M/s, 588 mW | 1,664 M/s, 518 mW |
+| Six glasses past the goal | 1,611 M/s, 503 mW (a bounce) | 1,541 M/s, 477 mW (bounce and spill) |
+| Low Power, standing | as standing | 7 M/s, 1 mW |
+| Reduce Motion, standing | 336 M/s, 53 mW | 7 M/s, 1 mW |
+| Frames a second: standing, a pour, a spill | 60, 60, 60 | 30, 60, 60 |
+| From the launch command to the ready jug | 2.64–2.70 s | 2.57–2.61 s |
+| Allocations in the director, level and slosh | not counted | 0 in 1,500 frames |
+
+Instructions and energy are the yardstick because lighter work runs on the Mac's slower cores and
+then takes more CPU time for the same work. What is left while standing is RealityKit moving the
+skin on each drawn frame, which the simulator does by a slow path of its own.
+
+### The first pass (28 December 2026, build 1.2 (16))
+
+The record of the first time the RealityKit view ran. Where it and the sections above disagree,
+the sections above are right: since then the stand-in became the `JugFill` stills, the sizes
+changed with Soft 3D, the picture is drawn with `RealityRenderer`, and the app draws the water
+itself. Its "Water level" row was wrong, as the owner's test showed.
 
 Xcode 27.2 (27B52), iOS 27.0 (24A434) simulator, iPhone 17, on an Apple silicon Mac. Debug build on
 fixtures only: no account, Keychain or network. The branch was written on Linux; this was the first
@@ -177,17 +357,31 @@ and the refreshed Today screens beside them (12 screens, Light and Dark; the tal
 the rows below it by a few points). Only these were committed from the full capture run. They show
 the simulator's home indicator, which the older pictures of the other screens do not.
 
-**Still open.**
+## Still open
 
 - **Acceptance on a real iPhone has not been done.** Everything above is the simulator, whose
-  renderer is not the phone's. To check on a phone: the look on a real display in both appearances,
-  smoothness while scrolling and during a cheer, heat and battery over a few minutes on Today, the
-  launch (how long the flat jug stands in), and the tap.
-- At launch the flat jug shows for a moment and then fades into the 3D one. The two are drawn
-  differently, so the change is visible; showing an empty slot instead is a design choice not made
-  here.
-- At 0 ml the tops of the legs show through the empty glass as two small pink bumps. Hiding them
-  needs a change to the model (Blender was not available on this Mac, so the model was not rebuilt).
-- In the middle of the empty glass there is a one-pixel blue speck at 3x.
-- The model's own materials are no longer what the phone shows, so the Blender scene's look and
-  the phone's look are tuned separately.
+  renderer is not the phone's. To check on a phone: the level against the table above, a spill, a
+  minute of scrolling Today, heat and battery over a few minutes, Low Power Mode switched on and
+  off while Today shows, and an iPhone 11 or SE for the same.
+- The frame rates asked for (30 standing, 60 moving) are a request; what a phone gives was not
+  seen.
+- A full jug still writes its water's mesh on about three of four idle frames (the neck is no ball,
+  so it cannot be turned instead).
+- The puddle and a landed drop while it fades use RealityKit's `OpacityComponent`, which may cost
+  an extra drawing pass. Nothing could be measured of it in the simulator.
+- In the second in which a UI test taps, the jug's clock showed waits of 42 to 108 ms; the test's
+  own queries run on the app's main thread just then. Whether a finger's tap costs a frame was not
+  measured.
+- Journey and the widgets round the still's level differently from Today (see The still pictures).
+- For nearly two seconds after "Go to Today" at the end of the welcome, a touch on Today is not
+  taken: the welcome's last scene is still folding away over it (`WelcomeRoot`). This is not the
+  jug's and was left as it is. It showed because the lighter jug lets a UI test reach its next tap
+  sooner; `WelcomeUITests` now waits for the hand-over before it taps Undo.
+- Under the welcome's cover Today's jug cannot know that it is hidden, so it runs its idle loop
+  there.
+- At 0 ml the tops of the legs show through the empty glass of the live jug as two small pink
+  bumps. Hiding them needs a change to the model; the stills are retouched.
+- `design/jug-3d/tools/export_app_assets.py` writes the glass for a full Blender build but has not
+  been run since it was changed (no Blender on the Mac this was written on). The app's files were
+  brought up to date by `export_water.py` and `strip_app_water.py`.
+- `level_ladder.py measure` reads Light captures only.
