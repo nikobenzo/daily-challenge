@@ -64,15 +64,17 @@ public struct CelebrationLedger {
             func key(_ kind: String, _ day: Date) -> String {
                 "\(challengeID.uuidString)/\(kind)/\(day.timeIntervalSince1970)"
             }
+            // One reading of the history answers for every day (`Challenge.Reading`).
+            let reading = challenge.reading(asOf: now)
             let completeDays = Set(challenge.allActivities.map(\.day)).filter {
-                challenge.summary(on: $0, asOf: now).isComplete
+                reading.summary(on: $0).isComplete
             }
-            let milestones = challenge.streaks(asOf: now).milestones
+            let milestones = reading.streaks.milestones
             let eligible = localCompletionDay == today && completeDays.contains(today)
             let daily = eligible && !seen.contains(key("day", today))
             let milestone = eligible && milestones.contains(today) && !seen.contains(key("milestone", today))
             let extrasDays = Set(challenge.allActivities.map(\.day)).filter {
-                challenge.summary(on: $0, asOf: now).allExtrasDone
+                reading.summary(on: $0).allExtrasDone
             }
             let extras = localExtrasDay == today && extrasDays.contains(today) && !seen.contains(key("extras", today))
             let previous = seen

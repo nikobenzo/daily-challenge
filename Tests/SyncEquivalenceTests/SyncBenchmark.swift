@@ -8,38 +8,6 @@ import Testing
 //
 //     DC_BENCH=1 swift test -c release -Xswiftc -enable-testing --filter mainThreadCostOfASync
 
-/// A history the size of a lived challenge: each day nine glasses, the three ticks and the diet.
-private func livedHistory(days: Int, start: Date, extra: Int) -> [ActivitySpec] {
-    var entries: [ActivitySpec] = []
-    var counter: UInt64 = 0
-    func id() -> UUID {
-        counter += 1
-        var rng = Random(counter)
-        return rng.uuid()
-    }
-    for number in 0..<days {
-        let day = Calendar.jersey.date(byAdding: .day, value: number, to: start)!
-        var moment = day.addingTimeInterval(7 * 3_600)
-        func add(_ action: ActionSpec) {
-            moment = moment.addingTimeInterval(1_800.25)
-            entries.append(ActivitySpec(id: id(), day: day, recordedAt: moment, action: action, undone: nil, deviceID: "mac"))
-        }
-        for _ in 0..<9 { add(.pour(450)) }
-        for habit in ["workout", "walk", "bibleReading"] { add(.habit(habit, true)) }
-        add(.diet("clean"))
-        if number < extra { add(.habit("walk", true)) }
-    }
-    return entries
-}
-
-private extension Calendar {
-    static var jersey: Calendar {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "Europe/Jersey")!
-        return calendar
-    }
-}
-
 private struct Cost {
     var main: [Double] = []
     var longest: [Double] = []
@@ -68,7 +36,7 @@ private struct Cost {
 @Test @MainActor func mainThreadCostOfASync() async throws {
     guard ProcessInfo.processInfo.environment["DC_BENCH"] != nil else { return }
     let owner = UUID(uuidString: "6F1C2A43-0B55-4B5E-9F3D-2C1A7E9B4D10")!
-    let start = Calendar.jersey.startOfDay(for: Date(timeIntervalSince1970: 1_780_000_000))
+    let start = jerseyCalendar.startOfDay(for: Date(timeIntervalSince1970: 1_780_000_000))
     var report: [String] = []
     for (days, extra) in [(60, 5), (120, 10)] {
         let entries = livedHistory(days: days, start: start, extra: extra)
@@ -82,7 +50,7 @@ private struct Cost {
                 EventSpec(activity: $0, owner: owner, challenge: settings.id, receivedAt: serverTime($0.recordedAt.addingTimeInterval(2.5)))
             }
             try seed.merge(record: settings.old, events: rows.map(\.old))
-            let clock = TestClock(Calendar.jersey.date(byAdding: .day, value: days, to: start)!.addingTimeInterval(10 * 3_600))
+            let clock = TestClock(jerseyCalendar.date(byAdding: .day, value: days, to: start)!.addingTimeInterval(10 * 3_600))
             let worlds = [("before", makeOldWorld(owner: owner, clock: clock, access: access)),
                           ("after ", makeNewWorld(owner: owner, clock: clock, access: access))]
             for (name, world) in worlds {

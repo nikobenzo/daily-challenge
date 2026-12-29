@@ -618,7 +618,15 @@ public struct Challenge: Codable, Sendable {
     }
 
     public func summary(on date: Date, asOf now: Date) -> DailySummary {
-        let records = history(on: date)
+        let selected = day(date)
+        return summary(of: selected, records: history(on: date), catalog: allExtras, targets: targets(on: selected),
+                       today: day(now))
+    }
+
+    /// The day starting at `selected`, from its own entries, every extra ever defined, the
+    /// targets in force on it and the day it is now. `summary(on:asOf:)` looks these four up
+    /// for one day; `Reading` looks them up once for all of them.
+    private func summary(of selected: Date, records: [Activity], catalog: [Extra], targets: Targets, today: Date) -> DailySummary {
         let undone = Set(records.compactMap(\.undonePourID))
         let pours = records.compactMap { record -> WaterPour? in
             guard case .pour(let amount) = record.action, !undone.contains(record.id) else { return nil }
@@ -637,10 +645,7 @@ public struct Challenge: Codable, Sendable {
             case .pour, .undoLatestPour, .defineExtra, .archiveExtra, .setTarget, .setWater, .scheduleExtra: break
             }
         }
-        let selected = day(date)
-        let shown = extras(asOf: selected)
-        let today = day(now)
-        let targets = targets(on: selected)
+        let shown = Self.extras(catalog, shownOn: selected, number: dayNumber(selected))
         let allMet = pours.reduce(0) { $0 + $1.millilitres } >= targets.water.goal
             && completed.count == Habit.allCases.count && diet == .clean
         let status: DayStatus
@@ -662,11 +667,16 @@ public struct Challenge: Codable, Sendable {
     /// on one day resolve like conflicting habit edits, and changes to different slots
     /// both survive. A change never re-judges the days before it.
     public func targets(on date: Date) -> Targets {
-        let selected = day(date)
+        Self.targets(on: day(date), from: activities)
+    }
+
+    /// `changes`: entries in event order. Only `setTarget` and `setWater` are read, so the whole
+    /// history and its target changes alone give the same answer.
+    private static func targets(on selected: Date, from changes: [Activity]) -> Targets {
         var targets = Targets.standard
         var waterDay: Date?
         var slotDays: [TargetSlot: Date] = [:]
-        for activity in activities where activity.day <= selected {
+        for activity in changes where activity.day <= selected {
             switch activity.action {
             case .setTarget(let slot, let name, let amount, let unit, let icon):
                 guard slotDays[slot].map({ $0 <= activity.day }) ?? true else { continue }
@@ -761,8 +771,11 @@ public struct Challenge: Codable, Sendable {
     /// while open; a repeating extra on its scheduled days.
     public func extras(asOf date: Date) -> [Extra] {
         let selected = day(date)
-        let number = dayNumber(selected)
-        return allExtras.filter { $0.isShown(on: selected, number: number) }
+        return Self.extras(allExtras, shownOn: selected, number: dayNumber(selected))
+    }
+
+    private static func extras(_ catalog: [Extra], shownOn selected: Date, number: Int) -> [Extra] {
+        catalog.filter { $0.isShown(on: selected, number: number) }
     }
 
     /// The extras still to do as of `date`, in creation order: active, and repeating on
@@ -774,14 +787,17 @@ public struct Challenge: Codable, Sendable {
     }
 
     public func streaks(asOf now: Date) -> StreakSummary {
-        let today = day(now)
+        streaks(today: day(now)) { summary(on: $0, asOf: now).isComplete }
+    }
+
+    private func streaks(today: Date, isComplete: (Date) -> Bool) -> StreakSummary {
         var date = startDate
         var run = 0
         var best = 0
         var current = 0
         var milestones: [Date] = []
         while date <= today {
-            if summary(on: date, asOf: now).isComplete {
+            if isComplete(date) {
                 run += 1
                 best = max(best, run)
                 current = run
@@ -795,6 +811,46 @@ public struct Challenge: Codable, Sendable {
         }
         return StreakSummary(current: current, best: best, milestones: milestones)
     }
+
+    /// The history read once, for a caller that wants many days as of one moment. Each
+    /// `summary(on:asOf:)` reads the whole history three times over (the day's entries, every
+    /// extra, the targets), which is nothing for one day and most of a sync's main-thread time
+    /// when the celebration ledger asks for every day there is, twice, and for the streaks.
+    /// `summary(on:)` and `streaks` answer exactly as `summary(on:asOf:)` and `streaks(asOf:)`.
+    package final class Reading {
+        private let challenge: Challenge
+        private let today: Date
+        private let byDay: [Date: [Activity]]
+        private let catalog: [Extra]
+        private let targetChanges: [Activity]
+        private var summaries: [Date: DailySummary] = [:]
+
+        fileprivate init(_ challenge: Challenge, asOf now: Date) {
+            self.challenge = challenge
+            today = challenge.day(now)
+            byDay = Dictionary(grouping: challenge.activities, by: \.day)
+            catalog = challenge.allExtras
+            targetChanges = challenge.activities.filter {
+                switch $0.action {
+                case .setTarget, .setWater: true
+                default: false
+                }
+            }
+        }
+
+        package func summary(on date: Date) -> DailySummary {
+            let selected = challenge.day(date)
+            if let known = summaries[selected] { return known }
+            let summary = challenge.summary(of: selected, records: byDay[selected] ?? [], catalog: catalog,
+                                            targets: Challenge.targets(on: selected, from: targetChanges), today: today)
+            summaries[selected] = summary
+            return summary
+        }
+
+        package var streaks: StreakSummary { challenge.streaks(today: today) { summary(on: $0).isComplete } }
+    }
+
+    package func reading(asOf now: Date) -> Reading { Reading(self, asOf: now) }
 
     /// The calendar every day boundary, reminder and display date uses for a zone.
     public static func calendar(for timeZone: TimeZone) -> Calendar {
