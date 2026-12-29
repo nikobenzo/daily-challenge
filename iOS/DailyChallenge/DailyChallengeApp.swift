@@ -7,6 +7,7 @@ struct DailyChallengeApp: App {
         PerfProbe.startIfAsked()
         if let fixture = PhoneFixtures.app() {
             PerfProbe.mark("launch.appReady")
+            PerfProbe.drive(fixture)
             return fixture
         }
         #endif

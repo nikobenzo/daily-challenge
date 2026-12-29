@@ -1,6 +1,7 @@
 import Foundation
 #if DEBUG
 import notify
+import UIKit
 #endif
 
 // Measuring (docs/ios-performance.md). The screens say when a view's body runs and when the app
@@ -91,6 +92,77 @@ import notify
         var token: Int32 = 0
         notify_register_dispatch(dumpNotification, &token, .main) { _ in
             MainActor.assumeIsolated { dump() }
+        }
+    }
+
+    // MARK: Driving the app without a touch
+
+    /// `notifyutil -p app.daily-challenge.ios.perf.<name>` does what a finger would, with no test
+    /// runner attached. The runner turns accessibility on, and SwiftUI then keeps the screen's
+    /// accessibility tree in step with every scrolled frame, which a person without VoiceOver never
+    /// pays for (`iOS/scripts/perf-quiet.py`).
+    static func drive(_ app: PhoneApp) {
+        guard file != nil else { return }
+        answer("tab.today") { app.tab = .today }
+        answer("tab.journey") { app.tab = .history }
+        answer("tab.me") { app.tab = .account }
+        answer("tick") { app.tracker.toggle(.walk) }
+        answer("pour") { app.tracker.addWater() }
+        answer("undo") { app.tracker.undoWater() }
+        answer("scroll") { scroll() }
+    }
+
+    private static func answer(_ name: String, _ action: @escaping @MainActor () -> Void) {
+        var token: Int32 = 0
+        notify_register_dispatch("app.daily-challenge.ios.perf.\(name)", &token, .main) { _ in
+            MainActor.assumeIsolated { action() }
+        }
+    }
+
+    private static var scrolling: ScrollDriver?
+
+    /// Moves the screen's scroll view 700 points and back in 1.2 seconds, a frame at a time.
+    private static func scroll() {
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        guard let window = windows.first(where: \.isKeyWindow), let view = tallestScrollView(in: window) else { return }
+        scrolling = ScrollDriver(view)
+    }
+
+    private static func tallestScrollView(in view: UIView) -> UIScrollView? {
+        var found = (view as? UIScrollView).flatMap { $0.bounds.height > 300 && !$0.isHidden ? $0 : nil }
+        for child in view.subviews {
+            if let candidate = tallestScrollView(in: child), candidate.bounds.height > (found?.bounds.height ?? 0) { found = candidate }
+        }
+        return found
+    }
+
+    @MainActor private final class ScrollDriver: NSObject {
+        private let view: UIScrollView
+        private let from: CGFloat
+        private let distance: CGFloat
+        private var started: CFTimeInterval?
+
+        init(_ view: UIScrollView) {
+            self.view = view
+            from = view.contentOffset.y
+            let lowest = view.contentSize.height + view.adjustedContentInset.bottom - view.bounds.height
+            // Down when there is room below, else up.
+            distance = lowest - from >= 700 ? 700 : -min(700, from + view.adjustedContentInset.top)
+            super.init()
+            CADisplayLink(target: self, selector: #selector(step)).add(to: .main, forMode: .common)
+        }
+
+        @objc private func step(_ link: CADisplayLink) {
+            let began = started ?? link.timestamp
+            started = began
+            let time = (link.timestamp - began) / 1.2
+            guard time < 1 else {
+                view.contentOffset.y = from
+                link.invalidate()
+                return
+            }
+            view.contentOffset.y = from + distance * (time < 0.5 ? time * 2 : (1 - time) * 2)
+            PerfProbe.note("driver.scrolledFrame")
         }
     }
 
