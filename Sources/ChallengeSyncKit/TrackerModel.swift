@@ -422,7 +422,19 @@ public final class TrackerModel {
         } else {
             result = try operation(&candidate)
         }
-        store = candidate
+        if let current = store, current.isSame(as: candidate) {
+            // Three of a sync's four transactions only read, and the fourth changes nothing
+            // when the server had nothing new. Assigning the same store again told every view
+            // that reads it to work itself out again, for nothing. What an assignment brings
+            // with it still happens, in the same order: the selected day is put right (it is
+            // assigned only if that moves it), the reminders are planned, the ledger is asked.
+            let day = followsToday ? today : dates.calendar.startOfDay(for: selectedDay)
+            if selectedDay != day { selectedDay = day }
+            refreshReminders()
+            observeCompletion()
+        } else {
+            store = candidate
+        }
         return result
     }
 

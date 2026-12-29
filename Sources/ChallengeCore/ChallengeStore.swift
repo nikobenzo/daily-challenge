@@ -36,6 +36,14 @@ public struct ChallengeStore {
     }
     private let ownerID: UUID
     private let fileURL: URL
+    /// Renewed whenever this value is read from disk or saves. Two values with the same mark
+    /// hold the same history, queue, settings and flags.
+    private var mark = UUID()
+
+    /// Whether `other` is this same store with nothing read or saved in between: there is
+    /// then nothing in it that this one does not show.
+    package func isSame(as other: ChallengeStore) -> Bool { mark == other.mark }
+
     /// The file as it was when it was last known to hold exactly what saving `snapshot` writes:
     /// after this value's last save, or after a merge compared the two. Nil when that is not
     /// known, which is the case for a history that has only been read.
@@ -260,6 +268,7 @@ public struct ChallengeStore {
         try Self.encoded(next).write(to: fileURL, options: .atomic)
         try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: fileURL.path)
         snapshot = next
+        mark = UUID()
         written = FileState(fileURL)
     }
 

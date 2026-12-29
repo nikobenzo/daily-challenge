@@ -323,8 +323,9 @@ struct Story {
         let label = "\(access), a tap of kind \(number)"
         let opening: [Step] = [.tap(.start), .sync(force: true, .none), .tap(.start), .sync(force: true, .none),
                                .tap(.glass), .tap(.glass), .tap(.habit("workout")), .sync(force: true, .none)]
-        // Two entries from another device are on the server, and a glass waits here.
-        let elsewhere: [Step] = (0..<2).map { _ in
+        // Thirty entries from another device are on the server (enough unread receipt times
+        // for today's code really to go to another thread), and a glass waits here.
+        let elsewhere: [Step] = (0..<30).map { _ in
             let entry = maker.valid(devices: ["mac"])
             maker.accept([entry])
             return .remote(entry)
@@ -342,8 +343,8 @@ struct Story {
         var was = worlds.old.report(), now = worlds.new.report()
         #expect(was == now, "\(label), after the sync: \(firstDifference(was, now))")
         let after = onDisk(worlds.new)
-        // Two entries merged in from elsewhere, and the tap: not lost.
-        #expect(after.entries == before.entries + 3, "\(label): \(before.entries) entries, then \(after.entries)")
+        // Thirty entries merged in from elsewhere, and the tap: not lost.
+        #expect(after.entries == before.entries + 31, "\(label): \(before.entries) entries, then \(after.entries)")
         // The glass was acknowledged; the tap was not on the server and still waits: not overwritten.
         #expect(after.waiting == 1, "\(label): \(after.waiting) waiting")
         #expect(worlds.new.server.rows.count == sent + 1, "\(label)")
@@ -378,4 +379,43 @@ struct Story {
     // The other device's entry was fetched and never merged: the file is as it was.
     #expect(onDisk(worlds.new).entries == before.entries)
     #expect((try? Data(contentsOf: worlds.new.file)) == bytes)
+}
+
+/// Views read the model's store, and are told to work themselves out again whenever it is
+/// assigned. The code at c419efb assigned it at each of a sync's four transactions; today's
+/// assigns it when it holds something else.
+@Test(arguments: AccessKind.allCases) @MainActor func aSyncThatChangesNothingTellsTheViewsNothing(access: AccessKind) async {
+    var story = Story(seed: 900, length: 0)
+    story.steps = [.tap(.start), .sync(force: true, .none), .tap(.start), .sync(force: true, .none),
+                   .tap(.glass), .tap(.habit("walk")), .sync(force: true, .none), .sync(force: true, .none)]
+    let worlds = await tell(story, access: access, label: "\(access)")
+    defer { worlds.old.cleanUp(); worlds.new.cleanUp() }
+    /// How many times each world's views were told while `steps` were taken.
+    func told(_ steps: [Step]) async -> (old: Int, new: Int) {
+        var counts: [Int] = []
+        for world in [worlds.old, worlds.new] {
+            let before = world.publications()
+            for step in steps { await take(step, in: world, story: story) }
+            await world.settle()
+            for _ in 0..<10 { await Task.yield() }
+            counts.append(world.publications() - before)
+        }
+        let was = worlds.old.report(), now = worlds.new.report()
+        #expect(was == now, "\(access): \(firstDifference(was, now))")
+        return (counts[0], counts[1])
+    }
+    // A sync that brings nothing. (With a store read from disk at every transaction the model
+    // cannot know it is the same, and says so each time, as before.)
+    let quiet = await told([.sync(force: true, .none)])
+    #expect(quiet.old >= 2, "the code at c419efb told the views \(quiet.old) times")
+    #expect(quiet.new == (access == .fresh ? quiet.old : 0), "\(access): told \(quiet.new) times")
+    // A glass is something new, once; the sync after it has the acknowledgement to show, once.
+    let glass = await told([.tap(.glass)])
+    #expect(glass.new == 1 && glass.old == 1)
+    let after = await told([.sync(force: true, .none)])
+    #expect(after.old >= 2)
+    #expect(after.new == (access == .fresh ? after.old : 1), "\(access): told \(after.new) times")
+    // A sync that fails before it changes anything.
+    let failed = await told([.sync(force: true, .down(0))])
+    #expect(failed.new == (access == .fresh ? failed.old : 0), "\(access): told \(failed.new) times")
 }
