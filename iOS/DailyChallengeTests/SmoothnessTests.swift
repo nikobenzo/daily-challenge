@@ -92,3 +92,54 @@ private final class Count: @unchecked Sendable {
     phone.tracker.activate(ownerID: owner)
     #expect(phone.widgetReloads.value == opened + 3)
 }
+
+@Test @MainActor func theHistoryIsReadFromDiskOnceUntilAnotherWriterChangesIt() async throws {
+    let phone = Phone(owner: UUID()); defer { phone.remove() }
+    phone.tracker.startChallenge(on: PhoneFixtures.now, timeZone: PhoneFixtures.zone)
+    phone.tracker.configureSync(server())
+    await phone.tracker.sync(force: true)
+    let reads = phone.shared.historyReads
+
+    // Ticks, pours, the sync that uploads them and a return to the foreground: each used to read
+    // and decode the whole history again, ten times for one tick and its sync.
+    phone.tracker.toggle(.walk)
+    phone.tracker.addWater()
+    await phone.tracker.sync(force: true)
+    phone.tracker.reload()
+    #expect(phone.tracker.syncError == nil && phone.tracker.store?.pendingCount == 0)
+    #expect(phone.shared.historyReads == reads)
+
+    // The widgets' process saves a pour: the file is another file now, and is read once more.
+    let widget = PhoneSharedStore(root: phone.directory.appendingPathComponent("group"))
+    let account = try #require(widget.readActive()?.0)
+    _ = try widget.transaction(account: account) { try $0.record(.pour(250), on: PhoneFixtures.now, at: PhoneFixtures.now) }
+    phone.tracker.toggle(.workout)
+    #expect(phone.shared.historyReads == reads + 1)
+    #expect(phone.tracker.summary?.waterMillilitres == 700)
+    #expect(phone.tracker.summary?.completedHabits == [.walk, .workout])
+    // Both writers' entries are in the file a fresh accessor reads.
+    let saved = try #require(PhoneSharedStore(root: phone.directory.appendingPathComponent("group")).readActive()?.1.challenge)
+    #expect(saved.allActivities.count == phone.tracker.challenge?.allActivities.count)
+    #expect(saved.summary(on: PhoneFixtures.now, asOf: PhoneFixtures.now).waterMillilitres == 700)
+}
+
+@Test @MainActor func aHistoryChangedInPlaceOrPutBackIsReadAgain() throws {
+    let phone = Phone(owner: UUID()); defer { phone.remove() }
+    phone.tracker.startChallenge(on: PhoneFixtures.now, timeZone: PhoneFixtures.zone)
+    phone.tracker.addWater()
+    let file = phone.directory.appendingPathComponent("group/challenge-\(phone.tracker.ownerID!.uuidString.lowercased()).json")
+    let one = try Data(contentsOf: file)
+    phone.tracker.addWater()
+    #expect(phone.tracker.summary?.waterMillilitres == 900)
+    // Written into the same file, not replacing it (a restore, a tool): the older history is back.
+    let handle = try FileHandle(forWritingTo: file)
+    try handle.truncate(atOffset: 0)
+    try handle.write(contentsOf: one)
+    try handle.close()
+    phone.tracker.reload()
+    #expect(phone.tracker.summary?.waterMillilitres == 450)
+    phone.tracker.addWater()
+    #expect(phone.tracker.summary?.waterMillilitres == 900)
+    #expect(try PhoneSharedStore(root: phone.directory.appendingPathComponent("group")).readActive()?.1
+        .challenge?.summary(on: PhoneFixtures.now, asOf: PhoneFixtures.now).waterMillilitres == 900)
+}

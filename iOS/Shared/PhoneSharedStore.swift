@@ -32,6 +32,10 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
     private let available: () -> Bool
     private let afterCopy: () throws -> Void
     private var binding: PhoneSharedAccount?
+    /// The history as this accessor last read or wrote it, for `history(ownerID:root:)`.
+    private var remembered: Remembered?
+    /// How often `history(ownerID:root:)` had to read and decode the file. Tests pin it.
+    private(set) var historyReads = 0
     /// The app reloads the widgets here: after the account changes, and after a transaction that
     /// changed the history.
     var onCommitted: (() -> Void)?
@@ -56,10 +60,11 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
         defer { onCommitted?() }
         return try locked { root in
             binding = nil
+            remembered = nil
             try writeAccount(nil, root: root)
             try relocate(root: root)
             guard let ownerID else { return nil }
-            let store = try ChallengeStore(ownerID: ownerID, directory: root)
+            let store = try history(ownerID: ownerID, root: root)
             let account = PhoneSharedAccount(ownerID: ownerID, generation: UUID(), challengeID: store.record?.id)
             try protectFiles(root)
             try writeAccount(account, root: root)
@@ -72,10 +77,11 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
         try locked { root in
             guard let binding, binding.ownerID == ownerID,
                   try readAccount(root) == binding else { throw PhoneSharedStoreError.staleAccount }
-            var store = try ChallengeStore(ownerID: ownerID, directory: root)
+            var store = try history(ownerID: ownerID, root: root)
             guard store.record?.id == binding.challengeID else { throw PhoneSharedStoreError.staleAccount }
             let before = Published(store)
             let result = try operation(&store)
+            remember(store, ownerID: ownerID, root: root)
             let updated = PhoneSharedAccount(ownerID: ownerID, generation: binding.generation, challengeID: store.record?.id)
             try protectFiles(root)
             try writeAccount(updated, root: root)
@@ -105,7 +111,7 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
             guard let binding, binding.ownerID == ownerID, try readAccount(root) == binding else {
                 throw PhoneSharedStoreError.staleAccount
             }
-            let store = try ChallengeStore(ownerID: ownerID, directory: root)
+            let store = try history(ownerID: ownerID, root: root)
             guard store.record?.id == binding.challengeID else { throw PhoneSharedStoreError.staleAccount }
             guard let challenge = store.challenge, let record = store.record else { return nil }
             let ledger = CelebrationLedger(file: root.appendingPathComponent("celebrations-\(ownerID.uuidString).json"))
@@ -124,6 +130,7 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
         defer { onCommitted?() }
         try locked { root in
             if binding?.ownerID == ownerID { binding = nil }
+            remembered = nil
             // Unreadable metadata is cleared too rather than leaving the removal undone.
             let published = try? readAccount(root)
             if published == nil || published?.ownerID == ownerID { try writeAccount(nil, root: root) }
@@ -170,6 +177,66 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
             let result = try operation(&store)
             try protectFiles(root)
             return (store, result)
+        }
+    }
+
+    // MARK: The history, read once
+
+    /// One tick used to read and decode the whole history twice, and the sync after it eight
+    /// times more, each on the main thread. The file is replaced whole on every save, here and
+    /// in the widgets' process, so a file that is still the one last read holds what was last
+    /// read: only a changed file is read again. Always called under the lock.
+    private struct Remembered {
+        let ownerID: UUID
+        let file: FileIdentity
+        let store: ChallengeStore
+    }
+
+    /// Which file a path leads to, and its state: a save replaces the file (another inode), and a
+    /// write into it in place changes its size or its time.
+    private struct FileIdentity: Equatable {
+        let device: dev_t
+        let inode: ino_t
+        let size: off_t
+        let modifiedSeconds: Int
+        let modifiedNanoseconds: Int
+
+        init?(_ file: URL) {
+            var status = stat()
+            guard stat(file.path, &status) == 0 else { return nil }
+            device = status.st_dev
+            inode = status.st_ino
+            size = status.st_size
+            modifiedSeconds = status.st_mtimespec.tv_sec
+            modifiedNanoseconds = status.st_mtimespec.tv_nsec
+        }
+    }
+
+    /// The account's history file, as `ChallengeStore` names it. A different name would only
+    /// mean nothing is remembered and every use reads the file, as before.
+    private func historyFile(ownerID: UUID, root: URL) -> URL {
+        root.appendingPathComponent("challenge-\(ownerID.uuidString.lowercased()).json")
+    }
+
+    /// The account's history: the copy in memory when the file on disk is still the one it came
+    /// from, else read and checked afresh.
+    private func history(ownerID: UUID, root: URL) throws -> ChallengeStore {
+        if let remembered, remembered.ownerID == ownerID,
+           FileIdentity(historyFile(ownerID: ownerID, root: root)) == remembered.file {
+            return remembered.store
+        }
+        remembered = nil
+        historyReads += 1
+        let store = try ChallengeStore(ownerID: ownerID, directory: root)
+        remember(store, ownerID: ownerID, root: root)
+        return store
+    }
+
+    /// `store` is what the file holds now: it was just read, or just saved by a transaction
+    /// (`ChallengeStore` keeps exactly what it wrote).
+    private func remember(_ store: ChallengeStore, ownerID: UUID, root: URL) {
+        remembered = FileIdentity(historyFile(ownerID: ownerID, root: root)).map {
+            Remembered(ownerID: ownerID, file: $0, store: store)
         }
     }
 
