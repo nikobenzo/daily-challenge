@@ -41,6 +41,7 @@ struct JugCharacterView: View {
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.jugSavingOverride) private var savingOverride
+    @Environment(\.jugScroll) private var scroll
     @State private var stage = JugStage()
     /// False while the jug is scrolled out of view.
     @State private var onScreen = true
@@ -146,6 +147,7 @@ struct JugCharacterView: View {
                   initial: true) { old, new in
             stage.dayChanged(from: old, to: new)
         }
+        .onChange(of: scroll.map(ObjectIdentifier.init), initial: true) { stage.stands(on: scroll) }
         .onChange(of: cue, initial: true) { _, cue in
             if let cue { stage.play(cue) }
         }
@@ -309,6 +311,14 @@ final class JugStage {
     @ObservationIgnored private var held = false
     /// Frames still to draw although nothing changes any more.
     @ObservationIgnored private var pending = 0
+    /// How many of them are owed to something other than the idle loop: the end of a move, a new
+    /// size, a new tint. They are drawn even while the screen scrolls (`waitsForScroll`).
+    @ObservationIgnored private var owed = 0
+    /// The scrolling of the screen the jug stands on; nil where nothing scrolls.
+    @ObservationIgnored private weak var scroll: JugScroll?
+    /// Seconds the director was moved on by, all told: what the test of "the idle goes on from
+    /// where it stopped" reads.
+    @ObservationIgnored private(set) var played: TimeInterval = 0
     /// The first live frames show the still picture's level; the real one follows once they are seen.
     @ObservationIgnored private var showsStillLevel = false
     @ObservationIgnored private var loading = false
@@ -695,11 +705,51 @@ final class JugStage {
     /// Frames a second the jug needs now.
     var rate: Int { director?.pace == .lively ? Self.livelyRate : Self.idleRate }
 
+    /// The screen is being scrolled and the jug only idles: it is not drawn until the scroll has
+    /// stopped, and then goes on from the pose it stopped in. A move, moving water, a look or a
+    /// change of face carries on, and so do the frames owed to one. A blink that has begun ends
+    /// first, so the jug never waits with its eyes shut. A jug that stands still (Reduce Motion,
+    /// Low Power) is not drawn anyway.
+    var waitsForScroll: Bool {
+        guard scroll?.isMoving == true, phase == .ready, hasDrawn, !held, owed == 0, let director else { return false }
+        return director.pace == .idle && !director.isBlinking
+    }
+
+    /// The screen the jug stands on is being scrolled, whatever the jug does meanwhile.
+    var isScrolled: Bool { scroll?.isMoving == true }
+
+    #if DEBUG
+    /// What keeps the jug from waiting for a scroll, for the count of frames drawn during one
+    /// (`PerfProbe`): `idle` would be a frame that should not have been drawn.
+    var business: String {
+        guard hasDrawn, let director else { return "appearing" }
+        if held { return "held" }
+        switch director.pace {
+        case .lively: return "move"
+        case .still: return "still"
+        case .idle: return owed > 0 ? "owed" : director.isBlinking ? "blink" : "idle"
+        }
+    }
+    #endif
+
+    /// The jug stands on a screen that scrolls, or on none.
+    func stands(on scroll: JugScroll?) {
+        guard scroll !== self.scroll else { return }
+        self.scroll?.remove(self)
+        self.scroll = scroll
+        scroll?.add(self)
+        wake?()
+    }
+
+    /// The screen began to scroll, or came to rest: the canvas stops its clock or starts it again.
+    func scrollChanged() { wake?() }
+
     func dayChanged(from old: Day, to new: Day) {
         day = new
         if new.dark != old.dark {
             tintGlass()
             pending = Self.settleFrames
+            owed = Self.settleFrames
         }
         defer { wake?() }
         guard var director else { return }
@@ -787,6 +837,7 @@ final class JugStage {
     /// The picture has to be drawn again although the jug did not change: its size did.
     func redraw() {
         pending = Self.settleFrames
+        owed = Self.settleFrames
         wake?()
     }
 
@@ -804,23 +855,33 @@ final class JugStage {
     @discardableResult func tick(_ seconds: TimeInterval) -> Beat {
         guard phase == .ready, day.visible else { return Beat() }
         guard !held, director != nil else {
-            let draws = pending > 0
-            if draws { pending -= 1 }
+            let draws = takeFrame()
             return Beat(draws: draws, rests: pending == 0 && hasDrawn)
         }
+        let before = director?.pace
         // In place: a copy of the director would copy its tables as soon as it wrote to them.
         director?.advance(by: Float(seconds), into: &frame)
         advances += 1
+        played += seconds
         let pace = director?.pace ?? .still
         let changed = director?.frameChanged ?? false
         if changed {
             apply(frame)
             pending = Self.settleFrames
+            // The idle loop's own frames can wait for a scroll; the last ones of anything else cannot.
+            if pace != .idle || before != .idle { owed = Self.settleFrames }
         }
-        let draws = pending > 0
-        if draws { pending -= 1 }
+        let draws = takeFrame()
         return Beat(draws: draws, rests: pace == .still && pending == 0 && hasDrawn,
                     rate: pace == .lively ? Self.livelyRate : Self.idleRate)
+    }
+
+    /// One of the frames still to draw is drawn now, if there is one.
+    private func takeFrame() -> Bool {
+        guard pending > 0 else { return false }
+        pending -= 1
+        if owed > 0 { owed -= 1 }
+        return true
     }
 
     /// Puts one pose on the model, with still water at `share` of what the jug holds: for pictures

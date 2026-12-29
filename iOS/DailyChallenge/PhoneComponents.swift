@@ -10,6 +10,8 @@ import SwiftUI
 struct PhoneScreen<Content: View>: View {
     var spacing: CGFloat = Brand.Metric.sectionGap
     @ViewBuilder var content: () -> Content
+    /// Told when the screen starts and stops scrolling. A jug on the screen stops idling meanwhile.
+    @State private var scroll = JugScroll()
 
     var body: some View {
         #if DEBUG
@@ -36,6 +38,11 @@ struct PhoneScreen<Content: View>: View {
                 .id("fixture-screen-top")
         }
         .scrollIndicators(.automatic)
+        .onScrollPhaseChange { [scroll] _, phase in scroll.phaseChanged(to: phase) }
+        // A screen that goes away in the middle of a scroll (another tab) may never be told the
+        // scroll ended; a jug must not wait for that for good.
+        .onDisappear { [scroll] in scroll.set(moving: false) }
+        .environment(\.jugScroll, scroll)
         // Flat edges: no blur where content scrolls under the status bar, a band of the ground
         // instead, so the clock never sits on scrolled text.
         .scrollEdgeEffectHidden(true, for: .all)

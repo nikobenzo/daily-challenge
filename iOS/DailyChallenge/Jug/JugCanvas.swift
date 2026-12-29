@@ -54,6 +54,7 @@ final class JugCanvasView: UIView {
         case covered = "something is presented over the jug"
         case hidden = "the jug's screen is not showing, or it is scrolled out of view"
         case still = "nothing moves"
+        case scrolling = "the screen is scrolling and the jug only idles"
         case cannotDraw = "the phone cannot draw the jug"
     }
 
@@ -62,7 +63,7 @@ final class JugCanvasView: UIView {
     private var link: CADisplayLink?
     private var last: CFTimeInterval?
     private var rate = 0
-    private var rest: Rest? = .notLoaded
+    private(set) var rest: Rest? = .notLoaded
     private var outputs: [(texture: ObjectIdentifier, output: RealityRenderer.CameraOutput)] = []
     private let presenter = Presenter()
     private var failed = false
@@ -159,11 +160,20 @@ final class JugCanvasView: UIView {
         return stage.isVisible ? nil : .hidden
     }
 
+    /// Why the clock stands now: the jug cannot be seen, or it only idles on a screen that is being
+    /// scrolled. A jug that cannot be drawn is never taken for one that waits (`unseen` comes
+    /// first), and a frame the layer had no picture for is asked for again whatever the screen does,
+    /// so the second miss in a row is found as soon as without a scroll.
+    private var waits: Rest? {
+        if let unseen { return unseen }
+        return misses == 0 && stage.waitsForScroll ? .scrolling : nil
+    }
+
     /// Something changed: the jug was told something, or it may be seen again. Starts the clock if
     /// there is anything to draw.
     func wake() {
-        if let unseen {
-            pause(unseen)
+        if let waits {
+            pause(waits)
             return
         }
         if link == nil {
@@ -203,8 +213,8 @@ final class JugCanvasView: UIView {
     // MARK: Drawing
 
     fileprivate func tick(_ link: CADisplayLink) {
-        if let unseen {
-            pause(unseen)
+        if let waits {
+            pause(waits)
             return
         }
         // Making the renderer and drawing its first frame each hold the main thread for some
@@ -217,8 +227,18 @@ final class JugCanvasView: UIView {
         let seconds = last.map { max(0, now - $0) } ?? 0
         last = now
         if !stage.hasDrawn { stage.presented(presenter.presented) }
+        #if DEBUG
+        // What is counted to see that an idling jug is not drawn while its screen scrolls: each
+        // frame, and for one drawn during a scroll what the jug was busy with.
+        let busy = PerfProbe.isCounting && stage.isScrolled ? stage.business : nil
+        #endif
         let beat = stage.tick(seconds)
-        if beat.draws { draw(seconds) }
+        if beat.draws {
+            draw(seconds)
+            #if DEBUG
+            PerfProbe.note(busy.map { "jug.frameInScroll.\($0)" } ?? "jug.frame")
+            #endif
+        }
         // The jug could not be drawn: the clock has gone, and the still picture is back.
         if failed { return }
         if meter.isOn, let report = meter.count(drew: beat.draws, water: stage.waterWrites, at: now) {

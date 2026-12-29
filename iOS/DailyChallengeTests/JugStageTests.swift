@@ -718,3 +718,303 @@ func aJugThePhoneCannotDrawGivesWayToTheStillPictureOnceAndAsksForNothingMore(_ 
     canvas.removeFromSuperview()
     #expect(!canvas.isRunning)
 }
+
+// MARK: A screen that scrolls
+//
+// While the jug's screen is being scrolled, a jug that only idles is not drawn at all, and goes on
+// from the same pose when the scroll has stopped. A pour, a move or a look carries on. Waiting for a
+// scroll is not a failure and a failure is not a wait: both are counted below.
+
+private func seconds(_ time: Duration) -> Double {
+    Double(time.components.seconds) + Double(time.components.attoseconds) / 1e18
+}
+
+/// The stage alone, moved on by hand until `done`; says how many moments that took.
+@MainActor @discardableResult private func tick(_ stage: JugStage, upTo most: Int = 1_200, until done: () -> Bool) -> Int {
+    var ticks = 0
+    while !done(), ticks < most {
+        stage.tick(1.0 / 60)
+        ticks += 1
+    }
+    return ticks
+}
+
+@MainActor @Test func aJugWaitsForAScrollOnlyWhileItOnlyIdles() async throws {
+    let scroll = JugScroll()
+    let stage = JugStage()
+    stage.dayChanged(from: emptyDay, to: someDay)
+    _ = try #require(await stage.load())
+    // No screen that scrolls: nothing to wait for.
+    stage.presented(0)
+    #expect(!stage.waitsForScroll && !stage.isScrolled)
+    stage.stands(on: scroll)
+    scroll.set(moving: true)
+    #expect(stage.isScrolled)
+    // The still picture is on top until the live jug has been shown: that is not put off.
+    #expect(!stage.waitsForScroll)
+    for _ in 0..<5 { stage.tick(1.0 / 60) }
+    #expect(!stage.waitsForScroll)
+    stage.presented(2)
+    // The water finds its real level: moving water is not idling.
+    #expect(stage.hasDrawn && stage.rate == JugStage.livelyRate && !stage.waitsForScroll)
+    tick(stage) { stage.rate == JugStage.idleRate }
+    #expect(stage.fill == 3_150.0 / 4_000 && stage.currentMove == JugDirector.idle)
+    // The last frames of that are owed (two more after the one that ended it); then only the idle
+    // loop is left, and it waits.
+    #expect(!stage.waitsForScroll)
+    #expect(tick(stage, upTo: 10) { stage.waitsForScroll } == 2)
+    #expect(stage.waitsForScroll)
+    scroll.set(moving: false)
+    #expect(!stage.waitsForScroll)
+    scroll.set(moving: true)
+    #expect(stage.waitsForScroll)
+
+    // A tap is answered with a wave, a glass with a bounce and moving water, from the first moment
+    // to the last and two frames more.
+    stage.tapped()
+    #expect(stage.currentMove == JugDirector.tapMove && !stage.waitsForScroll)
+    #expect(tick(stage) { stage.waitsForScroll } > 30)
+    #expect(stage.currentMove == JugDirector.idle)
+    var more = someDay
+    more.millilitres = 3_650
+    stage.dayChanged(from: someDay, to: more)
+    #expect(stage.currentMove == JugDirector.glassMove && !stage.waitsForScroll)
+    var waited = 0
+    let pour = tick(stage) {
+        if stage.waitsForScroll { waited += 1 }
+        return stage.waitsForScroll
+    }
+    #expect(pour > 30 && waited == 1)
+    #expect(stage.fill == 3_650.0 / 4_000 && stage.currentMove == JugDirector.idle)
+
+    // Eyes told where to look follow the point for as long as it is given.
+    stage.look(SIMD2(0.5, -0.2))
+    #expect(!stage.waitsForScroll)
+    for _ in 0..<120 { stage.tick(1.0 / 60) }
+    #expect(!stage.waitsForScroll)
+    stage.look(nil)
+    tick(stage) { stage.waitsForScroll }
+    #expect(stage.waitsForScroll)
+    // Another face is put on.
+    stage.wear(.happy)
+    #expect(!stage.waitsForScroll)
+    tick(stage) { stage.waitsForScroll }
+    #expect(stage.waitsForScroll)
+
+    // A new size and a new tint are drawn at once: three frames each, as without a scroll.
+    stage.redraw()
+    for _ in 0..<3 {
+        #expect(!stage.waitsForScroll)
+        #expect(stage.tick(1.0 / 60).draws)
+    }
+    #expect(stage.waitsForScroll)
+    var dark = more
+    dark.dark = true
+    stage.dayChanged(from: more, to: dark)
+    for _ in 0..<3 {
+        #expect(!stage.waitsForScroll)
+        #expect(stage.tick(1.0 / 60).draws)
+    }
+    #expect(stage.waitsForScroll)
+
+    // A blink that has begun ends first, so the jug never waits with its eyes shut. (The canvas
+    // stops the clock while the jug waits; here it is moved on to come to a blink. Happy eyes are
+    // shut and do not blink, so the open face goes back on first.)
+    stage.wear(.open)
+    tick(stage) { stage.waitsForScroll }
+    #expect(stage.waitsForScroll)
+    let quiet = tick(stage, upTo: 3_600) { !stage.waitsForScroll }
+    #expect(quiet < 3_600, "the idle loop never blinked")
+    #expect(stage.currentMove == JugDirector.idle && stage.rate == JugStage.idleRate)
+    let blink = tick(stage, upTo: 120) { stage.waitsForScroll }
+    #expect(blink >= 2 && blink <= 30, "a blink lasts a fraction of a second, it took \(blink) sixtieths")
+    print("JUG-BLINK first after \(quiet) sixtieths of idling, lasting \(blink) sixtieths")
+
+    // A jug that stands still (Reduce Motion, Low Power) is not drawn anyway: nothing waits.
+    var still = dark
+    still.saving = true
+    stage.dayChanged(from: dark, to: still)
+    tick(stage) { stage.tick(0).rests }
+    #expect(!stage.waitsForScroll && stage.tick(1.0 / 60) == JugStage.Beat(draws: false, rests: true))
+    // Gone from its screen, the jug no longer hears of the scroll.
+    stage.dayChanged(from: still, to: dark)
+    tick(stage) { stage.waitsForScroll }
+    #expect(stage.waitsForScroll)
+    stage.stands(on: nil)
+    #expect(!stage.waitsForScroll && !stage.isScrolled)
+}
+
+/// A jug that shows, has found its level and only idles, on a screen whose scrolling the test tells.
+@MainActor private func idling(on scroll: JugScroll) async throws -> (stage: JugStage, window: UIWindow, canvas: JugCanvasView) {
+    let stage = JugStage()
+    stage.dayChanged(from: emptyDay, to: someDay)
+    _ = try #require(await stage.load())
+    stage.stands(on: scroll)
+    let (window, canvas) = try shown(stage)
+    await wait(upTo: 30) { stage.hasDrawn && stage.rate == JugStage.idleRate && stage.fill == 3_150.0 / 4_000 }
+    #expect(stage.hasDrawn && stage.currentMove == JugDirector.idle && stage.fill == 3_150.0 / 4_000)
+    #expect(canvas.isRunning && canvas.rest == nil)
+    return (stage, window, canvas)
+}
+
+@MainActor @Test func anIdlingJugIsNotDrawnWhileItsScreenScrollsAndGoesOnFromWhereItStopped() async throws {
+    let scroll = JugScroll()
+    let (stage, window, canvas) = try await idling(on: scroll)
+    defer { window.isHidden = true }
+    // Standing on a screen at rest it is drawn, frame after frame.
+    let atRest = canvas.asks
+    await wait { canvas.asks >= atRest + 10 }
+    #expect(canvas.asks >= atRest + 10)
+
+    // A finger comes down. A blink that has begun ends first; then the clock stands.
+    scroll.set(moving: true)
+    await wait { canvas.rest == .scrolling }
+    #expect(canvas.rest == .scrolling && !canvas.isRunning)
+    let asks = canvas.asks, advances = stage.advances, poses = stage.poses, played = stage.played
+    let waters = stage.waterWrites
+    try await Task.sleep(for: .milliseconds(700))
+    // Nothing was drawn, and nothing was worked out: not one frame in seven tenths of a second.
+    #expect(canvas.asks == asks)
+    #expect(stage.advances == advances && stage.poses == poses && stage.waterWrites == waters && stage.played == played)
+    // This is a wait, not a failure: the model is kept, the still picture stays away, and being
+    // told to look again changes nothing while the scroll lasts.
+    #expect(stage.phase == .ready && stage.hasDrawn && stage.root != nil)
+    canvas.wake()
+    canvas.tintColorDidChange()
+    #expect(canvas.rest == .scrolling && !canvas.isRunning && canvas.asks == asks)
+
+    // The scroll stops: the clock runs at once, and the idle goes on from the moment it stopped at.
+    let stopped = ContinuousClock.now
+    scroll.set(moving: false)
+    #expect(canvas.isRunning && canvas.rest == nil)
+    await wait { stage.advances >= advances + 8 }
+    let since = seconds(ContinuousClock.now - stopped)
+    #expect(stage.advances >= advances + 8)
+    #expect(canvas.asks >= asks + 8)
+    // Had the idle jumped ahead by the time the scroll took, it would have been moved on by those
+    // seven tenths of a second as well. It was moved on by no more than the time since the scroll stopped.
+    #expect(stage.played - played <= since + 0.1)
+    #expect(stage.currentMove == JugDirector.idle)
+}
+
+@MainActor @Test func aPourOrAWaveCarriesOnWhileTheScreenScrollsAndTheJugWaitsOnceItIsOver() async throws {
+    let scroll = JugScroll()
+    let (stage, window, canvas) = try await idling(on: scroll)
+    defer { window.isHidden = true }
+
+    // A glass is poured while the screen is on its way: every moment of it is drawn.
+    scroll.set(moving: true)
+    await wait { canvas.rest == .scrolling }
+    #expect(canvas.rest == .scrolling)
+    var asks = canvas.asks, advances = stage.advances
+    var more = someDay
+    more.millilitres = 3_650
+    stage.dayChanged(from: someDay, to: more)
+    #expect(canvas.isRunning && canvas.rest == nil)
+    #expect(stage.currentMove == JugDirector.glassMove && stage.rate == JugStage.livelyRate)
+    await wait(upTo: 30) { canvas.rest == .scrolling }
+    // Over, and only then the jug waits: at the new level, idling, with every frame it worked out drawn.
+    #expect(canvas.rest == .scrolling && !canvas.isRunning)
+    #expect(stage.fill == 3_650.0 / 4_000 && stage.currentMove == JugDirector.idle)
+    let poured = canvas.asks - asks
+    #expect(poured > 30, "a pour takes more than half a second of frames, \(poured) were drawn")
+    #expect(poured == stage.advances - advances)
+    asks = canvas.asks
+    try await Task.sleep(for: .milliseconds(300))
+    #expect(canvas.asks == asks)
+
+    // A wave that began before the scroll is not cut off by it either.
+    scroll.set(moving: false)
+    #expect(canvas.isRunning)
+    stage.tapped()
+    await wait { stage.currentMove == JugDirector.tapMove && canvas.asks > asks + 3 }
+    asks = canvas.asks
+    advances = stage.advances
+    scroll.set(moving: true)
+    #expect(canvas.isRunning && canvas.rest == nil)
+    await wait(upTo: 30) { canvas.rest == .scrolling }
+    #expect(canvas.rest == .scrolling && stage.currentMove == JugDirector.idle)
+    let waved = canvas.asks - asks
+    #expect(waved > 10, "the rest of the wave was drawn, \(waved) frames")
+    #expect(waved == stage.advances - advances)
+    // And after the scroll the idle is drawn again.
+    asks = canvas.asks
+    scroll.set(moving: false)
+    await wait { canvas.asks >= asks + 10 }
+    #expect(canvas.asks >= asks + 10 && canvas.isRunning)
+}
+
+@MainActor @Test(arguments: [JugFault.layer, .renderer, .drawable])
+func aJugThePhoneCannotDrawFailsTheSameWhileItsScreenScrolls(_ fault: JugFault) async throws {
+    // The same three failures as above, on a screen that is being scrolled from before the jug is
+    // there: asked as often, the still picture once and for good, and the scroll's end wakes nothing.
+    let scroll = JugScroll()
+    scroll.set(moving: true)
+    let stage = JugStage()
+    stage.injected = fault
+    stage.dayChanged(from: emptyDay, to: someDay)
+    _ = try #require(await stage.load())
+    stage.stands(on: scroll)
+    let (window, canvas) = try shown(stage)
+    defer { window.isHidden = true }
+    await wait { stage.phase == .failed }
+    #expect(canvas.asks == (fault == .drawable ? 3 : 1))
+    await expectTheStillPictureForGood(stage, canvas)
+    // Never taken for a jug that waits for the scroll.
+    #expect(canvas.rest == .cannotDraw && !stage.waitsForScroll)
+    let asks = canvas.asks
+    scroll.set(moving: false)
+    scroll.set(moving: true)
+    scroll.set(moving: false)
+    try await Task.sleep(for: .milliseconds(200))
+    #expect(canvas.asks == asks && !canvas.isRunning && canvas.rest == .cannotDraw)
+    #expect(stage.phase == .failed && !stage.hasDrawn)
+}
+
+@MainActor @Test func aJugThatWaitsForAScrollHasNotFailedAndFailsAsBeforeWhenAFrameIsOwed() async throws {
+    let scroll = JugScroll()
+    let (stage, window, canvas) = try await idling(on: scroll)
+    defer { window.isHidden = true }
+    scroll.set(moving: true)
+    await wait { canvas.rest == .scrolling }
+    #expect(canvas.rest == .scrolling)
+    // From now on the layer has no picture to draw into. The jug waits and asks for none, so it
+    // does not find out, and nothing about it says "failed".
+    stage.injected = .drawable
+    let asks = canvas.asks
+    try await Task.sleep(for: .milliseconds(300))
+    #expect(canvas.asks == asks && canvas.rest == .scrolling)
+    #expect(stage.phase == .ready && stage.hasDrawn && stage.root != nil)
+    // A frame is owed in the middle of the scroll (the jug's size changed): it is asked for at once,
+    // and again a frame later, and after that second miss in a row the still picture is back for
+    // good. Two asks, as without a scroll; the scroll put nothing off.
+    stage.redraw()
+    #expect(canvas.isRunning && canvas.rest == nil)
+    await wait { stage.phase == .failed }
+    #expect(canvas.asks == asks + 2)
+    await expectTheStillPictureForGood(stage, canvas)
+    #expect(canvas.rest == .cannotDraw)
+    let after = canvas.asks
+    scroll.set(moving: false)
+    try await Task.sleep(for: .milliseconds(200))
+    #expect(canvas.asks == after && !canvas.isRunning && canvas.rest == .cannotDraw)
+}
+
+@MainActor @Test func aFrameThatThrowsAfterAScrollBringsTheStillPictureBack() async throws {
+    let scroll = JugScroll()
+    let (stage, window, canvas) = try await idling(on: scroll)
+    defer { window.isHidden = true }
+    scroll.set(moving: true)
+    await wait { canvas.rest == .scrolling }
+    // Drawing will throw. Nothing is drawn while the jug waits, so nothing throws yet.
+    stage.injected = .frame
+    let asks = canvas.asks
+    try await Task.sleep(for: .milliseconds(200))
+    #expect(canvas.asks == asks && stage.phase == .ready && stage.hasDrawn)
+    // The first frame after the scroll throws: one ask, and the still picture for good.
+    scroll.set(moving: false)
+    await wait { stage.phase == .failed }
+    #expect(canvas.asks == asks + 1)
+    await expectTheStillPictureForGood(stage, canvas)
+    #expect(canvas.rest == .cannotDraw)
+}

@@ -25,6 +25,7 @@ it. The Mac keeps its flat jug (`WaterJugView`, `JugDrawing`).
 | Reduce Motion (system or the app's setting) | Stands still with eyes open. The level changes at once; no water flies; a day above its goal shows the heavier drop and the puddle at once. |
 | Low Power Mode, or the phone is hot | Stands still like Reduce Motion; the level takes a short ease (about a third of a second); no water flies; nothing is drawn between changes. |
 | It cannot be seen (app not active, another tab, scrolled away, a sheet or alert over it) | Nothing is worked out and nothing is drawn. It carries on when it is seen again. |
+| Its screen is being scrolled (a finger on it, or coasting) and it only idles | Nothing is worked out and nothing is drawn; the idle goes on from the same pose when the scroll stops. A move, moving water, a look or a change of face carries on to its end, and a blink that has begun ends first. |
 | The model is loading | The still `JugFill0`…`JugFill8` for the day stands in and fades out over the first live frames. The live jug starts at the still's level and glides to its own. |
 | The model cannot load, or does not fit the moves or the glass | The still stays. The reason is logged under subsystem `app.daily-challenge.ios`, category `jug`. |
 
@@ -117,6 +118,15 @@ and Journey are not the jug's code and were left as they are.
   is in no window, the scene is not active, something is presented over it (its tint is dimmed), or
   the screen says it is not visible or it is scrolled out of view (`trackerPopupVisible`,
   `onScrollVisibilityChange`). A stopped clock means no work at all.
+- **Not idling while the screen scrolls.** `PhoneScreen` tells a `JugScroll` when its scroll view
+  starts and stops moving (`onScrollPhaseChange`; a finger resting on the page counts). The object
+  is not observable, so no view is worked out again for it; it tells the jug's stage, and the
+  canvas stops its clock for as long as `JugStage.waitsForScroll` holds: the jug has been shown,
+  only the idle loop runs, no blink is under way and no frame is owed to anything else (the end
+  of a move, a new size, a new tint, a frame the layer had no picture for). The clock starts
+  again with a step of no time, so the idle goes on where it stopped. This is a rest like any
+  other (`Rest.scrolling`), never the failure path: a jug that cannot be drawn says
+  `cannotDraw` first, and a missed frame is asked for again whatever the screen does.
 - **The clock follows the jug.** `JugDirector.pace` is `still`, `idle` or `lively`. The display
   link is asked for 30 frames a second for the idle loop and 60 while a move plays or water moves,
   and is paused when nothing moves (Reduce Motion, the saving presentation, a held pose). It is
@@ -251,6 +261,7 @@ Looking at it (Debug builds, on the Today fixtures):
   ```text
   jug meter: 60 ticks, 60 frames drawn and 60 shown in the last second, at most 21 ms between two, the water written again in 44
   jug meter: the clock stands, the jug is in no window
+  jug meter: the clock stands, the screen is scrolling and the jug only idles
   ```
 
   Read it with `xcrun simctl spawn <device id> log stream --predicate 'subsystem ==

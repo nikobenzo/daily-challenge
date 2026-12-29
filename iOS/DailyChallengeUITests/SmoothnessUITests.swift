@@ -119,6 +119,97 @@ final class SmoothnessUITests: XCTestCase {
         print("SMOOTH-COUNTS \(now.keys.sorted().map { "\($0)=\(count($0))" }.joined(separator: " "))")
     }
 
+    // MARK: The jug while Today scrolls
+
+    /// Today under a finger, with the live jug in view. While the scroll moves and the jug only
+    /// idles, the jug is not drawn (a blink that had begun may end first: a few frames, once in a
+    /// while). A pour that starts in the middle of a scroll is drawn to its end. When the scroll
+    /// stops, the idle is drawn again. Frames are counted by the app (`PerfProbe`); nothing is timed.
+    @MainActor func testTheIdlingJugIsNotDrawnWhileTodayScrollsAndAPourCarriesOn() throws {
+        continueAfterFailure = false
+        probeFile = FileManager.default.temporaryDirectory.appendingPathComponent("smooth-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: probeFile) }
+        screen = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        app = XCUIApplication()
+        app.launchArguments = ["-fixture", "todayLived", "-perf-probe", probeFile.path]
+            + (ProcessInfo.processInfo.environment["SMOOTH_ARGUMENTS"] ?? "").split(separator: " ").map(String.init)
+        app.launch()
+        XCTAssertTrue(app.descendants(matching: .any)["water-total"].waitForExistence(timeout: 30))
+        // The model, the level it finds and the fixture's own scroll to the top settle.
+        Thread.sleep(forTimeInterval: 8)
+        window = app.windows.firstMatch.frame
+        Thread.sleep(forTimeInterval: 2)
+        let high = CGPoint(x: window.midX, y: window.height * 0.52), low = CGPoint(x: window.midX, y: window.height * 0.62)
+
+        /// What the app counted while `body` ran.
+        func counted(_ body: () -> Void) -> [String: Int] {
+            let before = reading()["counts"] as? [String: Int] ?? [:]
+            body()
+            let after = reading()["counts"] as? [String: Int] ?? [:]
+            return after.reduce(into: [:]) { changed, entry in changed[entry.key] = entry.value - (before[entry.key] ?? 0) }
+        }
+
+        /// Frames of the jug drawn while the page was scrolling, whatever it was busy with.
+        func inScroll(_ counts: [String: Int]) -> Int {
+            counts.filter { $0.key.hasPrefix("jug.frameInScroll.") }.values.reduce(0, +)
+        }
+
+        // Standing on a screen at rest, the jug idles: thirty frames a second.
+        let standing = counted { Thread.sleep(forTimeInterval: 2) }
+        XCTAssertGreaterThan(standing["jug.frame"] ?? 0, 0, "the jug idles before the scroll")
+        XCTAssertEqual(inScroll(standing), 0)
+
+        // Four scrolls with the jug in view: a finger that moves the page and rests on it for two
+        // seconds, up and back down, then a flick each way that coasts. An idling jug left alone
+        // would be drawn some 250 times in the eight seconds and more that the page is held.
+        let scrolled = counted {
+            hold(from: low, to: high, seconds: 2)
+            Thread.sleep(forTimeInterval: 1)
+            hold(from: high, to: low, seconds: 2)
+            Thread.sleep(forTimeInterval: 1)
+            drag(from: low, to: high)
+            Thread.sleep(forTimeInterval: 1.5)
+            drag(from: high, to: low)
+            Thread.sleep(forTimeInterval: 1.5)
+        }
+        let began = scrolled["screen.scrollBegan"] ?? 0
+        XCTAssertGreaterThanOrEqual(began, 4, "each scroll was heard of")
+        XCTAssertEqual(scrolled["screen.scrollEnded"] ?? 0, began, "and each one ended")
+        // Not one frame of a jug that only idled was drawn while the page moved. A blink that had
+        // begun ends first (under half a second at thirty frames a second), so one blink for each
+        // scroll is the most there can be of anything else.
+        XCTAssertEqual(scrolled["jug.frameInScroll.idle"] ?? 0, 0, "an idling jug is not drawn while Today scrolls")
+        XCTAssertEqual(inScroll(scrolled), scrolled["jug.frameInScroll.blink"] ?? 0, "only a blink was drawn to its end")
+        XCTAssertLessThanOrEqual(inScroll(scrolled), 15 * began)
+
+        // The scroll has stopped: the idle is drawn again.
+        let after = counted { Thread.sleep(forTimeInterval: 2) }
+        XCTAssertGreaterThan(after["jug.frame"] ?? 0, 0, "the idle goes on after the scroll")
+        XCTAssertEqual(inScroll(after), 0)
+
+        // A glass is poured while a finger holds the page (the pour is asked for in the app, as the
+        // + button would): the bounce and the moving water are drawn although the page is scrolling.
+        let pouring = counted {
+            DispatchQueue.global().asyncAfter(deadline: .now() + 2) { notify_post("app.daily-challenge.ios.perf.pour") }
+            hold(from: low, to: high, seconds: 6)
+            Thread.sleep(forTimeInterval: 1)
+        }
+        // The bounce and the water, and the two frames owed to their end; never an idle frame.
+        XCTAssertGreaterThan(pouring["jug.frameInScroll.move"] ?? 0, 30, "a pour is drawn to its end during a scroll")
+        XCTAssertEqual(pouring["jug.frameInScroll.idle"] ?? 0, 0)
+        let rested = counted { Thread.sleep(forTimeInterval: 2) }
+        XCTAssertGreaterThan(rested["jug.frame"] ?? 0, 0, "the idle goes on after that scroll too")
+
+        let line = [("standing 2 s", standing), ("four idle scrolls", scrolled), ("2 s after them", after),
+                    ("a pour during a 6 s scroll", pouring), ("2 s after it", rested)].map { name, counts in
+            let causes = counts.filter { $0.key.hasPrefix("jug.frameInScroll.") && $0.value > 0 }
+                .map { "\($0.value) \($0.key.dropFirst("jug.frameInScroll.".count))" }.sorted().joined(separator: ", ")
+            return "\(name): \(counts["jug.frame"] ?? 0) frames at rest, \(inScroll(counts)) while scrolling"
+                + (causes.isEmpty ? "" : " (\(causes))") + ", \(counts["screen.scrollBegan"] ?? 0) scrolls"
+        }
+        print("SMOOTH-JUG-SCROLL \(line.joined(separator: " | "))")
+    }
+
     // MARK: Steps
 
     @MainActor private func run(_ step: String, count: Int, day: String) throws {
@@ -219,6 +310,14 @@ final class SmoothnessUITests: XCTestCase {
         origin.withOffset(CGVector(dx: start.x, dy: start.y))
             .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: end.x, dy: end.y)),
                    withVelocity: 1_600, thenHoldForDuration: 0)
+    }
+
+    /// A finger put down, moved and kept where it is: the page counts as scrolling until it lifts.
+    @MainActor private func hold(from start: CGPoint, to end: CGPoint, seconds: TimeInterval) {
+        let origin = screen.coordinate(withNormalizedOffset: .zero)
+        origin.withOffset(CGVector(dx: start.x, dy: start.y))
+            .press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: end.x, dy: end.y)),
+                   withVelocity: 300, thenHoldForDuration: seconds)
     }
 
     // MARK: Readings

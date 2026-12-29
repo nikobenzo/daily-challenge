@@ -67,7 +67,13 @@ real one. `-jug-still` leaves the 3D jug out, so the rest of the app can be read
 6. **What cannot be seen does not run.** The jug's clock stops on another tab, under a cover, in
    the background and when scrolled away; a screen behind the tabs draws nothing again until
    what it shows changes.
-7. **Count, don't time, in tests.** `SmoothnessTests` and
+7. **A scroll has the phone to itself.** While a screen is scrolled, a jug on it that only idles
+   is not drawn (`JugScroll`, docs/jug-character.md); a pour or a move under way carries on. The
+   scroll view's phase reaches the jug without any view being worked out again.
+   `SmoothnessUITests.testTheIdlingJugIsNotDrawnWhileTodayScrollsAndAPourCarriesOn` counts the
+   frames under a real finger. (`perf-quiet.py` moves the page without a touch, which is no
+   scroll to the scroll view: the jug idles through that one.)
+8. **Count, don't time, in tests.** `SmoothnessTests` and
    `SmoothnessUITests.testATickSyncsOnceReloadsTheWidgetsOnceAndLeavesThePathAlone` pin the causes
    as counts. A test with a time limit fails on a busy Mac and passes on a fast one.
 
