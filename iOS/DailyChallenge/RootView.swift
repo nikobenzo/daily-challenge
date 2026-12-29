@@ -52,6 +52,10 @@ struct RootView: View {
         // the scene phase of the moment it began, before the app was active, found the app "not
         // active" every half minute for good, and never looked at the clock: the day stayed
         // yesterday's until the next tap.
+        //
+        // It looks at least every half minute and at midnight itself, and refreshes only when the
+        // day has changed. Nothing on a screen depends on the time within a day, and a refresh
+        // works Today's progress and Journey's path out again from the whole history.
         .task(id: phase) {
             guard phase == .active else { return }
             while !Task.isCancelled {
@@ -59,7 +63,7 @@ struct RootView: View {
                 let midnight = app.tracker.dates.calendar.dateInterval(of: .day, for: current)!.end
                 do { try await Task.sleep(for: .seconds(max(0.1, min(30, midnight.timeIntervalSince(current))))) }
                 catch { return }
-                app.tracker.refresh()
+                if app.tracker.dayHasChanged { app.tracker.refresh() }
             }
         }
     }

@@ -247,6 +247,10 @@ public final class TrackerModel {
     public var streaks: Challenge.StreakSummary? { challenge?.streaks(asOf: now) }
     public var history: [Challenge.Activity] { challenge?.history(on: selectedDay).reversed() ?? [] }
     public var today: Date { dates.calendar.startOfDay(for: now) }
+    /// The clock is in another challenge day than the one the tracker last looked at: `refresh()`
+    /// would show another day. Asking changes nothing and tells no view anything, so a watch for
+    /// midnight can ask often and refresh only when there is a new day to show.
+    public var dayHasChanged: Bool { dates.calendar.startOfDay(for: clock()) != today }
     public var dayNumber: Int {
         guard let challenge else { return 0 }
         return max(0, (dates.calendar.dateComponents([.day], from: challenge.startDate, to: today).day ?? 0) + 1)

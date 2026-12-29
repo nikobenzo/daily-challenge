@@ -114,6 +114,44 @@ private func date(_ string: String) -> Date { ISO8601DateFormatter().date(from: 
     }
 }
 
+/// Counts how often what a view reads was changed.
+private final class Told: @unchecked Sendable {
+    private let lock = NSLock()
+    private var times = 0
+    func add() { lock.lock(); times += 1; lock.unlock() }
+    var count: Int { lock.lock(); defer { lock.unlock() }; return times }
+}
+
+@Test @MainActor func aWatchForMidnightCanAskWhetherTheDayHasChangedWithoutTellingAnyViewAnything() throws {
+    try withTracker { model, _, _, clock in
+        clock.now = date("2026-10-08T22:00:00Z")
+        model.refresh()
+        model.startChallenge(on: clock.now)
+        // Later the same Jersey day: nothing to show, and asking moves nothing.
+        clock.now = date("2026-10-08T22:59:59Z")
+        let looked = model.now
+        let told = Told()
+        withObservationTracking { _ = (model.now, model.selectedDay, model.store?.pendingCount) } onChange: { told.add() }
+        #expect(!model.dayHasChanged)
+        #expect(model.now == looked && model.dayNumber == 1 && told.count == 0)
+        // Midnight in Jersey: there is another day to show, still without a word to any view ...
+        clock.now = date("2026-10-08T23:00:00Z")
+        #expect(model.dayHasChanged)
+        #expect(model.now == looked && model.dayNumber == 1 && told.count == 0)
+        // ... until the watch refreshes.
+        model.refresh()
+        #expect(told.count == 1 && model.dayNumber == 2 && !model.dayHasChanged)
+        // Days later (the clock was set, or the app slept): the same answer.
+        clock.now = date("2026-10-12T10:00:00Z")
+        #expect(model.dayHasChanged)
+        model.refresh()
+        #expect(model.dayNumber == 5 && !model.dayHasChanged)
+        // A clock set back into an earlier day is another day too.
+        clock.now = date("2026-10-10T10:00:00Z")
+        #expect(model.dayHasChanged)
+    }
+}
+
 @Test @MainActor func accountSwitchAndSignOutNeverExposeAnotherAccountsHistory() throws {
     try withTracker { model, _, owner, clock in
         model.startChallenge(on: clock.now)

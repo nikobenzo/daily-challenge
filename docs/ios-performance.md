@@ -53,8 +53,12 @@ real one. `-jug-still` leaves the 3D jug out, so the rest of the app can be read
    a closure be the only thing that differs. `noteUpdate("Name")` at the top of a body is how a
    new view joins the counts.
 2. **The history is read from disk once.** `PhoneSharedStore` keeps what it last read or wrote
-   and reads again only when the file is another file. Anything new that needs the history asks
-   the tracker for it; nothing decodes the file on the main thread a second time.
+   and reads again only when the file is another file or its state differs (inode, size, and the
+   times it was born, modified and changed, taken under the lock after the files are protected).
+   Every other writer replaces the file whole: a widget button, another accessor. Anything new
+   that writes the history must do the same, through `ChallengeStore`; anything new that needs
+   the history asks the tracker for it, and nothing decodes the file on the main thread a second
+   time. `SmoothnessTests` pairs every other writer with every save the app makes.
 3. **Saving is not traded for speed.** A tick or a glass is written, under the lock, with the
    same flushes, in the tap that made it. What may be delayed or merged is everything around it:
    sync requests, widget reloads, redrawing. The flush is the published account's: a use of the
@@ -65,6 +69,9 @@ real one. `-jug-still` leaves the 3D jug out, so the rest of the app can be read
    and fails the test in which one ends with something saved and not flushed.
 4. **Widgets reload when there is something new to draw**: after a transaction that added
    entries or changed the challenge, and after an account change. Not after each step of a sync.
+   Everything a widget shows comes from the published account and the challenge's entries, and
+   every change is one more entry; a change that is stored any other way would need its own
+   reload (`everythingTheAppCanChangeInAWidgetAsksTheWidgetsToReload`).
 5. **Nothing slow before the first frame.** Today is drawn from the history on disk, and never
    waits for the network, a sync or the jug's model. The `launch.*` marks in the probe
    (`perf-quiet.py --round launch`) show where the first frame's time goes: when the jug was a
@@ -78,7 +85,14 @@ real one. `-jug-still` leaves the 3D jug out, so the rest of the app can be read
    `SmoothnessUITests.testTheIdlingJugIsNotDrawnWhileTodayScrollsAndAPourCarriesOn` counts the
    frames under a real finger. (`perf-quiet.py` moves the page without a touch, which is no
    scroll to the scroll view: the jug idles through that one.)
-8. **Count, don't time, in tests.** `SmoothnessTests` and
+8. **A part that is compared must be handed everything it shows.** Journey's parts are drawn
+   again only when their values differ, so none may read the clock or the tracker in its body.
+   The day changes without an entry or a tap: the root view asks the tracker at least every
+   half minute while the app is active whether the day has changed (`dayHasChanged`, which tells
+   no view anything) and refreshes only then, and
+   `SmoothnessUITests.testTodayAndJourneyFollowTheDayWhenItChangesAndAfterDaysAway` lets days go
+   by on a fixture's running clock (`notifyutil -p app.daily-challenge.ios.perf.clock.nextDay`).
+9. **Count, don't time, in tests.** `SmoothnessTests` and
    `SmoothnessUITests.testATickSyncsOnceReloadsTheWidgetsOnceAndLeavesThePathAlone` pin the causes
    as counts. A test with a time limit fails on a busy Mac and passes on a fast one.
 
