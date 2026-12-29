@@ -4,6 +4,12 @@ The iPhone app (`iOS/`) shares the challenge rules (`ChallengeCore`) and the aut
 reminder code (`ChallengeSyncKit`) with the Mac app, so both clients read and write the same
 events. Family members get it through **TestFlight internal testing**, not the App Store.
 
+## Build 1.2 (19), for the App Store
+
+The same code as build 18, archived from `b800b52` (tag `testflight-1.2-19`) with `--app-store`,
+so App Store Connect lists it as App Store eligible. It is on `main` on GitHub, as everything is
+from now on. What to test is the list for build 18 below; **Me** shows 1.2 (19).
+
 ## Testing 1.2 (18)
 
 Check the version at the bottom of **Me**: 1.2 (18), built from `58e9a9d` (local tag

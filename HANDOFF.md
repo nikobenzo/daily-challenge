@@ -2,14 +2,22 @@
 
 Updated: 29 December 2026. Project: the owner's clone of this repository.
 
+## iPhone 1.2 (19) · 29 December 2026
+
+The App Store build of 1.2: the same code as build 18, archived from `b800b52` (tag
+`testflight-1.2-19`) with `scripts/ios-archive.sh --app-store`. App Store Connect showed it
+`VALID` and `APP_STORE_ELIGIBLE`; build 18 was internal only and can never be submitted. It
+has not been submitted for review, and App Store Connect has no 1.2 version yet: 1.1 (11) is
+live. From this build on, the redesign and everything since is on `main` on GitHub. The next
+iPhone upload needs at least 20 in `VERSION`.
+
 ## iPhone 1.2 (18) · 29 December 2026
 
 Available to the **Family** internal TestFlight group. App Store Connect showed `VALID` and
 `IN_BETA_TESTING`, the build among Family's, and the en-GB "What to Test" note. The uploaded
 app came from `58e9a9d` on local branch `app-smooth` (local tag `testflight-1.2-18`), which
 holds build 17's branch and everything since; `redesign-soft-3d` was fast-forwarded to that
-commit. Nothing is pushed. The next iPhone upload needs at least 19 in `VERSION`. The public
-Mac release stays 1.2 (15).
+commit. The public Mac release stays 1.2 (15).
 
 Build 18 adds three things to build 17:
 
