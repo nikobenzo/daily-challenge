@@ -46,8 +46,10 @@ real one. `-jug-still` leaves the 3D jug out, so the rest of the app can be read
 ## The rules
 
 1. **A body runs only when what it shows changed.** `TrackerModel` announces a change every time
-   it moves its clock or is handed its history: on every action, every tab switch, every half
-   minute and four times in each sync, almost always with nothing different to show. A screen
+   it moves its clock or is handed a history other than the one it holds: on every action and
+   every tab switch, mostly with nothing different to show on the screens behind the tabs. (It
+   once did so four times in each sync as well; a sync that brings nothing now tells no view
+   anything, and neither does the watch for midnight until the day has changed.) A screen
    that stays alive behind the tabs pays for each of them. Hand views values, compare the heavy
    ones by what they show (`Equatable` and `.equatable()`, as Journey's parts do), and never let
    a closure be the only thing that differs. `noteUpdate("Name")` at the top of a body is how a
