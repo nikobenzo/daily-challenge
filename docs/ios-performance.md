@@ -57,7 +57,12 @@ real one. `-jug-still` leaves the 3D jug out, so the rest of the app can be read
    the tracker for it; nothing decodes the file on the main thread a second time.
 3. **Saving is not traded for speed.** A tick or a glass is written, under the lock, with the
    same flushes, in the tap that made it. What may be delayed or merged is everything around it:
-   sync requests, widget reloads, redrawing.
+   sync requests, widget reloads, redrawing. The flush is the published account's: a use of the
+   store that finds something saved in the folder since its last flush (by itself, by a widget's
+   button, by anyone) ends by replacing `active-account.json` and flushing it and the folder, as
+   every use once did; only a use with nothing to carry leaves it out, which is every use of a
+   sync that brings nothing. `WatchedStore` in `SmoothnessTests` watches each use from outside
+   and fails the test in which one ends with something saved and not flushed.
 4. **Widgets reload when there is something new to draw**: after a transaction that added
    entries or changed the challenge, and after an account change. Not after each step of a sync.
 5. **Nothing slow before the first frame.** Today is drawn from the history on disk, and never
@@ -86,8 +91,8 @@ real one. `-jug-still` leaves the 3D jug out, so the rest of the app can be read
   run on a simulator. The app does not set `CADisableMinimumFrameDurationOnPhone`; by Apple's
   account that key governs `CADisplayLink` callbacks and `CAAnimation` timing on iPhone, and
   scrolling and the system's own transitions do not need it.
-- **Disk.** Each transaction flushes the account file twice (`fsync`), which costs half a
-  millisecond on a Mac's disk and an unknown amount on a phone's.
+- **Disk.** Each transaction that saved something flushes the account file and the folder
+  (`fsync`), which costs half a millisecond on a Mac's disk and an unknown amount on a phone's.
 - **The widgets' process.** Fixture runs have no widget on a Home Screen, so a reload costs
   nothing there. On a phone each reload wakes the extension, which reads the history under the
   same lock the app's next save waits for.

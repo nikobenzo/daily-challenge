@@ -14,11 +14,89 @@ private final class Count: @unchecked Sendable {
     var value: Int { lock.lock(); defer { lock.unlock() }; return count }
 }
 
+/// The app's store, watched at every use. Every transaction used to end by replacing the small
+/// file that publishes the account and flushing it and the folder; that flush of the folder is
+/// what carries a history saved a moment before to the disk. It may be left out only when there
+/// is nothing to carry. So after each use, either the published account was replaced (it is never
+/// replaced without its two flushes), or the folder holds exactly the files it held when this
+/// accessor last flushed: anything else is a save left without its flush, and fails the test that
+/// was running. The folder is read here with `stat`, not through the store.
+private final class WatchedStore: TrackerStoreAccess, @unchecked Sendable {
+    private let store: PhoneSharedStore
+    private let folder: URL
+    /// The folder, without the published account, as it was when this accessor last flushed it.
+    private var flushed: [String: [Int]]?
+    private(set) var uses = 0
+    private(set) var flushes = 0
+    /// Flushes with nothing to carry: the folder as at the last flush, the same account.
+    private(set) var flushesForNothing = 0
+
+    init(_ store: PhoneSharedStore, folder: URL) {
+        self.store = store
+        self.folder = folder
+    }
+
+    private var account: URL { folder.appendingPathComponent("active-account.json") }
+
+    /// Which file each name leads to, born when, with its size and the time it was last written.
+    private func listing() -> [String: [Int]] {
+        var found: [String: [Int]] = [:]
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where name != "shared.lock" {
+            var status = stat()
+            guard stat(folder.appendingPathComponent(name).path, &status) == 0 else { continue }
+            found[name] = [Int(status.st_ino), Int(status.st_size), status.st_mtimespec.tv_sec, status.st_mtimespec.tv_nsec,
+                           status.st_birthtimespec.tv_sec, status.st_birthtimespec.tv_nsec]
+        }
+        return found
+    }
+
+    func transaction<Result>(ownerID: UUID, _ operation: (inout ChallengeStore) throws -> Result) throws -> (ChallengeStore, Result) {
+        let before = listing(), published = try? Data(contentsOf: account)
+        let result = try store.transaction(ownerID: ownerID, operation)
+        uses += 1
+        var holds = listing()
+        let replaced = holds[account.lastPathComponent] != before[account.lastPathComponent]
+        holds[account.lastPathComponent] = nil
+        if replaced {
+            flushes += 1
+            if holds == flushed, (try? Data(contentsOf: account)) == published { flushesForNothing += 1 }
+            flushed = holds
+        } else if holds != flushed {
+            let names = Set(holds.keys).union(flushed?.keys ?? [:].keys).filter { holds[$0] != flushed?[$0] }.sorted()
+            Issue.record("A use of the store ended without a flush, though these were saved since the last one: \(names)")
+        }
+        return result
+    }
+
+    func activate(ownerID: UUID?) throws -> ChallengeStore? {
+        flushed = nil
+        let opened = try store.activate(ownerID: ownerID)
+        // Opening an account ends with the published account replaced and flushed.
+        if ownerID != nil {
+            var holds = listing()
+            holds[account.lastPathComponent] = nil
+            flushed = holds
+        }
+        return opened
+    }
+
+    func observeCompletion(ownerID: UUID, now: Date, localCompletionDay: Date?, localExtrasDay: Date?) throws -> CompletionCelebration? {
+        try store.observeCompletion(ownerID: ownerID, now: now, localCompletionDay: localCompletionDay, localExtrasDay: localExtrasDay)
+    }
+
+    func removeAccountData(ownerID: UUID) throws {
+        flushed = nil
+        try store.removeAccountData(ownerID: ownerID)
+    }
+}
+
 /// One phone on the storage the real app uses, in a folder of its own, counting what it asks of
 /// the widgets.
 @MainActor private final class Phone {
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent("smooth-\(UUID().uuidString)")
     let shared: PhoneSharedStore
+    /// `shared` as the tracker uses it, watched for a save left without its flush.
+    let watch: WatchedStore
     let tracker: TrackerModel
     let widgetReloads = Count()
     /// An earlier state of the history file, for the writer that puts one back.
@@ -26,7 +104,8 @@ private final class Count: @unchecked Sendable {
 
     init(owner: UUID) {
         shared = PhoneSharedStore(root: directory.appendingPathComponent("group"))
-        tracker = TrackerModel(directory: directory, clock: { PhoneFixtures.now }, access: shared)
+        watch = WatchedStore(shared, folder: directory.appendingPathComponent("group"))
+        tracker = TrackerModel(directory: directory, clock: { PhoneFixtures.now }, access: watch)
         shared.onCommitted = { [widgetReloads] in widgetReloads.add() }
         tracker.activate(ownerID: owner)
     }
@@ -144,6 +223,165 @@ private final class Count: @unchecked Sendable {
     #expect(phone.tracker.summary?.waterMillilitres == 900)
     #expect(try PhoneSharedStore(root: phone.directory.appendingPathComponent("group")).readActive()?.1
         .challenge?.summary(on: PhoneFixtures.now, asOf: PhoneFixtures.now).waterMillilitres == 900)
+}
+
+// MARK: Nothing new, nothing written
+
+/// Which file each name in the phone's shared folder leads to, with its size and the time it was
+/// last written. (Not the time its permissions were last set: they are set again in every use.)
+@MainActor private func files(_ phone: Phone) throws -> [String: [Int]] {
+    var found: [String: [Int]] = [:]
+    for file in try FileManager.default.contentsOfDirectory(at: phone.group, includingPropertiesForKeys: nil) {
+        var status = stat()
+        #expect(stat(file.path, &status) == 0)
+        found[file.lastPathComponent] = [Int(status.st_ino), Int(status.st_size), status.st_mtimespec.tv_sec, status.st_mtimespec.tv_nsec]
+    }
+    return found
+}
+
+@Test @MainActor func aSyncThatBringsNothingWritesNoFileOnThePhone() async throws {
+    let phone = Phone(owner: UUID()); defer { phone.remove() }
+    phone.tracker.startChallenge(on: PhoneFixtures.now, timeZone: PhoneFixtures.zone)
+    phone.tracker.addWater()
+    phone.tracker.toggle(.walk)
+    phone.tracker.configureSync(server())
+    await phone.tracker.sync(force: true)
+    #expect(phone.tracker.syncError == nil && phone.tracker.store?.pendingCount == 0)
+    let history = phone.file.lastPathComponent, account = "active-account.json"
+    let published = try #require(PhoneSharedStore(root: phone.group).readActive()?.0)
+    let settled = try files(phone)
+    #expect(settled[history] != nil && settled[account] != nil)
+    let reads = phone.shared.historyReads
+
+    // Syncs that bring nothing, a return to the app, the clock moving on: four uses of the store
+    // for each sync, and not one file is written or replaced; the history, the published account
+    // and the celebrations all stand as they stood.
+    for _ in 0..<3 { await phone.tracker.sync(force: true) }
+    phone.tracker.reload()
+    phone.tracker.refresh()
+    #expect(phone.tracker.syncError == nil)
+    #expect(try files(phone) == settled)
+    #expect(phone.shared.historyReads == reads)
+
+    // A glass is saved in the tap that pours it: the history is another file at once. And, as
+    // after every save before this work, the published account is put in place again behind it,
+    // saying what it said: that write ends with the flush of the folder, which is what carries
+    // the glass to the disk. Nothing else in the folder is touched.
+    phone.tracker.addWater()
+    let poured = try files(phone)
+    #expect(poured[history] != settled[history] && poured[account] != settled[account])
+    #expect(poured.filter { $0.key != history && $0.key != account } == settled.filter { $0.key != history && $0.key != account })
+    // The sync that uploads it saves once more (the glass is no longer waiting), flushed the same
+    // way, and then nothing.
+    await phone.tracker.sync(force: true)
+    let uploaded = try files(phone)
+    #expect(uploaded[history] != poured[history] && uploaded[account] != poured[account])
+    await phone.tracker.sync(force: true)
+    #expect(try files(phone) == uploaded)
+    // What the widgets read is what was published, and their buttons still belong to it.
+    #expect(try PhoneSharedStore(root: phone.group).readActive()?.0 == published)
+
+    // The account is written when it changes: signing out, and signing in (a new generation).
+    phone.tracker.activate(ownerID: nil)
+    #expect(try files(phone)[account] != settled[account])
+    #expect(try PhoneSharedStore(root: phone.group).readActive()?.0 == nil)
+    phone.tracker.activate(ownerID: published.ownerID)
+    let again = try #require(PhoneSharedStore(root: phone.group).readActive()?.0)
+    #expect(again.generation != published.generation && again.challengeID == published.challengeID)
+}
+
+@Test @MainActor func aSaveIsFlushedInTheUseOfTheStoreThatMadeItAndNothingIsFlushedForNothing() async throws {
+    let phone = Phone(owner: UUID()); defer { phone.remove() }
+    var lines: [String] = []
+    /// How often the app used the store during `action`, and how many of those uses flushed.
+    func during(_ name: String, _ action: () async throws -> Void) async rethrows -> [Int] {
+        let uses = phone.watch.uses, flushes = phone.watch.flushes
+        try await action()
+        let counted = [phone.watch.uses - uses, phone.watch.flushes - flushes]
+        lines.append("\(name): \(counted[0]) uses, \(counted[1]) flushed")
+        return counted
+    }
+    func saves(_ name: String, _ action: () async throws -> Void) async rethrows {
+        let counted = try await during(name, action)
+        #expect(counted == [1, 1], "\(name): one use of the store, flushed in that use")
+    }
+    func sync(_ name: String) async -> [Int] {
+        let counted = await during(name) { await phone.tracker.sync(force: true) }
+        #expect(phone.tracker.syncError == nil && phone.tracker.store?.pendingCount == 0, "\(name)")
+        return counted
+    }
+
+    // Each save the app makes is one use of the store, flushed in that same use: in the tap.
+    await saves("starting a challenge") { phone.tracker.startChallenge(on: PhoneFixtures.now, timeZone: PhoneFixtures.zone) }
+    await saves("a tick") { phone.tracker.toggle(.walk) }
+    await saves("a glass") { phone.tracker.addWater() }
+    await saves("taking the glass back") { phone.tracker.undoWater() }
+    await saves("an extra added") { _ = phone.tracker.addExtra("Call home") }
+    let extra = try #require(phone.tracker.activeExtras.first?.id)
+    await saves("the extra ticked") { phone.tracker.toggleExtra(extra) }
+    var targets = phone.tracker.todayTargets
+    targets.water = Challenge.WaterTarget(goal: 3_500, glass: 300)
+    await saves("a new goal") { _ = phone.tracker.setTargets(targets) }
+    #expect(phone.tracker.errorMessage == nil)
+    // Looking again saves nothing and flushes nothing.
+    let looked = await during("reading the history again") { phone.tracker.reload(); phone.tracker.refresh() }
+    #expect(looked[1] == 0)
+
+    phone.tracker.configureSync(server())
+    // The first sync uploads all of it: the uses that save are flushed, the others are not.
+    let first = await sync("the first sync, which uploads everything")
+    #expect(first == [4, 1])
+    // A sync that brings nothing: four uses of the store, nothing saved, nothing flushed.
+    for round in 1...3 {
+        let quiet = await sync("a sync that brings nothing (\(round))")
+        #expect(quiet == [4, 0])
+    }
+    // A tick, and the sync that uploads it.
+    await saves("a tick, later") { phone.tracker.toggle(.workout) }
+    let upload = await sync("the sync that uploads that tick")
+    #expect(upload == [4, 1])
+    let settled = await sync("the sync after it")
+    #expect(settled == [4, 0])
+
+    // A widget's button saves in the widgets' process, which never flushed on its own: the app's
+    // next use of the store carries it to the disk, as before, whatever that use is. (Two flushes
+    // in this sync: its first use carries the widget's glass, and the use that marks the glass as
+    // uploaded saves again.)
+    #expect(try phone.write(.widgetPour, extra: extra).count == 1)
+    let afterWidget = await sync("the sync after a widget's glass")
+    #expect(afterWidget == [4, 2])
+    let afterThat = await sync("the sync after that")
+    #expect(afterThat == [4, 0])
+    // The same for anything else that lands in the folder: here a file of someone else's.
+    try Data("{}".utf8).write(to: phone.group.appendingPathComponent("someone-elses.json"), options: .atomic)
+    let afterFile = await sync("the sync after another file appeared in the folder")
+    #expect(afterFile == [4, 1])
+    let last = await sync("the sync after that one")
+    #expect(last == [4, 0])
+
+    // Not once was a flush spent on a folder that held what it held at the last one.
+    #expect(phone.watch.flushesForNothing == 0)
+    print("SMOOTH-FLUSH " + lines.joined(separator: " | "))
+}
+
+@Test @MainActor func startingAChallengePublishesItForTheWidgetsAtOnce() throws {
+    // The one transaction that changes the published account: the challenge it names.
+    let phone = Phone(owner: UUID()); defer { phone.remove() }
+    let empty = try #require(PhoneSharedStore(root: phone.group).readActive()?.0)
+    #expect(empty.challengeID == nil)
+    phone.tracker.startChallenge(on: PhoneFixtures.now, timeZone: PhoneFixtures.zone)
+    let started = try #require(PhoneSharedStore(root: phone.group).readActive()?.0)
+    #expect(started.challengeID == phone.tracker.store?.record?.id && started.challengeID != nil)
+    #expect(started.generation == empty.generation)
+    // A widget button works on it straight away.
+    let recorder = WidgetActionRecorder(store: PhoneSharedStore(root: phone.group), clock: { PhoneFixtures.now })
+    let binding = WidgetActionBinding(generation: started.generation, challengeID: try #require(started.challengeID))
+    guard case .recorded = try recorder.perform(WidgetActionRequest(.pour, binding: binding)) else {
+        Issue.record("the widget's glass was not saved")
+        return
+    }
+    phone.tracker.reload()
+    #expect(phone.tracker.summary?.waterMillilitres == 450)
 }
 
 // MARK: Who else writes the history
@@ -362,7 +600,7 @@ private struct Dice {
 }
 
 @Test @MainActor func inAnyOrderOfWritersTheAppNeverSavesOverSomeoneElsesEntry() async throws {
-    var appSaves = 0, otherSaves = 0, syncs = 0
+    var appSaves = 0, otherSaves = 0, syncs = 0, uses = 0, flushes = 0
     for seed in 0..<40 as Range<UInt64> {
         var dice = Dice(seed)
         let phone = Phone(owner: UUID()); defer { phone.remove() }
@@ -419,10 +657,16 @@ private struct Dice {
             #expect(after.count - before.count <= 1, comment)
             #expect(phone.inMemory == after, comment)
         }
+        uses += phone.watch.uses
+        flushes += phone.watch.flushes
     }
     // The stories did what they are about.
     #expect(appSaves > 600 && otherSaves > 400 && syncs > 50)
-    print("SMOOTH-WRITERS \(appSaves) saves by the app, \(syncs) of them syncs, among \(otherSaves) by other writers")
+    // Every use of the store in them was watched (`WatchedStore`): none ended with something
+    // saved and not flushed; and not every use flushed, or nothing would have been spared.
+    #expect(flushes > 0 && flushes < uses)
+    print("SMOOTH-WRITERS \(appSaves) saves by the app, \(syncs) of them syncs, among \(otherSaves) by other writers; "
+        + "the app used the store \(uses) times and \(flushes) of them flushed")
 }
 
 // MARK: What makes a widget draw again

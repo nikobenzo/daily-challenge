@@ -36,6 +36,8 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
     private var remembered: Remembered?
     /// How often `history(ownerID:root:)` had to read and decode the file. Tests pin it.
     private(set) var historyReads = 0
+    /// What the folder held when this accessor last flushed it, for `transaction(ownerID:)`.
+    private var flushed: [String: FileMark]?
     /// The app reloads the widgets here: after the account changes, and after a transaction that
     /// changed the history.
     var onCommitted: (() -> Void)?
@@ -61,6 +63,7 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
         return try locked { root in
             binding = nil
             remembered = nil
+            flushed = nil
             try writeAccount(nil, root: root)
             try relocate(root: root)
             guard let ownerID else { return nil }
@@ -69,6 +72,7 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
             try protectFiles(root)
             remember(store, ownerID: ownerID, root: root)
             try writeAccount(account, root: root)
+            flushed = folderState(root)
             binding = account
             return store
         }
@@ -88,7 +92,19 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
             // (If it throws, the older copy stays remembered with the older state, and the next
             // use reads the file.)
             remember(store, ownerID: ownerID, root: root)
-            try writeAccount(updated, root: root)
+            // Every transaction used to end by putting the published account in place again and
+            // flushing it and the folder. That flush of the folder is also what carries a history
+            // saved a moment ago (by this transaction, by a widget button, by anyone) to the disk,
+            // so it stays wherever something was saved: a tick is flushed in its own transaction,
+            // exactly as before. It is left out only when the folder holds what it held at this
+            // accessor's last flush and the account, read at the top of this transaction and
+            // found equal to `binding`, is left as it is: then there is nothing to carry to the
+            // disk, four times in every sync that brings nothing.
+            let holds = folderState(root)
+            if updated != binding || holds == nil || holds != flushed {
+                try writeAccount(updated, root: root)
+                flushed = holds
+            }
             self.binding = updated
             // One sync is four transactions, and most transactions only read: the widgets are
             // told when there is something new for them to draw, not every time.
@@ -136,6 +152,7 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
         try locked { root in
             if binding?.ownerID == ownerID { binding = nil }
             remembered = nil
+            flushed = nil
             // Unreadable metadata is cleared too rather than leaving the removal undone.
             let published = try? readAccount(root)
             if published == nil || published?.ownerID == ownerID { try writeAccount(nil, root: root) }
@@ -251,6 +268,9 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
             return remembered.store
         }
         remembered = nil
+        // Someone else wrote the file (also into it in place, which only its change time may
+        // show): whatever the folder holds is owed a flush by the transaction that ends next.
+        flushed = nil
         historyReads += 1
         let store = try ChallengeStore(ownerID: ownerID, directory: root)
         remember(store, ownerID: ownerID, root: root)
@@ -263,6 +283,33 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
         remembered = FileIdentity(historyFile(ownerID: ownerID, root: root)).map {
             Remembered(ownerID: ownerID, file: $0, store: store)
         }
+    }
+
+    /// One file of the folder as a flush left it: which file the name leads to, its size and
+    /// when it was last written. Not when its permissions were last set: they are set again in
+    /// every use of the store, and that is nothing to flush.
+    private struct FileMark: Equatable {
+        let device: dev_t
+        let inode: ino_t
+        let size: off_t
+        let modifiedSeconds: Int
+        let modifiedNanoseconds: Int
+    }
+
+    /// Everything in the folder that a flush of the folder carries to the disk: the histories,
+    /// the celebrations, backups, whatever is added later. Not the published account, which is
+    /// only ever written together with its own flush (`durableWrite`), nor the lock, which holds
+    /// nothing. A file that cannot be read counts as a difference each time.
+    private func folderState(_ root: URL) -> [String: FileMark]? {
+        guard let names = try? FileManager.default.contentsOfDirectory(atPath: root.path) else { return nil }
+        var state: [String: FileMark] = [:]
+        for name in names where name != "active-account.json" && name != "shared.lock" {
+            var status = stat()
+            guard stat(root.appendingPathComponent(name).path, &status) == 0 else { return nil }
+            state[name] = FileMark(device: status.st_dev, inode: status.st_ino, size: status.st_size,
+                                   modifiedSeconds: status.st_mtimespec.tv_sec, modifiedNanoseconds: status.st_mtimespec.tv_nsec)
+        }
+        return state
     }
 
     private func locked<Result>(_ body: (URL) throws -> Result) throws -> Result {
