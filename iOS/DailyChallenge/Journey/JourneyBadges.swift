@@ -388,3 +388,10 @@ struct JourneyBadgeDetail: View {
         .brandSheet()
     }
 }
+
+/// Compared by what it shows; its buttons do the same thing however often they are made again.
+extension JourneyBadgeShelf: Equatable {
+    nonisolated static func == (old: JourneyBadgeShelf, new: JourneyBadgeShelf) -> Bool {
+        old.progress == new.progress && old.dates.calendar == new.dates.calendar
+    }
+}

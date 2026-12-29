@@ -69,6 +69,56 @@ final class SmoothnessUITests: XCTestCase {
         try data.write(to: folder.appendingPathComponent("results.json"), options: .atomic)
     }
 
+    // MARK: What one tick does
+
+    /// One tick, in the app as a person has it after a look at Journey (which stays alive behind
+    /// the other tabs): the tick is saved and uploaded once, the widgets are asked to reload once,
+    /// and the path behind Today is not drawn again, though the sync that follows a tick hands the
+    /// app its history four times. Counts only; nothing here is timed.
+    @MainActor func testATickSyncsOnceReloadsTheWidgetsOnceAndLeavesThePathAlone() throws {
+        continueAfterFailure = false
+        probeFile = FileManager.default.temporaryDirectory.appendingPathComponent("smooth-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: probeFile) }
+        app = XCUIApplication()
+        app.launchArguments = ["-fixture", "todayStreak", "-fixture-store", "shared", "-fixture-sync", "synced", "-jug-still",
+                               "-perf-probe", probeFile.path]
+        app.launch()
+        XCTAssertTrue(app.buttons["ring-walk"].waitForExistence(timeout: 30))
+        app.buttons["tab-history"].tap()
+        XCTAssertTrue(app.buttons["journey-day-12"].waitForExistence(timeout: 10))
+        app.buttons["tab-today"].tap()
+        XCTAssertTrue(app.buttons["ring-walk"].waitForExistence(timeout: 10))
+        // The first sync (it uploads the fixture's history) is over when nothing waits to upload.
+        let uploaded = { (reading: [String: Any]) in (reading["counts"] as? [String: Int])?["sync.uploadedEntries"] ?? 0 }
+        var before = reading()
+        for _ in 0..<40 where uploaded(before) == 0 {
+            Thread.sleep(forTimeInterval: 0.25)
+            before = reading()
+        }
+        Thread.sleep(forTimeInterval: 1.5)
+        before = reading()
+
+        app.buttons["ring-walk"].tap()
+        var after = reading()
+        for _ in 0..<40 where uploaded(after) == uploaded(before) {
+            Thread.sleep(forTimeInterval: 0.25)
+            after = reading()
+        }
+        // The rest of that sync: the history fetched back and merged.
+        Thread.sleep(forTimeInterval: 1.5)
+        after = reading()
+
+        let then = before["counts"] as? [String: Int] ?? [:], now = after["counts"] as? [String: Int] ?? [:]
+        let count = { (name: String) in (now[name] ?? 0) - (then[name] ?? 0) }
+        XCTAssertEqual(count("sync.uploadedEntries"), 1, "the tick is one entry, uploaded once")
+        XCTAssertEqual(count("sync.attempt"), 1, "one tick asks for one sync")
+        XCTAssertEqual(count("widgets.reload"), 1, "the widgets reload for the tick, not for each step of its sync")
+        XCTAssertLessThanOrEqual(count("JourneyStep"), 1, "at most today's step is drawn again")
+        XCTAssertLessThanOrEqual(count("JourneyMap"), 1)
+        XCTAssertLessThanOrEqual(count("JourneyBadgeShelf"), 1)
+        print("SMOOTH-COUNTS \(now.keys.sorted().map { "\($0)=\(count($0))" }.joined(separator: " "))")
+    }
+
     // MARK: Steps
 
     @MainActor private func run(_ step: String, count: Int, day: String) throws {

@@ -87,11 +87,15 @@ struct JourneyScreen: View {
         return ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: Brand.Metric.sectionGap) {
+                    // The parts below are compared by what they show (`.equatable()`): the tracker
+                    // moves its clock and re-reads its history many times a minute, and almost
+                    // never does any of it change a step, a figure or a badge.
                     JourneyStanding(progress: progress) {
                         jump("journey-badges", using: proxy)
                     } showGuide: {
                         showingGuide = true
                     }
+                    .equatable()
                     VStack(spacing: 14) {
                         Text(progress.isPastLength ? "Your path" : "Your \(progress.length) days")
                             .brandText(.title2).foregroundStyle(Brand.text)
@@ -103,6 +107,7 @@ struct JourneyScreen: View {
                         switch mode {
                         case .path:
                             JourneyMap(progress: progress, jug: snapshot.jug, open: open)
+                                .equatable()
                                 .padding(.top, 4)
                         case .calendar:
                             if let start = tracker.challenge?.startDate {
@@ -111,8 +116,9 @@ struct JourneyScreen: View {
                         }
                     }
                     .id("journey-map")
-                    JourneyWeekCard(recap: snapshot.week).id("journey-week")
+                    JourneyWeekCard(recap: snapshot.week).equatable().id("journey-week")
                     JourneyBadgeShelf(progress: progress, dates: tracker.dates) { badge = $0 }
+                        .equatable()
                         .id("journey-badges")
                     ErrorBanner(tracker: tracker)
                 }

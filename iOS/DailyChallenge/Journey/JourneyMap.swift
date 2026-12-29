@@ -75,6 +75,7 @@ struct JourneyMap: View {
                 if let section = headings[row.id] {
                     JourneyStageHeader(section: section, progress: progress, metrics: metrics, linkStage: before[row.id] ?? .spark,
                                        link: entry.map { JourneyLink(leftToRight: row.leftToRight, drop: $0, above: metrics.rowHeight - metrics.centre) })
+                        .equatable()
                         .id(section.anchor)
                 }
                 JourneyMapRow(row: row, stage: stages[row.id] ?? .summit, entryStage: before[row.id] ?? .spark, progress: progress,
@@ -84,6 +85,13 @@ struct JourneyMap: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Your path")
+    }
+}
+
+/// The same days with the same jug are the same map: what opening a day does never changes.
+extension JourneyMap: Equatable {
+    nonisolated static func == (old: JourneyMap, new: JourneyMap) -> Bool {
+        old.progress == new.progress && old.jug == new.jug
     }
 }
 
@@ -195,6 +203,8 @@ struct JourneyMapRow: View {
                         let day = progress.days[number - 1]
                         JourneyStep(day: day, mark: plan.marks[number], stage: stage, metrics: metrics,
                                     jug: day.isToday ? jug : nil) { open(day) }
+                            // A tick changes today's step; the other seventy-four are left alone.
+                            .equatable()
                             // VoiceOver walks the days in order, also on a row drawn right to left.
                             .accessibilitySortPriority(Double(row.days.count - (row.days.firstIndex(of: number) ?? 0)))
                     } else {
@@ -356,6 +366,13 @@ struct JourneyStageHeader: View {
     private var reached: Bool { progress.day >= section.days.lowerBound }
 }
 
+extension JourneyStageHeader: Equatable {
+    nonisolated static func == (old: JourneyStageHeader, new: JourneyStageHeader) -> Bool {
+        old.section == new.section && old.progress == new.progress && old.metrics == new.metrics
+            && old.linkStage == new.linkStage && old.link == new.link
+    }
+}
+
 // MARK: A step
 
 /// One day on the path: its mark, with its day number under it. A day up to today is a button
@@ -465,5 +482,13 @@ struct JourneyStep: View {
                 .offset(x: disc * 0.6, y: disc * 0.2)
             }
         }
+    }
+}
+
+/// Everything a step draws and says; `open` opens the same day however often it is made again.
+extension JourneyStep: Equatable {
+    nonisolated static func == (old: JourneyStep, new: JourneyStep) -> Bool {
+        old.day == new.day && old.mark == new.mark && old.stage == new.stage && old.metrics == new.metrics
+            && old.jug == new.jug
     }
 }

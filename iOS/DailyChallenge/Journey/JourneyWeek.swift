@@ -149,3 +149,10 @@ private struct JourneyWeekDot: View {
         .frame(width: size, height: size)
     }
 }
+
+/// Compared by what it shows; its buttons do the same thing however often they are made again.
+extension JourneyWeekCard: Equatable {
+    nonisolated static func == (old: JourneyWeekCard, new: JourneyWeekCard) -> Bool {
+        old.recap == new.recap
+    }
+}

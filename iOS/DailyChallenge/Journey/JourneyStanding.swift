@@ -270,3 +270,10 @@ struct JourneyAfterMissNote: View {
         .accessibilityIdentifier("journey-after-miss")
     }
 }
+
+/// Compared by what it shows; its buttons do the same thing however often they are made again.
+extension JourneyStanding: Equatable {
+    nonisolated static func == (old: JourneyStanding, new: JourneyStanding) -> Bool {
+        old.progress == new.progress
+    }
+}
