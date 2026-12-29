@@ -97,6 +97,13 @@ real one. `-jug-still` leaves the 3D jug out, so the rest of the app can be read
 9. **Count, don't time, in tests.** `SmoothnessTests` and
    `SmoothnessUITests.testATickSyncsOnceReloadsTheWidgetsOnceAndLeavesThePathAlone` pin the causes
    as counts. A test with a time limit fails on a busy Mac and passes on a fast one.
+10. **A sync does not wait where it never waited.** Between its fetch and its merge a sync waits
+    only while enough receipt times (twenty) are read on another thread. An `await` on a
+    function that belongs to no actor leaves the main actor and comes back even when the
+    function returns on its first line, and whatever was queued gets a turn: so the tracker
+    asks on the main actor whether there is anything to read (`TrackerModel.prepare`,
+    `ChallengeEvent.hasReceiptsWorthAnotherThread`). `SyncWaitTests` runs the tracker with the
+    `prepare` it comes with, beside the frozen copy of the code before this work.
 
 ## What a simulator cannot show
 

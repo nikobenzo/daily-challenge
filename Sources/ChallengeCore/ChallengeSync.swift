@@ -78,17 +78,27 @@ public struct ChallengeEvent: Codable, Sendable {
 }
 
 extension ChallengeEvent {
+    /// Whether enough of these entries' receipt times are still unread for `readReceipts` to be
+    /// worth another thread. Most syncs bring texts that were all read before; a handful of new
+    /// ones (a tick's, a day's from another device) is left for the merge, each taking about a
+    /// twentieth of a millisecond.
+    ///
+    /// This is not `async`, so that a caller on an actor can ask without leaving it.
+    package static func hasReceiptsWorthAnotherThread(in events: [ChallengeEvent]) -> Bool {
+        ReceiptDates.shared.hasUnread(in: events, atLeast: unreadWorthAnotherThread)
+    }
+
     /// Reads when the server received each of these entries, on another thread, and returns
     /// when that is done. The answers are remembered (`ReceiptDates`), so a merge that follows
     /// finds them without reading a text itself. Nothing here touches a store.
     ///
-    /// Most syncs bring texts that were all read before, and then this returns at once, without
-    /// waiting: going to another thread and back for nothing would only give everything else
-    /// on the main actor a turn in the middle of a sync that never used to pause there. A
-    /// handful of new texts (a tick's, a day's from another device) is left for the merge too:
-    /// each takes about a twentieth of a millisecond.
+    /// This belongs to no actor: calling it from one leaves that actor and comes back, also
+    /// when there turns out to be nothing to read and it returns on its first line. That gives
+    /// everything else on the caller's actor a turn. A caller that must not pause for nothing,
+    /// as a sync must not between its fetch and its merge, asks
+    /// `hasReceiptsWorthAnotherThread(in:)` first, where it stands.
     package static func readReceipts(of events: [ChallengeEvent]) async {
-        guard ReceiptDates.shared.hasUnread(in: events, atLeast: unreadWorthAnotherThread) else { return }
+        guard hasReceiptsWorthAnotherThread(in: events) else { return }
         await Task.detached(priority: Task.currentPriority) {
             for event in events { _ = event.receiptDate }
         }.value
