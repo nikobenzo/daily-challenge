@@ -81,12 +81,21 @@ extension ChallengeEvent {
     /// Reads when the server received each of these entries, on another thread, and returns
     /// when that is done. The answers are remembered (`ReceiptDates`), so a merge that follows
     /// finds them without reading a text itself. Nothing here touches a store.
+    ///
+    /// Most syncs bring texts that were all read before, and then this returns at once, without
+    /// waiting: going to another thread and back for nothing would only give everything else
+    /// on the main actor a turn in the middle of a sync that never used to pause there. A
+    /// handful of new texts (a tick's, a day's from another device) is left for the merge too:
+    /// each takes about a twentieth of a millisecond.
     package static func readReceipts(of events: [ChallengeEvent]) async {
-        guard !events.isEmpty else { return }
+        guard ReceiptDates.shared.hasUnread(in: events, atLeast: unreadWorthAnotherThread) else { return }
         await Task.detached(priority: Task.currentPriority) {
             for event in events { _ = event.receiptDate }
         }.value
     }
+
+    /// Twenty texts are about a millisecond of reading.
+    package static let unreadWorthAnotherThread = 20
 }
 
 /// Reads the server's `received_at` texts: with fractional seconds, or else without.
@@ -128,6 +137,19 @@ final class ReceiptDates: @unchecked Sendable {
             known.updateValue(date, forKey: text)
         }
         return date
+    }
+
+    /// Whether at least `count` of these entries have a receipt text that has not been read.
+    func hasUnread(in events: [ChallengeEvent], atLeast count: Int) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        var unread = 0
+        for event in events {
+            guard let text = event.receivedAt, known[text] == nil else { continue }
+            unread += 1
+            if unread >= count { return true }
+        }
+        return false
     }
 
     /// How many texts had to be read, and how many are remembered. Tests count them.

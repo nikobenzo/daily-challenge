@@ -175,3 +175,21 @@ private final class Wrong: @unchecked Sendable {
         }
     }
 }
+
+@Test func onlyEnoughUnreadTextsAreWorthAnotherThread() {
+    let reader = ReceiptDates()
+    func events(_ range: Range<Int>) -> [NewEvent] {
+        range.map { pair(serverTime(day.addingTimeInterval(Double($0) * 3.5))).new }
+    }
+    #expect(!reader.hasUnread(in: [], atLeast: 1))
+    #expect(!reader.hasUnread(in: [pair(nil).new], atLeast: 1))
+    #expect(reader.hasUnread(in: events(0..<20), atLeast: 20))
+    #expect(!reader.hasUnread(in: events(0..<19), atLeast: 20))
+    // Asking reads nothing.
+    #expect(reader.parses == 0)
+    for event in events(0..<15) { _ = reader.date(event.receivedAt!) }
+    // 785 known texts and one new one, as after a tick: nothing worth the trip.
+    #expect(!reader.hasUnread(in: events(0..<34), atLeast: 20))
+    #expect(reader.hasUnread(in: events(0..<35), atLeast: 20))
+    #expect(ChallengeCore.ChallengeEvent.unreadWorthAnotherThread == 20)
+}
