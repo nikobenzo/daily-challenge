@@ -61,10 +61,13 @@ real one. `-jug-still` leaves the 3D jug out, so the rest of the app can be read
 4. **Widgets reload when there is something new to draw**: after a transaction that added
    entries or changed the challenge, and after an account change. Not after each step of a sync.
 5. **Nothing slow before the first frame.** Today is drawn from the history on disk, and never
-   waits for the network, a sync or the jug's model. One thing still is slow there: the jug's 3D
-   view is made inside Today's first layout, about 260 ms on a simulator. `launch.*` marks in the
-   probe (`perf-quiet.py --round launch`) show where the first frame's time goes.
-6. **Count, don't time, in tests.** `SmoothnessTests` and
+   waits for the network, a sync or the jug's model. The `launch.*` marks in the probe
+   (`perf-quiet.py --round launch`) show where the first frame's time goes: when the jug was a
+   `RealityView`, making its view inside Today's first layout was a third of it.
+6. **What cannot be seen does not run.** The jug's clock stops on another tab, under a cover, in
+   the background and when scrolled away; a screen behind the tabs draws nothing again until
+   what it shows changes.
+7. **Count, don't time, in tests.** `SmoothnessTests` and
    `SmoothnessUITests.testATickSyncsOnceReloadsTheWidgetsOnceAndLeavesThePathAlone` pin the causes
    as counts. A test with a time limit fails on a busy Mac and passes on a fast one.
 
