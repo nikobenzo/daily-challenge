@@ -134,7 +134,7 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
             let store = try history(ownerID: ownerID, root: root)
             guard store.record?.id == binding.challengeID else { throw PhoneSharedStoreError.staleAccount }
             guard let challenge = store.challenge, let record = store.record else { return nil }
-            let ledger = CelebrationLedger(file: root.appendingPathComponent("celebrations-\(ownerID.uuidString).json"))
+            let ledger = CelebrationLedger(file: root.appendingPathComponent("celebrations-\(ownerID.uuidString).json", isDirectory: false))
             let result = ledger.observe(challenge, challengeID: record.id, now: now,
                                         localCompletionDay: localCompletionDay, localExtrasDay: localExtrasDay)
             try protectFiles(root)
@@ -255,9 +255,11 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
     }
 
     /// The account's history file, as `ChallengeStore` names it. A different name would only
-    /// mean nothing is remembered and every use reads the file, as before.
+    /// mean nothing is remembered and every use reads the file, as before. (Here and for the
+    /// other files of the folder the path is said to be a file's: left to find out, `URL` asks
+    /// the disk each time whether the name is a folder, in every use of the store.)
     private func historyFile(ownerID: UUID, root: URL) -> URL {
-        root.appendingPathComponent("challenge-\(ownerID.uuidString.lowercased()).json")
+        root.appendingPathComponent("challenge-\(ownerID.uuidString.lowercased()).json", isDirectory: false)
     }
 
     /// The account's history: the copy in memory when the file on disk is still the one it came
@@ -301,11 +303,12 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
     /// only ever written together with its own flush (`durableWrite`), nor the lock, which holds
     /// nothing. A file that cannot be read counts as a difference each time.
     private func folderState(_ root: URL) -> [String: FileMark]? {
-        guard let names = try? FileManager.default.contentsOfDirectory(atPath: root.path) else { return nil }
+        let folder = root.path
+        guard let names = try? FileManager.default.contentsOfDirectory(atPath: folder) else { return nil }
         var state: [String: FileMark] = [:]
         for name in names where name != "active-account.json" && name != "shared.lock" {
             var status = stat()
-            guard stat(root.appendingPathComponent(name).path, &status) == 0 else { return nil }
+            guard stat("\(folder)/\(name)", &status) == 0 else { return nil }
             state[name] = FileMark(device: status.st_dev, inode: status.st_ino, size: status.st_size,
                                    modifiedSeconds: status.st_mtimespec.tv_sec, modifiedNanoseconds: status.st_mtimespec.tv_nsec)
         }
@@ -318,19 +321,19 @@ final class PhoneSharedStore: TrackerStoreAccess, @unchecked Sendable {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true,
                                                 attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication,
                                                              .posixPermissions: 0o700])
-        return try TrackerStoreLock(file: root.appendingPathComponent("shared.lock")).withLock {
+        return try TrackerStoreLock(file: root.appendingPathComponent("shared.lock", isDirectory: false)).withLock {
             try body(root)
         }
     }
 
     private func readAccount(_ root: URL) throws -> PhoneSharedAccount? {
-        let file = root.appendingPathComponent("active-account.json")
+        let file = root.appendingPathComponent("active-account.json", isDirectory: false)
         guard FileManager.default.fileExists(atPath: file.path) else { return nil }
         return try JSONDecoder().decode(PhoneSharedAccount?.self, from: Data(contentsOf: file))
     }
 
     private func writeAccount(_ account: PhoneSharedAccount?, root: URL) throws {
-        try durableWrite(JSONEncoder().encode(account), to: root.appendingPathComponent("active-account.json"))
+        try durableWrite(JSONEncoder().encode(account), to: root.appendingPathComponent("active-account.json", isDirectory: false))
     }
 
     private func durableWrite(_ data: Data, to file: URL) throws {
