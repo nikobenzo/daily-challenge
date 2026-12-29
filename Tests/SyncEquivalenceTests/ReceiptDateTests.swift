@@ -130,3 +130,48 @@ private final class Wrong: @unchecked Sendable {
     func note() { lock.lock(); total += 1; lock.unlock() }
     var count: Int { lock.lock(); defer { lock.unlock() }; return total }
 }
+
+// How often a text is read. These use a reader of their own: the shared one serves every test
+// in the run at once.
+
+@Test func aTextIsReadOnceHoweverOftenItIsAsked() {
+    let reader = ReceiptDates()
+    let texts = (0..<785).map { serverTime(day.addingTimeInterval(Double($0) * 61.000_123)) }
+    for _ in 0..<3 {
+        for text in texts { #expect(reader.date(text) == pair(text).old.receiptDate) }
+    }
+    #expect(reader.parses == 785)
+    #expect(reader.remembered == 785)
+    // A text that cannot be read is remembered as that, and not tried again.
+    for _ in 0..<5 { #expect(reader.date("yesterday") == nil) }
+    #expect(reader.parses == 786)
+}
+
+@Test func rememberingStopsGrowingAndStaysRight() {
+    let reader = ReceiptDates(limit: 100)
+    let texts = (0..<1_000).map { serverTime(day.addingTimeInterval(Double($0) * 0.5)) }
+    for text in texts {
+        #expect(reader.date(text) == pair(text).old.receiptDate)
+        #expect(reader.remembered <= 100)
+    }
+    // The ones let go are read again, to the same answer.
+    for text in texts.prefix(250) { #expect(reader.date(text) == pair(text).old.receiptDate) }
+    #expect(reader.parses > 1_000)
+    #expect(reader.remembered <= 100)
+}
+
+@Test func twoSpellingsOfOneCharacterNeverShareAnAnswer() {
+    // "é" as one character and as "e" with an accent: equal as strings, different as bytes.
+    // Whatever the old code made of each, the new code makes the same, in either order.
+    let spellings = ["2026-10-09T14:00:00Z\u{301}", "2026-10-09T14:00:00\u{179}", "2026-10-09T14:00:00.5\u{E9}", "2026-10-09T14:00:00.5e\u{301}",
+                     "2026-10-09T14:00:00Z", "2026-10-09T14:00:00\u{17B}", "2026-10-09T14:00:00Z\u{307}"]
+    let reader = ReceiptDates()
+    for order in [spellings, spellings.reversed(), spellings + spellings] {
+        for text in order {
+            #expect(reader.date(text)?.timeIntervalSinceReferenceDate.bitPattern
+                    == pair(text).old.receiptDate?.timeIntervalSinceReferenceDate.bitPattern, "\(text.unicodeScalars.map(\.value))")
+            #expect(pair(text).new.receiptDate?.timeIntervalSinceReferenceDate.bitPattern
+                    == pair(text).old.receiptDate?.timeIntervalSinceReferenceDate.bitPattern)
+        }
+    }
+}

@@ -63,11 +63,7 @@ public struct ChallengeEvent: Codable, Sendable {
     }
     var receiptDate: Date? {
         guard let receivedAt else { return nil }
-        let parser = ISO8601DateFormatter()
-        parser.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        var receipt = parser.date(from: receivedAt)
-        if receipt == nil { parser.formatOptions = [.withInternetDateTime]; receipt = parser.date(from: receivedAt) }
-        return receipt
+        return ReceiptDates.shared.date(receivedAt)
     }
     /// True when the entry was recorded more than five minutes after the server
     /// received it, so the recording clock must be ahead of the server's. Late
@@ -79,6 +75,52 @@ public struct ChallengeEvent: Codable, Sendable {
         guard let receiptDate else { return false }
         return activity.recordedAt.timeIntervalSince(receiptDate) > 300
     }
+}
+
+/// Reads the server's `received_at` texts: with fractional seconds, or else without.
+///
+/// Every sync fetches the whole history and a merge asks for each entry's receipt. Making a
+/// parser for each one, as this did, held the main thread for a quarter of a second at 785
+/// entries. The two parsers are made once, and a text read once is remembered: the answer for
+/// a text never changes, and a history's texts come back the same at every sync.
+final class ReceiptDates: @unchecked Sendable {
+    static let shared = ReceiptDates()
+
+    private let lock = NSLock()
+    private let fractional = ISO8601DateFormatter()
+    private let whole = ISO8601DateFormatter()
+    private let limit: Int
+    private var known: [String: Date?] = [:]
+    private var worked = 0
+
+    /// `limit`: how many texts are remembered. Past it all are forgotten, and read again when
+    /// next asked for; 65,536 is more than a challenge of thirty years.
+    init(limit: Int = 65_536) {
+        self.limit = limit
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        whole.formatOptions = [.withInternetDateTime]
+    }
+
+    func date(_ text: String) -> Date? {
+        // Two spellings of one character are equal as strings and would share a remembered
+        // answer. Bytes below 128 have one spelling, and every text a parser accepts is made
+        // of them; anything else is read afresh each time.
+        let plain = text.utf8.allSatisfy { $0 < 128 }
+        lock.lock()
+        defer { lock.unlock() }
+        if plain, let date = known[text] { return date }
+        worked += 1
+        let date = fractional.date(from: text) ?? whole.date(from: text)
+        if plain {
+            if known.count >= limit { known.removeAll(keepingCapacity: true) }
+            known.updateValue(date, forKey: text)
+        }
+        return date
+    }
+
+    /// How many texts had to be read, and how many are remembered. Tests count them.
+    var parses: Int { lock.withLock { worked } }
+    var remembered: Int { lock.withLock { known.count } }
 }
 
 /// An account's fetched event history. Server rows the app could not read are
