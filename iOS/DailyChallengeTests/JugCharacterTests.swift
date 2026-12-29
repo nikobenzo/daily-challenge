@@ -1,4 +1,5 @@
 import Foundation
+import simd
 import Testing
 @testable import Daily_Challenge
 
@@ -58,8 +59,12 @@ private func run(_ director: inout JugDirector, seconds: Float, each: (JugDirect
     }
     for name in moves.expressions { #expect(moves.clips["Face_\(name)"]?.layer == .face, "\(name)") }
     for name in moves.blinking { #expect(moves.clips["Blink_\(name)"]?.layer == .face, "\(name)") }
-    #expect(moves.water.shapes.count == 12)
-    #expect(moves.water.designFill == 0.85)
+    #expect(moves.parents.count == 50)
+    #expect(moves.water.rows == 37)
+    #expect(moves.water.columns == 72)
+    #expect(moves.water.levels.count == 129)
+    // The glass turns with the body: root, cog, spin, body.
+    #expect(moves.water.chain.map { moves.jointNames[$0] } == ["root", "cog", "spin", "body"])
 }
 
 /// Values printed by the model's build (jug-3d `tools/export_app_assets.py`, JugGolden.json): if the
@@ -123,30 +128,43 @@ private func run(_ director: inout JugDirector, seconds: Float, each: (JugDirect
     }
 }
 
-@Test func waterWeightsMatchTheModelBuild() throws {
-    let water = try bundledMoves().water
-    #expect(water.shapes == ["Fill_050", "Fill_025", "Fill_062", "Fill_037", "Wave_Slosh", "Fill_075", "Wave_Ripple",
-                             "Fill_087", "Wave_Ripple_Lean", "Fill_100", "Fill_012", "Wave_Slosh_Lean"])
-    let expected: [(Float, Float, Float, [Float])] = [
-        (0.0, 0.0, 0.0, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
-        (0.05, 0.6, 1.0, [0, 0, 0, 0, 0.295126, 0, 0.491876, 0, -0.498385, 0, 0.4, -0.299031]),
-        (0.3, 0.0, 1.0, [0, 0.6, 0, 0.4, 0, 0, 1, 0, -0.381429, 0, 0, 0]),
-        (0.5, -0.8, 0.4, [1, 0, 0, 0, -0.8, 0, 0.4, 0, -0.028916, 0, 0, 0.057831]),
-        (0.62, 0.0, 1.0, [0.04, 0, 0.96, 0, 0, 0, 1, 0, 0.09895, 0, 0, 0]),
-        (0.85, 1.0, 1.0, [0, 0, 0, 0, 0.614754, 0.2, 0.614754, 0.8, 0.288963, 0, 0, 0.288963]),
-        (0.97, 0.5, -1.0, [0, 0, 0, 0, 0.102078, 0, -0.204156, 0.24, -0.151517, 0.76, 0, 0.075758]),
-        (1.0, 0.0, 0.0, [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0]),
+/// Values printed by the model's build (jug-3d `tools/export_water.py --golden`): the inside of the
+/// glass as the model's own source works it out.
+@Test func theVesselMatchesTheModelBuild() throws {
+    let vessel = try bundledMoves().water
+    #expect(abs(vessel.brim - 0.055397) < 1e-6)
+    #expect(abs(vessel.floor - -0.0554) < 1e-6)
+    #expect(close(vessel.spout, SIMD3(-0.07076, 0.07714, 0), 1e-6))
+    #expect(vessel.spoutColumn == 0)
+    #expect(vessel.lowColumn == 36)
+    #expect(vessel.up == SIMD3(0, 0, 1))
+    let points: [(Int, Int, SIMD3<Float>)] = [
+        (0, 0, SIMD3(0, -0.05631, 0)), (9, 0, SIMD3(-0.039817, -0.039817, 0)), (18, 18, SIMD3(-0.016641, 0, 0.053795)),
+        (26, 36, SIMD3(0.043136, 0.036195, 0)), (30, 0, SIMD3(-0.043847, 0.051941, 0)),
+        (36, 0, SIMD3(-0.069983, 0.077011, 0)), (36, 36, SIMD3(0.037132, 0.055797, 0)),
+        (36, 18, SIMD3(-0.020524, 0.060508, 0.031094)),
     ]
-    for (fill, slosh, ripple, want) in expected {
-        let got = water.weights(fill: fill, slosh: slosh, ripple: ripple)
-        #expect(got.count == want.count)
-        for (index, value) in got.enumerated() {
-            #expect(abs(value - want[index]) < 2e-3, "fill \(fill) \(water.shapes[index]): \(value) not \(want[index])")
-        }
+    for (row, column, want) in points {
+        #expect(close(vessel.point(row: row, column: column), want, 2e-6), "row \(row) column \(column)")
     }
-    // Out-of-range levels are held at empty and full.
-    #expect(water.weights(fill: -3) == water.weights(fill: 0))
-    #expect(water.weights(fill: 7) == water.weights(fill: 1))
+    let levels: [(Int, Float)] = [(0, -0.0554), (1, -0.049527), (16, -0.030362), (64, 0.001512), (127, 0.054004),
+                                  (128, 0.055397)]
+    for (index, want) in levels { #expect(abs(vessel.levels[index] - want) < 2e-6, "level \(index)") }
+    // The lowest point of the rim is at the handle's side, and a full jug stands just under it.
+    let rim = (0..<vessel.columns).map { vessel.point(row: vessel.rows - 1, column: $0).y }
+    #expect(rim.min() == rim[vessel.lowColumn])
+    #expect(rim.max() == rim[vessel.spoutColumn])
+    #expect(abs(vessel.clearance - 0.0004) < 1e-6)
+    // The vessel's space is the model's turned upright by the skeleton's root, with its middle in the
+    // belly's. The pose the moves call rest is the idle loop's first: all but upright.
+    let moves = try bundledMoves()
+    let root = JugDirector.place(moves.rest, along: Array(vessel.chain.prefix(1))) * SIMD4<Float>(0, 1, 0, 0)
+    #expect(close(SIMD3(root.x, root.y, root.z), vessel.up, 1e-5))
+    #expect(close(JugDirector.side(of: moves), SIMD3(1, 0, 0), 1e-5))
+    let place = JugDirector.place(moves.rest, along: vessel.chain)
+    #expect(close(SIMD3(place.columns.3.x, place.columns.3.y, place.columns.3.z), SIMD3(0, 0, 0.110), 1e-5))
+    let up = place * SIMD4<Float>(0, 1, 0, 0)
+    #expect(close(SIMD3(up.x, up.y, up.z), vessel.up, 0.02))
 }
 
 @Test func aFileThatIsNotTheMovesIsRefused() throws {
@@ -164,36 +182,56 @@ private func run(_ director: inout JugDirector, seconds: Float, each: (JugDirect
     #expect(throws: JugClipLibrary.Failure.self) { try JugClipLibrary(data: whole.prefix(40)) }
 }
 
-@Test func movesWhoseWaterShapesDoNotAddUpAreRefused() throws {
+@Test func movesWhoseWaterDoesNotAddUpAreRefused() throws {
     let url = Bundle.main.url(forResource: "JugClips", withExtension: "bin")
         ?? URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("DailyChallenge/Jug/JugClips.bin")
     let whole = try Data(contentsOf: url)
     let headerEnd = 12 + Int(whole[8]) + Int(whole[9]) << 8 + Int(whole[10]) << 16 + Int(whole[11]) << 24
-    /// The bundled file with one entry of its water description replaced.
-    func moves(water key: String, _ value: [String]) throws -> Data {
-        var header = try #require(JSONSerialization.jsonObject(with: whole[12..<headerEnd]) as? [String: Any])
-        var water = try #require(header["water"] as? [String: Any])
-        water[key] = value
+    let untouched = try #require(JSONSerialization.jsonObject(with: whole[12..<headerEnd]) as? [String: Any])
+    let described = try #require(untouched["water"] as? [String: Any])
+    /// The bundled file with one entry of its water description replaced, and one number of its
+    /// samples (counted from `described[table]`) set.
+    func moves(water key: String? = nil, _ value: Any? = nil, table: String? = nil, at index: Int = 0,
+               to number: Float = 0) throws -> Data {
+        var header = untouched
+        var water = described
+        if let key { water[key] = value }
         header["water"] = water
         let text = try JSONSerialization.data(withJSONObject: header)
         var file = whole.prefix(8)
         file.append(contentsOf: (0..<4).map { UInt8(text.count >> ($0 * 8) & 0xFF) })
-        return file + text + whole[headerEnd...]
+        var samples = Data(whole[headerEnd...])
+        if let table {
+            let offset = try #require(described[table] as? Int)
+            let bits = number.bitPattern
+            for byte in 0..<4 { samples[(offset + index) * 4 + byte] = UInt8(bits >> (byte * 8) & 0xFF) }
+        }
+        return file + text + samples
     }
-    let untouched = try #require(JSONSerialization.jsonObject(with: whole[12..<headerEnd]) as? [String: Any])
-    let water = try #require(untouched["water"] as? [String: Any])
-    let fill = try #require(water["fillKeys"] as? [String])
-    let waves = try #require(water["waveKeys"] as? [String])
+    func refused(_ why: String, _ file: Data) {
+        #expect(throws: JugClipLibrary.Failure.damaged(why)) { try JugClipLibrary(data: file) }
+    }
     // Rewriting the header alone changes nothing: the file still reads.
-    #expect(try JugClipLibrary(data: moves(water: "fillKeys", fill)).water.weights(fill: 1).count == 12)
+    #expect(try JugClipLibrary(data: moves()).water == bundledMoves().water)
 
-    let counts = JugClipLibrary.Failure.damaged("the water needs its fill shapes and four wave shapes")
-    let names = JugClipLibrary.Failure.damaged("the water names a shape the model does not have")
-    #expect(throws: counts) { try JugClipLibrary(data: moves(water: "fillKeys", [])) }
-    #expect(throws: counts) { try JugClipLibrary(data: moves(water: "waveKeys", Array(waves.dropLast()))) }
-    #expect(throws: names) { try JugClipLibrary(data: moves(water: "fillKeys", fill + ["Fill_Missing"])) }
-    #expect(throws: names) { try JugClipLibrary(data: moves(water: "waveKeys", waves.dropLast() + ["Wave_Missing"])) }
+    refused("the water's vessel has no grid or no levels", try moves(water: "levelCount", 1))
+    refused("the water's vessel has no grid or no levels", try moves(water: "rows", 2))
+    refused("the water's vessel names a place it does not have", try moves(water: "spoutColumn", 72))
+    refused("the water's vessel names a place it does not have", try moves(water: "spout", [0, 0]))
+    refused("the water's vessel turns with a joint the moves do not have", try moves(water: "joint", "lid"))
+    refused("the water's up is not a direction", try moves(water: "up", [0, 0, 2]))
+    refused("the water's levels do not rise from the floor to the brim", try moves(water: "brim", 0.05))
+    refused("the water's levels do not rise from the floor to the brim", try moves(water: "floor", -0.05))
+    // The samples themselves: a level out of order, a column that dips, a direction that is none.
+    let level = try #require(described["levelCount"] as? Int) / 2
+    refused("the water's levels do not rise from the floor to the brim", try moves(table: "levels", at: level, to: -0.05))
+    let columns = try #require(described["columns"] as? Int)
+    refused("a column of the water's vessel does not rise", try moves(table: "points", at: (20 * columns + 5) * 3 + 1, to: -0.05))
+    refused("the water's vessel is not a surface", try moves(table: "normals", at: 300, to: 4))
+    refused("the water's vessel is not a surface", try moves(table: "points", at: 300, to: .nan))
+    // A table that would reach past the end of the file.
+    #expect(throws: JugClipLibrary.Failure.self) { try JugClipLibrary(data: moves(water: "rows", 4_000)) }
 }
 
 // MARK: Behaviour
@@ -203,14 +241,17 @@ private func run(_ director: inout JugDirector, seconds: Float, each: (JugDirect
     var director = try #require(JugDirector(library: moves, progress: JugDirector.progress(millilitres: 2_000, goal: 4_000)))
     #expect(director.currentMove == JugDirector.idle)
     #expect(director.currentExpression == JugDirector.open)
-    #expect(abs(director.fill - 0.5 * moves.water.designFill) < 1e-6)
+    #expect(director.fill == 0.5)
     let first = director.advance(by: 0)
     #expect(first.joints.count == 50)
-    #expect(first.water.count == 12)
+    #expect(!first.water.isEmpty)
+    #expect(first.spill.count == JugSpill.pieces)
     // Idle is not a statue: a second later the body has moved.
     let later = run(&director, seconds: 1)
     #expect(later.joints != first.joints)
-    #expect(JugDirector.progress(millilitres: 5_000, goal: 4_000) == 1)
+    // Past the goal the share goes on counting; the jug itself is never fuller than full.
+    #expect(JugDirector.progress(millilitres: 5_000, goal: 4_000) == 1.25)
+    #expect(try #require(JugDirector(library: moves, progress: 1.25)).fill == 1)
     #expect(JugDirector.progress(millilitres: -5, goal: 4_000) == 0)
     #expect(JugDirector.progress(millilitres: 100, goal: 0) == 0)
 }
@@ -232,7 +273,7 @@ private func run(_ director: inout JugDirector, seconds: Float, each: (JugDirect
     run(&director, seconds: 3)
     #expect(director.currentMove == JugDirector.idle)
     #expect(director.currentExpression == JugDirector.open)
-    #expect(director.fill == 450.0 / 4_000 * moves.water.designFill)
+    #expect(director.fill == 450.0 / 4_000)
 }
 
 @Test func theGlassThatReachesTheGoalCheersAndLessWaterGetsNoReaction() throws {
@@ -245,16 +286,19 @@ private func run(_ director: inout JugDirector, seconds: Float, each: (JugDirect
     // Past the goal a glass is still a glass, and the jug is no fuller than full.
     director.waterChanged(from: 4_250, to: 4_700, goal: 4_000)
     #expect(director.currentMove == JugDirector.glassMove)
-    run(&director, seconds: 4)
-    #expect(director.fill == moves.water.designFill)
+    let full = run(&director, seconds: 4)
+    #expect(director.fill == 1)
+    // To the brim: just under the rim's lowest point as the idling glass happens to lie.
+    #expect(abs(full.water.height - moves.water.brim) < 1e-3)
+    #expect(full.water.height <= moves.water.rimHeight(along: full.water.normal) - moves.water.clearance + 1e-6)
     // Taking a glass back lowers the water and nothing else.
     director.waterChanged(from: 4_700, to: 450, goal: 4_000)
     #expect(director.currentMove == JugDirector.idle)
     let dropping = run(&director, seconds: 0.2)
-    #expect(director.fill < moves.water.designFill)
-    #expect(dropping.water != moves.water.weights(fill: moves.water.designFill, ripple: 0.9))
+    #expect(director.fill < 1)
+    #expect(dropping.water.height < full.water.height)
     run(&director, seconds: 4)
-    #expect(director.fill == 450.0 / 4_000 * moves.water.designFill)
+    #expect(director.fill == 450.0 / 4_000)
 }
 
 @Test func theEyesBlinkWhileIdleAndOpenAgainExactlyAsTheyWere() throws {
@@ -290,7 +334,7 @@ private func run(_ director: inout JugDirector, seconds: Float, each: (JugDirect
     let still = director.advance(by: 1.0 / 60)
     director.waterChanged(from: 800, to: 1_250, goal: 4_000)
     #expect(director.currentMove == JugDirector.idle)
-    #expect(director.fill == 1_250.0 / 4_000 * moves.water.designFill)
+    #expect(director.fill == 1_250.0 / 4_000)
     let after = run(&director, seconds: 2)
     #expect(after.joints == still.joints)
     #expect(after.water != still.water)
@@ -333,7 +377,18 @@ private func run(_ director: inout JugDirector, seconds: Float, each: (JugDirect
                 #expect(joint.translation.x.isFinite && joint.translation.y.isFinite && joint.translation.z.isFinite)
                 #expect(joint.scale.x.isFinite && joint.scale.y.isFinite && joint.scale.z.isFinite)
             }
-            for weight in frame.water { #expect(weight.isFinite && abs(weight) <= 1.0001) }
+            // The surface is a plane that faces somewhere, inside the glass and never over its rim.
+            let water = frame.water
+            if !water.isEmpty {
+                #expect(abs(simd_length(water.normal) - 1) < 1e-3)
+                #expect(water.height >= moves.water.floor)
+                #expect(water.height <= moves.water.rimHeight(along: water.normal) - moves.water.clearance + 1e-6)
+            }
+            #expect(frame.vessel.columns.3.w == 1 && frame.vessel.columns.3.x.isFinite)
+            for piece in frame.spill {
+                #expect(piece.position.x.isFinite && piece.position.y.isFinite && piece.position.z.isFinite)
+                #expect(piece.radius >= 0 && piece.radius < 0.02 && (0...1).contains(piece.opacity))
+            }
         }
     }
     #expect(frames == 3_600)

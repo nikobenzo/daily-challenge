@@ -5,7 +5,8 @@ Blender: Python scripts build it, so every change is a change to a script and th
 repeatable. See [docs/jug-character.md](../../docs/jug-character.md) for how the app uses it.
 
 - `jug/` builds the parts (`parts/body.py`, `eyes.py`, `boots.py`), the skeleton (`rigbase.py`) and
-  the moves (`clips.py`). `spec.py` holds the sizes and colours.
+  the moves (`clips.py`). `spec.py` holds the sizes and colours. `vessel.py` describes the inside of
+  the glass, which the app fills with water itself.
 - `tools/` holds the build and the checks. `ref/` is the artwork the model was matched to.
 - `viewer/` is a web page for turning the model around and trying its moves.
 
@@ -20,11 +21,32 @@ contract in `jug/rigbase.py` or the moves' axis check fails.
 ```bash
 ./bl -b -P tools/build_jug.py            # out/jug/jug.blend, jug.usdz (with timeline), out/app/Jug.usdz, viewer/jug.glb + jug.json
 ./bl -b -P tools/export_app_assets.py    # out/app/JugClips.bin and JugGolden.json, from the two files above
+python3 tools/strip_app_water.py out/app/Jug.usdz out/app/Jug.usdz   # the app draws the water itself
 cp out/app/Jug.usdz out/app/JugClips.bin ../../iOS/DailyChallenge/Jug/
 ```
 
 `JugGolden.json` lists the sample values that `iOS/DailyChallengeTests/JugCharacterTests.swift` checks;
-after a change to the skeleton, the moves or the water, copy the new values into that test.
+after a change to the skeleton, the moves or the glass, copy the new values into that test.
+
+### The water, without Blender
+
+The app does not use the model's water mesh. It fills the glass's inner shape, which `jug/vessel.py`
+works out with numpy alone from the numbers in `jug/parts/body.py`: a grid of 37 × 72 points on the
+inside of the glass, in the space of the `body` joint, and the height the surface stands at for each
+of 129 evenly spaced shares of the volume (docs/jug-character.md says how the app uses them). Two
+tools bring the app's files up to date without a Blender build:
+
+```bash
+python3 tools/export_water.py ../../iOS/DailyChallenge/Jug/JugClips.bin   # rewrites the water's section in place, as version 2
+python3 tools/export_water.py --facts --golden golden.json                 # the vessel's numbers, and the values for the app's test
+python3 tools/strip_app_water.py <Jug.usdz> <out.usdz>                     # takes the model's own water mesh out (needs Xcode's usdcat, usdzip, usdchecker)
+```
+
+Both need only `numpy` (and Xcode for the second). The files in `iOS/DailyChallenge/Jug/` were last
+made this way, from the build before: the joint samples and every other part of the model are byte
+for byte what that build wrote. `tools/export_app_assets.py` writes the same water section through
+the same `vessel.section`, but that path has not been run since it was changed: the Mac it was
+written on had no Blender 4.5. Run a full build before relying on it.
 
 ## Checks
 
@@ -40,14 +62,26 @@ after a change to the skeleton, the moves or the water, copy the new values into
 
 `check_usdz.py`, `body_check.py` and `app_pose_render.py` end with a non-zero exit code when what
 they check is wrong. Each script's header says what it reads and writes. The other files in `tools/`
-are the previews and measurements used while the parts were being shaped.
+are the previews and measurements used while the parts were being shaped. `app_pose_render.py` draws
+the model's own water from blend-shape weights, so it shows water only on a model that still has it
+(`out/app/Jug.usdz` before `strip_app_water.py`).
+
+Checks of the app itself, on a simulator (docs/jug-character.md, "How to check"):
+
+```bash
+python3 tools/level_ladder.py measure <screenshots> --profile profile.json   # where the surface stands in each screenshot, in points
+python3 tools/level_ladder.py sheet <screenshots> ladder.png                  # the screenshots side by side, cropped and labelled
+tools/app_cost.sh <simulator id> 20 idle                                      # share of one core and memory of the running app
+tools/walk_cost.sh <simulator id> <derived data> "wait@4,add@2,add@2" 3150    # the same for each step of the walkthrough UI test
+tools/frame_cost.sh                                                           # the jug's own per-frame code, optimised: allocations and time
+```
 
 ## What the files are
 
 | File | For |
 | --- | --- |
-| `out/app/Jug.usdz` | The app: the model with its 50-joint skeleton and the water's 12 blend shapes, no timeline. |
-| `out/app/JugClips.bin` | The app: every move as joint samples at 30 a second, plus the water tables. Format in `tools/export_app_assets.py`. |
+| `out/app/Jug.usdz` | The app: the model with its 50-joint skeleton, no timeline. The build also writes a water mesh with 12 blend shapes into it; `tools/strip_app_water.py` takes that out for the app. |
+| `out/app/JugClips.bin` | The app: every move as joint samples at 30 a second, plus the inside of the glass for the water (`jug/vessel.py`). Format in `tools/export_app_assets.py`. |
 | `out/jug/jug.usdz` | The same model with all moves end to end on one timeline, to open in Quick Look. |
 | `viewer/jug.glb`, `viewer/jug.json` | The web viewer, and the list of moves with their frame ranges. |
 

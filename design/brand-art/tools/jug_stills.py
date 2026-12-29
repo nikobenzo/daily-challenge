@@ -59,7 +59,7 @@ STILLS.update(
 )
 ORDER = [f"fill-{level}" for level in range(9)] + ["hello", "cheer", "jump", "happy", "sleep"]
 # The pose of docs/screenshots/ios/today-jug-half-*.png (-fixture-water 2000 -jug-pose Idle:1).
-CHECK = {"millilitres": 2_000, "move": "Idle", "time": 1, "gaze": 1, "ripple": 0.989}
+CHECK = {"millilitres": 2_000, "move": "Idle", "time": 1, "gaze": 1}
 
 
 def plan():
