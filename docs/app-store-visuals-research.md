@@ -1,9 +1,8 @@
 # Daily Challenge - App Store visual research
 
-Checked 11 October 2026. Deliverable: seven English (UK) marketing screenshots,
-with the app's real fixture UI, plus the optional static product-page header
-documented below. The seven portrait frames remain screenshot-gallery assets.
-No search-result asset is part of either delivery.
+The original study dates from 11 October 2026. The [current six-frame gallery](screenshots/app-store/marketing/README.md)
+and [matching header](screenshots/app-store/marketing/header/README.md) were redesigned on 30 December 2026.
+The competitor examples and requirements below reflect the original research date.
 
 ## What “well-performing” means here
 
@@ -29,7 +28,7 @@ image sources sometimes repeat the same frame; those duplicates were ignored.
 | [Strong](https://apps.apple.com/us/app/strong-workout-tracker-gym-log/id464254577) - about 109K ratings, 4.9 in the fetched App Store result | Slate backgrounds, top-left white text, consistently framed phones; first frame has a large user-count claim; subsequent screens demonstrate specific tools and graphs | Keep composition consistent; use product evidence rather than invented social proof. Its longer captions are less suited to Daily Challenge's thumbnail hook. |
 | [75 Days Challenge: Better](https://apps.apple.com/us/app/75-days-challenge-better/id6667095733) - direct challenge-format comparator, not a substantiated high-chart performer | Black backgrounds, very short uppercase top captions, nearly full-height UI; daily checklist then progress grid; a later dedicated widget frame | Establish daily tracking first, then progress. Keep the wording generic and distinguish Daily Challenge's actual five requirements. |
 
-## Recurring patterns and decisions
+## Recurring patterns and decisions in the October set
 
 - **First two frames:** benefit or recognisable task UI first, a supporting feature
   second. We lead with “One day. Five clear goals.” and a Today capture, followed
@@ -60,7 +59,7 @@ image sources sometimes repeat the same frame; those duplicates were ignored.
 These are design inferences from the sample. Performance must eventually be
 measured in App Store Connect; it cannot be inferred from competitor screenshots.
 
-## Apple's current requirements and guidance
+## Apple requirements and guidance checked in October
 
 [Apple's screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications)
 currently require an iPhone screenshot for the **medium Dynamic Island display**.
@@ -89,7 +88,7 @@ claims, specific pricing and Apple-designated awards in assets. These guidelines
 also distinguish screenshot galleries from the newer header/search creative
 asset formats. The seven-frame delivery above covers the screenshot gallery.
 
-## Chosen concept: a clear daily view
+## October concept
 
 A pale blue editorial canvas, large benefit-led headline and a single real app
 capture. The first frame makes the fixed five-goal challenge understandable;
@@ -102,7 +101,7 @@ It does not imitate their UI or claim their results.
 Sources, captions and reproducible export instructions are in
 [screenshots/app-store/marketing/README.md](screenshots/app-store/marketing/README.md).
 
-## Optional product-page header (11 October 2026)
+## Optional product-page header (30 December 2026)
 
 ### Apple requirements checked
 
@@ -111,7 +110,7 @@ list exactly these two static header formats:
 
 | Canvas | Apple aspect label | Static extensions |
 | --- | --- | --- |
-| 3840 × 1646 px | 21:9 | JPEG, JPG, PNG |
+| 3840 × 1646 px | 21:9 | PNG |
 | 5244 × 2950 px | 16:9 (universal) | PNG only |
 
 Use the exact pixel dimensions, rather than rounding a computed aspect ratio.
@@ -132,8 +131,7 @@ calls for one clear idea, a brief phrase, readable central artwork, and consiste
 brand styling. It permits text; it does not specify a text percentage, font-size
 minimum, or ban the app's own logo. It excludes other marketplace logos, URLs,
 copyright symbols, pricing/discounts, unverifiable claims and Apple recognitions.
-Artwork should suit a global audience and a 4+ age rating. We use the app's own
-drop icon, generic challenge wording, and no pricing, awards or result claims.
+Artwork should suit a global audience and a 4+ age rating. The current header uses the app's walking jug and streak badges.
 
 ### Safe areas measured directly from Apple's template
 
@@ -143,9 +141,9 @@ linked from its best-practices page. Direct file:
 [creative_assets-templates.sketch](https://devimages-cdn.apple.com/design/resources/download/app-store/creative_assets-templates.sketch).
 SHA-256: `0f6f6f86e89ccf8a74f9214b29481c6748e21fc677ecc72fbc623ae3470d8957`.
 
-These are **our measurements of Apple's drawn Art Safe Area rectangles**, not
-numbers stated in the web specification. Coordinates are canvas-relative,
-top-left origin:
+Apple's current [creative asset specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications)
+confirm both rectangles measured in the Sketch template. Coordinates are relative
+to the top left of the canvas.
 
 | Header canvas | Safe x, y | Safe width, height | Left / top / right / bottom margins |
 | --- | --- | --- | --- |
@@ -161,20 +159,6 @@ has stale 1658 × 1060 bounds; the drawn rectangle is 1402 × 962. Nested Art Ar
 origins are zero. Do not substitute the outer group's dimensions or extrapolate
 a precise iPhone crop from the canvas aspect ratio.
 
-We therefore use the template rectangle as a conservative crop stress test.
-Headline, full listing name, small drop mark, challenge tag, Today rings, jug,
-water total, logging controls and their caption all fit within it. A second,
-decorative large drop mark and a real placed-widget phone sit outside it and
-may disappear on narrower views. The central message does not depend on them.
-
-### Header design and review
-
-“Make every day count.” leads with the daily benefit. Paper blue, ink, pale glass,
-system SF type and the existing drop icon match the landed gallery. The Today
-panel is a uniform crop of the real raw capture, retaining all five rings and
-the complete water controls. The full Home Screen capture provides peripheral
-context. No UI is invented, relabelled or combined into a fictitious app screen.
-Today and widgets remain separate fixture examples, with different dates/days.
-
-Reproduction, provenance, crop limitations and visual review evidence:
-[header README](screenshots/app-store/marketing/header/README.md).
+The December header keeps the walking jug and headline within each measured rectangle.
+The badges on the sides can fall outside the crop. See the [header README](screenshots/app-store/marketing/header/README.md)
+for both full exports, safe-area checks and phone-width previews.

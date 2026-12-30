@@ -1,7 +1,7 @@
 #!/bin/bash
 # Captures the App Store's app screens (6.9-inch class: iPhone 17 Pro Max, 1320 x 2868) from the
 # iOS Simulator into docs/screenshots/app-store/raw/. Raw captures only: the frames are composed by
-# scripts/render-app-store-marketing.py. The app runs on Debug fixtures (-fixture): invented data, no
+# scripts/app-store/render.mjs. The app runs on Debug fixtures (-fixture): invented data, no
 # account, Keychain, network or notification permission.
 #   DEVICE_ID     simulator UDID (a disposable iPhone 17 Pro Max); otherwise the first one named DEVICE
 #   DEVICE        simulator name (default "iPhone 17 Pro Max")

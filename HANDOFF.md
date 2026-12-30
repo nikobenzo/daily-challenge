@@ -1,6 +1,19 @@
 # Daily Challenge — Agent Handoff
 
-Updated: 29 December 2026. Project: the owner's clone of this repository.
+Updated: 30 December 2026. Project: the owner's clone of this repository.
+
+## iPhone 1.2.1 (20) release candidate · 30 December 2026
+
+The owner’s App Store screenshots show 1.2 live. The [new gallery and header](docs/screenshots/app-store/marketing/README.md)
+are local exports for the next submission. The header has a separate placement in App Store Connect.
+The [release notes](docs/app-store-listing.md) are ready. Native testing, signing, upload and
+App Review submission are pending.
+
+The [iPhone reminder changes](docs/water-reminders.md#iphone) are unreleased. Me now shows the
+daily maximum. The phone keeps intervals of 90 minutes or longer and clears delivered water
+alerts on foreground. The 1.2 notification already said “Water check” and iOS supplies the app
+icon. Verify the icon on a fresh delivery after upgrading, along with timing and notification
+cleanup on a real phone. The Mac interval range is unchanged.
 
 ## iPhone 1.2 (19) · 29 December 2026
 

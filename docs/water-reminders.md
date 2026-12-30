@@ -1,8 +1,28 @@
 # Water reminders
 
-The iPhone queues the remaining reminders for today and tomorrow. See
-[the iPhone reminder](ios-widgets-look.md#the-reminders-words) for its wording.
-The settings and notification text below describe the Mac.
+## iPhone
+
+In **Me → Water reminders**, choose an interval from 90 to 240 minutes in
+15-minute steps. The default window of 09:00 to 21:00 allows up to nine
+reminders a day at 90 minutes. The first launch after upgrading raises shorter
+saved intervals to 90 minutes, keeps longer intervals, and preserves the hours
+and on/off choice. This does not prompt for permission.
+
+The phone queues eligible times for today and tomorrow in the challenge's
+time zone. When two slots would be too close, the planner skips the later
+one. This also covers a spring clock change, a late slot followed by an early
+one, or changing the hours shortly after a reminder. The phone keeps the last
+elapsed slot and the queued dates in local defaults so closing the app or
+dismissing an alert doesn't reset the spacing. These dates never sync.
+
+Opening the app or turning reminders off clears delivered water alerts from
+Notification Centre. The planner accounts for the latest delivery still
+visible there. iOS decides when to present or group alerts, so a stack can
+contain several past slots. Only the **scheduled** gap is guaranteed.
+The [iPhone wording](ios-widgets-look.md#the-reminders-words) allows for a
+pour the app hasn't seen yet.
+
+## Mac
 
 Account settings, next to Appearance, contain an opt-in **Water reminders on this
 Mac** toggle, interval, and active window in the challenge's timezone. Default: off,

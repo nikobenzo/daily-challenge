@@ -1,74 +1,69 @@
 [
   {
     "id": "01-today",
-    "tag": "75-DAY CHALLENGE",
     "headline": [
-      "One day.",
-      "Five clear goals."
+      "75 days.",
+      "5 daily goals."
     ],
-    "detail": "Tap + for a glass and watch the jug fill.",
-    "source": "docs/screenshots/app-store/raw/01-today-light.png",
-    "theme": "light",
-    "layout": "phone"
+    "source": "01-today-light.png",
+    "phone": ["today", 579, 1970, 1.61, 18],
+    "copy": [145, 184]
   },
   {
-    "id": "02-day-done",
-    "tag": "DAY COMPLETE",
+    "id": "02-goals",
     "headline": [
-      "Finish all five.",
-      "Enjoy the moment."
+      "Make them",
+      "your own."
     ],
-    "detail": "A small celebration for every finished day.",
-    "source": "docs/screenshots/app-store/raw/02-day-done-light.png",
-    "theme": "soft",
-    "layout": "phone"
+    "detail": "Set your own water goal and pick your activities.",
+    "source": "06-today-goals-dark.png",
+    "phone": ["detail", 645, 817, 1.55, -3],
+    "copy": [2147, 195]
   },
   {
-    "id": "03-journey",
-    "tag": "YOUR JOURNEY",
+    "id": "03-widgets",
     "headline": [
-      "75 days,",
-      "step by step."
+      "Log a glass",
+      "in one tap."
     ],
-    "detail": "See how far you have come, and what is next.",
-    "source": "docs/screenshots/app-store/raw/03-journey-light.png",
-    "theme": "light",
-    "layout": "phone"
+    "detail": "Right from your Home Screen.",
+    "source": "05-widgets-light.png",
+    "widgets": [
+      [286, 845, -6],
+      [938, 1518, 5],
+      [1590, 2192, -6]
+    ],
+    "copy": [132, 189]
   },
   {
-    "id": "04-badges",
-    "tag": "STREAK BADGES",
+    "id": "04-day-done",
     "headline": [
-      "Badges you keep.",
-      "Even after a miss."
+      "All five?",
+      "Celebrate!"
     ],
-    "detail": "From your first finished day to all 75.",
-    "source": "docs/screenshots/app-store/raw/04-badges-light.png",
-    "theme": "soft",
-    "layout": "phone"
+    "source": "02-day-done-light.png",
+    "phone": ["detail", 664, 628, 1.70, -1.5],
+    "copy": [2218, 206]
   },
   {
-    "id": "05-widgets",
-    "tag": "HOME SCREEN WIDGETS",
+    "id": "05-journey",
     "headline": [
-      "Check in.",
-      "Keep moving."
+      "See your",
+      "streak grow."
     ],
-    "detail": "Log water and tick off goals from your Home Screen.",
-    "source": "docs/screenshots/app-store/raw/05-widgets-light.png",
-    "theme": "blue",
-    "layout": "phone"
+    "source": "03-journey-light.png",
+    "phone": ["journey", 689, 1960, 1.39, -1.5],
+    "copy": [144, 184]
   },
   {
-    "id": "06-dark",
-    "tag": "MAKE IT YOURS",
+    "id": "06-badges",
     "headline": [
-      "Your goals.",
-      "Your look."
+      "Keep every",
+      "badge."
     ],
-    "detail": "Rename them, set the amounts, go light or dark.",
-    "source": "docs/screenshots/app-store/raw/06-today-goals-dark.png",
-    "theme": "dark",
-    "layout": "phone"
+    "detail": "Even if you miss a day.",
+    "source": "04-badges-light.png",
+    "phone": ["detail", 722, 1110, 1.34, 3],
+    "copy": [2250, 186]
   }
 ]

@@ -416,6 +416,11 @@ private let afternoon = instant("2026-10-09T14:00:00Z")
 
 @MainActor private final class QueueCenter: WaterNotificationCenter {
     var pending: [Date] = []
+    var delivered: Date?
+    func clearDelivered() async -> Date? {
+        defer { delivered = nil }
+        return delivered
+    }
     func permission() async -> WaterNotificationPermission { .allowed }
     func requestPermission() async throws {}
     func cancel() { pending = [] }
@@ -441,8 +446,10 @@ private let afternoon = instant("2026-10-09T14:00:00Z")
     // Suspended app; the widget reaches the goal. Queued reminders persist until the app runs.
     for _ in 0..<9 { _ = try h.recorder().perform(h.request(.pour)) }
     #expect(h.tracker.summary?.waterMillilitres == 0)
+    center.delivered = afternoon.addingTimeInterval(-60)
     phone.becameActive()
     await reminders.settle()
+    #expect(center.delivered == nil)
     #expect(h.tracker.summary?.waterMillilitres == 4_050)
     #expect(!center.pending.contains { $0 < tomorrow }) // today's reminders reconciled away
     // An iOS-selected refresh uploads them through the app's transport.

@@ -1,6 +1,6 @@
 # App Store listing drafts (iPhone)
 
-The text of the iPhone listing. The promotional text, description, What's New, review notes and screenshots below
+The promotional text, description, What's New, review notes and previous screenshot set
 were entered in the App Store Connect draft of **1.2 (19)** on 29 December 2026 and submitted for review that day. The app is **free**,
 available in **all countries and regions**, and the wording is generic ("75-day challenge"): the "75 Hard"
 trademark is not used anywhere in the app or this listing.
@@ -64,6 +64,14 @@ PRIVATE BY DESIGN
 No ads, no tracking and no analytics. You can delete your account and all of your data inside the app.
 
 Free, with no purchases.
+```
+
+## What's New (1.2.1)
+
+```text
+Water reminders are now scheduled at least 90 minutes apart. If you chose a longer interval, we’ve kept it.
+
+Open Me to see how many reminders you can get each day. When you open the app, old water reminders clear from Notification Centre.
 ```
 
 ## What's New (1.2, 635 / 4,000)
@@ -195,17 +203,20 @@ Apple's [specification](https://developer.apple.com/help/app-store-connect/refer
 size, PNG or JPEG without alpha. Both sizes are filled: 1320 × 2868 (6.9-inch, `APP_IPHONE_67` in the API) and
 1206 × 2622 (medium, `APP_IPHONE_61`).
 
-Upload the six frames of [`docs/screenshots/app-store/marketing/`](screenshots/app-store/marketing/README.md), from
+The 30 December redesign is a local draft for the next submission. Upload the six frames of [`docs/screenshots/app-store/marketing/`](screenshots/app-store/marketing/README.md), from
 `iphone-6.9/` and `iphone-medium/`, in file order. Their screens are real captures of the Debug app on invented data:
 
 | Frame | Capture in `raw/` | Shows |
 | --- | --- | --- |
 | `01-today` | `01-today-light.png` | Today on day 12: 3,150 of 4,000 ml, two goals ticked |
-| `02-day-done` | `02-day-done-light.png` | The celebration of a finished day 12 |
-| `03-journey` | `03-journey-light.png` | Journey's path on day 12 |
-| `04-badges` | `04-badges-light.png` | The badges on day 40, after one missed day |
-| `05-widgets` | `05-widgets-light.png` | Water, Daily requirements and Extras on the Home Screen |
-| `06-dark` | `06-today-goals-dark.png` | Today in Dark with personal goals |
+| `02-goals` | `06-today-goals-dark.png` | Today in Dark with personal goals |
+| `03-widgets` | `05-widgets-light.png` | Water, Daily requirements and Extras cropped from the Home Screen |
+| `04-day-done` | `02-day-done-light.png` | Close-up of the celebration on day 12 |
+| `05-journey` | `03-journey-light.png` | Journey's path on day 12 |
+| `06-badges` | `04-badges-light.png` | The badges on day 40, after one missed day |
+
+The [header](screenshots/app-store/marketing/header/README.md) uses the current walking jug mark.
+Upload it separately in the Header placement and inspect the native preview.
 
 To make them again, on a disposable iPhone 17 Pro Max simulator:
 
@@ -217,7 +228,9 @@ WIDGET_SIMULATOR_ID=<udid> WIDGET_OUT=build/widgets WIDGET_CAPTURE_MODE=phase5 W
 xcrun simctl status_bar <udid> override --time 9:41 --dataNetwork wifi --wifiBars 3 \
   --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
 xcrun simctl io <udid> screenshot docs/screenshots/app-store/raw/05-widgets-light.png
-.build/app-store-venv/bin/python scripts/render-app-store-marketing.py
+cd scripts/app-store
+npm ci && npm run setup
+npm run render && npm run render -- --header
 ```
 
 Look at every frame at full size. The live jug fades in over its still picture, so a capture taken too soon shows two.
@@ -228,7 +241,4 @@ Look at every frame at full size. The live jug fades in over its still picture, 
 
 ## Open items
 
-- The public site says **Account** where the iPhone app says **Me** from 1.2 on. The change waits on the local branch
-  `site-1.2` until 1.2 is live.
-- The optional product-page [header](screenshots/app-store/marketing/header/README.md) and the README's pictures still
-  show the design before 1.2.
+- The README pictures still show the design before 1.2.

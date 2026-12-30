@@ -1,52 +1,56 @@
 <!doctype html>
-<html lang="en-GB"><meta charset="utf-8"><title>Daily Challenge Tracker | Header</title>
+<html lang="en-GB">
+<meta charset="utf-8">
+<title>Daily Challenge • Product page header</title>
+<link rel="stylesheet" href="../art.css">
 <style>
-* { box-sizing:border-box; }
-html,body { margin:0; width:__WIDTH__px; height:__HEIGHT__px; overflow:hidden; }
-body { font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif; }
-.canvas { position:relative; width:100%; height:100%; overflow:hidden; color:#0f172a;
- background:radial-gradient(ellipse at 80% 65%,#c6dcff 0,transparent 48%),radial-gradient(ellipse at 15% 20%,#fff 0,transparent 50%),#f6f8fd; }
-.safe { position:absolute; left:__SAFE_X__px; top:__SAFE_Y__px; width:__SAFE_W__px; height:__SAFE_H__px; }
-.core { position:absolute; inset:58px; display:flex; align-items:center; justify-content:space-between; gap:50px; }
-.copy { width:790px; flex-shrink:0; }
-.brand { display:flex; align-items:center; gap:18px; font-size:34px; font-weight:700; letter-spacing:-.6px; margin-bottom:50px; }
-.brand img { width:64px; height:64px; border-radius:17px; }
-.tag { color:#1f56e0; font-size:24px; font-weight:750; letter-spacing:3px; margin-bottom:24px; }
-h1 { font-size:132px; font-weight:850; line-height:1.02; letter-spacing:-5px; margin:0; }
-h1 span { display:block; white-space:nowrap; }
-h1 span:last-child { color:#1f56e0; }
-.today-wrap { flex-shrink:0; width:__TODAY_W__px; }
-.today { position:relative; overflow:hidden; width:__TODAY_W__px; height:__TODAY_H__px; border-radius:42px; box-shadow:0 30px 70px #1e285a26; }
-.today img { position:absolute; width:__SOURCE_W__px; left:__SOURCE_X__px; top:__SOURCE_Y__px; max-width:none; }
-.caption { color:#5b6478; font-size:24px; font-weight:600; margin:22px 0 0; text-align:center; }
-.widget-phone { position:absolute; left:calc(__SAFE_X__px + __SAFE_W__px + 170px); top:220px; width:540px; padding:10px; border-radius:70px;
- background:linear-gradient(110deg,#64718b,#0f172a 20%,#080b13 80%,#6e7890); box-shadow:0 40px 100px #1e285a38; transform:rotate(8deg); }
-.widget-phone img { display:block; width:100%; border-radius:60px; }
-.island { position:absolute; top:24px; left:calc(50% - 59px); width:118px; height:34px; border-radius:30px; background:#050608; }
-.brand-texture { position:absolute; left:350px; top:560px; width:460px; height:460px; border-radius:110px; transform:rotate(-10deg); box-shadow:0 45px 100px #1e285a1a; opacity:.88; }
-.halo { position:absolute; left:-500px; top:-400px; width:1900px; height:1900px; border:3px solid #2e66f00c; border-radius:50%; }
-.halo:after { content:""; position:absolute; inset:160px; border:3px solid #2e66f00c; border-radius:50%; }
-.universal .core { inset:60px 50px; gap:40px; }
-.universal .copy { width:640px; }
-.universal h1 { font-size:112px; letter-spacing:-4px; }
-.universal .brand { font-size:30px; gap:14px; }
-.universal .brand img { width:56px; height:56px; border-radius:15px; }
-.universal .widget-phone { top:440px; width:720px; border-radius:90px; padding:12px; }
-.universal .widget-phone img { border-radius:78px; }
-.universal .island { width:158px; height:44px; left:calc(50% - 79px); top:30px; }
-.universal .brand-texture { left:1140px; top:850px; width:520px; height:520px; border-radius:124px; }
-.universal .halo { left:200px; top:-700px; width:2900px; height:2900px; }
+main {width: 3840px; height: 1646px}
+.art {position: absolute; width: 3840px; height: 1646px; transform-origin: top left}
+h1 {position: absolute; left: 1160px; top: 636px; font-size: 163px}
+h1 span:first-child {font-size: 1.38em}
+.jug {width: 565px; top: 555px; left: 2130px}
+img {filter: drop-shadow(9px 23px 20px #07144b29)}
+.first {width: 465px; top: 716px; left: 144px; transform: rotate(-13deg)}
+.third {width: 358px; top: 327px; left: 616px; transform: rotate(12deg)}
+.week {width: 373px; top: 759px; left: 2905px; transform: rotate(-14deg)}
+.fortnight {width: 497px; top: 273px; left: 3282px; transform: rotate(16deg)}
+.wide .rays {transform: translate(-94px, 133px)}
+.universal .art {transform: translate(-20px, 0) scale(1.376)}
+.universal h1 {left: 1438px; top: 704px; font-size: 102px}
+.universal .jug {width: 354px; top: 650px; left: 2040px}
+.universal .rays {transform: translate(697px, 298px) scale(.63)}
 </style>
-<div class="canvas __LAYOUT__">
- <div class="halo"></div>
- <img class="brand-texture" src="__ICON__" alt="">
- <div class="widget-phone"><img src="__WIDGETS__" alt="Real placed Home Screen widgets"><div class="island"></div></div>
- <div class="safe"><div class="core">
-  <div class="copy">
-   <div class="brand" data-key><img src="__ICON__" alt="">__BRAND__</div>
-   <div class="tag" data-key>__TAG__</div>
-   <h1 data-key>__HEADLINE__</h1>
-  </div>
-  <div class="today-wrap" data-key><div class="today"><img src="__TODAY__" alt="Real Today capture: goals, water progress and logging controls"></div><p class="caption">Your day, at a glance.</p></div>
- </div></div>
-</div></html>
+<main>
+<div class="art">
+<svg viewBox="0 0 3840 2200" width="3840" height="2200" aria-hidden="true">
+  <path fill="var(--glacier)" d="M0 727 C1200 245 1580 2090 3840 425 V2200 H0 Z"/>
+  <path fill="var(--cobalt)" d="M0 1010 C630 495 1790 2275 3840 676 V2200 H0 Z"/>
+  <path fill="none" stroke="#507dff" stroke-width="176" d="M-100 1260 C720 663 1740 2490 3940 840"/>
+  <g fill="none" stroke-linecap="round">
+    <path stroke="var(--pearl)" stroke-width="32" stroke-dasharray="41 81" d="M-70 1430 C700 780 1760 2650 3940 1010"/>
+    <g stroke-width="26">
+      <path stroke="var(--cobalt)" d="M119 461q109 -31 91 -124 M2865 374q-47 117 50 149 M3552 1120q8 -65 87 -88"/>
+      <path stroke="var(--red)" d="M923 862q-45 93 79 150 M3037 319q82 36 130 -41 M3716 814q86 44 49 112"/>
+      <path stroke="var(--pearl)" d="M643 1213q113 -80 186 36 M2660 1333q73 59 135 -44 M413 603l-72 -118 M492 602l44 -112"/>
+      <g class="rays" stroke="var(--cobalt)">
+        <path d="M2130 517l-30 -110 M2191 509l56 -99 M2054 563l-88 -49"/>
+      </g>
+    </g>
+  </g>
+</svg>
+<h1></h1>
+<img class="jug" src="../../../../../iOS/Shared/Brand.xcassets/BrandMark.imageset/mark@3x.png" alt="">
+<img class="first" src="../../../../../design/brand-art/badges/badge-1.png" alt="">
+<img class="third" src="../../../../../design/brand-art/badges/badge-3.png" alt="">
+<img class="week" src="../../../../../design/brand-art/badges/badge-7.png" alt="">
+<img class="fortnight" src="../../../../../design/brand-art/badges/badge-14.png" alt="">
+</div>
+</main>
+<script>
+const main = document.querySelector('main');
+const [w,h] = storeArt.size;
+main.classList.add(storeArt.layout);
+main.style.cssText = `width:${w}px; height:${h}px; transform:scale(${innerWidth / w})`;
+document.querySelector('h1').innerHTML = storeArt.headline.map(text => '<span>'+text+'</span>').join('');
+</script>
+</html>

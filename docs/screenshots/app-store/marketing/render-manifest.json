@@ -1,170 +1,374 @@
 [
   {
-    "output": "docs/screenshots/app-store/marketing/iphone-6.9/01-today.png",
-    "size": [
-      1320,
-      2868
-    ],
-    "source": "docs/screenshots/app-store/raw/01-today-light.png",
-    "source_size": [
-      1320,
-      2868
-    ],
-    "source_sha256": "247d3e309bd57cecac547a0bd29510133cf392039ef37c03dcf2f25deb3a8fd4",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":100,\\\"y\\\":92,\\\"width\\\":329.53125,\\\"height\\\":66},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":100,\\\"y\\\":236,\\\"width\\\":1136,\\\"height\\\":371.71875},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":190,\\\"y\\\":775,\\\"width\\\":940,\\\"height\\\":2009.515625},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":100,\\\"y\\\":2808,\\\"width\\\":1120,\\\"height\\\":26}]\""
+    "name": "iphone-6.9",
+    "inputs": {
+      "docs/screenshots/app-store/marketing/devices/today.png": "2439ee2dedc9498697bdc2ca89bc1d0ff25b184b68f9f2ff8eb96bb49ddc253a",
+      "docs/screenshots/app-store/raw/01-today-light.png": "247d3e309bd57cecac547a0bd29510133cf392039ef37c03dcf2f25deb3a8fd4",
+      "docs/screenshots/app-store/marketing/devices/detail.png": "dfac3afd51afa99787b2d53393ffac7595cfd06e42f811acf64cbc268d6d35e6",
+      "docs/screenshots/app-store/raw/06-today-goals-dark.png": "08c5a0f2b47ad5e894eb63e61871e866fc748f0ef5494a2bfc70228a69ee562b",
+      "docs/screenshots/app-store/raw/05-widgets-light.png": "b0cd0908d7a03fffd904022ad5fc2dc760b89a098ae9cb4fe830dec7e2451246",
+      "docs/screenshots/app-store/raw/02-day-done-light.png": "d993cc24b5f2270f421c4dc6cb0a4e319af0083c2ea79ac09e97a79b4698ae04",
+      "docs/screenshots/app-store/marketing/devices/journey.png": "db5b6e89487f8599eb76351f3425268e3c20db9174b7a4b7ba3f39c20ec4f6c2",
+      "docs/screenshots/app-store/raw/03-journey-light.png": "be6d640113ba853951522fa42ec16b59c6cc94c9c7b981274ca469e72496ba3a",
+      "docs/screenshots/app-store/raw/04-badges-light.png": "f43d98a31e78ae141c2c380262105e2aa66419a82d8ada51f7fe6b0e551e686b",
+      "iOS/Shared/Brand.xcassets/BrandMark.imageset/mark@3x.png": "8279c5f78508f7e53728106df40663fa3ee2278f00bf5d0809c6d4817a6e6d1b",
+      "design/brand-art/badges/badge-75.png": "cfe7f3bc124641455c457be1687a0067f9872b370d0035b082e48982d889dd9e"
+    },
+    "outputs": [
+      {
+        "output": "docs/screenshots/app-store/marketing/iphone-6.9/01-today.png",
+        "size": [
+          1320,
+          2868
+        ],
+        "mode": "RGB",
+        "bytes": 3022006,
+        "sha256": "88736af578f81971edfabe2c535882f0ffb4f523632c7bee1506a53f03b744d0",
+        "source": "01-today-light.png",
+        "caption_bounds_in_poster": [
+          [
+            95,
+            145,
+            984,
+            250
+          ],
+          [
+            95,
+            395,
+            1066,
+            178
+          ]
+        ]
+      },
+      {
+        "output": "docs/screenshots/app-store/marketing/iphone-6.9/02-goals.png",
+        "size": [
+          1320,
+          2868
+        ],
+        "mode": "RGB",
+        "bytes": 1371718,
+        "sha256": "89f9b85fd47679839b9d8c79ae6c58b67073ab518dd81778f4c1369554425152",
+        "source": "06-today-goals-dark.png",
+        "caption_bounds_in_poster": [
+          [
+            1455,
+            2147,
+            970,
+            189
+          ],
+          [
+            1455,
+            2336,
+            865,
+            189
+          ],
+          [
+            1455,
+            2572,
+            1103,
+            133
+          ]
+        ]
+      },
+      {
+        "output": "docs/screenshots/app-store/marketing/iphone-6.9/03-widgets.png",
+        "size": [
+          1320,
+          2868
+        ],
+        "mode": "RGB",
+        "bytes": 624951,
+        "sha256": "763d982b7a26ea820cee2749c55392adbe1b386beaac3e61ec3a9dae9dc19e1f",
+        "source": "05-widgets-light.png",
+        "caption_bounds_in_poster": [
+          [
+            2735,
+            132,
+            932,
+            183
+          ],
+          [
+            2735,
+            315,
+            872,
+            183
+          ],
+          [
+            2735,
+            546,
+            1143,
+            66
+          ]
+        ]
+      },
+      {
+        "output": "docs/screenshots/app-store/marketing/iphone-6.9/04-day-done.png",
+        "size": [
+          1320,
+          2868
+        ],
+        "mode": "RGB",
+        "bytes": 1439929,
+        "sha256": "a1ae5aedf4048d86e0dacd1b873dbef5963e48cad0d27e9c11dceb522c7dd654",
+        "source": "02-day-done-light.png",
+        "caption_bounds_in_poster": [
+          [
+            4055,
+            2218,
+            719,
+            200
+          ],
+          [
+            4055,
+            2418,
+            954,
+            200
+          ]
+        ]
+      },
+      {
+        "output": "docs/screenshots/app-store/marketing/iphone-6.9/05-journey.png",
+        "size": [
+          1320,
+          2868
+        ],
+        "mode": "RGB",
+        "bytes": 2471683,
+        "sha256": "dc8d02bd720fc50d91001f623ac2421868dc55b039ba0549c0ba8a20aa9b6650",
+        "source": "03-journey-light.png",
+        "caption_bounds_in_poster": [
+          [
+            5375,
+            144,
+            716,
+            178
+          ],
+          [
+            5375,
+            322,
+            1007,
+            178
+          ]
+        ]
+      },
+      {
+        "output": "docs/screenshots/app-store/marketing/iphone-6.9/06-badges.png",
+        "size": [
+          1320,
+          2868
+        ],
+        "mode": "RGB",
+        "bytes": 1800250,
+        "sha256": "23a15b39137ffc6011eba8882627db0f61ecfbf00266eb82ab1d71fe91948917",
+        "source": "04-badges-light.png",
+        "caption_bounds_in_poster": [
+          [
+            6748,
+            2250,
+            922,
+            180
+          ],
+          [
+            6748,
+            2430,
+            578,
+            180
+          ],
+          [
+            6748,
+            2658,
+            1090,
+            66
+          ]
+        ]
+      }
+    ]
   },
   {
-    "output": "docs/screenshots/app-store/marketing/iphone-6.9/02-day-done.png",
-    "size": [
-      1320,
-      2868
-    ],
-    "source": "docs/screenshots/app-store/raw/02-day-done-light.png",
-    "source_size": [
-      1320,
-      2868
-    ],
-    "source_sha256": "d993cc24b5f2270f421c4dc6cb0a4e319af0083c2ea79ac09e97a79b4698ae04",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":100,\\\"y\\\":92,\\\"width\\\":329.53125,\\\"height\\\":66},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":100,\\\"y\\\":236,\\\"width\\\":1136,\\\"height\\\":371.71875},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":190,\\\"y\\\":775,\\\"width\\\":940,\\\"height\\\":2009.515625},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":100,\\\"y\\\":2808,\\\"width\\\":1120,\\\"height\\\":26}]\""
-  },
-  {
-    "output": "docs/screenshots/app-store/marketing/iphone-6.9/03-journey.png",
-    "size": [
-      1320,
-      2868
-    ],
-    "source": "docs/screenshots/app-store/raw/03-journey-light.png",
-    "source_size": [
-      1320,
-      2868
-    ],
-    "source_sha256": "be6d640113ba853951522fa42ec16b59c6cc94c9c7b981274ca469e72496ba3a",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":100,\\\"y\\\":92,\\\"width\\\":329.53125,\\\"height\\\":66},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":100,\\\"y\\\":236,\\\"width\\\":1136,\\\"height\\\":371.71875},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":190,\\\"y\\\":775,\\\"width\\\":940,\\\"height\\\":2009.515625},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":100,\\\"y\\\":2808,\\\"width\\\":1120,\\\"height\\\":26}]\""
-  },
-  {
-    "output": "docs/screenshots/app-store/marketing/iphone-6.9/04-badges.png",
-    "size": [
-      1320,
-      2868
-    ],
-    "source": "docs/screenshots/app-store/raw/04-badges-light.png",
-    "source_size": [
-      1320,
-      2868
-    ],
-    "source_sha256": "f43d98a31e78ae141c2c380262105e2aa66419a82d8ada51f7fe6b0e551e686b",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":100,\\\"y\\\":92,\\\"width\\\":329.53125,\\\"height\\\":66},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":100,\\\"y\\\":236,\\\"width\\\":1136,\\\"height\\\":371.71875},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":190,\\\"y\\\":775,\\\"width\\\":940,\\\"height\\\":2009.515625},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":100,\\\"y\\\":2808,\\\"width\\\":1120,\\\"height\\\":26}]\""
-  },
-  {
-    "output": "docs/screenshots/app-store/marketing/iphone-6.9/05-widgets.png",
-    "size": [
-      1320,
-      2868
-    ],
-    "source": "docs/screenshots/app-store/raw/05-widgets-light.png",
-    "source_size": [
-      1320,
-      2868
-    ],
-    "source_sha256": "b0cd0908d7a03fffd904022ad5fc2dc760b89a098ae9cb4fe830dec7e2451246",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":100,\\\"y\\\":92,\\\"width\\\":329.53125,\\\"height\\\":66},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":100,\\\"y\\\":236,\\\"width\\\":1136,\\\"height\\\":371.71875},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":190,\\\"y\\\":775,\\\"width\\\":940,\\\"height\\\":2009.515625},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":100,\\\"y\\\":2808,\\\"width\\\":1120,\\\"height\\\":26}]\""
-  },
-  {
-    "output": "docs/screenshots/app-store/marketing/iphone-6.9/06-dark.png",
-    "size": [
-      1320,
-      2868
-    ],
-    "source": "docs/screenshots/app-store/raw/06-today-goals-dark.png",
-    "source_size": [
-      1320,
-      2868
-    ],
-    "source_sha256": "08c5a0f2b47ad5e894eb63e61871e866fc748f0ef5494a2bfc70228a69ee562b",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":100,\\\"y\\\":92,\\\"width\\\":329.53125,\\\"height\\\":66},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":100,\\\"y\\\":236,\\\"width\\\":1136,\\\"height\\\":371.71875},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":190,\\\"y\\\":775,\\\"width\\\":940,\\\"height\\\":2009.515625},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":100,\\\"y\\\":2808,\\\"width\\\":1120,\\\"height\\\":26}]\""
-  },
-  {
-    "output": "docs/screenshots/app-store/marketing/iphone-medium/01-today.png",
-    "size": [
-      1206,
-      2622
-    ],
-    "source": "docs/screenshots/app-store/raw/01-today-light.png",
-    "source_size": [
-      1320,
-      2868
-    ],
-    "source_sha256": "247d3e309bd57cecac547a0bd29510133cf392039ef37c03dcf2f25deb3a8fd4",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":84.05455017089844,\\\"width\\\":301.0717468261719,\\\"height\\\":60.30000305175781},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":215.61819458007812,\\\"width\\\":1037.890869140625,\\\"height\\\":339.6157531738281},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":173.59091186523438,\\\"y\\\":708.0681762695312,\\\"width\\\":858.818115234375,\\\"height\\\":1835.966796875},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":2567.175537109375,\\\"width\\\":1023.272705078125,\\\"height\\\":23.75439453125}]\""
-  },
-  {
-    "output": "docs/screenshots/app-store/marketing/iphone-medium/02-day-done.png",
-    "size": [
-      1206,
-      2622
-    ],
-    "source": "docs/screenshots/app-store/raw/02-day-done-light.png",
-    "source_size": [
-      1320,
-      2868
-    ],
-    "source_sha256": "d993cc24b5f2270f421c4dc6cb0a4e319af0083c2ea79ac09e97a79b4698ae04",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":84.05455017089844,\\\"width\\\":301.0717468261719,\\\"height\\\":60.30000305175781},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":215.61819458007812,\\\"width\\\":1037.890869140625,\\\"height\\\":339.6157531738281},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":173.59091186523438,\\\"y\\\":708.0681762695312,\\\"width\\\":858.818115234375,\\\"height\\\":1835.966796875},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":2567.175537109375,\\\"width\\\":1023.272705078125,\\\"height\\\":23.75439453125}]\""
-  },
-  {
-    "output": "docs/screenshots/app-store/marketing/iphone-medium/03-journey.png",
-    "size": [
-      1206,
-      2622
-    ],
-    "source": "docs/screenshots/app-store/raw/03-journey-light.png",
-    "source_size": [
-      1320,
-      2868
-    ],
-    "source_sha256": "be6d640113ba853951522fa42ec16b59c6cc94c9c7b981274ca469e72496ba3a",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":84.05455017089844,\\\"width\\\":301.0717468261719,\\\"height\\\":60.30000305175781},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":215.61819458007812,\\\"width\\\":1037.890869140625,\\\"height\\\":339.6157531738281},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":173.59091186523438,\\\"y\\\":708.0681762695312,\\\"width\\\":858.818115234375,\\\"height\\\":1835.966796875},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":2567.175537109375,\\\"width\\\":1023.272705078125,\\\"height\\\":23.75439453125}]\""
-  },
-  {
-    "output": "docs/screenshots/app-store/marketing/iphone-medium/04-badges.png",
-    "size": [
-      1206,
-      2622
-    ],
-    "source": "docs/screenshots/app-store/raw/04-badges-light.png",
-    "source_size": [
-      1320,
-      2868
-    ],
-    "source_sha256": "f43d98a31e78ae141c2c380262105e2aa66419a82d8ada51f7fe6b0e551e686b",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":84.05455017089844,\\\"width\\\":301.0717468261719,\\\"height\\\":60.30000305175781},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":215.61819458007812,\\\"width\\\":1037.890869140625,\\\"height\\\":339.6157531738281},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":173.59091186523438,\\\"y\\\":708.0681762695312,\\\"width\\\":858.818115234375,\\\"height\\\":1835.966796875},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":2567.175537109375,\\\"width\\\":1023.272705078125,\\\"height\\\":23.75439453125}]\""
-  },
-  {
-    "output": "docs/screenshots/app-store/marketing/iphone-medium/05-widgets.png",
-    "size": [
-      1206,
-      2622
-    ],
-    "source": "docs/screenshots/app-store/raw/05-widgets-light.png",
-    "source_size": [
-      1320,
-      2868
-    ],
-    "source_sha256": "b0cd0908d7a03fffd904022ad5fc2dc760b89a098ae9cb4fe830dec7e2451246",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":84.05455017089844,\\\"width\\\":301.0717468261719,\\\"height\\\":60.30000305175781},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":215.61819458007812,\\\"width\\\":1037.890869140625,\\\"height\\\":339.6157531738281},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":173.59091186523438,\\\"y\\\":708.0681762695312,\\\"width\\\":858.818115234375,\\\"height\\\":1835.966796875},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":2567.175537109375,\\\"width\\\":1023.272705078125,\\\"height\\\":23.75439453125}]\""
-  },
-  {
-    "output": "docs/screenshots/app-store/marketing/iphone-medium/06-dark.png",
-    "size": [
-      1206,
-      2622
-    ],
-    "source": "docs/screenshots/app-store/raw/06-today-goals-dark.png",
-    "source_size": [
-      1320,
-      2868
-    ],
-    "source_sha256": "08c5a0f2b47ad5e894eb63e61871e866fc748f0ef5494a2bfc70228a69ee562b",
-    "bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":84.05455017089844,\\\"width\\\":301.0717468261719,\\\"height\\\":60.30000305175781},{\\\"class\\\":\\\"copy\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":215.61819458007812,\\\"width\\\":1037.890869140625,\\\"height\\\":339.6157531738281},{\\\"class\\\":\\\"phone phone\\\",\\\"x\\\":173.59091186523438,\\\"y\\\":708.0681762695312,\\\"width\\\":858.818115234375,\\\"height\\\":1835.966796875},{\\\"class\\\":\\\"footer\\\",\\\"x\\\":91.36363983154297,\\\"y\\\":2567.175537109375,\\\"width\\\":1023.272705078125,\\\"height\\\":23.75439453125}]\""
+    "name": "iphone-medium",
+    "inputs": {
+      "docs/screenshots/app-store/marketing/devices/today.png": "2439ee2dedc9498697bdc2ca89bc1d0ff25b184b68f9f2ff8eb96bb49ddc253a",
+      "docs/screenshots/app-store/raw/01-today-light.png": "247d3e309bd57cecac547a0bd29510133cf392039ef37c03dcf2f25deb3a8fd4",
+      "docs/screenshots/app-store/marketing/devices/detail.png": "dfac3afd51afa99787b2d53393ffac7595cfd06e42f811acf64cbc268d6d35e6",
+      "docs/screenshots/app-store/raw/06-today-goals-dark.png": "08c5a0f2b47ad5e894eb63e61871e866fc748f0ef5494a2bfc70228a69ee562b",
+      "docs/screenshots/app-store/raw/05-widgets-light.png": "b0cd0908d7a03fffd904022ad5fc2dc760b89a098ae9cb4fe830dec7e2451246",
+      "docs/screenshots/app-store/raw/02-day-done-light.png": "d993cc24b5f2270f421c4dc6cb0a4e319af0083c2ea79ac09e97a79b4698ae04",
+      "docs/screenshots/app-store/marketing/devices/journey.png": "db5b6e89487f8599eb76351f3425268e3c20db9174b7a4b7ba3f39c20ec4f6c2",
+      "docs/screenshots/app-store/raw/03-journey-light.png": "be6d640113ba853951522fa42ec16b59c6cc94c9c7b981274ca469e72496ba3a",
+      "docs/screenshots/app-store/raw/04-badges-light.png": "f43d98a31e78ae141c2c380262105e2aa66419a82d8ada51f7fe6b0e551e686b",
+      "iOS/Shared/Brand.xcassets/BrandMark.imageset/mark@3x.png": "8279c5f78508f7e53728106df40663fa3ee2278f00bf5d0809c6d4817a6e6d1b",
+      "design/brand-art/badges/badge-75.png": "cfe7f3bc124641455c457be1687a0067f9872b370d0035b082e48982d889dd9e"
+    },
+    "outputs": [
+      {
+        "output": "docs/screenshots/app-store/marketing/iphone-medium/01-today.png",
+        "size": [
+          1206,
+          2622
+        ],
+        "mode": "RGB",
+        "bytes": 2573150,
+        "sha256": "81eda49ba05f0b91fabccea214d35070390db33d7c44b058a2706f49e84b61bd",
+        "source": "01-today-light.png",
+        "caption_bounds_in_poster": [
+          [
+            87,
+            132,
+            899,
+            228
+          ],
+          [
+            87,
+            361,
+            974,
+            163
+          ]
+        ]
+      },
+      {
+        "output": "docs/screenshots/app-store/marketing/iphone-medium/02-goals.png",
+        "size": [
+          1206,
+          2622
+        ],
+        "mode": "RGB",
+        "bytes": 1190010,
+        "sha256": "8d8e2180008809a2108c606a8e96bf4c5ac5a7772b8c27f4fb85cc8f961a1382",
+        "source": "06-today-goals-dark.png",
+        "caption_bounds_in_poster": [
+          [
+            1329,
+            1962,
+            886,
+            173
+          ],
+          [
+            1329,
+            2134,
+            790,
+            173
+          ],
+          [
+            1329,
+            2350,
+            1008,
+            121
+          ]
+        ]
+      },
+      {
+        "output": "docs/screenshots/app-store/marketing/iphone-medium/03-widgets.png",
+        "size": [
+          1206,
+          2622
+        ],
+        "mode": "RGB",
+        "bytes": 533467,
+        "sha256": "686f96518b5887f88c4e8bcb37cbf8016d8f06cd383167102054e7816a7d617b",
+        "source": "05-widgets-light.png",
+        "caption_bounds_in_poster": [
+          [
+            2499,
+            121,
+            852,
+            167
+          ],
+          [
+            2499,
+            288,
+            797,
+            167
+          ],
+          [
+            2499,
+            499,
+            1044,
+            61
+          ]
+        ]
+      },
+      {
+        "output": "docs/screenshots/app-store/marketing/iphone-medium/04-day-done.png",
+        "size": [
+          1206,
+          2622
+        ],
+        "mode": "RGB",
+        "bytes": 1243242,
+        "sha256": "83e9be80ddcb1e48f4431efc6328ac92f807f2aa40c93bd8d6cf74d7a74d1c8a",
+        "source": "02-day-done-light.png",
+        "caption_bounds_in_poster": [
+          [
+            3705,
+            2026,
+            657,
+            183
+          ],
+          [
+            3705,
+            2209,
+            872,
+            183
+          ]
+        ]
+      },
+      {
+        "output": "docs/screenshots/app-store/marketing/iphone-medium/05-journey.png",
+        "size": [
+          1206,
+          2622
+        ],
+        "mode": "RGB",
+        "bytes": 2096571,
+        "sha256": "2abbf41bfb3697948c1c1dc232d8d7bcd0290e1d8709fb9973ea6a0d19230561",
+        "source": "03-journey-light.png",
+        "caption_bounds_in_poster": [
+          [
+            4911,
+            132,
+            654,
+            163
+          ],
+          [
+            4911,
+            295,
+            920,
+            163
+          ]
+        ]
+      },
+      {
+        "output": "docs/screenshots/app-store/marketing/iphone-medium/06-badges.png",
+        "size": [
+          1206,
+          2622
+        ],
+        "mode": "RGB",
+        "bytes": 1544084,
+        "sha256": "44d47720f56820c02b56f1df6e42c85742edd5a8efc59abac20cef9ef281d567",
+        "source": "04-badges-light.png",
+        "caption_bounds_in_poster": [
+          [
+            6165,
+            2056,
+            842,
+            165
+          ],
+          [
+            6165,
+            2221,
+            528,
+            165
+          ],
+          [
+            6165,
+            2428,
+            996,
+            61
+          ]
+        ]
+      }
+    ]
   }
 ]

@@ -13,12 +13,16 @@ public protocol WaterNotificationCenter: AnyObject {
     func requestPermission() async throws
     /// Removes every pending water reminder this app scheduled.
     func cancel()
+    /// Clear only water alerts still in Notification Centre and return the latest delivery.
+    func clearDelivered() async -> Date?
     func schedule(at date: Date, timeZone: TimeZone) async throws
     /// Queues several reminders at once (`ReminderPolicy.queued`); `cancel()` removes them all.
     func schedule(_ dates: [Date], timeZone: TimeZone) async throws
 }
 
 extension WaterNotificationCenter {
+    public func clearDelivered() async -> Date? { nil }
+
     /// A centre that holds one request at a time keeps only the earliest date.
     public func schedule(_ dates: [Date], timeZone: TimeZone) async throws {
         if let first = dates.first { try await schedule(at: first, timeZone: timeZone) }
@@ -69,9 +73,28 @@ public final class NativeWaterNotificationCenter: NSObject, WaterNotificationCen
         _ = try await center.requestAuthorization(options: [.alert, .sound])
     }
 
+    private var identifiers: [String] {
+        [identifier] + (0..<Self.queuedLimit).map { "\(identifier).\($0)" }
+    }
+
     public func cancel() {
-        center.removePendingNotificationRequests(
-            withIdentifiers: [identifier] + (0..<Self.queuedLimit).map { "\(identifier).\($0)" })
+        center.removePendingNotificationRequests(withIdentifiers: identifiers)
+    }
+
+    public func clearDelivered() async -> Date? {
+        let owned = Set(identifiers)
+        // Keep UNNotification objects on the system callback's executor.
+        let water: [(id: String, date: Date)] = await withCheckedContinuation { continuation in
+            center.getDeliveredNotifications { notifications in
+                continuation.resume(returning: notifications.compactMap {
+                    let id = $0.request.identifier
+                    return owned.contains(id) ? (id, $0.date) : nil
+                })
+            }
+        }
+        guard !water.isEmpty else { return nil }
+        center.removeDeliveredNotifications(withIdentifiers: water.map(\.id))
+        return water.map(\.date).max()
     }
 
     public func schedule(at date: Date, timeZone: TimeZone) async throws {
@@ -103,11 +126,38 @@ public enum ReminderPolicy: Sendable, Equatable {
     /// At most one request within the next minute, re-planned every few seconds while
     /// the app runs (the Mac: a menu-bar app that stays running and awake).
     case nextSlot
-    /// Every remaining slot today and tomorrow, so reminders still arrive while the
-    /// app is suspended (iOS). Re-planned whenever the app learns a new total.
+    /// Eligible slots today and tomorrow, so reminders still arrive while the app
+    /// is suspended (iOS). Re-planned whenever the app learns a new total.
     case queued
 
     static let queuedLimit = 48
+
+    public var intervalRange: ClosedRange<Int> {
+        switch self {
+        case .nextSlot: 15...240
+        case .queued: 90...240
+        }
+    }
+
+    func adjusted(_ settings: WaterReminderSettings) -> WaterReminderSettings {
+        var result = settings
+        result.intervalMinutes = max(intervalRange.lowerBound, settings.intervalMinutes)
+        return result
+    }
+
+    /// Across midnight or a clock change, adjacent wall times can be closer
+    /// than the selected interval. Skip a slot, keeping the remaining anchors.
+    func plan(_ upcoming: [Date], after last: Date?, intervalMinutes: Int) -> [Date] {
+        guard self == .queued else { return Array(upcoming.prefix(1)) }
+        let gap = TimeInterval(intervalMinutes * 60)
+        var result: [Date] = []
+        for date in upcoming {
+            if let previous = result.last ?? last, date.timeIntervalSince(previous) < gap { continue }
+            result.append(date)
+            if result.count == Self.queuedLimit { break }
+        }
+        return result
+    }
 
     func horizon(from now: Date) -> Date {
         switch self {
@@ -125,6 +175,7 @@ public enum ReminderPolicy: Sendable, Equatable {
 @MainActor @Observable
 public final class WaterReminderController {
     public static let defaultsKey = "water-reminders.device.v1"
+    private static let queueKey = "water-reminders.queue.v1"
     public private(set) var settings: WaterReminderSettings
     public private(set) var permission: WaterNotificationPermission = .unknown
     public private(set) var errorMessage: String?
@@ -147,6 +198,10 @@ public final class WaterReminderController {
     @ObservationIgnored private var revision = 0
     @ObservationIgnored private var requestAuthorization = false
     @ObservationIgnored private var worker: Task<Void, Never>?
+    @ObservationIgnored private var clearDelivered = false
+    // The last elapsed slot and the bounded queue. A restart or a dismissed banner
+    // must not let a change of hours put two reminders a few minutes apart.
+    @ObservationIgnored private var queuedSlots: [Date] = []
 
     public init(defaults: UserDefaults, center: any WaterNotificationCenter, wording: DeviceWording,
                 policy: ReminderPolicy = .nextSlot, clock: @escaping () -> Date = Date.init) {
@@ -157,8 +212,16 @@ public final class WaterReminderController {
         self.clock = clock
         if let data = defaults.data(forKey: Self.defaultsKey),
            let decoded = try? JSONDecoder().decode(WaterReminderSettings.self, from: data), decoded.isValid {
-            settings = decoded
+            let adjusted = policy.adjusted(decoded)
+            settings = adjusted
+            if adjusted != decoded {
+                center.cancel()
+                defaults.set(try? JSONEncoder().encode(adjusted), forKey: Self.defaultsKey)
+            }
         } else { settings = WaterReminderSettings() }
+        if policy == .queued {
+            queuedSlots = defaults.array(forKey: Self.queueKey) as? [Date] ?? []
+        }
     }
 
     public var status: String {
@@ -176,11 +239,20 @@ public final class WaterReminderController {
 
     public func update(_ settings: WaterReminderSettings) {
         guard settings.isValid else { return }
+        let settings = policy.adjusted(settings)
         let enabling = settings.enabled && !self.settings.enabled
+        if policy == .queued && !settings.enabled { clearDelivered = true }
         self.settings = settings
         defaults.set(try? JSONEncoder().encode(settings), forKey: Self.defaultsKey)
         requestAuthorization = settings.enabled && (requestAuthorization || enabling)
         changed()
+    }
+
+    /// Seeing the app supersedes old water checks, including ones from an earlier build.
+    public func acknowledgeReminders() {
+        guard policy == .queued else { return }
+        clearDelivered = true
+        changed(cancel: false)
     }
 
     /// Each day's total and its own goal: reminders stop for a day once its goal is met.
@@ -226,8 +298,13 @@ public final class WaterReminderController {
     public func settle() async { await worker?.value }
 
     private func reconcile() async {
+        var deliveries: [Date] = []
         while true {
             let token = revision
+            if clearDelivered {
+                clearDelivered = false
+                if let delivered = await center.clearDelivered() { deliveries.append(delivered) }
+            }
             if requestAuthorization {
                 requestAuthorization = false
                 do { try await center.requestPermission(); errorMessage = nil }
@@ -241,7 +318,8 @@ public final class WaterReminderController {
                 settings: settings, through: policy.horizon(from: now),
                 goal: { goalByDay[$0] ?? Challenge.Targets.standard.water.goal },
                 waterMillilitres: { waterByDay[$0] })
-            let planned = policy == .nextSlot ? Array(upcoming.prefix(1)) : Array(upcoming.prefix(ReminderPolicy.queuedLimit))
+            let last = (queuedSlots + deliveries).filter { $0 <= now }.max()
+            let planned = policy.plan(upcoming, after: last, intervalMinutes: settings.intervalMinutes)
             let desired = !asleep && permission == .allowed ? planned : []
             if desired != scheduledDates || desired.isEmpty {
                 center.cancel()
@@ -254,10 +332,23 @@ public final class WaterReminderController {
                             try await center.schedule(desired, timeZone: zone)
                         }
                         if token == revision { scheduledDates = desired; errorMessage = nil }
-                    } catch { errorMessage = "Could not schedule water reminder: \(error.localizedDescription)" }
+                    } catch {
+                        center.cancel() // An add can fail partway through a batch.
+                        errorMessage = "Could not schedule water reminder: \(error.localizedDescription)"
+                    }
                 }
             }
-            if token == revision { worker = nil; return }
+            if token == revision {
+                if policy == .queued {
+                    let history = (last.map { [$0] } ?? []) + scheduledDates
+                    if history != queuedSlots {
+                        queuedSlots = history
+                        defaults.set(history, forKey: Self.queueKey)
+                    }
+                }
+                worker = nil
+                return
+            }
             center.cancel() // A stale async add must not survive a new total/account/settings.
         }
     }

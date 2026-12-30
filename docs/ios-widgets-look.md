@@ -40,8 +40,7 @@ Privacy redaction replaces all progress, including the fill shape, with a lock s
 iOS can deliver a queued reminder after another device or widget logs a pour. The question
 makes no assumption about progress or pace. The suggestion applies only while the goal is open
 and allows for less than a glass. The iPhone passes its own `DeviceWording` to the notification
-centre. The Mac keeps its original text. The [schedule and settings](water-reminders.md) are
-unchanged.
+centre. The Mac keeps its original text. See [iPhone timing and cleanup](water-reminders.md#iphone).
 
 ## Checking a change
 

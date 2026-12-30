@@ -109,6 +109,7 @@ final class PhoneApp {
 
     /// Foreground: catch up on the day, reminders and the server, as the Mac does when its popup opens.
     func becameActive() {
+        reminders?.acknowledgeReminders()
         tracker.reload()
         tracker.refresh()
         tracker.requestSync()

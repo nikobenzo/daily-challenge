@@ -174,9 +174,9 @@ Completing, undoing, late entries and conflicts follow the same rules as the Mac
   same durable queue as on the Mac. Nothing else runs in the background. Its state shows on
   **Me** ("Synced at 19:27", with **Sync now**). Today says nothing while sync works and shows
   one line once a retry has failed too ([Today](ios-today.md#sync-quiet-on-today-at-home-in-me)).
-- **Water reminders** are off until turned on in Account, and notification permission is asked
-  only then. Unlike the Mac (one request a minute ahead while the app runs), the iPhone queues
-  every remaining slot of today and tomorrow (`ReminderPolicy.queued`), because a suspended
+- **Water reminders** are off until enabled in the welcome or Me. Permission is requested only
+  when enabling them. The [iPhone interval](water-reminders.md#iphone) is 90 to 240 minutes.
+  The iPhone queues eligible slots today and tomorrow (`ReminderPolicy.queued`), because a suspended
   app cannot schedule the next one in time. They are re-planned whenever the app learns a new
   total: an edit, a foreground sync or a background refresh. A goal met on the Mac therefore
   stops the iPhone's reminders only after the iPhone has synced; a reminder can still arrive in
@@ -322,8 +322,12 @@ transports. On a real iPhone, after installing from TestFlight:
    both entries sync and the Mac shows them.
 4. In Journey, open a past day and tap **Edit this day**. Check that a correction updates
    both devices and that Today’s controls work after returning through Me.
-5. In Me, turn on water reminders and allow notifications. Leave the app and check for a
-   reminder in the next slot. Reach your water goal in the app and check that reminders stop.
+5. On an upgrade from 1.2, check that a shorter reminder interval becomes 90 minutes, a
+   longer one stays as chosen, and the existing hours and on/off choice survive. Opening the
+   app should clear old water checks. In Me, turn on water reminders and allow notifications.
+   Check the daily maximum and the 90-minute lower limit. Leave the app and check that a new
+   banner uses the jug icon. Expand grouped notifications to compare individual times, noting
+   any Focus or Scheduled Summary delays. Reach the goal and check that reminders stop.
 6. Check that VoiceOver reads the goal states, water total and jug. Try Larger Text,
    Reduce Motion and Reduce Transparency under Settings › Accessibility.
 7. Sign out on this iPhone; the Mac stays signed in.

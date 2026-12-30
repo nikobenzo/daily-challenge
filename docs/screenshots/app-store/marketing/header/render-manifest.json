@@ -6,47 +6,41 @@
       1646
     ],
     "mode": "RGB",
-    "bytes": 1512303,
-    "sha256": "5e7292ea08202d8d9ca0e88efd575bc3ae7275fd12635dd127298a30d6d97a61",
+    "bytes": 1375836,
+    "sha256": "f34a2fb4c65d280be9794444625c1ea9810fab54ff32f6434f0e84dbc5225fe2",
+    "inputs": {
+      "iOS/Shared/Brand.xcassets/BrandMark.imageset/mark@3x.png": "8279c5f78508f7e53728106df40663fa3ee2278f00bf5d0809c6d4817a6e6d1b",
+      "design/brand-art/badges/badge-1.png": "12f89c33ba929190883708bcad2d40a626f4626c111aee42d512cc74ad15c933",
+      "design/brand-art/badges/badge-3.png": "ad00a510fe02849cfd1063963d8522525cdf0d640714b55a444183a9c16ac255",
+      "design/brand-art/badges/badge-7.png": "f5c8bddf2c97a129e209046a9ea60202cd4b07790ee55f57448c626a7d28412f",
+      "design/brand-art/badges/badge-14.png": "ca4848fded42b544188c57830eb9d1d94731d8575727473d09d8db182c6f9b84"
+    },
     "safe_area": [
       1097,
       493,
       1646,
       661
     ],
-    "today_crop": [
-      48,
-      492,
-      1224,
-      1030
-    ],
-    "inputs": {
-      "icon": {
-        "path": "Resources/AppIcon/icon_1024.png",
-        "size": [
-          1024,
-          1024
-        ],
-        "sha256": "1265882d4406ee38c746cd8c27201cd5f25f728dcadde0ae7cef150e95d2d79f"
-      },
-      "today": {
-        "path": "docs/screenshots/app-store/raw/01-today-goals-light.png",
-        "size": [
-          1320,
-          2868
-        ],
-        "sha256": "e25e7661c7de605e4e1bb55af9b9b96f3ff250a146066e0deb3c5a9f97dbc728"
-      },
-      "widgets": {
-        "path": "docs/screenshots/app-store/raw/04-widgets-home-light.png",
-        "size": [
-          1320,
-          2868
-        ],
-        "sha256": "b0b5fe8f39b97f208c088b3842486690c02daae56ca397a3cb3b00675e45f774"
-      }
-    },
-    "key_content_bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":1155,\\\"y\\\":605.875,\\\"width\\\":790,\\\"height\\\":64},{\\\"class\\\":\\\"tag\\\",\\\"x\\\":1155,\\\"y\\\":719.875,\\\"width\\\":790,\\\"height\\\":28},{\\\"class\\\":\\\"\\\",\\\"x\\\":1155,\\\"y\\\":771.875,\\\"width\\\":790,\\\"height\\\":269.25},{\\\"class\\\":\\\"today-wrap\\\",\\\"x\\\":2075,\\\"y\\\":541.84375,\\\"width\\\":610,\\\"height\\\":563.3125}]\""
+    "key_content_bounds": [
+      [
+        1160,
+        636,
+        834,
+        218
+      ],
+      [
+        1160,
+        854,
+        896,
+        158
+      ],
+      [
+        2130,
+        555,
+        565,
+        516
+      ]
+    ]
   },
   {
     "output": "docs/screenshots/app-store/marketing/header/header-5244x2950.png",
@@ -55,46 +49,40 @@
       2950
     ],
     "mode": "RGB",
-    "bytes": 2457492,
-    "sha256": "54210622d40f5e5b3b07720722b19d32b506d7d05d1aa4a1e7c67fbce3c44f8c",
+    "bytes": 1947257,
+    "sha256": "b9e5d4c0fe422ddf2c67f268a3a4ed16a8dea3321da00808ac19837c60514f88",
+    "inputs": {
+      "iOS/Shared/Brand.xcassets/BrandMark.imageset/mark@3x.png": "8279c5f78508f7e53728106df40663fa3ee2278f00bf5d0809c6d4817a6e6d1b",
+      "design/brand-art/badges/badge-1.png": "12f89c33ba929190883708bcad2d40a626f4626c111aee42d512cc74ad15c933",
+      "design/brand-art/badges/badge-3.png": "ad00a510fe02849cfd1063963d8522525cdf0d640714b55a444183a9c16ac255",
+      "design/brand-art/badges/badge-7.png": "f5c8bddf2c97a129e209046a9ea60202cd4b07790ee55f57448c626a7d28412f",
+      "design/brand-art/badges/badge-14.png": "ca4848fded42b544188c57830eb9d1d94731d8575727473d09d8db182c6f9b84"
+    },
     "safe_area": [
       1921,
       660,
       1402,
       962
     ],
-    "today_crop": [
-      48,
-      492,
-      1224,
-      1030
-    ],
-    "inputs": {
-      "icon": {
-        "path": "Resources/AppIcon/icon_1024.png",
-        "size": [
-          1024,
-          1024
-        ],
-        "sha256": "1265882d4406ee38c746cd8c27201cd5f25f728dcadde0ae7cef150e95d2d79f"
-      },
-      "today": {
-        "path": "docs/screenshots/app-store/raw/01-today-goals-light.png",
-        "size": [
-          1320,
-          2868
-        ],
-        "sha256": "e25e7661c7de605e4e1bb55af9b9b96f3ff250a146066e0deb3c5a9f97dbc728"
-      },
-      "widgets": {
-        "path": "docs/screenshots/app-store/raw/04-widgets-home-light.png",
-        "size": [
-          1320,
-          2868
-        ],
-        "sha256": "b0b5fe8f39b97f208c088b3842486690c02daae56ca397a3cb3b00675e45f774"
-      }
-    },
-    "key_content_bounds": "result: \"[{\\\"class\\\":\\\"brand\\\",\\\"x\\\":1971,\\\"y\\\":947.765625,\\\"width\\\":640,\\\"height\\\":56},{\\\"class\\\":\\\"tag\\\",\\\"x\\\":1971,\\\"y\\\":1053.765625,\\\"width\\\":640,\\\"height\\\":28},{\\\"class\\\":\\\"\\\",\\\"x\\\":1971,\\\"y\\\":1105.765625,\\\"width\\\":640,\\\"height\\\":228.46875},{\\\"class\\\":\\\"today-wrap\\\",\\\"x\\\":2707,\\\"y\\\":877.859375,\\\"width\\\":566,\\\"height\\\":526.28125}]\""
+    "key_content_bounds": [
+      [
+        1959,
+        969,
+        717,
+        188
+      ],
+      [
+        1959,
+        1157,
+        772,
+        136
+      ],
+      [
+        2787,
+        894,
+        487,
+        445
+      ]
+    ]
   }
 ]

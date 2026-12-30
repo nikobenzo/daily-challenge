@@ -361,11 +361,15 @@ struct PhoneReminderSettings: View {
             .accessibilityHint(Self.details(timeZone: model.timeZone))
             .accessibilityIdentifier("reminders-toggle")
             if model.settings.enabled {
-                BrandStepper(value: setting(\.intervalMinutes), range: 15...240, step: 15) {
-                    Text("Every \(interval) min").brandText(.body).foregroundStyle(Brand.text)
-                        .monospacedDigit()
+                let dailyLimit = WelcomeWords.remindersADay(model.settings)
+                BrandStepper(value: setting(\.intervalMinutes), range: model.policy.intervalRange, step: 15) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Every \(interval) min").brandText(.body).foregroundStyle(Brand.text)
+                            .monospacedDigit()
+                        Text("Up to \(dailyLimit) a day").brandText(.footnote).foregroundStyle(Brand.textSecondary)
+                    }
                 }
-                .accessibilityValue("Every \(interval) minutes")
+                .accessibilityValue("Every \(interval) minutes, up to \(dailyLimit) a day")
                 DatePicker(selection: time(\.startMinute), displayedComponents: .hourAndMinute) {
                     Text("From").brandText(.body).foregroundStyle(Brand.text)
                 }

@@ -1,30 +1,64 @@
 <!doctype html>
-<html lang="en-GB"><meta charset="utf-8"><title>Daily Challenge · App Store</title>
+<html lang="en-GB">
+<meta charset="utf-8">
+<title>Daily Challenge • 75 days</title>
+<link rel="stylesheet" href="art.css">
 <style>
-/* Colours are Brand.Palette and the roles in docs/brand.md. Flat: no gradients, no glass, no shadows. */
-* { box-sizing: border-box; } html,body { margin:0; width:__WIDTH__px; height:__HEIGHT__px; overflow:hidden; }
-body { font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif; }
-.canvas { --text:#101b34; --second:#566080; --accent:#123cf0; --bezel:#101b34;
-  width:1320px; height:__CANVAS_HEIGHT__px; transform:scale(__SCALE__); transform-origin:top left; position:relative; overflow:hidden; color:var(--text); background:#e8edf5; }
-.canvas.soft { --second:#101b34; background:#aacdff; }
-.canvas.blue { --text:#f8f9fc; --second:#f8f9fc; --accent:#aacdff; background:#123cf0; }
-.canvas.dark { --text:#f8f9fc; --second:#b4bfd6; --accent:#aacdff; --bezel:#3a4868; background:#101b34; }
-.brand { position:absolute; left:100px; top:92px; display:flex; gap:20px; align-items:center; font-size:34px; font-weight:800; letter-spacing:-.6px; }
-.brand img { width:66px; height:66px; border-radius:16px; }
-.copy { position:absolute; left:100px; right:84px; top:236px; }
-.tag { font-size:28px; font-weight:750; letter-spacing:2px; color:var(--accent); margin-bottom:26px; }
-h1 { font-size:112px; line-height:1.03; letter-spacing:-4px; font-weight:800; margin:0; }
-h1 span { display:block; white-space:nowrap; }
-h1 span:last-child { color:var(--accent); }
-.detail { font-size:40px; font-weight:500; letter-spacing:-.5px; line-height:1.3; color:var(--second); margin:30px 0 0; white-space:nowrap; }
-.phone { position:absolute; top:775px; left:190px; width:940px; padding:14px; background:var(--bezel); border-radius:112px; }
-.phone img { display:block; width:912px; height:auto; border-radius:98px; }
-.island { position:absolute; left:calc(50% - 103px); top:34px; width:206px; height:58px; border-radius:38px; background:#050608; }
-.footer { position:absolute; bottom:34px; left:100px; right:100px; display:flex; justify-content:space-between; font-size:22px; font-weight:600; color:var(--second); letter-spacing:1px; }
+main {width: 7920px; height: 2870px}
+section {position: absolute; top: 0; width: 1320px; height: 100%}
+.copy {position: absolute; left: 95px; right: 82px}
+p {font-weight: 540; font-size: 61px; line-height: 1.09; margin-top: 47px; letter-spacing: -.018em; text-wrap: balance}
+section:nth-of-type(even) .copy {color: var(--pearl)}
+section:nth-of-type(even) h1 span:last-child {color: var(--glacier)}
+h1 {letter-spacing: -.034em; word-spacing: .039em}
+section:first-of-type h1 span:first-child {font-size: 1.4em}
+.mascot {left: 80px; top: 810px; width: 335px; transform: rotate(-8deg)}
+.medal {left: 7250px; top: 1595px; width: 645px; transform: rotate(-12deg)}
+.mascot,.medal {filter: drop-shadow(12px 23px 20px #07144b33)}
+.widget {position:absolute; left:99px; width:1122px; height:519px; border-radius:104px; overflow:hidden; box-shadow:0 45px 70px -24px #07144b44}
+section:nth-of-type(2) .copy {left: 135px}
+section:nth-of-type(6) .copy {left: 148px}
+.widget img {left:-99px}
 </style>
-<div class="canvas __THEME__">
-<div class="brand"><img src="__ICON__" alt="">Daily Challenge</div>
-<div class="copy"><div class="tag">__TAG__</div><h1>__HEADLINE__</h1><p class="detail">__DETAIL__</p></div>
-<div class="phone __LAYOUT__"><img src="__SOURCE__" alt="Daily Challenge fixture capture"><div class="island"></div></div>
-<div class="footer"><span>DAILY CHALLENGE</span><span>__NUMBER__ / __TOTAL__</span></div>
-</div></html>
+<main>
+<svg viewBox="0 0 7920 2870" width="7920" height="2870" aria-hidden="true">
+  <path fill="var(--glacier)" d="M0 1480 Q1490 -450 2670 860 T5090 1150 T7920 220 V2870 H0Z"/>
+  <path fill="var(--cobalt)" d="M0 1870 C910 1250 1545 160 2490 1170 S4070 1810 4840 1280 S6680 50 7920 930 V2870 H0Z"/>
+
+  <path fill="none" stroke="#507dff" stroke-width="154" d="M-70 2360 Q1800 144 2920 1960 C3510 2540 4190 1780 5060 1350 Q6420 16 8030 1410"/>
+  <g fill="none" stroke="var(--pearl)" stroke-width="33" stroke-linecap="round">
+    <path d="M-70 2540 Q1800 324 2920 2140 C3510 2720 4190 1960 5060 1530 Q6420 196 8030 1590" stroke-dasharray="37 73"/>
+    <path d="M303 1052 C740 500 1530 1090 1670 -80" stroke="#8fbcff" stroke-dasharray="37 73"/>
+  </g>
+</svg>
+<img class="mascot" src="../../../../iOS/Shared/Brand.xcassets/BrandMark.imageset/mark@3x.png" alt="">
+<img class="medal" src="../../../../design/brand-art/badges/badge-75.png" alt="">
+
+<svg width="7920" height="2870" viewBox="0 0 7920 2870" aria-hidden="true">
+ <g fill="none" stroke-linecap="round" stroke-width="25">
+    <path d="M132 822 l-55 -67 M203 807 l-28 -86" stroke="var(--pearl)"/>
+    <path stroke="var(--red)" d="M3850 430 q64 -25 63 -123 M3932 1410 q101 37 139 -34 M5030 2046 q28 103 117 70 M7799 1408 q53 -28 53 -110"/>
+    <path stroke="var(--pearl)" d="M2528 2304 q123 -42 133 -168 M3900 788 l121 36 M5167 2491 l59 35 M6831 2111 l51 36"/>
+    <path stroke="var(--cobalt)" d="M3988 622 q-86 54 -29 152 M5198 758 q-108 102 -24 164 M6540 1260 q50 90 116 90"/>
+    <path stroke="var(--glacier)" d="M3860 1836 q-15 98 154 184 M5175 390 q-74 -72 -24 -157 M7790 2170 l59 84"/>
+ </g>
+</svg>
+</main>
+<script src="devices.js"></script>
+<script>
+const main = document.querySelector('main');
+main.style.transform = 'scale(' + innerWidth / 7920 + ')';
+for (const [i, frame] of storeArt.entries()) {
+  const section = document.createElement('section');
+  section.style.left = i * 1320 + 'px';
+  const [top, size] = frame.copy;
+  section.innerHTML = `
+    ${frame.widgets ? frame.widgets.map(([crop, position, spin]) => `<div class="widget" style="top:${position}px; transform:rotate(${spin}deg)"><img src="../raw/${frame.source}" style="top:-${crop}px" alt=""></div>`).join("") : device(frame)}
+    <div class="copy" style="top:${top}px">
+      <h1 style="font-size:${size}px">${frame.headline.map(line => '<span>'+line+'</span>').join('')}</h1>
+      ${frame.detail ? '<p>'+frame.detail+'</p>' : ''}
+    </div>`;
+  main.insertBefore(section, document.querySelector('.mascot'));
+}
+</script>
+</html>

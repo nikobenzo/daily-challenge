@@ -1,0 +1,42 @@
+@font-face {
+  font-family: 'Inter Tight';
+  src: url('../../../../scripts/app-store/node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2');
+  font-weight: 100 900;
+}
+* {box-sizing: border-box}
+:root {
+  --ink: #101b34;
+  --cobalt: #123cf0;
+  --glacier: #aacdff;
+  --pearl: #f8f9fc;
+  --red: #ed3827;
+}
+html, body {margin: 0; overflow: hidden; font-family: 'Inter Tight', sans-serif; color: var(--ink)}
+h1, p {margin: 0}
+h1 {font-weight: 820; letter-spacing: -.049em; line-height: .97}
+h1 span {display: block; white-space: nowrap; width: max-content}
+h1 span:last-child {color: var(--cobalt)}
+main, img, svg {position: absolute; display: block}
+main {background: #d5e7ff; transform-origin: top left; overflow: hidden}
+.device {
+  position: absolute;
+  width: 1024px;
+  height: 1536px;
+  margin: -768px 0 0 -512px;
+  filter: drop-shadow(6px 19px 21px #081c5038);
+}
+.glass {position: absolute; inset: 0; background: #050608}
+.display {position: absolute; width: 1320px; height: 2868px; transform-origin: 0 0}
+.display::before, .display::after {content: ''; position: absolute; z-index: 1}
+.display::before {
+  top: 35px;
+  left: 484px;
+  width: 352px;
+  height: 105px;
+  border-radius: 55px;
+  background: radial-gradient(circle at 86% 50%, #192137 0, #091124 9px, #020306 19px);
+}
+.display::after {
+  inset: 0;
+  background: linear-gradient(125deg, #ddedff22, transparent 31%, transparent 75%, #d5e7ff0a);
+}
