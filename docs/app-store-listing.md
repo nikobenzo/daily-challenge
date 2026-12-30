@@ -1,4 +1,9 @@
-# App Store listing drafts (iPhone)
+# App Store listing (iPhone)
+
+**1.2.1 (20)** was submitted on 30 December 2026 at 12:33 GMT. The en-GB listing keeps
+the 1.2 description, promotional text, keywords and URLs. What's New and the review notes
+cover the reminder changes. Apple showed the version, all 12 screenshots and the header
+as waiting for review. Release is automatic on approval, with no phased release.
 
 The promotional text, description, What's New, review notes and previous screenshot set
 were entered in the App Store Connect draft of **1.2 (19)** on 29 December 2026 and submitted for review that day. The app is **free**,
@@ -171,7 +176,7 @@ both if the owner picks "Health"; (3) that no SDK has been added since this draf
 each declare a `PrivacyInfo.xcprivacy` privacy manifest (see [docs/ios-testflight.md](ios-testflight.md)); it
 matches this table.
 
-## App Review notes (1.2, 2,386 / 4,000 bytes)
+## App Review notes (1.2.1)
 
 These replace the 1.1 notes in [app-review-1.1.md](app-review-1.1.md), whose steps name the old tabs. The contact
 and the demo account stay in their own App Store Connect fields; never commit them. The demo account is a separate
@@ -181,7 +186,7 @@ account kept for reviews and is never deleted ([how it was made](app-review-1.1.
 Daily Challenge is a personal tracker for a 75-day daily challenge. Each day has five goals: water, two activities, a diet and a reading. By default: 4 litres of water, a 45-minute workout, a 45-minute walk, a clean diet and 10 pages of reading. Users can rename them and set their own amounts, water goal and glass size. Optional personal to-dos ("extras") can repeat on chosen days. Free, no purchases, no ads, no content shared with other users, iPhone only.
 
 SIGNING IN
-Version 1.2 has a new design. A fresh install opens on a short welcome: tap "I already have an account" and sign in with the demo account in the Sign-In Information fields. Its challenge is already in progress, so no setup and no emailed code are needed. Please do not delete the demo account; it is needed for future reviews. To try Delete account, create a new account in the app (email, password, then a code sent by email).
+Version 1.2.1 sets a minimum interval of 90 minutes between scheduled water reminders. Me shows the daily limit. Opening the app clears old water reminders. A fresh install opens on a short welcome: tap "I already have an account" and sign in with the demo account in the Sign-In Information fields. Its challenge is already in progress, so no setup and no emailed code are needed. Please do not delete the demo account; it is needed for future reviews. To try Delete account, create a new account in the app (email, password, then a code sent by email).
 
 THE THREE TABS
 - Today: tap + to add a glass of water (the jug fills towards the day's goal), - to undo the latest pour, or ... to log any amount in ml. Below it, tap a goal to tick it, and answer the diet. Extras are under the goals; Manage extras adds, renames, archives (up to 10) and sets how an extra repeats.
@@ -203,7 +208,7 @@ Apple's [specification](https://developer.apple.com/help/app-store-connect/refer
 size, PNG or JPEG without alpha. Both sizes are filled: 1320 × 2868 (6.9-inch, `APP_IPHONE_67` in the API) and
 1206 × 2622 (medium, `APP_IPHONE_61`).
 
-The 30 December redesign is a local draft for the next submission. Upload the six frames of [`docs/screenshots/app-store/marketing/`](screenshots/app-store/marketing/README.md), from
+The 30 December submission uses six frames from each [gallery](screenshots/app-store/marketing/README.md),
 `iphone-6.9/` and `iphone-medium/`, in file order. Their screens are real captures of the Debug app on invented data:
 
 | Frame | Capture in `raw/` | Shows |
@@ -216,7 +221,8 @@ The 30 December redesign is a local draft for the next submission. Upload the si
 | `06-badges` | `04-badges-light.png` | The badges on day 40, after one missed day |
 
 The [header](screenshots/app-store/marketing/header/README.md) uses the current walking jug mark.
-Upload it separately in the Header placement and inspect the native preview.
+The 3840 × 1646 PNG was submitted in the separate Header placement for this version.
+The safe-area crop of Apple's processed image keeps the headline and walking jug in view.
 
 To make them again, on a disposable iPhone 17 Pro Max simulator:
 
@@ -237,7 +243,7 @@ Look at every frame at full size. The live jug fades in over its still picture, 
 
 ## Build for review
 
-**1.2 (19)**, App Store eligible, is the build submitted for 1.2 ([build](ios-testflight.md#build-12-19-for-the-app-store)).
+**[1.2.1 (20)](ios-testflight.md#build-121-20-for-the-app-store)** was verified as App Store eligible and attached to 1.2.1.
 
 ## Open items
 

@@ -2,18 +2,25 @@
 
 Updated: 30 December 2026. Project: the owner's clone of this repository.
 
-## iPhone 1.2.1 (20) release candidate · 30 December 2026
+## iPhone 1.2.1 (20) · 30 December 2026
 
-The owner’s App Store screenshots show 1.2 live. The [new gallery and header](docs/screenshots/app-store/marketing/README.md)
-are local exports for the next submission. The header has a separate placement in App Store Connect.
-The [release notes](docs/app-store-listing.md) are ready. Native testing, signing, upload and
-App Review submission are pending.
+**Submitted to App Review at 12:33 GMT.** App Store Connect returned `WAITING_FOR_REVIEW`
+for 1.2.1, both sets of six screenshots and the separate 3840 × 1646 product page header.
+Release is automatic on approval, with no phased release. 1.2 (19) was live at submission.
+The next iPhone upload needs build 21 or higher.
 
-The [iPhone reminder changes](docs/water-reminders.md#iphone) are unreleased. Me now shows the
-daily maximum. The phone keeps intervals of 90 minutes or longer and clears delivered water
-alerts on foreground. The 1.2 notification already said “Water check” and iOS supplies the app
-icon. Verify the icon on a fresh delivery after upgrading, along with timing and notification
-cleanup on a real phone. The Mac interval range is unchanged.
+Built from `393922e` (tag `testflight-1.2.1-20`). Apple confirmed `VALID` and
+`APP_STORE_ELIGIBLE`. The sync reference check, 321 Swift tests, 216 iPhone unit tests and
+55 UI tests passed on the Mac and a disposable iPhone 17 simulator running iOS 27.0.
+Nine opt-in UI tests were skipped. The [archive checks](docs/ios-testflight.md#build-121-20-for-the-app-store)
+passed. Both [galleries](docs/screenshots/app-store/marketing/README.md) were verified in
+order and the safe-area crop was checked on Apple's processed header.
+
+Open the update once to apply the [reminder changes](docs/water-reminders.md#iphone).
+Me shows the daily maximum. Short intervals rise to 90 minutes and longer ones stay as set.
+Opening the app clears old water alerts. The 1.2 notification already said “Water check”.
+The signed app has the jug icon. Actual delivery, grouping, cleanup and the icon on a new
+banner still need a physical iPhone check. The Mac interval range is unchanged.
 
 ## iPhone 1.2 (19) · 29 December 2026
 

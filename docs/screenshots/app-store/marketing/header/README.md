@@ -1,15 +1,16 @@
 # Product-page header
 
-Choose one unsuffixed PNG for the **Header** placement in App Store Connect. The two layouts
+The **Header** placement submitted with 1.2.1 uses `header-3840x1646.png`. The two layouts
 share the gallery's colours, headline, walking jug and track. The badges at the edges are decorative
-and may disappear on smaller screens. These are local exports for review.
+and may disappear on smaller screens. The universal alternative remains a local export.
 
 | File | Safe area | Narrow preview |
 | --- | --- | --- |
 | [3840 × 1646 PNG](header-3840x1646.png), preferred wide layout | [Guide](header-3840x1646-safe-area-preview.png) · [Crop](header-3840x1646-safe-area-crop.png) | [402 px](header-3840x1646-iphone-crop-preview.png) |
 | [5244 × 2950 PNG](header-5244x2950.png), universal alternative | [Guide](header-5244x2950-safe-area-preview.png) · [Crop](header-5244x2950-safe-area-crop.png) | [402 px](header-5244x2950-iphone-crop-preview.png) |
 
-Use App Store Connect's Preview to check the actual iPhone layout before submission. The orange
+The 1.2.1 crop check used the processed image returned by Apple's API. App Store Connect's
+device Preview remains a separate check. The orange
 guides use the [rectangles measured from Apple's template](../../../../app-store-visuals-research.md#safe-areas-measured-directly-from-apples-template).
 The phone previews show those rectangles at 402 px wide. Device crops can differ.
 

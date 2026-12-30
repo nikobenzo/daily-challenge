@@ -4,6 +4,18 @@ The iPhone app (`iOS/`) shares the challenge rules (`ChallengeCore`) and the aut
 reminder code (`ChallengeSyncKit`) with the Mac app, so both clients read and write the same
 events. Family members get it through **TestFlight internal testing**, not the App Store.
 
+## Build 1.2.1 (20) for the App Store
+
+Built from `393922e` (tag `testflight-1.2.1-20`) with `bash scripts/ios-archive.sh --app-store`.
+The [reminder changes](water-reminders.md#iphone) take effect when you first open the update.
+Check **Me → Water reminders** for the interval and daily maximum. With the default hours of
+09:00 to 21:00 and an interval of 90 minutes, the maximum is nine. Check delivery and the
+jug icon on a physical iPhone using [step 5](#owner-acceptance-checklist-on-a-real-iphone).
+
+The release archive passed `--check`. Both distribution signatures and provisioning profiles
+authorise the App Group. The signed app contains the production configuration, walking jug
+icon and new reminder queue. The [handoff](../HANDOFF.md) records submission status.
+
 ## Build 1.2 (19), for the App Store
 
 The same code as build 18, archived from `b800b52` (tag `testflight-1.2-19`) with `--app-store`,
