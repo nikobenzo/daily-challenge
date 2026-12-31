@@ -106,6 +106,29 @@ the app's `Resources/Art` and `Resources/Jug`, which `scripts/build-proof.sh` fi
 (`BrandArt`, `MacJugAssets`). A badge not yet earned is its own silhouette in grey with its
 number (`BadgePicture`).
 
+**A picture is shrunk once, to the pixels it covers, never by the display.** The catalogue's
+pictures are many times larger than they are shown: the mark is 720 pixels wide and stands 48
+wide in Me on a 1x display. A display shrinks a picture by reading the nearest of its pixels and
+skipping the rest, so edges turned to steps and thin lines broke up (the owner's screenshot of
+Me, 31 December 2026). `SharpImage` (`Components.swift`) asks `SharpPicture` for a bitmap of
+exactly the pixels its frame covers on this display, the plain average of the source, made once
+and kept; `BrandPicture` (the mark, the badges) and `MacJugPicture` (the jug's stills) draw
+through it. Give such a picture a frame of whole points and it is shown pixel for pixel.
+`SharpPictureTests` measures the average and the pixel-for-pixel drawing at 1x and 2x.
+
+**A tip explains a row, and its arrow points at the key that was pressed.** A row that needs
+more than its title carries a small glyph key: "?" beside the title where the row's end holds a
+control (Reminders), "i" at the row's end where the whole row is the key (Desktop widget). The
+key opens a tip inside the popup (`Tips.swift`): a title and short notes on a field's face and
+2 pt edge, 300 pt wide, with a 14 by 7 pt arrow whose tip stands 3 pt from the middle of the
+key. The bubble keeps 8 pt inside the section, so the arrow, not the box, moves to the key; it
+stands above a key in the lower half of the section and below one in the upper half. The key
+fills with the accent while its tip is open. It opens and closes in one frame. A press
+anywhere, Escape (before it closes the popup), the same key again, another tip, the popup
+closing, or its key scrolled out of the section puts it away. `View.tips()` makes a section a
+room for tips; `TipTests` measures the arrow against the key from the pixels. Controls that
+change a value keep the system popover, anchored to their own key.
+
 ## Menu bar icon and popup
 
 The status item is the jug's outline as a template image, filled to one of nine levels with

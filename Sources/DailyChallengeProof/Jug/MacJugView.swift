@@ -142,7 +142,8 @@ struct MacJugPicture: View {
 
     var body: some View {
         if let picture = MacJugAssets.picture(name, dark: colorScheme == .dark) {
-            let image = Image(decorative: picture, scale: 1).resizable().interpolation(.high)
+            // Shrunk once to the pixels it covers: the display would shrink it roughly (`SharpPicture`).
+            let image = SharpImage(key: colorScheme == .dark ? name + "-dark" : name, source: picture)
             if let height {
                 let layout = MacJugView.Layout(height: height)
                 image.frame(width: layout.still.width, height: layout.still.height)

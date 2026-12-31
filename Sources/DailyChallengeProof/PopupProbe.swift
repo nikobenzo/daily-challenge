@@ -8,7 +8,7 @@ import SwiftUI
 /// Ignored unless `DAILY_CHALLENGE_POPUP_PROBE` names a directory, and refused in the
 /// production bundle (`app.daily-challenge.proof`), so an installed app never changes
 /// behaviour. In probe mode the app runs on offline fixture models kept in that directory
-/// (no Supabase client, Keychain, Sparkle, reminders or production data paths), clicks its
+/// (no Supabase client, Keychain, Sparkle, notifications or production data paths), clicks its
 /// own status item at launch, writes the popup window's image and geometry to the
 /// directory, then quits. The image is the WindowServer's composite of the popup window
 /// alone (`screencapture -l`) when the launching terminal may record the screen, else the
@@ -22,7 +22,7 @@ import SwiftUI
 ///     DAILY_CHALLENGE_POPUP_PROBE_SCREEN=sign-in|setup|today|today-extras|today-carryover|today-goals|
 ///                                        today-streak|today-done|journey|journey-calendar|journey-badges|me   (today)
 ///     DAILY_CHALLENGE_POPUP_PROBE_APPEARANCE=light|dark                        (light)
-///     DAILY_CHALLENGE_POPUP_PROBE_STEPS=journey,me,today|extras                (none)
+///     DAILY_CHALLENGE_POPUP_PROBE_STEPS=journey,me,today|extras|tip-desktop-widget|tip-water-reminders   (none)
 ///     DAILY_CHALLENGE_POPUP_PROBE_OPENING=1     also a video of the popup opening and closing
 ///
 /// The welcome screens (scripts/test-first-launch.sh) leave the status item alone: they
@@ -51,12 +51,23 @@ struct PopupProbe {
         case section(TrackerSection)
         /// Clicks Today's Extras row (the empty-state one drops its add field down).
         case extras
+        /// Presses the key of one of Me's tips: `tip-water-reminders`, `tip-desktop-widget`.
+        case tip(String)
 
         init?(_ name: Substring) {
             if name.lowercased() == "extras" { self = .extras; return }
+            if name.lowercased().hasPrefix("tip-") { self = .tip(String(name.lowercased().dropFirst(4))); return }
             guard let section = TrackerSection.allCases.first(where: { $0.rawValue.lowercased() == name.lowercased() }) else { return nil }
             self = .section(section)
         }
+    }
+
+    /// The probe's notification centre: permission is allowed, and nothing is ever asked or sent.
+    @MainActor private final class SilentWaterCenter: WaterNotificationCenter {
+        func permission() async -> WaterNotificationPermission { .allowed }
+        func requestPermission() async throws {}
+        func cancel() {}
+        func schedule(at date: Date, timeZone: TimeZone) async throws {}
     }
 
     static let productionBundleID = "app.daily-challenge.proof"
@@ -68,6 +79,8 @@ struct PopupProbe {
     static let toggleExtrasRow = Notification.Name("DailyChallengePopupProbeToggleExtrasRow")
     /// Presses a day on Today's week strip (object: Date) the way a person does (used by the interface tests).
     static let openWeekDay = Notification.Name("DailyChallengePopupProbeOpenWeekDay")
+    /// Presses a tip's key (object: the tip's id) the way a person does (also used by the interface tests).
+    static let toggleTip = Notification.Name("DailyChallengePopupProbeToggleTip")
     static let current = PopupProbe(environment: ProcessInfo.processInfo.environment, bundleID: Bundle.main.bundleIdentifier)
     private static let defaultsSuite = "app.daily-challenge.popup-probe.defaults"
 
@@ -133,6 +146,11 @@ struct PopupProbe {
         defaults.removePersistentDomain(forName: Self.defaultsSuite)
         let appearance = AppAppearance(defaults: defaults)
         appearance.preference = self.appearance
+        // Me shows its Reminders row, as the app does, on a centre that asks and sends nothing.
+        if screen == .me {
+            tracker.reminders = WaterReminderController(defaults: defaults, center: SilentWaterCenter(), wording: .mac, clock: { clock.now })
+            tracker.refreshReminders()
+        }
         if let value = ProcessInfo.processInfo.environment["DAILY_CHALLENGE_POPUP_PROBE_COLOR"],
            let hex = Int(value, radix: 16) {
             appearance.customColor = AppColor(hex: hex)
@@ -269,6 +287,11 @@ struct PopupProbe {
                 label = "\(name)-extras-expanded"
                 video = recordExtrasRow(popup.panel, to: label)
                 notification = Self.toggleExtrasRow
+            case .tip(let id):
+                label = "\(name)-tip-\(id)"
+                video = nil
+                notification = Self.toggleTip
+                object = id
             }
             // Screen recording takes a moment to start; the change happens inside the video.
             if video != nil { try? await Task.sleep(for: .milliseconds(700)) }

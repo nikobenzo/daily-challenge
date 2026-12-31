@@ -10,7 +10,8 @@
 # popup window alone, and each section switch is also recorded as a video of the tab bar
 # (and Today's Extras row while its add field drops down); with ffmpeg, the changing frames
 # become a frame sheet.
-#   SCREENS="today-streak journey me"   capture only these screens (no steps)
+#   SCREENS="today-streak journey me"   capture only these screens (no steps, unless
+#            STEPS names some: SCREENS=me STEPS=tip-desktop-widget,tip-water-reminders)
 #   DAILY_CHALLENGE_POPUP_PROBE_LIMIT=600   as on a screen with room for a 600 pt slab: a
 #            taller section scrolls inside it (use with SCREENS)
 #   --docs   also copy the PNGs, their geometry reports, the resize traces, the switch
@@ -70,13 +71,15 @@ run() { # screen appearance [steps]
 }
 for appearance in light dark; do
   if [[ -n "${SCREENS:-}" ]]; then
-    for screen in $SCREENS; do run "$screen" "$appearance"; done
+    for screen in $SCREENS; do run "$screen" "$appearance" "${STEPS:-}"; done
     continue
   fi
   for screen in setup today today-extras today-carryover today-goals today-streak today-done journey journey-calendar journey-badges me sign-in; do run "$screen" "$appearance"; done
   run today-streak "$appearance" journey,me,today
   # Today with no extras: the slim Extras row, then its add field dropped down.
   run today "$appearance" extras
+  # Me's two tips, each opened by its key: the arrow points at the key that was pressed.
+  run me "$appearance" tip-desktop-widget,tip-water-reminders
 done
 sw_vers > "$OUT/macos.txt"
 if command -v ffmpeg >/dev/null; then
@@ -99,7 +102,8 @@ if (( DOCS )); then
     for screen in setup today today-extras today-carryover today-goals today-streak today-done journey journey-calendar journey-badges me sign-in; do
       cp "$OUT/$screen-$appearance.png" "$OUT/$screen-$appearance.json" "$DEST/"
     done
-    for step in "$OUT"/today-streak-"$appearance"-*-to-*.json "$OUT"/today-"$appearance"-extras-expanded.json; do
+    for step in "$OUT"/today-streak-"$appearance"-*-to-*.json "$OUT"/today-"$appearance"-extras-expanded.json \
+                "$OUT"/me-"$appearance"-tip-*.json; do
       [[ -e "$step" ]] || continue
       cp "${step%.json}".* "$DEST/" 2>/dev/null || true
       cp "${step%.json}"-frames.png "$DEST/" 2>/dev/null || true

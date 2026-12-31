@@ -148,6 +148,8 @@ struct TrackerView: View {
             }
             .scrollIndicators(.automatic)
             .frame(height: Theme.Size.wideSectionHeight)
+            // The "?" and "i" keys of Me's rows open their tips over the section.
+            .tips()
         case .unavailable:
             VStack(spacing: 0) {
                 BrandHeader { EmptyView() }

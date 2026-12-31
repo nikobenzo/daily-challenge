@@ -209,11 +209,11 @@ struct BadgePicture: View {
             let scale = size / 448
             let lip = max(2, size * 0.05)
             ZStack {
-                if let image = BrandArt.image("Badge\(milestone)") {
+                if BrandArt.bitmap("Badge\(milestone)") != nil {
                     if earned {
-                        Image(nsImage: image).resizable().interpolation(.high).scaledToFit()
+                        BrandPicture(name: "Badge\(milestone)")
                     } else {
-                        let shape = Image(nsImage: image).renderingMode(.template).resizable().interpolation(.high).scaledToFit()
+                        let shape = BrandPicture(name: "Badge\(milestone)", template: true)
                         shape.foregroundStyle(Theme.greyLip).offset(y: lip)
                         shape.foregroundStyle(Theme.grey)
                         number(size: size)

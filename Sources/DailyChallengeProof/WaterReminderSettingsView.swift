@@ -6,13 +6,22 @@ struct WaterReminderSettingsView: View {
     @Bindable var model: WaterReminderController
     @State private var choosingWindow = false
 
-    static func details(timeZone: TimeZone) -> String {
-        """
-        Times are \(ChallengeDates.city(timeZone)) time, your challenge's time zone, within one day; the end must be at or after \
-        the start, and reminders start when the window opens. This setting stays on this Mac and does not sync. The app must be running and awake; missed reminders are not replayed. \
-        Finishing your water on another Mac stops reminders here once it syncs. Turning reminders on for both Macs can send duplicates. \
-        Manage permission in System Settings > Notifications > Daily Challenge.
-        """
+    /// What the "?" beside Reminders explains, a paragraph to a subject.
+    static func notes(timeZone: TimeZone) -> [String] {
+        [
+            "Times are \(ChallengeDates.city(timeZone)) time, your challenge's time zone, within one day; the end must be at or after "
+                + "the start, and reminders start when the window opens.",
+            "Turn this on for just one Mac: the setting stays on this Mac and does not sync, and reminders on both Macs can send duplicates. "
+                + "Finishing your water on another Mac stops reminders here once it syncs.",
+            "The app must be running and awake; missed reminders are not replayed.",
+            "Manage permission in System Settings > Notifications > Daily Challenge.",
+        ]
+    }
+
+    static func details(timeZone: TimeZone) -> String { notes(timeZone: timeZone).joined(separator: " ") }
+
+    static func tip(timeZone: TimeZone) -> Tip {
+        Tip(id: "water-reminders", title: "Water reminders", notes: notes(timeZone: timeZone))
     }
 
     var body: some View {
@@ -23,10 +32,7 @@ struct WaterReminderSettingsView: View {
                     Image(systemName: "bell").font(.system(size: 17, weight: .medium)).frame(width: 24)
                         .accessibilityHidden(true)
                     Text("Reminders").font(Theme.Fonts.rowLabel)
-                    Image(systemName: "questionmark.circle").font(.system(size: 13)).foregroundStyle(Theme.textTertiary)
-                        .help("Turn this on for just one Mac. " + Self.details(timeZone: model.timeZone))
-                        .accessibilityLabel("More about water reminders")
-                        .accessibilityHint(Self.details(timeZone: model.timeZone))
+                    TipKey(tip: Self.tip(timeZone: model.timeZone), size: 14, label: "More about water reminders")
                 }
                 .foregroundStyle(Theme.textPrimary)
             }

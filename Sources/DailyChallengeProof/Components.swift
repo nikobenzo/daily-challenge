@@ -149,6 +149,11 @@ enum BrandArt {
         return image
     }
 
+    /// The picture's own pixels, for `SharpImage` to shrink.
+    static func bitmap(_ name: String, dark: Bool = false) -> CGImage? {
+        image(name, dark: dark)?.cgImage(forProposedRect: nil, context: nil, hints: nil)
+    }
+
     static func url(_ file: String) -> URL? {
         let manager = FileManager.default
         if let bundled = Bundle.main.resourceURL?.appendingPathComponent("Art/\(file).png"),
@@ -168,34 +173,106 @@ enum BrandArt {
     }
 }
 
-/// A brand picture at a size, or nothing where it is missing.
+/// A brand picture in the space it is given, keeping its shape; nothing where it is missing.
+/// `template` draws its shape in the foreground style instead (a badge not yet earned).
 struct BrandPicture: View {
     let name: String
-    @Environment(\.colorScheme) private var scheme
+    var template = false
 
     var body: some View {
-        if let image = BrandArt.image(name, dark: scheme == .dark) {
-            Image(nsImage: image).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
-                .accessibilityHidden(true)
+        if let source = BrandArt.bitmap(name) {
+            SharpImage(key: name, source: source, template: template).accessibilityHidden(true)
         }
     }
 }
 
-/// The app's mark: the walking jug, or a drop on an accent tile where the picture is missing.
+/// The brand mark: the jug, at a given height.
 struct AppMark: View {
     var size: CGFloat = 28
 
     var body: some View {
         Group {
-            if let image = BrandArt.image("BrandMark") {
-                Image(nsImage: image).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+            if BrandArt.bitmap("BrandMark") != nil {
+                BrandPicture(name: "BrandMark")
             } else {
                 RoundedRectangle(cornerRadius: size * 0.27, style: .continuous).fill(Theme.accent)
                     .overlay { Image(systemName: "drop.fill").font(.system(size: size * 0.45, weight: .bold)).foregroundStyle(Theme.onAccent) }
             }
         }
-        .frame(width: size * 1.09, height: size)
+        // Whole points, so the picture's pixels land on the display's.
+        .frame(width: (size * 1.09).rounded(), height: size.rounded())
         .accessibilityHidden(true)
+    }
+}
+
+// MARK: Sharp pictures
+
+/// A bitmap shrunk once, properly, to the very pixels it will cover.
+///
+/// The catalogue's pictures are many times larger than they are shown: the mark is 720 pixels
+/// wide and stands 48 wide in Me on a 1x display. Left to the display, a picture is shrunk by
+/// reading four of its pixels for each pixel shown and skipping the rest, so edges turn to
+/// steps and thin lines break up (the owner's screenshot of Me, 31 December 2026). Core
+/// Graphics averages every pixel instead. Each size is made once and kept.
+///
+/// The quality is `.medium` on purpose: at these reductions it is the plain average of the
+/// pixels each new pixel stands for, while `.high` wears the shapes thin (a twentieth of the
+/// mark's ink at 48 pixels wide; `SharpPictureTests` measures both).
+enum SharpPicture {
+    /// NSCache is safe to use from any thread.
+    private nonisolated(unsafe) static let kept: NSCache<NSString, CGImage> = {
+        let cache = NSCache<NSString, CGImage>()
+        cache.countLimit = 96
+        return cache
+    }()
+
+    /// `source` drawn to fit a canvas of `wide` by `high` pixels, centred, keeping its shape.
+    /// `key` names the source among the kept bitmaps. A canvas the source already fits
+    /// pixel for pixel, or one that cannot be made, gives the source back.
+    static func image(_ key: String, _ source: CGImage, wide: Int, high: Int) -> CGImage {
+        guard wide > 0, high > 0, wide != source.width || high != source.height else { return source }
+        let name = "\(key)|\(wide)|\(high)" as NSString
+        if let made = kept.object(forKey: name) { return made }
+        guard let context = CGContext(
+            data: nil, width: wide, height: high, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return source }
+        context.interpolationQuality = .medium
+        context.draw(source, in: fit(CGSize(width: source.width, height: source.height), in: CGSize(width: wide, height: high)))
+        guard let made = context.makeImage() else { return source }
+        kept.setObject(made, forKey: name)
+        return made
+    }
+
+    /// Where a picture of `size` stands in a canvas, as large as fits and centred.
+    static func fit(_ size: CGSize, in canvas: CGSize) -> CGRect {
+        let scale = min(canvas.width / size.width, canvas.height / size.height)
+        let fitted = CGSize(width: size.width * scale, height: size.height * scale)
+        return CGRect(x: (canvas.width - fitted.width) / 2, y: (canvas.height - fitted.height) / 2,
+                      width: fitted.width, height: fitted.height)
+    }
+}
+
+/// A picture drawn sharp. It takes the space it is given and stands in it as large as fits,
+/// keeping its shape, from a bitmap made for exactly that many pixels of this display. A
+/// frame of whole points therefore shows the bitmap pixel for pixel.
+struct SharpImage: View {
+    /// Names the source among the kept bitmaps: the picture's name in its catalogue.
+    let key: String
+    let source: CGImage
+    var template = false
+    @Environment(\.displayScale) private var displayScale
+
+    var body: some View {
+        GeometryReader { proxy in
+            let wide = Int((proxy.size.width * displayScale).rounded()), high = Int((proxy.size.height * displayScale).rounded())
+            if wide > 0, high > 0 {
+                Image(decorative: SharpPicture.image(key, source, wide: wide, high: high), scale: displayScale)
+                    .renderingMode(template ? .template : .original)
+                    .resizable().interpolation(.high)
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+            }
+        }
     }
 }
 
