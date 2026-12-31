@@ -1,0 +1,993 @@
+{
+  "capture" : "window-server",
+  "clearBackground" : true,
+  "foreignMaterials" : [
+
+  ],
+  "frame" : [
+    2080,
+    1660,
+    540,
+    732
+  ],
+  "isKey" : true,
+  "isOpaque" : false,
+  "macOS" : "Version 27.3.1 (Build 26C91)",
+  "pixels" : {
+    "cornerAlpha" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "coveredBox" : [
+      36,
+      8,
+      505,
+      715
+    ],
+    "sizePoints" : [
+      540,
+      732
+    ]
+  },
+  "screen" : [
+    -843,
+    982,
+    3440,
+    1440
+  ],
+  "sheet" : [
+    60,
+    66,
+    420,
+    658
+  ],
+  "statusItem" : [
+    2140,
+    2392,
+    35,
+    30
+  ],
+  "trace" : [
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.009158015251159668,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.018288969993591309,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.02736198902130127,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.036460995674133301,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.045555949211120605,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.054738998413085938,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.063809990882873535,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.07290196418762207,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.08204495906829834,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.091185927391052246,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.10031700134277344,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.10947191715240479,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.11768198013305664,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.12684595584869385,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.13598597049713135,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.14513099193572998,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.15427792072296143,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.16346299648284912,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.17263901233673096,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.18184292316436768,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.19114601612091064,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.20011997222900391,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.20938694477081299,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.21863102912902832,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.22700202465057373,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.23620796203613281,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.24441301822662354,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.25362098217010498,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.26270496845245361,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.27191901206970215,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.28037595748901367,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.28863000869750977,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.29784691333770752,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.30641400814056396,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.31560993194580078,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.32426595687866211,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.33340692520141602,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.34241592884063721,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.35172092914581299,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.36060798168182373,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.36949598789215088,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.37869596481323242,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.3871619701385498,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.39640092849731445,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.40553498268127441,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.41474199295043945,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.42402994632720947,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.43332791328430176,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.44246792793273926,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.45177102088928223,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.46072196960449219,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.46977293491363525,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.47885799407958984,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.48758792877197266,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.49677300453186035,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.50600695610046387,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.51492094993591309,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.52403795719146729,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.53272795677185059,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.54202902317047119,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.55032896995544434,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.55952191352844238,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.56870102882385254,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.57777202129364014,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.58657300472259521,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.59500801563262939,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.60366296768188477,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.61287498474121094,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.62218892574310303,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.63139593601226807,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.64052391052246094,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.64906692504882812,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.6582869291305542,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.6674569845199585,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.67666995525360107,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.68581092357635498,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.69495201110839844,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.70312893390655518,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.71227896213531494,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.72149801254272461,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.7307279109954834,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.73953402042388916,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.74860799312591553,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.75790297985076904,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.76722192764282227,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.77638101577758789,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.78559398651123047,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.79477798938751221,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.80361092090606689,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.81205093860626221,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.82125401496887207,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.83048999309539795,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.83975398540496826,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.84862494468688965,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.85800302028656006,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.86698591709136963,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.87559294700622559,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.88492500782012939,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.89421200752258301,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.90350592136383057,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.91231393814086914,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.92162895202636719,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.93093001842498779,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.9396439790725708,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.94901001453399658,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.95831501483917236,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.96756291389465332,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.97603702545166016,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.98525893688201904,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 0.99448800086975098,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.0037399530410767,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.0130839347839355,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.022462010383606,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.0317950248718262,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.0406219959259033,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.049901008605957,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.0592359304428101,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.0684900283813477,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.0776709318161011,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.086967945098877,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.0962479114532471,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.1054630279541016,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.1146379709243774,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.1237329244613647,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.1329690217971802,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.1421480178833008,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.1514559984207153,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.1607569456100464,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.1692630052566528,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.1785519123077393,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.1878739595413208,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    },
+    {
+      "sheetHeight" : 658,
+      "sheetTop" : 724,
+      "t" : 1.1970369815826416,
+      "windowHeight" : 732,
+      "windowTop" : 2392
+    }
+  ],
+  "visibleFrame" : [
+    -843,
+    982,
+    3440,
+    1410
+  ],
+  "windowClass" : "DailyChallengeProof.PopupPanel",
+  "windowShadow" : false
+}

@@ -2,15 +2,62 @@
 
 Updated: 31 December 2026. Project: the owner's clone of this repository.
 
+## Mac 1.3.1 (23): three fixes in Me · 31 December 2026
+
+**Released on 31 December 2026 with the owner's approval.** Mac 1.3.1 (23) is the public Mac
+release: tag `v1.3.1`, built from `9270025`, Developer ID signed, notarized and stapled. The
+GitHub release holds the zip, its notes and the feed, whose newest item is 1.3.1 (23); the same
+three files are in the owner's `releases/` folder. The next upload of either app needs build 24
+or higher, and the iPhone's next version cannot be lower than 1.3.1.
+
+The owner's first look at 1.3, on a 1x external display, showed three faults in Me. This
+release fixes them and changes nothing else in the app:
+
+- **The mark looked pixelated.** The display was shrinking a 720-pixel picture to 48 itself,
+  skipping pixels. Pictures are now shrunk once to the pixels they cover (`SharpPicture` and
+  `SharpImage` in `Components.swift`): the mark, the badges and the jug's stills.
+  `SharpPictureTests` measures the average and the pixel-for-pixel drawing.
+- **The "?" beside Reminders opened nothing**: it was a picture with a tooltip. It is a key now.
+- **The Desktop widget's popover pointed at the middle of its row**, not at the "i". Both keys
+  now open a tip inside the popup (`Tips.swift`): the box keeps inside the section and a small
+  arrow points at the key that was pressed. `TipTests` measures the arrow against the key from
+  the pixels, and checks Escape, a second press, scrolling and one tip at a time.
+
+The rules are in [the design system](docs/design-system.md#components). The popup probe can
+press a tip's key (`tip-desktop-widget`, `tip-water-reminders`), and its Me screen now has the
+Reminders row, on a notification centre that asks and sends nothing.
+
+**Checked for the release.** `swift test` on the released tree: all passed, the interface target
+118 tests in 11 suites, the other targets 39, 5, 9, 90 and 99. Apple accepted the notarization
+and Gatekeeper accepts the app. An isolated copy of the release build opened its real popup on a
+1x display, and the WindowServer's captures show the mark smooth, the live jug on Today, and
+each tip with its arrow at its key (`docs/screenshots/real-popup/me-*-tip-*`; the `me-*`
+pictures beside them are older and lack the Reminders row). The feed's signature verifies and
+its seven older entries are unchanged. After publishing, the public feed and zip matched the
+staged files byte for byte, and the hosted `install.sh` installed 1.3.1 (23) into a temporary
+folder. The owner's installed 1.3 was not touched.
+
+**Not verified.** A tip's key pressed with a real pointer (the tests and the probe post the
+key's action). The tips read by VoiceOver. Me scrolled with a wheel while a tip is open. The
+update from 1.3 through Sparkle on an installed copy: the owner has 1.3 installed, and no run
+of an update to or from the redesign has been reported.
+
+**Not in this release.** Numbers standing off the middle of their discs in Journey's calendar
+were fixed the same afternoon in a side chat (`Numeral`, `NumeralTests`). The owner asked for
+this release to carry the three fixes above only, so that work is still uncommitted in the
+`mac-toy-direction` worktree and needs a release of its own (build 24 or higher).
+
+**Owner next:** on the installed 1.3, open **Me**, scroll to the version at the foot and click
+**Check for updates**; that is the first test of the update itself. Or run
+`curl -fsSL https://nikobenzo.github.io/daily-challenge/install.sh | bash`. Then press the "?"
+beside Reminders and the Desktop widget row.
+
 ## Mac 1.3 (22): a toy on a still stage · 31 December 2026
 
-**Released on 31 December 2026 with the owner's approval.** Mac 1.3 (22) is the public Mac
-release: tag `v1.3`, built from `ea6fcb3`, Developer ID signed, notarized and stapled. The
-GitHub release holds the zip, its notes and the feed, whose newest item is 1.3 (22); the same three
-files are in the owner's `releases/` folder. The owner
-approved it from pictures of the popup and had not run the build when it was published. The next
-upload of either app needs build 23 or higher, and the iPhone's next version cannot be lower
-than 1.3.
+**Released on 31 December 2026 with the owner's approval.** Mac 1.3 (22) was the public Mac
+release until 1.3.1 (23) that evening: tag `v1.3`, built from `ea6fcb3`, Developer ID signed,
+notarized and stapled. The owner approved it from pictures of the popup and had not run the
+build when it was published.
 
 The Mac popup is redrawn to the [Mac design system](docs/design-system.md): solid keys that sink
 when pressed, a still screen around them, colour only for done or next. Only the Mac app target
@@ -82,9 +129,8 @@ October look:** `docs/screenshots/sign-up/`, `time-zone/`, `account-tab/`,
 README's `hero.jpg`. The README and the friends guide went to `main` with the release, and the
 site's help pages now say Me for the Mac from 1.3 on.
 
-**Owner next:** install it (`curl -fsSL https://nikobenzo.github.io/daily-challenge/install.sh | bash`,
-or **Check for updates** in 1.2.1) and use it for a day: the motion, Reduce Motion, VoiceOver and
-the update itself have not been seen by a person. The parallel iPhone branch (`ios-toy-direction`)
+**Owner next:** use it for a day: the motion, Reduce Motion and VoiceOver have not been judged
+by a person. The parallel iPhone branch (`ios-toy-direction`)
 must be rebased onto `main` before it lands: it edits `HANDOFF.md` and `docs/brand.md` too, and a
 new jug model there changes the Mac ([AGENTS.md](AGENTS.md)).
 

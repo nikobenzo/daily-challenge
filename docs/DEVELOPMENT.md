@@ -75,7 +75,7 @@ For local development, `bash scripts/build-proof.sh --adhoc` keeps the old ad-ho
 
 The first launch after switching between an ad-hoc and a Developer ID build (or the reverse) changes the app's code identity, so macOS may ask once whether Daily Challenge may use its saved Keychain item; choose **Always Allow**, or sign in again if the session does not restore. The Keychain identifiers themselves are unchanged.
 
-The output is `build/Daily Challenge.app` and takes its version from `VERSION`. The public Mac release is 1.3 (22). The executable target, bundle identifier, Keychain service, and proof caches retain their old names to preserve identity. Quit the older proof before opening this app. Old `Daily Challenge Proof.app` / `DailyChallengeProof.zip` artifacts are legacy proof builds.
+The output is `build/Daily Challenge.app` and takes its version from `VERSION`. The public Mac release is 1.3.1 (23). The executable target, bundle identifier, Keychain service, and proof caches retain their old names to preserve identity. Quit the older proof before opening this app. Old `Daily Challenge Proof.app` / `DailyChallengeProof.zip` artifacts are legacy proof builds.
 
 ## First-Mac tracker checks
 
