@@ -26,6 +26,12 @@ major="$(sw_vers -productVersion | cut -d. -f1)"
 [ "$major" -ge "$MIN_MACOS_MAJOR" ] || die "Daily Challenge needs macOS $MIN_MACOS_MAJOR or newer (this Mac has $(sw_vers -productVersion))."
 [ "$(sysctl -n hw.optional.arm64 2>/dev/null || echo 0)" = "1" ] || die "Daily Challenge for Mac needs an Apple silicon Mac."
 
+# The iPhone app has the same name. Installed from the App Store on a Mac, it takes this place, and
+# only its owner (the system) may remove it, so ask instead of failing halfway through a swap.
+if [ -z "${DC_INSTALL_DIR:-}" ] && [ -e "/Applications/$APP_NAME/WrappedBundle" ]; then
+  die "The iPhone version of Daily Challenge is in Applications. Quit it, move it to the Trash, then run this again. Your synced challenge is not affected."
+fi
+
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/dailychallenge-install.XXXXXX")"
 cleanup() { rm -rf "$TMP"; }
 trap cleanup EXIT

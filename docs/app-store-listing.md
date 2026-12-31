@@ -121,6 +121,9 @@ The support page lists a contact email, as Apple requires.
 
 - Price: **Free** (price tier 0), no in-app purchases, no subscriptions.
 - Availability: **all countries and regions** (leave every storefront selected).
+- Mac: **off**. Under **iPhone and iPad Apps on Apple Silicon Mac**, clear **Make this app available**. It is on by
+  default, covers every version, and has no field in the App Store Connect API. The Mac has its own menu bar app; while
+  this is on, the App Store installs the iPhone app over it. People who already have it on a Mac keep it.
 - Release: 1.2 is set to release automatically once approved, without a phased release (1.1 was manual).
 
 ## Age rating

@@ -13,6 +13,10 @@ settings:
     DEVELOPMENT_TEAM: L644Y3WX5T
     CODE_SIGN_STYLE: Automatic
     TARGETED_DEVICE_FAMILY: "1"
+    # The Mac has its own menu bar app: this one never runs there from Xcode. The App Store's
+    # switch is separate (docs/app-store-listing.md#pricing-and-availability).
+    SUPPORTS_MACCATALYST: NO
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
     SWIFT_STRICT_CONCURRENCY: complete
 packages:
   # The repository root package: only its ChallengeCore and ChallengeSyncKit libraries are
