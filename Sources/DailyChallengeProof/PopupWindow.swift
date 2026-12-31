@@ -523,7 +523,9 @@ enum MenuBarJug {
         let level = Int((min(1, max(0, fill)) * 8).rounded())
         if let cached = cache[level] { return cached }
         let size = CGSize(width: 19, height: 17)
-        let image = NSImage(size: size, flipped: true) { _ in
+        // AppKit may run this handler on any thread, so it must not belong to the main actor:
+        // in Swift 6 a main-actor closure called from another thread stops the app.
+        let image = NSImage(size: size, flipped: true) { @Sendable _ in
             let body = Self.body(in: CGRect(x: 1.2, y: 1.2, width: 12.6, height: 14.6))
             if level > 0 {
                 NSGraphicsContext.saveGraphicsState()
@@ -552,7 +554,7 @@ enum MenuBarJug {
     }
 
     /// A short neck over a round belly, as the brand's jug stands.
-    private static func body(in rect: CGRect) -> NSBezierPath {
+    private nonisolated static func body(in rect: CGRect) -> NSBezierPath {
         let path = NSBezierPath()
         let neck = rect.width * 0.28, lip = rect.height * 0.16
         path.move(to: CGPoint(x: rect.midX - neck, y: rect.minY))

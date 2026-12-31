@@ -24,7 +24,11 @@ struct HistoryTrackerView: View {
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .onAppear { month = monthStart(model.selectedDay) }
-        .onChange(of: model.selectedDay) { _, _ in showingAudit = true }
+        // A day chosen from outside the grid (Today's week strip, the path) brings its month.
+        .onChange(of: model.selectedDay) { _, day in
+            showingAudit = true
+            month = monthStart(day)
+        }
     }
 
     // MARK: Calendar

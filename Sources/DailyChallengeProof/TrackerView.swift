@@ -21,6 +21,8 @@ struct TrackerView: View {
     @State var setupTargets = Challenge.Targets.standard
     /// Journey's own three views; a week day pressed on Today opens the calendar.
     @State var journey = JourneyMode.path
+    /// A day pressed on Today's week strip, kept until Journey has opened on it.
+    @State private var opening: Date?
     @State private var isVisible = false
     @State private var choosingStart = false
     @State private var showingRules = false
@@ -79,7 +81,10 @@ struct TrackerView: View {
         }
         .onChange(of: section) { _, selection in
             if selection == .today { model.showToday() }
-            if selection == .journey { model.selectHistoryDay(model.today) }
+            // Journey opens on today, unless a day pressed on Today's week strip is waiting.
+            // This runs after `open` has returned, so `open` cannot select the day itself.
+            if selection == .journey { model.selectHistoryDay(opening ?? model.today) }
+            opening = nil
         }
         .onReceive(NotificationCenter.default.publisher(for: AppDelegate.showToday)) { _ in
             model.showToday()
@@ -88,6 +93,10 @@ struct TrackerView: View {
         // Only the developer popup probe posts this; it switches exactly as the tab bar does.
         .onReceive(NotificationCenter.default.publisher(for: PopupProbe.selectSection)) { note in
             if auth.ownerID != nil, let value = note.object as? TrackerSection { select(value) }
+        }
+        // Only the interface tests post this; it opens the day exactly as the week strip does.
+        .onReceive(NotificationCenter.default.publisher(for: PopupProbe.openWeekDay)) { note in
+            if section == .today, model.challenge != nil, let day = note.object as? Date { open(day) }
         }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didWakeNotification)) { _ in
             model.refresh()
@@ -116,8 +125,9 @@ struct TrackerView: View {
     /// A day pressed on Today's week strip: that day in Journey's calendar, ready to correct.
     private func open(_ day: Date) {
         journey = .calendar
+        guard section != .journey else { return model.selectHistoryDay(day) }
+        opening = day
         section = .journey
-        model.selectHistoryDay(day)
     }
 
     // MARK: Sections

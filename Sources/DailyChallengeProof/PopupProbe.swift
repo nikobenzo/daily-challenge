@@ -66,6 +66,8 @@ struct PopupProbe {
     static let finishDay = Notification.Name("DailyChallengePopupProbeFinishDay")
     /// Clicks Today's Extras row header the way a person does (also used by the interface fixtures).
     static let toggleExtrasRow = Notification.Name("DailyChallengePopupProbeToggleExtrasRow")
+    /// Presses a day on Today's week strip (object: Date) the way a person does (used by the interface tests).
+    static let openWeekDay = Notification.Name("DailyChallengePopupProbeOpenWeekDay")
     static let current = PopupProbe(environment: ProcessInfo.processInfo.environment, bundleID: Bundle.main.bundleIdentifier)
     private static let defaultsSuite = "app.daily-challenge.popup-probe.defaults"
 
