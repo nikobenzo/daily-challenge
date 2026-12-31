@@ -2,11 +2,15 @@
 
 Updated: 31 December 2026. Project: the owner's clone of this repository.
 
-## Mac redesign: a toy on a still stage · 31 December 2026
+## Mac 1.3 (22): a toy on a still stage · 31 December 2026
 
-**Built on branch `mac-toy-direction`, awaiting the owner's approval, not released.** The work is
-uncommitted in the working tree. `VERSION` is still 1.2.1 (21), nothing is notarized or published,
-and the public Mac release keeps the October look until the owner approves this one.
+**Released on 31 December 2026 with the owner's approval.** Mac 1.3 (22) is the public Mac
+release: tag `v1.3`, built from `ea6fcb3`, Developer ID signed, notarized and stapled. The
+GitHub release holds the zip, its notes and the feed, whose newest item is 1.3 (22); the same three
+files are in the owner's `releases/` folder. The owner
+approved it from pictures of the popup and had not run the build when it was published. The next
+upload of either app needs build 23 or higher, and the iPhone's next version cannot be lower
+than 1.3.
 
 The Mac popup is redrawn to the [Mac design system](docs/design-system.md): solid keys that sink
 when pressed, a still screen around them, colour only for done or next. Only the Mac app target
@@ -46,23 +50,43 @@ its own renderer (`"capture": "cacheDisplay+jug"`). The probe measured the popup
 0.43 to 1 in about 0.25 s) and its tuck (back to 0.45 with a fade in about 0.2 s); the window's
 top edge does not move.
 
+**Checked for the release.** Apple accepted the notarization and Gatekeeper reports "Notarized
+Developer ID". A copy signed like the release, with the hardened runtime and the probe's bundle ID,
+drew the live jug on Today, Journey and the day-done scene. After publishing, the public feed and
+zip matched the staged files byte for byte, and the hosted `install.sh` installed 1.3 (22) into a
+temporary folder. The feed's signature for the zip verifies against the key in
+the app, and the feed URL, key and bundle ID are those of 1.2.1 (21), so installed copies accept
+the update.
+
+**Found by review before release, and fixed.** A finished day pressed on Today's week strip opened
+today in Journey's calendar, so a correction made there would have landed on today:
+`TrackerView` now keeps the pressed day until Journey has opened (`WeekStripOpenTests`). The
+menu-bar jug's drawing handler belonged to the main actor and would have stopped the app if AppKit
+drew it from another thread: it is now free of the actor (`MenuBarJugDrawingTests`).
+
 **Tests.** `swift test` on 31 December 2026: all passed with no known issues. The interface
-target ran 109 tests in 7 suites; the other targets ran 39, 5, 9, 90 and 99.
+target ran 111 tests in 9 suites; the other targets ran 39, 5, 9, 90 and 99. A run narrowed with
+`--filter` to a test that hosts Today can report its tests passed and then end with signal 11:
+the process exits while RealityKit is still loading the jug's model. The whole suite ends cleanly.
 
 **Not verified.** WindowServer screenshots or videos of the popup. Reduce Motion and VoiceOver by
-a person. macOS 14 at run time, where the jug is its still picture. A Developer ID or notarized
-build. The jug's [known gaps against the iPhone](docs/jug-character.md#on-the-mac).
+a person. macOS 14 at run time, where the jug is its still picture. The update from 1.2.1 through
+Sparkle on an installed copy. The jug's
+[known gaps against the iPhone](docs/jug-character.md#on-the-mac).
 
 **Pictures.** `docs/screenshots/real-popup/`, `docs/screenshots/onboarding/` and
 `docs/assets/mac/` (the README's two Mac pictures) were remade from this branch on 31 December
 2026; the October captures of the first two are kept in their `glass-2026-10/`. **Still showing the
 October look:** `docs/screenshots/sign-up/`, `time-zone/`, `account-tab/`,
-`appearance-fixtures/`, `popup-edges/` and the popup pictures in `mac-customization/`, the
-README's `hero.jpg`, and the site. The README and the friends guide already use this branch's
-words (the jug icon, Journey, Me), so they should reach `main` with the release, not before.
+`appearance-fixtures/`, `popup-edges/`, the popup pictures in `mac-customization/` and the
+README's `hero.jpg`. The README and the friends guide went to `main` with the release, and the
+site's help pages now say Me for the Mac from 1.3 on.
 
-**Owner next:** look at the build and approve or ask for changes. To release it afterwards, raise
-`VERSION` (build 22 or higher) and follow [releases](docs/releases.md).
+**Owner next:** install it (`curl -fsSL https://nikobenzo.github.io/daily-challenge/install.sh | bash`,
+or **Check for updates** in 1.2.1) and use it for a day: the motion, Reduce Motion, VoiceOver and
+the update itself have not been seen by a person. The parallel iPhone branch (`ios-toy-direction`)
+must be rebased onto `main` before it lands: it edits `HANDOFF.md` and `docs/brand.md` too, and a
+new jug model there changes the Mac ([AGENTS.md](AGENTS.md)).
 
 ## Mac and iPhone stay separate · 31 December 2026
 
@@ -76,14 +100,13 @@ App Store Connect on 31 December
 ([where](docs/app-store-listing.md#pricing-and-availability)); the public API has no field for it.
 The listing still offered the Mac at the time of writing, so check that "Requires macOS" has gone.
 
-**Mac 1.2.1 (21)** is the public Mac release, tag `v1.2.1`. It has the jug icon, and water alerts
+**Mac 1.2.1 (21)**, tag `v1.2.1`, was the public Mac release until 1.3 (22) that afternoon. It has the jug icon, and water alerts
 already delivered are cleared when the app starts, when its popup opens and when reminders are
 turned off. Before that, macOS showed the last one again at every wake. The rest is 1.2's Mac code
 with the shared sync and storage work the iPhone shipped in 1.2. It is signed, notarized and
 installed on the owner's Mac, where its first start removed the alert 1.2 had left. All 323 Swift
 tests and the sync reference check passed. `site/install.sh` now asks for the iPhone app to be
-moved to the Trash instead of failing halfway. The next upload of either app needs build 22 or
-higher.
+moved to the Trash instead of failing halfway. Build 22 then went to Mac 1.3.
 
 **Open:** the owner's iPhone still showed the old drop on alerts after updating to 1.2.1 (20). The
 shipped icons are all the jug; Apple says a restart is needed before notifications use a new icon
@@ -354,7 +377,7 @@ Fixture tests cover validation, round trips, undo, derived recalculation, backup
 
 ## What exists now
 
-The Mac screens below are this branch's redesign, which is not released. The public 1.2.1 (21) still has the October popup: Today with rings, History and Account, and none of Journey's Path and Badges, the week strip, the "Next up" line or the day-done scene.
+The Mac screens below are the redesign released as 1.3 (22). Versions up to 1.2.1 (21) have the October popup: Today with rings, History and Account, and none of Journey's Path and Badges, the week strip, the "Next up" line or the day-done scene.
 
 - **Native SwiftUI menu-bar app**, no normal Dock icon/main window. Running bundle: `build/Daily Challenge.app`, version **0.2.0**. Archive: `build/DailyChallenge.zip`.
 - **Setup:** authenticated account, server adoption/preflight, explicit start-date and timezone choice only when no challenge exists, the daily five as rows that can be changed. Setup cannot overwrite an existing challenge.

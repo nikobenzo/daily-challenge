@@ -6,10 +6,9 @@ offers repeat choices at creation. The build embeds a read-only Mac widget. See
 [colours, extras and widget verification](mac-customization-and-widget.md) for isolated
 build commands, evidence and signed-installation acceptance.
 
-Mac redesign (31 December 2026, not released): on branch `mac-toy-direction` the popup is one
-solid slab with three tabs, Today, Journey and Me, and the jug is the iPhone's 3D character. The
-notes below describe that build; the public 1.2.1 (21) still has the October popup with History
-and Account. See the [design system](design-system.md) and the [handoff](../HANDOFF.md).
+Mac redesign (released as 1.3 (22) on 31 December 2026): the popup is one solid slab with three
+tabs, Today, Journey and Me, and the jug is the iPhone's 3D character. The notes below describe
+that build; versions up to 1.2.1 (21) have the October popup with History and Account. See the [design system](design-system.md) and the [handoff](../HANDOFF.md).
 
 
 # Daily Challenge
@@ -76,7 +75,7 @@ For local development, `bash scripts/build-proof.sh --adhoc` keeps the old ad-ho
 
 The first launch after switching between an ad-hoc and a Developer ID build (or the reverse) changes the app's code identity, so macOS may ask once whether Daily Challenge may use its saved Keychain item; choose **Always Allow**, or sign in again if the session does not restore. The Keychain identifiers themselves are unchanged.
 
-The output is `build/Daily Challenge.app` and takes its version from `VERSION`. The public Mac release is 1.2.1 (21). The executable target, bundle identifier, Keychain service, and proof caches retain their old names to preserve identity. Quit the older proof before opening this app. Old `Daily Challenge Proof.app` / `DailyChallengeProof.zip` artifacts are legacy proof builds.
+The output is `build/Daily Challenge.app` and takes its version from `VERSION`. The public Mac release is 1.3 (22). The executable target, bundle identifier, Keychain service, and proof caches retain their old names to preserve identity. Quit the older proof before opening this app. Old `Daily Challenge Proof.app` / `DailyChallengeProof.zip` artifacts are legacy proof builds.
 
 ## First-Mac tracker checks
 

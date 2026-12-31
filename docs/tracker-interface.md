@@ -4,7 +4,7 @@
 
 The user approved connecting the local foundation to the native menu-bar popup.
 
-The popup was redrawn on 31 December 2026 ([design system](design-system.md)). That redesign is built on branch `mac-toy-direction` and not released: the public 1.2.1 (21) still has the October popup, with Today's rings, History and Account. This page describes the redesign.
+The popup was redrawn on 31 December 2026 ([design system](design-system.md)). It was released as Mac 1.3 (22) the same day; versions up to 1.2.1 (21) have the October popup, with Today's rings, History and Account. This page describes 1.3.
 
 - Menu bar → the jug's outline, filled to one of nine levels with the day's water. A click throws the popup out of the icon; Escape, the icon or a click outside tucks it back.
 - Authenticated account → server adoption or explicit start-date and timezone setup (searchable picker defaulting to this Mac's zone; never shown when adopting); see [setup behavior](DEVELOPMENT.md#first-mac-tracker-checks). The daily five are shown as rows that can be changed.
