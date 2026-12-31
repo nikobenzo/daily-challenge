@@ -67,7 +67,7 @@ struct LaunchAtLoginSettings: View {
                 }
                 .foregroundStyle(Theme.textPrimary)
             }
-            .toggleStyle(GlassToggleStyle())
+            .toggleStyle(ToyToggleStyle())
             .frame(minHeight: 44)
             .help(model.statusMessage)
             .accessibilityLabel("Launch at login on this Mac")
@@ -75,7 +75,7 @@ struct LaunchAtLoginSettings: View {
             // On and off are the switch itself; only states needing action are spelled out.
             if model.status == .requiresApproval || model.status == .notFound {
                 Label(model.statusMessage, systemImage: "exclamationmark.circle")
-                    .font(Theme.Fonts.caption).foregroundStyle(Theme.amberText)
+                    .font(Theme.Fonts.caption).foregroundStyle(Theme.danger)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, 36)
             }

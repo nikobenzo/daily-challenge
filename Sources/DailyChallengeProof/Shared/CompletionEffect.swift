@@ -63,9 +63,12 @@ struct CompletionEffect: View {
         Label(kind == .milestone ? "75 consecutive days!" : kind == .extras ? "All extras done!" : "All five complete!",
               systemImage: kind == .milestone ? "trophy.fill" : kind == .extras ? "checklist.checked" : "checkmark.seal.fill")
             .font(kind == .milestone ? Theme.Fonts.appName : Theme.Fonts.pill)
-            .foregroundStyle(Theme.doneText)
-            .padding(.horizontal, 14).padding(.vertical, 9)
-            .background(Theme.solidGlass, in: Capsule(style: .circular))
-            .overlay { Capsule(style: .circular).strokeBorder(Theme.done, lineWidth: 1.5) }
+            .foregroundStyle(Theme.onAccent)
+            .padding(.horizontal, 14).frame(height: 40)
+            .background(RoundedRectangle(cornerRadius: Theme.Size.keyRadius, style: .continuous).fill(Theme.accent))
+            .padding(.bottom, Theme.Size.keyLip)
+            .background(alignment: .bottom) {
+                RoundedRectangle(cornerRadius: Theme.Size.keyRadius, style: .continuous).fill(Theme.accentLip).padding(.top, Theme.Size.keyLip)
+            }
     }
 }

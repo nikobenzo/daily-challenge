@@ -109,16 +109,16 @@ Daily Challenge keeps a 75-day challenge simple. Every day you aim for five goal
 
 ### Mac menu bar
 
-Click the drop icon in the menu bar and your day is right there. These images follow your GitHub light or dark theme.
+Click the jug icon in the menu bar and your day is right there. These images follow your GitHub light or dark theme.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mac/today-extras-dark.png">
-    <img src="docs/assets/mac/today-extras-light.png" alt="Mac menu bar popup showing the Today view with goal rings, extras and the water jug" width="360">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mac/today-dark.png">
+    <img src="docs/assets/mac/today-light.png" alt="Mac menu bar popup showing Today: day 12 of 75, the 3D water jug at 3,150 ml, the five goals as round buttons and the extras" width="360">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mac/history-dark.png">
-    <img src="docs/assets/mac/history-light.png" alt="Mac menu bar popup showing the History calendar and the activity for a selected day" width="360">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mac/journey-dark.png">
+    <img src="docs/assets/mac/journey-light.png" alt="Mac menu bar popup showing Journey: the 75 days as a path of stages, with the jug standing on today" width="360">
   </picture>
 </p>
 
@@ -140,7 +140,7 @@ The script downloads the [latest release](https://github.com/nikobenzo/daily-cha
 
 1. Download the zip from the [latest release](https://github.com/nikobenzo/daily-challenge/releases/latest).
 2. Unzip it and drag **Daily Challenge** to Applications.
-3. Open it. A welcome window shows the first steps; after that, click the drop icon in the menu bar.
+3. Open it. A welcome window shows the first steps; after that, click the jug icon in the menu bar.
 
 </details>
 

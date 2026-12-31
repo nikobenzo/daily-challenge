@@ -6,8 +6,8 @@ import Testing
 @testable import DailyChallengeProof
 
 /// Custom daily goals and repeating extras on the Mac (phases P2, P4 and P5): the day's
-/// targets on Today, History and the jug, setup's rows and editors, Account › Daily goals,
-/// the Activity audit, the welcome window's text and the repeat picker. Every fixture is
+/// targets on Today, Journey's calendar and the jug, setup's rows and editors, Me › Daily
+/// goals, the Activity audit, the welcome window's text and the repeat picker. Every fixture is
 /// a temporary directory with a synthetic account; nothing touches real data or a server.
 /// With `DAILY_CHALLENGE_SNAPSHOT_DIR` set, each surface is written there in Light and Dark.
 @Suite(.serialized) @MainActor
@@ -51,7 +51,6 @@ struct DailyGoalsTests {
         for dark in [false, true] {
             let host = NSHostingView(rootView: content
                 .frame(width: width)
-                .environment(\.trackerLiquidGlassOverride, false)
                 .environment(\.trackerReduceMotionOverride, true)
                 .environment(\.colorScheme, dark ? .dark : .light))
             host.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
@@ -82,7 +81,7 @@ struct DailyGoalsTests {
 
     // MARK: P2: each day's targets everywhere
 
-    @Test func todayHistoryAndTheJugFollowTheDaysTargets() throws {
+    @Test func todayJourneyAndTheJugFollowTheDaysTargets() throws {
         try withModel { model, auth, appearance in
             let start = Self.now.addingTimeInterval(-86_400)
             model.startChallenge(on: start, timeZone: Self.london)
@@ -100,11 +99,11 @@ struct DailyGoalsTests {
             #expect(yesterday.targets == .standard, "Earlier days keep the goals they had")
             try Self.render(TrackerPopup(model: model, auth: auth, appearance: appearance), name: "goals-today")
             model.selectHistoryDay(Self.now)
-            try Self.render(TrackerPopup(model: model, auth: auth, appearance: appearance, section: .history),
-                            name: "goals-history")
+            try Self.render(TrackerPopup(model: model, auth: auth, appearance: appearance, section: .journey, journey: .calendar),
+                            name: "goals-journey-calendar")
             model.selectHistoryDay(start)
-            try Self.render(TrackerPopup(model: model, auth: auth, appearance: appearance, section: .history),
-                            name: "goals-history-before-change")
+            try Self.render(TrackerPopup(model: model, auth: auth, appearance: appearance, section: .journey, journey: .calendar),
+                            name: "goals-journey-calendar-before-change")
             model.showToday()
         }
     }
@@ -162,15 +161,16 @@ struct DailyGoalsTests {
         }
     }
 
-    // MARK: P4: setup, Account › Daily goals, Activity, welcome
+    // MARK: P4: setup, Me › Daily goals, Activity, welcome
 
     @Test func setupShowsFiveRowsAndStartsWithTheChosenGoals() throws {
         try withModel { model, auth, appearance in
             let standard = try Self.render(TrackerView(model: model, auth: auth, setupTimeZone: Self.london)
                 .environment(appearance), name: "goals-setup")
-            // No taller than History and Account, which share the tallest sheet.
-            let tallest = Theme.Size.headerHeight + Theme.Size.wideSectionHeight + Theme.Size.footerHeight + 24
-            #expect(standard.height <= tallest, "Setup fits under the menu bar (\(standard.height))")
+            // No taller than Journey and Me, whose shared slab this rule has always measured
+            // setup against: their section, the tab bar under its rule, and the lip.
+            let tallest = Theme.Size.wideSectionHeight + Theme.Size.rule + Theme.Size.tabBarHeight + Theme.Size.slabLip
+            #expect(standard.height <= tallest, "Setup fits under the menu bar (\(standard.height), \(tallest))")
             try Self.render(TrackerView(model: model, auth: auth, setupTimeZone: Self.london, setupTargets: Self.custom)
                 .environment(appearance), name: "goals-setup-custom")
             model.startChallenge(on: Self.now.addingTimeInterval(-2 * 86_400), timeZone: Self.london, targets: Self.custom)
@@ -203,13 +203,13 @@ struct DailyGoalsTests {
             model.selectHistoryDay(Self.now)
             #expect(model.history.map { HistoryTrackerView.auditText(model, $0) }
                     == ["Walk changed to Yoga · 30 min", "Water now 3,000 ml · 330 ml glass"], "Newest first")
-            let size = try Self.render(TrackerPopup(model: model, auth: auth, appearance: appearance, section: .history),
-                                       name: "goals-history-audit")
+            let size = try Self.render(TrackerPopup(model: model, auth: auth, appearance: appearance, section: .journey, journey: .calendar),
+                                       name: "goals-journey-calendar-audit")
             #expect(size.width == 420)
             model.showToday()
             try Self.render(VStack(spacing: 0) { DailyGoalsSettings(model: model, expanded: true) }
                 .padding(.horizontal, Theme.Size.sectionHorizontal).padding(.vertical, 10)
-                .trackerSurface(), name: "goals-account")
+                .trackerSurface(), name: "goals-me")
             // A rename keeps the amount; a later change on the same day wins.
             next.walk = Challenge.Target(name: "Pilates", amount: 30, unit: .minutes, icon: "pilates")
             #expect(model.setTargets(next) == nil)
@@ -251,7 +251,7 @@ struct DailyGoalsTests {
         #expect(chosen == "3,000 ml of water, Gym 45 min, Yoga 30 min, No sugar and Audiobook 20 min, every day.")
         #expect(!chosen.contains("Bible") && !chosen.contains("4 litres"))
         #expect(WelcomeStepRow.started(startLabel: "Mon 12 Oct", targets: Self.custom)
-                == "Day 1 is Mon 12 Oct. Click the drop in the menu bar each day to log 3,000 ml of water, Gym 45 min, Yoga 30 min, No sugar and Audiobook 20 min.")
+                == "Day 1 is Mon 12 Oct. Click the jug in the menu bar each day to log 3,000 ml of water, Gym 45 min, Yoga 30 min, No sugar and Audiobook 20 min.")
         for text in [standard, chosen, WelcomeStepRow.detail(.startDate)] {
             #expect(!text.contains("—") && !text.contains("–"), "No em or en dashes in public text")
         }
@@ -273,14 +273,17 @@ struct DailyGoalsTests {
                         name: "goals-editor-too-long", width: nil)
     }
 
-    @Test func longNamesFitTheRingRow() throws {
+    @Test func longNamesFitTheGoalStops() throws {
         try withModel { model, _, _ in
             var targets = Self.custom
             targets.bibleReading = Challenge.Target(name: "Scripture memorising", amount: 20, unit: .minutes, icon: "bible")
             targets.walk = Challenge.Target(name: "Evening stretching", amount: 15, unit: .minutes, icon: "stretch")
             model.startChallenge(on: Self.now, timeZone: Self.london, targets: targets)
-            let size = try Self.render(RingRow(model: model).padding(.horizontal, 12), name: "goals-rings-long-names")
+            let stops = GoalStops(model: model)
+            let size = try Self.render(stops, name: "goals-stops-long-names")
             #expect(size.width == 420, "Long names scale down and truncate instead of widening the row")
+            // The row's own 12 pt of padding each side leaves a fifth of the rest for each name.
+            #expect(GoalStops.labelWidth <= (Theme.Size.panelWidth - 24) / 5, "A name stays inside its fifth of the row")
         }
     }
 

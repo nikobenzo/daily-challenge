@@ -61,7 +61,7 @@ final class SoftwareUpdates: NSObject, SPUStandardUserDriverDelegate {
     nonisolated func standardUserDriverShouldHandleShowingScheduledUpdate(
         _ update: SUAppcastItem, andInImmediateFocus immediateFocus: Bool
     ) -> Bool {
-        // Near launch Sparkle shows the update itself; later ones wait in Account › About.
+        // Near launch Sparkle shows the update itself; later ones wait in Me's update row.
         immediateFocus
     }
 
@@ -91,7 +91,7 @@ final class SoftwareUpdates: NSObject, SPUStandardUserDriverDelegate {
     }
 }
 
-/// The About row's update state: an amber version chip and Install when an update is
+/// The update row's state on Me: the new version's chip and Install when an update is
 /// waiting, otherwise a check-for-updates icon. The wrench sits after it in AccountView.
 struct SoftwareUpdateSettings: View {
     let updates: SoftwareUpdates?
@@ -99,19 +99,19 @@ struct SoftwareUpdateSettings: View {
     var body: some View {
         if let updates, updates.isConfigured {
             if let version = updates.availableVersion {
-                Badge(symbol: "arrow.down.circle", text: version, fill: Theme.amberTint, foreground: Theme.amberText, height: 30)
+                Badge(symbol: "arrow.down.circle", text: version, fill: Theme.dangerTint, foreground: Theme.danger, height: 30)
                     .help("Version \(version) is available")
                     .accessibilityLabel("Version \(version) is available")
                 Spacer(minLength: 4)
                 Button("Install") { updates.checkForUpdates() }
-                    .buttonStyle(PrimaryPillStyle(height: 36, expands: false))
+                    .buttonStyle(KeyStyle.primary(height: 36, expands: false))
                     .disabled(!updates.canCheck)
                     .help("Install update. Daily Challenge also checks once a day on its own.")
                     .accessibilityLabel("Install update")
             } else {
                 Spacer(minLength: 4)
                 Button { updates.checkForUpdates() } label: { Image(systemName: "arrow.triangle.2.circlepath") }
-                    .buttonStyle(RoundIconStyle(size: 36))
+                    .buttonStyle(RoundKeyStyle(size: 36))
                     .disabled(!updates.canCheck)
                     .help("Check for updates. Updates install from inside the app; it also checks once a day on its own.")
                     .accessibilityLabel("Check for updates")

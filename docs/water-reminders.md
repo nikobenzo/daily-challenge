@@ -24,7 +24,7 @@ pour the app hasn't seen yet.
 
 ## Mac
 
-Account settings, next to Appearance, contain an opt-in **Water reminders on this
+The settings in **Me** contain an opt-in **Water reminders on this
 Mac** toggle, interval, and active window in the challenge's timezone. Default: off,
 every 90 minutes, 09:00–21:00 in that timezone (Europe/Jersey for challenges
 started before timezones were chosen). Defaults yield 09:00, 10:30, 12:00, 13:30, 15:00,
@@ -106,7 +106,7 @@ fake notification centre and do not change that acceptance limitation.
 The owner, not automated testing, installs the updated real app without running
 two writers. Keep the same app login and identifiers; never reset challenge data.
 
-- [ ] Choose one Mac to remind; leave the other off. Enable in Account and allow
+- [ ] Choose one Mac to remind; leave the other off. Enable in Me and allow
   the native permission request if offered. If refused/denied, inspect System
   Settings > Notifications > Daily Challenge. Record real authorization state;
   do not bypass device policy or signing controls.

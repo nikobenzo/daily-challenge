@@ -1,6 +1,6 @@
 # Self sign-up and password reset
 
-The signed-out popup offers three screens: **Sign in**, **Create account** and **Forgot password?**. A new account is confirmed with an 8-digit code emailed through custom SMTP (Resend). A forgotten password is reset with a code too. The app accepts any code of 6 to 10 digits, every length Supabase can be set to send, so the dashboard's code length can never again leave someone holding a code the app refuses. The code is typed into the popup, so there are no links, no browser round trip and no custom URL scheme. Fixture renders of every screen, Light and Dark, are in [screenshots/sign-up](screenshots/sign-up/).
+The signed-out popup offers three screens: **Sign in**, **Create account** and **Forgot password?**. A new account is confirmed with an 8-digit code emailed through custom SMTP (Resend). A forgotten password is reset with a code too. The app accepts any code of 6 to 10 digits, every length Supabase can be set to send, so the dashboard's code length can never again leave someone holding a code the app refuses. The code is typed into the popup, so there are no links, no browser round trip and no custom URL scheme. Fixture renders of every screen, Light and Dark, are in [screenshots/sign-up](screenshots/sign-up/); they were taken in October, before the Mac's look changed on 31 December 2026 ([design system](design-system.md)).
 
 Until the owner completes the dashboard steps below, existing sign-in keeps working unchanged. Create account shows "New accounts are switched off for this app right now…" while sign-ups are disabled. If sign-ups are enabled before custom SMTP works, Supabase's built-in sender refuses to email non-team addresses and the app says "The app can't send email to that address yet…".
 
@@ -13,7 +13,7 @@ Until the owner completes the dashboard steps below, existing sign-in keeps work
 | Resend code (sign-up) | `auth.resend(email:type: .signup)` | New code; the link shows the 60-second wait instead of a dead button |
 | Forgot password? | `auth.resetPasswordForEmail(_:)` | Same answer whether or not the address has an account |
 | Choose a new password | `auth.verifyOTP(email:token:type: .recovery)`, then `auth.update(user: UserAttributes(password:))` | One step: the code and the new password are entered together. The recovery session is kept only once the new password is saved; if saving fails or is interrupted, the app signs out on this Mac and asks the person to start again |
-| Account → Change password | `ProofModel.changePassword(new:)` → `auth.update(user:)` | Requires a signed-in session; the inline form clears both fields on save, failure or Cancel |
+| Me → Change password | `ProofModel.changePassword(new:)` → `auth.update(user:)` | Requires a signed-in session; the inline form clears both fields on save, failure or Cancel |
 
 New passwords (Create account, Choose a new password, Change password) need at least 10 characters with at least one letter and one number; the hint under the field says so before anything is sent. Existing accounts with shorter passwords keep signing in: the rule is checked only when a password is chosen.
 
@@ -108,12 +108,12 @@ With **Confirm email** and **Confirm phone** both on, signing up with an address
 
 Use an address you control that is **not** the existing account, for example a Gmail plus alias. Do not use the real account and do not start a challenge with the test account (see Known behaviour about deleting it).
 
-- [ ] Preferably on a Mac that is not signed in to the real account. If you use your own Mac, wait for a synced challenge footer first, then **Sign out on this Mac**. Local data for each account is kept separately and returns when you sign back in.
+- [ ] Preferably on a Mac that is not signed in to the real account. If you use your own Mac, wait until the sync row at the top of **Me** says "Up to date", then **Sign out on this Mac**. Local data for each account is kept separately and returns when you sign back in.
 - [ ] **Create account** → the code arrives from `Daily Challenge <no-reply@mail.nextsyntesys.com>` within a minute (check spam). Resend → **Emails** shows it as delivered.
 - [ ] The emailed code has 8 digits, and the email says it expires in 15 minutes.
 - [ ] A password without a number, or shorter than 10 characters, keeps **Create account** disabled and the hint says why.
 - [ ] Wrong code → "That code is wrong or has expired…". **Resend code** shows a countdown, then sends a new code. Correct code → signed in, challenge setup appears.
-- [ ] Account → **Change password** → new password → "Changed". Sign out and sign in with it.
+- [ ] Me → **Change password** → new password → "Changed". Sign out and sign in with it.
 - [ ] Sign out, **Forgot password?** → code arrives → new password → signed in. Sign out and sign in with the new password.
 - [ ] Create account again with the same address → "An account with this email already exists, try signing in."
 - [ ] Sign back in to the real account and check the challenge, water and history are unchanged.
@@ -191,7 +191,7 @@ Signs: friends' codes stop arriving, Resend shows unfamiliar recipients, or the 
 
 ```bash
 swift test --filter ProofAuthTests
-DAILY_CHALLENGE_SNAPSHOT_DIR=/tmp/daily-challenge-auth swift test --filter signedOutAuthScreensHaveAdaptiveGlass
+DAILY_CHALLENGE_SNAPSHOT_DIR=/tmp/daily-challenge-auth swift test --filter signedOutAuthScreensStandOnTheSlab
 ```
 
-`Tests/ProofAuthTests/SignUpFlowTests.swift` drives the real SDK against an intercepted, stateless synthetic Auth server: sign-up without a session, confirmation with 6, 8 and 10-digit codes, an existing account (decoy user and `user_already_exists`), wrong or expired codes, the 60-second resend limit, recovery and its resend, a recovery whose password is not saved (failed or interrupted) signing out on this Mac, the new-password rule, password update and `same_password`, sign-in before confirming, and field clearing after every attempt. Sessions live in an in-memory store. No real credentials, Keychain, network or email sends are involved. The fixture renders are never-shown native windows, so buttons look inactive; they prove layout and the adaptive glass tint, not real-popup behaviour.
+`Tests/ProofAuthTests/SignUpFlowTests.swift` drives the real SDK against an intercepted, stateless synthetic Auth server: sign-up without a session, confirmation with 6, 8 and 10-digit codes, an existing account (decoy user and `user_already_exists`), wrong or expired codes, the 60-second resend limit, recovery and its resend, a recovery whose password is not saved (failed or interrupted) signing out on this Mac, the new-password rule, password update and `same_password`, sign-in before confirming, and field clearing after every attempt. Sessions live in an in-memory store. No real credentials, Keychain, network or email sends are involved. The fixture renders are never-shown native windows, so buttons look inactive; they show layout and the slab's colours, not real-popup behaviour.

@@ -2,8 +2,8 @@ import ChallengeCore
 import ChallengeSyncKit
 import SwiftUI
 
-/// History: month calendar, the selected day's card, and its Activity. Fixed to the
-/// shared History/Account height; the Activity list takes the rest and scrolls.
+/// Journey's calendar: the month, the selected day's card, and its Activity. It fills what
+/// Journey leaves under its header; the Activity list takes the rest and scrolls.
 struct HistoryTrackerView: View {
     @Bindable var model: TrackerModel
     @State private var month = Date()
@@ -13,16 +13,16 @@ struct HistoryTrackerView: View {
         VStack(spacing: 0) {
             calendar
                 .padding(.horizontal, Theme.Size.sectionHorizontal)
-                .padding(.vertical, 14)
+                .padding(.vertical, 12)
             HairlineDivider()
             dayCard
                 .padding(.horizontal, Theme.Size.sectionHorizontal)
-                .padding(.vertical, Theme.Size.sectionVertical)
+                .padding(.vertical, 14)
             HairlineDivider()
             activity
                 .frame(maxHeight: .infinity, alignment: .top)
         }
-        .frame(height: Theme.Size.wideSectionHeight, alignment: .top)
+        .frame(maxHeight: .infinity, alignment: .top)
         .onAppear { month = monthStart(model.selectedDay) }
         .onChange(of: model.selectedDay) { _, _ in showingAudit = true }
     }
@@ -30,10 +30,10 @@ struct HistoryTrackerView: View {
     // MARK: Calendar
 
     private var calendar: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 8) {
             HStack {
                 Button { changeMonth(-1) } label: { Image(systemName: "chevron.left") }
-                    .buttonStyle(RoundIconStyle(size: 32))
+                    .buttonStyle(RoundKeyStyle(size: 30))
                     .disabled(month <= monthStart(model.challenge?.startDate ?? model.today))
                     .accessibilityLabel("Previous month").help("Previous month")
                 Spacer()
@@ -41,11 +41,11 @@ struct HistoryTrackerView: View {
                     .foregroundStyle(Theme.textPrimary)
                 Spacer()
                 Button { changeMonth(1) } label: { Image(systemName: "chevron.right") }
-                    .buttonStyle(RoundIconStyle(size: 32))
+                    .buttonStyle(RoundKeyStyle(size: 30))
                     .disabled(month >= monthStart(model.today))
                     .accessibilityLabel("Next month").help("Next month")
             }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 7), spacing: 8) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 7), spacing: 5) {
                 ForEach(Array(["M", "T", "W", "T", "F", "S", "S"].enumerated()), id: \.offset) { _, label in
                     Text(label).font(Theme.Fonts.ringLabel).foregroundStyle(Theme.textSecondary)
                         .accessibilityHidden(true)
@@ -65,44 +65,44 @@ struct HistoryTrackerView: View {
         return range.compactMap { model.dates.calendar.date(byAdding: .day, value: $0 - 1, to: month) }
     }
 
-    /// Six states, each distinct by shape: complete (green disc), missed (red ring),
-    /// today (blue ring + halo), selected (ink disc), future/outside (faint numeral).
+    /// Six states, each distinct by shape: finished (accent disc), missed (red ring), today
+    /// (accent ring), selected (ink disc), an open day (grey disc), to come or outside (a
+    /// faint numeral). Flat discs: a press selects, nothing sinks.
     private func dayCell(_ day: Date) -> some View {
         let state = model.challenge?.summary(on: day, asOf: model.now).status ?? .outsideChallenge
         let selected = model.dates.calendar.isDate(day, inSameDayAs: model.selectedDay)
         let isToday = model.dates.calendar.isDate(day, inSameDayAs: model.today)
         let allowed = state != .outsideChallenge && state != .future
         let number = Text("\(model.dates.calendar.component(.day, from: day))")
-            .font(.system(size: 13, weight: .bold, design: .rounded)).monospacedDigit()
+            .font(.system(size: 13, weight: .heavy, design: .rounded)).monospacedDigit()
         let size = Theme.Size.calendarDay
         return Button { model.selectHistoryDay(day) } label: {
             ZStack {
-                if isToday {
-                    Circle().stroke(Theme.focusHalo, lineWidth: 5).frame(width: size + 4, height: size + 4)
-                    Circle().fill(state == .complete ? Theme.done : .clear)
-                    Circle().strokeBorder(Theme.water, lineWidth: 2)
-                    number.foregroundStyle(state == .complete ? Theme.onDone : Theme.textPrimary)
-                } else if selected {
+                if selected {
                     Circle().fill(Theme.textPrimary)
                     number.foregroundStyle(Theme.textInverse)
                 } else if state == .complete {
-                    Circle().fill(Theme.done)
-                    number.foregroundStyle(Theme.onDone)
+                    Circle().fill(Theme.accent)
+                    number.foregroundStyle(Theme.onAccent)
                 } else if state == .missed {
-                    Circle().strokeBorder(Theme.dangerRing, lineWidth: 1.5)
+                    Circle().strokeBorder(Theme.flame, lineWidth: Theme.Size.rule)
                     number.foregroundStyle(Theme.danger)
                 } else if allowed {
-                    Circle().fill(Theme.controlFill)
+                    Circle().fill(Theme.grey)
                     number.foregroundStyle(Theme.textPrimary)
                 } else {
                     number.foregroundStyle(Theme.futureDay)
                 }
+                if isToday {
+                    Circle().strokeBorder(Theme.accent, lineWidth: Theme.Size.rule).padding(-4)
+                }
             }
             .frame(width: size, height: size)
             .frame(maxWidth: .infinity)
+            .frame(height: size + 8)
             .contentShape(Rectangle())
         }.buttonStyle(.plain).disabled(!allowed)
-            .accessibilityLabel("\(model.dates.label(day, format: "d MMMM yyyy")), \(name(state))")
+            .accessibilityLabel("\(model.dates.label(day, format: "d MMMM yyyy")), \(name(state))\(isToday ? ", today" : "")")
             .accessibilityAddTraits(selected ? .isSelected : [])
             .help(name(state))
     }
@@ -113,12 +113,12 @@ struct HistoryTrackerView: View {
         VStack(spacing: 12) {
             HStack(spacing: 10) {
                 Text(model.dates.label(model.selectedDay, format: "EEE d MMM"))
-                    .font(.system(size: 20, weight: .heavy)).foregroundStyle(Theme.textPrimary)
+                    .font(.system(size: 19, weight: .heavy)).foregroundStyle(Theme.textPrimary)
                 statusBadge
                 Spacer()
                 editChip
             }
-            WaterControls(model: model, compact: true)
+            WaterControls(model: model)
             HabitControls(model: model)
         }
     }
@@ -137,24 +137,23 @@ struct HistoryTrackerView: View {
         }
     }
 
-    /// Icon-only: an amber pencil while the day is editable, otherwise the button
+    /// Icon-only: a pencil on the pale accent while the day is editable, otherwise the key
     /// that unlocks corrections for a past day.
     @ViewBuilder
     private var editChip: some View {
         if model.canEdit {
             Image(systemName: "pencil").font(.system(size: 14, weight: .bold))
-                .foregroundStyle(Theme.amberText)
+                .foregroundStyle(Theme.accent)
                 .frame(width: Theme.Size.iconChip, height: Theme.Size.iconChip)
-                .background(Circle().fill(Theme.amberTint))
-                .overlay(Circle().strokeBorder(Theme.amber.opacity(0.7), lineWidth: 1.5))
+                .background(Circle().fill(Theme.tint))
                 .help(model.isEditingHistory
                       ? "Editing this day. Corrections are saved immediately to this day. Streaks and milestones recalculate."
                       : "Editing today. Changes save immediately.")
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(model.isEditingHistory ? "Editing this day" : "Editing today")
         } else if let status = model.summary?.status, status != .future, status != .outsideChallenge {
-            Button { model.enableCorrections() } label: { Image(systemName: "pencil") }
-                .buttonStyle(RoundIconStyle(size: Theme.Size.iconChip))
+            Button { model.enableCorrections() } label: { Label("Edit", systemImage: "pencil") }
+                .buttonStyle(KeyStyle.plain(height: 32))
                 .help("Edit this day")
                 .accessibilityLabel("Edit this day")
         }
@@ -166,14 +165,13 @@ struct HistoryTrackerView: View {
         VStack(spacing: 0) {
             Button { showingAudit.toggle() } label: {
                 HStack(spacing: 10) {
-                    Image(systemName: "clock").font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.textSecondary)
-                    Eyebrow(text: "Activity", font: .system(size: 12, weight: .bold))
+                    Eyebrow(text: "Activity")
                     Badge(text: "\(model.history.count)", height: 22)
                     Spacer()
                     Image(systemName: showingAudit ? "chevron.up" : "chevron.down")
                         .font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.textSecondary)
                 }
-                .frame(height: 40)
+                .frame(height: 36)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -199,7 +197,7 @@ struct HistoryTrackerView: View {
                 }
             }
         }
-        .padding(.top, 6)
+        .padding(.top, 2)
     }
 
     private func row(_ activity: Challenge.Activity) -> some View {
@@ -213,7 +211,7 @@ struct HistoryTrackerView: View {
             Text(model.dates.label(activity.recordedAt, format: "HH:mm")).font(Theme.Fonts.caption).monospacedDigit()
                 .foregroundStyle(Theme.textTertiary)
         }
-        .frame(height: 34)
+        .frame(height: 30)
         .help("\(description(activity)) · Edited \(model.dates.label(activity.recordedAt, format: "d MMM, HH:mm")) · \(ChallengeDates.city(model.dates.timeZone))")
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(description(activity)), edited \(model.dates.label(activity.recordedAt, format: "d MMM, HH:mm"))")
@@ -362,14 +360,14 @@ struct HistoryTrackerView: View {
     }
 }
 
-/// Four icon-only habit pills (44 pt) with the selected day's icons: pending, done (green
-/// + check), missed (red + ×).
+/// Four icon-only keys with the selected day's icons: open (plain), done (accent with a
+/// tick) and missed (a red cross), and a fifth for the day's extras when it has any.
 struct HabitControls: View {
     @Bindable var model: TrackerModel
 
     var body: some View {
         let targets = model.summary?.targets ?? .standard
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             habit(.workout, targets)
             habit(.walk, targets)
             diet(targets.diet)
@@ -383,9 +381,9 @@ struct HabitControls: View {
     private func habit(_ habit: Challenge.Habit, _ targets: Challenge.Targets) -> some View {
         let slot = Goals.slot(habit), target = targets[slot]
         let complete = model.summary?.completedHabits.contains(habit) ?? false
-        return Button { model.toggle(habit) } label: {
-            pill(Goals.symbol(slot, target), state: complete ? .done : closed ? .missed : .pending)
-        }.buttonStyle(.plain).disabled(!model.canEdit)
+        let state: KeyState = complete ? .done : closed ? .missed : .pending
+        return Button { model.toggle(habit) } label: { glyphs(Goals.symbol(slot, target), state: state) }
+            .buttonStyle(style(state)).disabled(!model.canEdit)
             .accessibilityLabel(Goals.spoken(slot, target))
             .accessibilityValue(complete ? "Complete" : "Not complete")
             .accessibilityHint("Press to \(complete ? "undo" : "mark complete")")
@@ -394,34 +392,33 @@ struct HabitControls: View {
 
     private func diet(_ target: Challenge.Target) -> some View {
         let state = model.summary?.diet ?? .pending
+        let key: KeyState = state == .clean ? .done : state == .missed || closed ? .missed : .pending
         return Button {
             model.setDiet(state == .pending ? .clean : state == .clean ? .missed : .pending)
-        } label: {
-            pill("leaf", state: state == .clean ? .done : state == .missed || closed ? .missed : .pending)
-        }.buttonStyle(.plain).disabled(!model.canEdit)
+        } label: { glyphs("leaf.fill", state: key) }
+            .buttonStyle(style(key)).disabled(!model.canEdit)
             .accessibilityLabel(Goals.dietLabel(target)).accessibilityValue(state.rawValue)
             .accessibilityHint("Press to cycle pending, clean and missed")
             .help("\(target.name): \(state.rawValue.capitalized). Click to cycle pending → clean → missed. Right-click to choose.")
             .contextMenu { DietMenu(model: model) }
     }
 
-    private enum PillState { case pending, done, missed }
+    private enum KeyState { case pending, done, missed }
 
-    private func pill(_ symbol: String, state: PillState) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: symbol).font(.system(size: 16, weight: .semibold))
+    /// A day that cannot be edited keeps its marks: only a day being corrected presses.
+    private func style(_ state: KeyState) -> KeyStyle {
+        let look: ToyLook = state == .done ? .accent : state == .missed ? .plain.ink(Theme.flame) : .plain.ink(Theme.textSecondary)
+        return KeyStyle(look: look, height: 44, expands: true, padding: 4, keepsLookWhenDisabled: true)
+    }
+
+    private func glyphs(_ symbol: String, state: KeyState) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: symbol).font(.system(size: 15, weight: .bold))
             switch state {
-            case .done: Image(systemName: "checkmark").font(.system(size: 13, weight: .heavy))
-            case .missed: Image(systemName: "xmark").font(.system(size: 13, weight: .heavy))
+            case .done: Image(systemName: "checkmark").font(.system(size: 12, weight: .black))
+            case .missed: Image(systemName: "xmark").font(.system(size: 12, weight: .black))
             case .pending: EmptyView()
             }
         }
-        .foregroundStyle(state == .done ? Theme.doneText : state == .missed ? Theme.danger : Theme.textSecondary)
-        .frame(maxWidth: .infinity)
-        .frame(height: 44)
-        .background(Capsule(style: .circular).fill(state == .done ? Theme.doneTint : state == .missed ? Theme.dangerTint : Theme.controlFill))
-        .overlay(Capsule(style: .circular).strokeBorder(state == .done ? Theme.done.opacity(0.55)
-                                        : state == .missed ? Theme.dangerRing.opacity(0.6) : Theme.hairline, lineWidth: 1.5))
-        .contentShape(Capsule(style: .circular))
     }
 }

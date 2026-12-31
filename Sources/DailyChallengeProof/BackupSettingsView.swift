@@ -16,12 +16,12 @@ struct BackupSettingsView: View {
         VStack(alignment: .leading, spacing: 4) {
             SettingRow(symbol: "cylinder.split.1x2", title: "Your data") {
                 Button(action: export) { Label("Export", systemImage: "square.and.arrow.up") }
-                    .buttonStyle(TintedPillStyle(height: 36))
+                    .buttonStyle(KeyStyle.plain(height: 36))
                     .help("Export JSON… " + Self.privacyNote)
                     .accessibilityLabel("Export JSON")
                     .accessibilityHint(Self.privacyNote)
                 Button(action: selectImport) { Label("Import", systemImage: "square.and.arrow.down") }
-                    .buttonStyle(TintedPillStyle(height: 36))
+                    .buttonStyle(KeyStyle.plain(height: 36))
                     .help("Import JSON… Merges an export from this account; existing history is kept.")
                     .accessibilityLabel("Import JSON")
             }

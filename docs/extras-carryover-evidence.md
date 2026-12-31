@@ -38,7 +38,7 @@ the `-widget-fixture carry-over` variant; `WidgetRenderTests.fixture("carry-over
 
 | Evidence | Kind | Files |
 | --- | --- | --- |
-| Mac Today | **real popup** (`screencapture -l`, `"capture": "window-server"`) | `screenshots/real-popup/today-carryover-{light,dark}.{png,json}` |
+| Mac Today | **real popup** (`screencapture -l`, `"capture": "window-server"`) | `screenshots/real-popup/glass-2026-10/today-carryover-{light,dark}.{png,json}` |
 | Mac Today | in-process render | `screenshots/appearance-fixtures/today-extras-carryover-*.png` |
 | Mac History, next day (pill 0/2) | in-process render | `screenshots/appearance-fixtures/history-extras-carryover-*.png` |
 | Mac History day popover, next day (Late) and first day (done) | in-process render | `screenshots/appearance-fixtures/history-extras-day-{carryover,first}-*.png` |

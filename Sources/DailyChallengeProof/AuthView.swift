@@ -163,7 +163,7 @@ struct AuthView: View {
     private var signIn: some View {
         VStack(spacing: 12) {
             emailField
-            GlassField(symbol: "lock", placeholder: "Password", text: $model.password, secure: true,
+            InputField(symbol: "lock", placeholder: "Password", text: $model.password, secure: true,
                        contentType: .password, focus: $focus, equals: .password, onSubmit: submitSignIn)
             cta("Sign in", trailing: "arrow.right", action: submitSignIn)
                 .disabled(model.email.isEmpty || model.password.isEmpty)
@@ -181,10 +181,10 @@ struct AuthView: View {
     private var createAccount: some View {
         VStack(spacing: 12) {
             emailField
-            GlassField(symbol: "lock", placeholder: "Choose a password", text: $model.password, secure: true,
+            InputField(symbol: "lock", placeholder: "Choose a password", text: $model.password, secure: true,
                        contentType: .newPassword, focus: $focus, equals: .password) { focus = .confirmation }
             RuleChips(password: model.password, confirmation: model.passwordConfirmation)
-            GlassField(symbol: "lock.shield", placeholder: "Repeat password", text: $model.passwordConfirmation,
+            InputField(symbol: "lock.shield", placeholder: "Repeat password", text: $model.passwordConfirmation,
                        secure: true, invalid: mismatch(model.password), contentType: .newPassword,
                        focus: $focus, equals: .confirmation, onSubmit: submitSignUp)
             if mismatch(model.password) { FieldError(text: "The passwords don't match yet.") }
@@ -224,15 +224,15 @@ struct AuthView: View {
     private func resetPassword(_ address: String) -> some View {
         VStack(spacing: 12) {
             stepChips
-            GlassField(symbol: "envelope", placeholder: "Code from the email", text: $model.code,
+            InputField(symbol: "envelope", placeholder: "Code from the email", text: $model.code,
                        valid: ProofModel.isCompleteCode(model.code), monospaced: true, contentType: .oneTimeCode,
                        focus: $focus, equals: .code) { focus = .newPassword }
                 .accessibilityLabel("Code from the email")
                 .help("Code sent to \(address). \(ProofModel.codeLengths.lowerBound) to \(ProofModel.codeLengths.upperBound) digits.")
                 .onChange(of: model.code) { _, value in filterCode(value) }
-            GlassField(symbol: "lock", placeholder: "New password", text: $model.newPassword, secure: true,
+            InputField(symbol: "lock", placeholder: "New password", text: $model.newPassword, secure: true,
                        contentType: .newPassword, focus: $focus, equals: .newPassword) { focus = .confirmation }
-            GlassField(symbol: "lock.shield", placeholder: "Repeat password", text: $model.passwordConfirmation,
+            InputField(symbol: "lock.shield", placeholder: "Repeat password", text: $model.passwordConfirmation,
                        secure: true, invalid: mismatch(model.newPassword), contentType: .newPassword,
                        focus: $focus, equals: .confirmation, onSubmit: submitReset)
             if mismatch(model.newPassword) { FieldError(text: "The passwords don't match yet.") }
@@ -251,7 +251,7 @@ struct AuthView: View {
     // MARK: Pieces
 
     private var emailField: some View {
-        GlassField(symbol: "envelope", placeholder: "Email", text: $model.email, contentType: .username,
+        InputField(symbol: "envelope", placeholder: "Email", text: $model.email, contentType: .username,
                    focus: $focus, equals: .email) {
             if model.authStep == .forgotPassword { submitResetRequest() } else { focus = .password }
         }
@@ -268,7 +268,7 @@ struct AuthView: View {
                 }
             }
         }
-        .buttonStyle(PrimaryPillStyle(height: Theme.Size.largePill, font: Theme.Fonts.appName))
+        .buttonStyle(KeyStyle.primary(height: Theme.Size.largePill, font: Theme.Fonts.appName))
         .keyboardShortcut(.defaultAction)
     }
 
@@ -287,14 +287,14 @@ struct AuthView: View {
             .font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.doneText)
             .frame(width: 48, height: 26).background(Capsule(style: .circular).fill(Theme.doneTint))
             .help("Code sent to \(address)")
-            Theme.hairline.frame(width: 16, height: 1.5)
+            Theme.hairline.frame(width: 16, height: Theme.Size.rule)
             HStack(spacing: 6) {
                 Text("2").font(Theme.Fonts.badge)
                 Image(systemName: "key")
             }
             .font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.textPrimary)
             .frame(width: 48, height: 26)
-            .overlay(Capsule(style: .circular).strokeBorder(Theme.focus, lineWidth: 1.5))
+            .overlay(Capsule(style: .circular).strokeBorder(Theme.accent, lineWidth: Theme.Size.rule))
             .help("Choose a new password")
         }
         .accessibilityElement(children: .ignore)
@@ -325,7 +325,7 @@ struct AuthView: View {
                     .accessibilityLabel("You can request a new code in \(wait) seconds")
             } else {
                 Button { Task { await model.resendCode() } } label: { Label("Resend", systemImage: "arrow.clockwise") }
-                    .buttonStyle(TintedPillStyle(height: 30, foreground: Theme.accentText))
+                    .buttonStyle(KeyStyle.plain(height: 32, ink: Theme.accentText))
                     .help("Resend code")
                     .accessibilityLabel("Resend code")
             }

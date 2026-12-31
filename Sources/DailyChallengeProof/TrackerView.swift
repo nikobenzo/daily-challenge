@@ -3,8 +3,13 @@ import ChallengeCore
 import ChallengeSyncKit
 import SwiftUI
 
-enum TrackerSection: String, CaseIterable { case today = "Today", history = "History", account = "Account" }
+/// The popup's three tabs, named as on the iPhone.
+enum TrackerSection: String, CaseIterable {
+    case today = "Today", journey = "Journey", me = "Me"
+}
 
+/// The popup's root: the slab with one section on it and, once signed in, the tab bar at
+/// its foot. Sync and Quit live in Me; signed out, Quit is in the header.
 struct TrackerView: View {
     @Bindable var model: TrackerModel
     @Bindable var auth: ProofModel
@@ -14,42 +19,42 @@ struct TrackerView: View {
     @State var setupTimeZone = TimeZone.current
     /// The standard five until changed in setup's rows.
     @State var setupTargets = Challenge.Targets.standard
+    /// Journey's own three views; a week day pressed on Today opens the calendar.
+    @State var journey = JourneyMode.path
     @State private var isVisible = false
     @State private var choosingStart = false
     @State private var showingRules = false
-    @Environment(\.trackerReduceMotionOverride) private var reduceMotionOverride
-    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
 
-    private var reduceMotion: Bool { reduceMotionOverride ?? systemReduceMotion }
-
-    /// Which body the sheet shows; a change cross-fades.
-    private enum Content: Hashable { case signedOut, unavailable, checking, setup, today, history, account }
+    /// Which body the slab shows. A change flips in one frame; only the slab's height travels.
+    private enum Content: Hashable { case signedOut, unavailable, checking, setup, today, journey, me }
 
     private var content: Content {
         if auth.ownerID == nil { return .signedOut }
-        if section == .account { return .account }
+        if section == .me { return .me }
         if model.store == nil { return .unavailable }
         if model.challenge == nil { return model.canStartChallenge ? .setup : .checking }
-        return section == .today ? .today : .history
+        return section == .today ? .today : .journey
     }
 
     var body: some View {
         AnimatedPopupStack {
             VStack(spacing: 0) {
-                header
-                HairlineDivider()
-                ZStack(alignment: .top) {
-                    sectionBody(content)
-                        .id(content)
-                        .transition(reduceMotion ? .identity : .opacity)
-                }
-                if let error = model.errorMessage, auth.ownerID != nil, section != .account {
+                sectionBody(content)
+                    .id(content)
+                    .transition(.identity)
+                if let error = model.errorMessage, auth.ownerID != nil, section != .me {
                     HairlineDivider()
                     errorRow(error)
                 }
             }
-        } footer: {
-            footer
+        } foot: {
+            if auth.ownerID != nil {
+                VStack(spacing: 0) {
+                    HairlineDivider()
+                    SyncMarkedTabBar(model: model, selection: Binding(get: { section }, set: select),
+                                     locked: model.challenge == nil ? [.journey] : [])
+                }
+            }
         }
         .environment(\.trackerPopupVisible, isVisible)
         .background { PopupVisibilityReader { isVisible = $0 } }
@@ -74,13 +79,13 @@ struct TrackerView: View {
         }
         .onChange(of: section) { _, selection in
             if selection == .today { model.showToday() }
-            if selection == .history { model.selectHistoryDay(model.today) }
+            if selection == .journey { model.selectHistoryDay(model.today) }
         }
         .onReceive(NotificationCenter.default.publisher(for: AppDelegate.showToday)) { _ in
             model.showToday()
             select(.today)
         }
-        // Only the developer popup probe posts this; it switches exactly as the header control does.
+        // Only the developer popup probe posts this; it switches exactly as the tab bar does.
         .onReceive(NotificationCenter.default.publisher(for: PopupProbe.selectSection)) { note in
             if auth.ownerID != nil, let value = note.object as? TrackerSection { select(value) }
         }
@@ -102,47 +107,17 @@ struct TrackerView: View {
         }
     }
 
-    // MARK: Header
-
-    private var header: some View {
-        // Two groups pushed apart, as on the boards: with the Day badge the row is full.
-        HStack(spacing: 0) {
-            HStack(spacing: 10) {
-                AppMark()
-                Text("Daily Challenge").font(Theme.Fonts.appName).tracking(Theme.Tracking.appName)
-                    .foregroundStyle(Theme.textPrimary)
-                    .lineLimit(1).fixedSize()
-                if auth.ownerID != nil, model.challenge != nil, model.dayNumber > 0 { dayBadge }
-            }
-            Spacer(minLength: 0)
-            if auth.ownerID != nil {
-                IconSegmented(selection: Binding(get: { section }, set: select), options: [
-                    .init(value: .today, symbol: "sun.max", label: "Today"),
-                    .init(value: .history, symbol: "calendar", label: "History"),
-                    .init(value: .account, symbol: "person", label: "Account")
-                ])
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel("Section")
-            }
-        }
-        .padding(.horizontal, Theme.Size.sectionHorizontal)
-        .frame(height: Theme.Size.headerHeight)
-    }
-
     private func select(_ value: TrackerSection) {
-        withAnimation(reduceMotion ? nil : Theme.Motion.crossFade) { section = value }
+        guard value != .journey || model.challenge != nil else { return }
+        if value == .journey, section != .journey { journey = .path }
+        section = value
     }
 
-    private var dayBadge: some View {
-        let today = model.challenge?.summary(on: model.today, asOf: model.now)
-        let complete = today?.isComplete == true
-        let done = today.map { $0.completedHabits.count + ($0.waterComplete ? 1 : 0) + ($0.diet == .clean ? 1 : 0) } ?? 0
-        return Badge(symbol: complete ? "checkmark" : nil, text: "Day \(model.dayNumber)",
-                     fill: complete ? Theme.doneTint : Theme.dayBadgeFill,
-                     foreground: complete ? Theme.doneText : Theme.dayBadgeText, height: 28)
-            .help("\(model.dates.label(model.now)) · \(done) of 5 done")
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Day \(model.dayNumber)\(complete ? ", complete" : ", \(done) of 5 done")")
+    /// A day pressed on Today's week strip: that day in Journey's calendar, ready to correct.
+    private func open(_ day: Date) {
+        journey = .calendar
+        section = .journey
+        model.selectHistoryDay(day)
     }
 
     // MARK: Sections
@@ -151,8 +126,12 @@ struct TrackerView: View {
     private func sectionBody(_ content: Content) -> some View {
         switch content {
         case .signedOut:
-            ProofView(model: auth)
-        case .account:
+            VStack(spacing: 0) {
+                BrandHeader { QuitKey() }
+                HairlineDivider()
+                ProofView(model: auth)
+            }
+        case .me:
             ScrollView {
                 AccountView(auth: auth, tracker: model)
                     .frame(minHeight: Theme.Size.wideSectionHeight, alignment: .top)
@@ -160,25 +139,33 @@ struct TrackerView: View {
             .scrollIndicators(.automatic)
             .frame(height: Theme.Size.wideSectionHeight)
         case .unavailable:
-            notice(symbol: "exclamationmark.triangle", title: "History unavailable",
-                   detail: "Your saved data has not been reset.") {
-                Button("Try again") { model.reload() }.buttonStyle(TintedPillStyle())
+            VStack(spacing: 0) {
+                BrandHeader { EmptyView() }
+                HairlineDivider()
+                notice(symbol: "exclamationmark.triangle", title: "History unavailable",
+                       detail: "Your saved data has not been reset.") {
+                    Button("Try again") { model.reload() }.buttonStyle(KeyStyle.plain())
+                }
             }
         case .checking:
-            notice(symbol: "icloud.and.arrow.down", title: "Checking for your existing challenge",
-                   detail: "Setup needs a successful server check. Your other Mac may already have a challenge.") {
-                Button { Task { await model.sync(force: true) } } label: {
-                    Label("Check again", systemImage: "arrow.clockwise")
+            VStack(spacing: 0) {
+                BrandHeader { EmptyView() }
+                HairlineDivider()
+                notice(symbol: "icloud.and.arrow.down", title: "Checking for your existing challenge",
+                       detail: "Setup needs a successful server check. Your other Mac may already have a challenge.") {
+                    Button { Task { await model.sync(force: true) } } label: {
+                        Label("Check again", systemImage: "arrow.clockwise")
+                    }
+                    .buttonStyle(KeyStyle.plain())
+                    .disabled(model.isSyncing)
                 }
-                .buttonStyle(TintedPillStyle())
-                .disabled(model.isSyncing)
             }
         case .setup:
             setup
         case .today:
-            TodayTrackerView(model: model)
-        case .history:
-            HistoryTrackerView(model: model)
+            TodayTrackerView(model: model, open: open)
+        case .journey:
+            JourneyView(model: model, mode: $journey) { select(.today) }
         }
     }
 
@@ -186,11 +173,11 @@ struct TrackerView: View {
                                        @ViewBuilder actions: () -> Actions) -> some View {
         VStack(spacing: 12) {
             HeroIcon(symbol: symbol)
-            Text(title).font(Theme.Fonts.rowLabel).foregroundStyle(Theme.textPrimary)
+            Text(title).font(Theme.Fonts.appName).foregroundStyle(Theme.textPrimary)
                 .multilineTextAlignment(.center)
             Text(detail).font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-            actions()
+            actions().padding(.top, 4)
         }
         .padding(.horizontal, Theme.Size.sectionHorizontal)
         .padding(.vertical, Theme.Space.xl)
@@ -206,40 +193,11 @@ struct TrackerView: View {
                 .textSelection(.enabled)
             Spacer(minLength: 4)
             Button { model.dismissError() } label: { Image(systemName: "xmark") }
-                .buttonStyle(RoundIconStyle(size: 24))
+                .buttonStyle(RoundKeyStyle(size: 24))
                 .accessibilityLabel("Dismiss error").help("Dismiss")
         }
         .padding(.horizontal, Theme.Size.sectionHorizontal)
         .padding(.vertical, Theme.Space.s)
-    }
-
-    // MARK: Footer
-
-    @ViewBuilder
-    private var footer: some View {
-        FooterBar {
-            if auth.ownerID == nil {
-                Label("Signed out", systemImage: "icloud.slash")
-                    .font(Theme.Fonts.pill).foregroundStyle(Theme.textTertiary)
-            } else if content == .setup {
-                HStack(spacing: 10) {
-                    Button { showingRules = true } label: { Image(systemName: "info.circle") }
-                        .buttonStyle(RoundIconStyle(size: 34))
-                        .help(setupRules)
-                        .accessibilityLabel("Challenge rules")
-                        .popover(isPresented: $showingRules, arrowEdge: .top) {
-                            Text(setupRules).font(Theme.Fonts.field).foregroundStyle(Theme.textPrimary)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .padding(16).frame(width: 300).trackerSurface()
-                        }
-                    SyncFooterItem(model: model, compact: true)
-                    Text(auth.signedInEmail ?? "").font(Theme.Fonts.field).foregroundStyle(Theme.textSecondary)
-                        .lineLimit(1).truncationMode(.middle)
-                }
-            } else {
-                SyncFooterItem(model: model)
-            }
-        }
     }
 
     // MARK: Setup
@@ -247,7 +205,7 @@ struct TrackerView: View {
     private var setupRules: String {
         "Days follow \(setupTimeZone.identifier), midnight to midnight, including daylight saving. "
             + "The start date and time zone can't be changed after you start. "
-            + "Your daily goals can change later in Account; earlier days keep the goals they had.\n\n"
+            + "Your daily goals can change later in Me; earlier days keep the goals they had.\n\n"
             + "Closed unfinished days break the streak. Earlier days need explicit entries. Tracking continues beyond 75.\n\n"
             + "Use the same app account on both Macs. Activity saves locally first, then syncs. Appearance stays on this Mac."
     }
@@ -255,18 +213,30 @@ struct TrackerView: View {
     private var setup: some View {
         let setupDates = ChallengeDates(timeZone: setupTimeZone)
         return VStack(spacing: 0) {
+            BrandHeader {
+                Button { showingRules = true } label: { Image(systemName: "info") }
+                    .buttonStyle(RoundKeyStyle(size: 34))
+                    .help(setupRules)
+                    .accessibilityLabel("Challenge rules")
+                    .popover(isPresented: $showingRules, arrowEdge: .bottom) {
+                        Text(setupRules).font(Theme.Fonts.field).foregroundStyle(Theme.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(16).frame(width: 300).trackerSurface()
+                    }
+            }
+            HairlineDivider()
             VStack(spacing: 6) {
-                Text("Your next 75 days").font(Theme.Fonts.screenTitle).tracking(Theme.Tracking.screenTitle)
+                Text("Your next 75 days").font(Theme.Fonts.display).tracking(Theme.Tracking.display)
                     .foregroundStyle(Theme.textPrimary)
                 Text("Every day, midnight to midnight, all five.")
                     .font(Theme.Fonts.link).foregroundStyle(Theme.textSecondary)
             }
-            .padding(.top, Theme.Space.xl)
+            .padding(.top, Theme.Space.m)
             VStack(alignment: .leading, spacing: 2) {
-                Eyebrow(text: "Your daily five", font: .system(size: 12, weight: .bold))
+                Eyebrow(text: "Your daily five")
                     .accessibilityAddTraits(.isHeader)
                 GoalRows(targets: setupTargets, save: { setupTargets = $0; return nil })
-                Text("Change any of these now, or later in Account.")
+                Text("Change any of these now, or later in Me.")
                     .font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
             }
             .padding(.horizontal, Theme.Size.sectionHorizontal)
@@ -292,127 +262,190 @@ struct TrackerView: View {
                             .trackerSurface()
                     }
                 }
-                .padding(.vertical, 6)
-                Theme.hairline.frame(height: 1).padding(.leading, 36)
+                .padding(.vertical, 2)
+                Theme.separator.frame(height: Theme.Size.rule).padding(.leading, 36)
                 TimeZonePicker(selection: $setupTimeZone, now: model.now)
-                    .padding(.vertical, 6)
+                    .padding(.vertical, 2)
             }
             .padding(.horizontal, Theme.Size.sectionHorizontal)
             HairlineDivider()
+            // The one action this screen is about, so it carries the screen's one pulse.
             Button { model.startChallenge(on: setupDate, timeZone: setupTimeZone, targets: setupTargets) } label: {
                 Label("Start challenge", systemImage: "play.fill")
             }
-            .buttonStyle(PrimaryPillStyle(height: Theme.Size.largePill, font: Theme.Fonts.appName))
-            .padding(.horizontal, Theme.Size.sectionHorizontal)
-            .padding(.vertical, Theme.Space.l)
+            .buttonStyle(KeyStyle.primary(height: Theme.Size.largePill, font: Theme.Fonts.appName))
+            .background { PulseRing(outline: .key(radius: Theme.Size.keyRadius), done: 0, of: 1, color: Theme.accent) }
+            .padding(.horizontal, Theme.Size.sectionHorizontal + PulseRing.reach - 6)
+            // Room for the pulse (12.5 pt each way) and no more: setup is no taller than Journey and Me.
+            .padding(.vertical, Theme.Space.m + 2)
         }
     }
-
 }
 
 /// "Thu 8 Oct ›" value chip used by setup rows.
 func chip(_ text: String) -> some View {
     HStack(spacing: 6) {
-        Text(text).font(Theme.Fonts.pill).foregroundStyle(Theme.textPrimary).lineLimit(1)
-        Image(systemName: "chevron.right").font(.system(size: 11, weight: .bold)).foregroundStyle(Theme.textSecondary)
+        Text(text).font(Theme.Fonts.link).foregroundStyle(Theme.textPrimary).lineLimit(1)
+        Image(systemName: "chevron.right").font(.system(size: 10, weight: .heavy)).foregroundStyle(Theme.textSecondary)
     }
-    .padding(.horizontal, 14)
-    .frame(height: 34)
-    .background(Capsule(style: .circular).fill(Theme.controlFill))
-    .contentShape(Capsule(style: .circular))
+    .padding(.horizontal, 12)
+    .frame(height: 32)
+    .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Theme.surface))
+    .contentShape(Rectangle())
 }
 
-/// The detached 420 × 56 capsule under the sheet: state on the left, Quit on the right.
-struct FooterBar<Leading: View>: View {
-    @ViewBuilder var leading: () -> Leading
+// MARK: Chrome
+
+/// The mark and the app's name: the header of every screen that is not one of the tabs.
+struct BrandHeader<Trailing: View>: View {
+    @ViewBuilder var trailing: () -> Trailing
 
     var body: some View {
         HStack(spacing: 10) {
-            leading()
-            Spacer(minLength: 8)
-            Button { NSApplication.shared.terminate(nil) } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "power").font(.system(size: 15, weight: .bold))
-                    Text("Quit").font(Theme.Fonts.rowLabel)
-                }
+            AppMark(size: 30)
+            Text("Daily Challenge").font(Theme.Fonts.appName).tracking(Theme.Tracking.appName)
                 .foregroundStyle(Theme.textPrimary)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .help("Quit Daily Challenge")
+                .lineLimit(1).fixedSize()
+            Spacer(minLength: 0)
+            trailing()
         }
-        .padding(.horizontal, 22)
-        .frame(width: Theme.Size.panelWidth, height: Theme.Size.footerHeight)
-        .glassSheet(cornerRadius: Theme.Size.footerHeight / 2, style: .circular)
+        .padding(.horizontal, Theme.Size.sectionHorizontal)
+        .frame(height: Theme.Size.headerHeight)
     }
 }
 
-/// The footer's sync state: a glyph and a short word or time. The full footer wording
-/// is the tooltip and accessibility label; clicking syncs the challenge now.
-struct SyncFooterItem: View {
-    let model: TrackerModel
-    var compact = false
+/// Quit, as a small round key. Signed in it is a row in Me instead.
+struct QuitKey: View {
+    var body: some View {
+        Button { NSApplication.shared.terminate(nil) } label: { Image(systemName: "power") }
+            .buttonStyle(RoundKeyStyle(size: 34))
+            .help("Quit Daily Challenge")
+            .accessibilityLabel("Quit Daily Challenge")
+    }
+}
+
+/// Today, Journey and Me at the foot of the slab. The chosen tab wears the pale accent in an
+/// accent edge and the change flips in one frame; a locked tab is grey and does not press.
+struct TabBar: View {
+    @Binding var selection: TrackerSection
+    var locked: Set<TrackerSection> = []
+    /// Tabs with something that needs looking at, and what to say about it.
+    var attention: [TrackerSection: String] = [:]
 
     var body: some View {
-        let state = model.syncState
-        Button {
-            guard model.syncActive, !model.isSyncing else { return }
-            Task { await model.sync(force: true) }
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: Self.symbol(state)).font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Self.tint(state))
-                if !compact {
-                    Text(Self.shortText(state)).font(Theme.Fonts.pill).monospacedDigit()
-                        .foregroundStyle(Self.textTint(state))
+        HStack(spacing: 8) {
+            ForEach(TrackerSection.allCases, id: \.self) { tab in
+                let selected = tab == selection
+                let note = attention[tab]
+                Button { selection = tab } label: {
+                    HStack(spacing: 8) {
+                        TabGlyph(tab: tab, selected: selected).frame(width: 20, height: 20)
+                            .overlay(alignment: .topTrailing) {
+                                // Trouble is red, and has a shape of its own: a dot ringed in the ground.
+                                if note != nil {
+                                    Circle().fill(Theme.flame).frame(width: 9, height: 9)
+                                        .padding(2).background(Circle().fill(Theme.ground))
+                                        .offset(x: 6, y: -5)
+                                }
+                            }
+                        Text(tab.rawValue).font(.system(size: 13, weight: .heavy))
+                    }
+                }
+                .buttonStyle(TabStyle(selected: selected))
+                .disabled(locked.contains(tab))
+                .accessibilityLabel(tab.rawValue)
+                .accessibilityValue(note ?? "")
+                .accessibilityAddTraits(selected ? [.isSelected, .isButton] : .isButton)
+                .help(locked.contains(tab) ? "\(tab.rawValue) opens once your challenge has started"
+                      : note.map { "\(tab.rawValue): \($0)" } ?? tab.rawValue)
+            }
+        }
+        .padding(.horizontal, 14)
+        .frame(height: Theme.Size.tabBarHeight)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Section")
+    }
+}
+
+/// The tab bar with a mark on Me while sync needs looking at. Sync's state is said in full only
+/// on Me, so a failure must be visible from Today and Journey too. It reads the state in a view
+/// of its own, so a sync does not run the whole popup's body again.
+struct SyncMarkedTabBar: View {
+    let model: TrackerModel
+    @Binding var selection: TrackerSection
+    var locked: Set<TrackerSection> = []
+
+    var body: some View {
+        TabBar(selection: $selection, locked: locked,
+               attention: Self.note(model.syncState).map { [.me: $0] } ?? [:])
+    }
+
+    /// What Me's tab says while sync is failing or the clocks disagree; nil when all is well.
+    static func note(_ state: SyncState) -> String? {
+        switch state {
+        case .unavailable: "sync needs attention"
+        case .synced(_, true): "check this Mac's clock"
+        case .localOnly, .checking, .savedLocally, .awaitingCheck, .synced: nil
+        }
+    }
+}
+
+private struct TabStyle: ButtonStyle {
+    let selected: Bool
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.isFocused) private var isFocused
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        configuration.label
+            .foregroundStyle(!isEnabled ? Theme.futureDay : selected ? Theme.accent : Theme.textSecondary)
+            .frame(maxWidth: .infinity)
+            .frame(height: Theme.Size.tab)
+            .background {
+                if selected {
+                    shape.fill(Theme.tint)
+                    shape.strokeBorder(Theme.accent, lineWidth: Theme.Size.rule)
+                } else if configuration.isPressed {
+                    shape.fill(Theme.surface)
                 }
             }
+            .focusHalo(isFocused, shape: shape)
             .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .help(model.syncStatus + "\n\nActivity is saved locally first. Synced means the last server check succeeded; another offline Mac may still have pending work. Clock warnings can also mean delayed offline delivery."
-            + (model.syncActive ? "\nClick to sync now." : ""))
-        .accessibilityLabel(model.syncStatus)
-        .accessibilityHint(model.syncActive ? "Sync challenge now" : "")
-        .textSelection(.enabled)
+            .transaction { $0.animation = nil }
+            .pressFeedback(configuration.isPressed)
     }
+}
 
-    static func symbol(_ state: SyncState) -> String {
-        switch state {
-        case .synced(_, true): "clock.badge.exclamationmark"
-        case .synced: "checkmark.icloud"
-        case .checking, .savedLocally: "icloud.and.arrow.up"
-        case .awaitingCheck: "icloud"
-        case .unavailable: "exclamationmark.icloud"
-        case .localOnly: "icloud.slash"
-        }
-    }
+/// A sun on the horizon, a winding path, a person: the iPhone's three.
+private struct TabGlyph: View {
+    let tab: TrackerSection
+    let selected: Bool
 
-    static func shortText(_ state: SyncState) -> String {
-        switch state {
-        case let .synced(date, _): date.formatted(date: .omitted, time: .shortened)
-        case .checking: "Syncing"
-        case let .savedLocally(pending): "\(pending) pending"
-        case .awaitingCheck: "Checking"
-        case .unavailable: "Retry"
-        case .localOnly: "Local only"
+    var body: some View {
+        switch tab {
+        case .today:
+            Image(systemName: selected ? "sun.horizon.fill" : "sun.horizon").font(.system(size: 17, weight: .bold))
+        case .journey:
+            WindingPath().stroke(style: StrokeStyle(lineWidth: selected ? 2.8 : 2.4, lineCap: .round, lineJoin: .round))
+                .padding(1)
+        case .me:
+            Image(systemName: selected ? "person.fill" : "person").font(.system(size: 16, weight: .bold))
         }
     }
+}
 
-    static func tint(_ state: SyncState) -> Color {
-        switch state {
-        case .synced(_, false): Theme.done
-        case .synced(_, true), .unavailable: Theme.amber
-        case .checking, .savedLocally, .awaitingCheck: Theme.accentText
-        case .localOnly: Theme.textTertiary
-        }
-    }
-
-    static func textTint(_ state: SyncState) -> Color {
-        switch state {
-        case .unavailable: Theme.amberText
-        case .localOnly: Theme.textTertiary
-        default: Theme.textSecondary
-        }
+/// An S of two bends, drawn on a 24-unit grid.
+private struct WindingPath: Shape {
+    func path(in rect: CGRect) -> Path {
+        let s = min(rect.width, rect.height) / 24
+        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * s, y: rect.minY + y * s) }
+        var path = Path()
+        path.move(to: point(5, 19.5))
+        path.addLine(to: point(14, 19.5))
+        path.addArc(center: point(14, 16), radius: 3.5 * s, startAngle: .degrees(90), endAngle: .degrees(-90), clockwise: true)
+        path.addLine(to: point(10, 12.5))
+        path.addArc(center: point(10, 9), radius: 3.5 * s, startAngle: .degrees(90), endAngle: .degrees(270), clockwise: false)
+        path.addLine(to: point(19, 5.5))
+        return path
     }
 }

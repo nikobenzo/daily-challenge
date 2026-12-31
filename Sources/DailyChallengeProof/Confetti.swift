@@ -8,7 +8,8 @@ struct ConfettiBurst {
     static let duration: TimeInterval = 3.2
     /// The last stretch fades every piece out, so the burst never stops mid-air.
     static let fade: TimeInterval = 0.7
-    static let colors = [Theme.water, Theme.done, Theme.amber, Theme.primaryTop, Theme.jugTop, Theme.doneText]
+    /// The brand's two blues and its red; six entries, so the seeded burst keeps its shape.
+    static let colors = [Theme.accent, Theme.soft, Theme.flame, Theme.accent, Theme.soft, Theme.flame]
 
     struct Piece {
         let x: Double, drift: Double, speed: Double, delay: Double, spin: Double, phase: Double

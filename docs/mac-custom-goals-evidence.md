@@ -42,10 +42,10 @@ touched, and the custom goals migration was not applied.
 
 | Evidence | Kind | Files |
 | --- | --- | --- |
-| Setup with Your daily five | **real popup** (`"capture": "window-server"`) | `screenshots/real-popup/setup-{light,dark}.png` |
-| Today with custom goals and repeating extras | **real popup** | `screenshots/real-popup/today-goals-{light,dark}.png` |
-| Account with the Daily goals row | **real popup** | `screenshots/real-popup/account-{light,dark}.png` |
-| Welcome steps ("Choose your daily five and a start date") and celebration naming the goals | **real welcome window** (`scripts/test-first-launch.sh`, passed) | `screenshots/onboarding/welcome-*.png` |
+| Setup with Your daily five | **real popup** (`"capture": "window-server"`) | `screenshots/real-popup/glass-2026-10/setup-{light,dark}.png` |
+| Today with custom goals and repeating extras | **real popup** | `screenshots/real-popup/glass-2026-10/today-goals-{light,dark}.png` |
+| Account with the Daily goals row | **real popup** | `screenshots/real-popup/glass-2026-10/account-{light,dark}.png` |
+| Welcome steps ("Choose your daily five and a start date") and celebration naming the goals | **real welcome window** (`scripts/test-first-launch.sh`, passed) | `screenshots/onboarding/glass-2026-10/welcome-*.png` |
 | Setup, standard and custom | in-process render | `screenshots/appearance-fixtures/goals-setup{,-custom}-*.png` |
 | Editors: water, water Other…, walk (Yoga), custom reading with the icon picker, diet, a too-long name with its message | in-process render | `screenshots/appearance-fixtures/goals-editor-*.png` |
 | Account › Daily goals expanded | in-process render | `screenshots/appearance-fixtures/goals-account-*.png` |

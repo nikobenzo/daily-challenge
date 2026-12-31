@@ -1,145 +1,139 @@
-#if canImport(AppKit)
 import AppKit
-#else
-import UIKit
-#endif
 import SwiftUI
 
-/// The Daily Challenge design system (Paper file "Daily Challenge · Design System").
-/// Every colour is one dynamic token that resolves against the drawing appearance,
-/// so the device-local Appearance setting (System / Light / Dark), popovers and
-/// in-process renders all pick the matching palette without extra plumbing.
+/// The Mac's design tokens (docs/design-system.md): a toy on a still stage.
+///
+/// The colours are the brand's six (docs/brand.md), the same ones the iPhone wears. Every
+/// token is one dynamic colour that resolves against the drawing appearance, so the
+/// device-local Appearance setting (System / Light / Dark), popovers and in-process
+/// renders all pick the matching palette without extra plumbing.
+///
+/// Depth is never a shadow or a gradient: a control is a flat face on a hard lip of its own
+/// hue at 80% brightness (`accentLip`, `greyLip`). Colour means done or the next action;
+/// everything not yet earned is `grey`.
 enum Theme {
-    // MARK: Glass
+    // MARK: Palette
 
-    static let glass = color(dark: rgba(34, 38, 98, 0.62), light: rgba(255, 255, 255, 0.66))
-    /// The same tint without transparency: Reduce Transparency and standalone surfaces.
-    static let solidGlass = color(dark: rgba(34, 38, 98), light: rgba(246, 248, 253))
-    static let glassBorder = color(dark: rgba(255, 255, 255, 0.16), light: rgba(255, 255, 255, 0.9))
-    static let glassHighlight = color(dark: rgba(255, 255, 255, 0.18), light: rgba(255, 255, 255, 0.9))
-    static let sheetShadow = color(dark: rgba(8, 10, 40, 0.45), light: rgba(30, 40, 90, 0.22))
-    static let footerShadow = color(dark: rgba(8, 10, 40, 0.40), light: rgba(30, 40, 90, 0.18))
-    static let hairline = color(dark: rgba(255, 255, 255, 0.10), light: rgba(15, 23, 42, 0.08))
+    /// The brand's six colours. They never change with the appearance; screens use the roles below.
+    enum Palette {
+        static let ink = hex(0x101B34)
+        static let cobalt = hex(0x123CF0)
+        static let glacier = hex(0xAACDFF)
+        static let mist = hex(0xE8EDF5)
+        static let vermilion = hex(0xED3827)
+        static let pearl = hex(0xF8F9FC)
+    }
 
-    // MARK: Controls
+    // MARK: Stage
 
-    static let controlFill = color(dark: rgba(255, 255, 255, 0.12), light: rgba(15, 23, 42, 0.07))
-    static let fieldFill = color(dark: rgba(255, 255, 255, 0.10), light: rgba(255, 255, 255, 0.8))
-    static let primaryTop = color(dark: hex(0x4A80FF), light: hex(0x3B72FF))
-    static let primaryBottom = color(dark: hex(0x2A5BE8), light: hex(0x1F56E0))
-    static let primaryShadow = color(dark: rgba(42, 91, 232, 0.45), light: rgba(31, 86, 224, 0.35))
-    static let toggleOn = color(dark: hex(0x2F6BFF), light: hex(0x1F56E0))
-    static let toggleOnKnob = color(dark: hex(0xE6EEFF), light: hex(0xFFFFFF))
-    static let toggleOff = color(dark: rgba(255, 255, 255, 0.18), light: rgba(15, 23, 42, 0.14))
-    static let toggleOffKnob = color(dark: hex(0xE6E8F2), light: hex(0xFFFFFF))
-    /// The selected cell of a segmented track (boards: lifted white cell in Light).
-    static let segmentSelected = color(dark: rgba(255, 255, 255, 0.18), light: hex(0xFFFFFF))
-    /// The same cell as a light tint on the Liquid Glass indicator, so the sheet shows through.
-    static let segmentGlassTint = color(dark: rgba(255, 255, 255, 0.18), light: rgba(255, 255, 255, 0.4))
-    static let focus = color(dark: hex(0x6FA0FF), light: hex(0x1F56E0))
-    static let focusHalo = color(dark: rgba(111, 160, 255, 0.25), light: rgba(31, 86, 224, 0.18))
+    /// The slab every screen stands on, popovers and the welcome window too.
+    static let ground = color(dark: Palette.ink, light: Palette.pearl)
+    /// A quiet fill on the ground: chips, a segmented track, a value's capsule.
+    static let surface = color(dark: hex(0x1D2946), light: Palette.mist)
+    /// The 2 pt rules between sections and the slab's edge.
+    static let separator = color(dark: hex(0x2E3A58), light: hex(0xD5DCEA))
+    /// The slab's own lip: the panel is a solid object too.
+    static let slabLip = color(dark: hex(0x070D1C), light: hex(0xC4CBD8))
+    /// The one soft shadow: it lifts the slab off whatever desktop is behind it.
+    static let slabShadow = color(dark: rgba(0, 0, 0, 0.42), light: rgba(16, 27, 52, 0.20))
 
-    // MARK: Meaning
+    // MARK: Toy
 
-    static let water = color(dark: hex(0x5EA8FF), light: hex(0x2E66F0))
-    static let jugTop = color(dark: hex(0x8CC4FF), light: hex(0x6FB0FF))
-    static let jugBottom = color(dark: hex(0x2E66F0), light: hex(0x1F56E0))
-    static let accentText = color(dark: hex(0x8CC4FF), light: hex(0x1F56E0))
-    static let accentTint = color(dark: rgba(140, 196, 255, 0.16), light: rgba(31, 86, 224, 0.10))
-    static let done = color(dark: hex(0x4DF0A3), light: hex(0x22C06A))
-    static let doneText = color(dark: hex(0x8DFFC6), light: hex(0x15803D))
-    static let doneTint = color(dark: rgba(77, 240, 163, 0.18), light: rgba(34, 192, 106, 0.14))
-    /// Numerals on a filled green day disc: dark numerals in Dark, white in Light.
-    static let onDone = color(dark: hex(0x0B2A1C), light: hex(0xFFFFFF))
-    static let amber = color(dark: hex(0xFF9F3D), light: hex(0xF28C28))
-    static let amberText = color(dark: hex(0xFFC27A), light: hex(0xB45309))
-    static let amberTint = color(dark: rgba(255, 178, 74, 0.22), light: rgba(242, 140, 40, 0.16))
-    static let danger = color(dark: hex(0xFF8A8A), light: hex(0xC62828))
-    static let dangerRing = color(dark: hex(0xFF7A7A), light: hex(0xC62828))
-    static let dangerTint = color(dark: rgba(255, 138, 138, 0.16), light: rgba(198, 40, 40, 0.10))
+    /// Done, selected and the next action: Cobalt, Glacier in Dark.
+    static let accent = color(dark: Palette.glacier, light: Palette.cobalt)
+    /// The accent's lip: the same hue at 80% brightness.
+    static let accentLip = color(dark: hex(0x88A4CC), light: hex(0x0E30C0))
+    /// Text and glyphs on an accent face (7.2:1 in Light, 10.5:1 in Dark).
+    static let onAccent = color(dark: Palette.ink, light: Palette.pearl)
+    /// A pale accent fill: the selected tab, a chosen key.
+    static let tint = color(dark: hex(0x1B2C5E), light: hex(0xE3ECFF))
+    /// The brand's second blue: the walked part of the Journey path.
+    static let soft = color(dark: Palette.cobalt, light: Palette.glacier)
+    /// Not yet earned: an open goal, a day to come, a locked badge, a disabled key.
+    static let grey = color(dark: hex(0x2E3A58), light: Palette.mist)
+    static let greyLip = color(dark: hex(0x252E46), light: hex(0xBABEC4))
+    /// A glyph on a grey face (3.8:1 and 4.1:1; glyphs only, never running text).
+    static let greyInk = color(dark: hex(0x8E9CBD), light: hex(0x6B7698))
+    /// The edge and lip of a plain key, an empty checkbox and a field.
+    static let line = color(dark: hex(0x3A4868), light: hex(0xBCC3CF))
+    /// The streak's flame and a missed mark. Glyphs only: 3.8:1 on Pearl.
+    static let flame = Color(nsColor: Palette.vermilion)
+    static let flameLip = Color(nsColor: hex(0xBE2D1F))
 
     // MARK: Text
 
-    static let textPrimary = color(dark: hex(0xFFFFFF), light: hex(0x0F172A))
-    static let textSecondary = color(dark: hex(0xC9CFF5), light: hex(0x5B6478))
-    static let textTertiary = color(dark: hex(0xA9B1DC), light: hex(0x8A94A8))
+    static let textPrimary = color(dark: Palette.pearl, light: Palette.ink)
+    static let textSecondary = color(dark: hex(0xB4BFD6), light: hex(0x566080))
+    /// The quietest text that still reads (4.9:1 and 6.2:1).
+    static let textTertiary = color(dark: hex(0x8E9CBD), light: hex(0x626D8E))
     /// Text on the selected calendar disc, which is the text-primary colour.
-    static let textInverse = color(dark: hex(0x0F172A), light: hex(0xFFFFFF))
-    static let futureDay = color(dark: rgba(255, 255, 255, 0.35), light: hex(0xB7BFCF))
-    static let ringTrack = color(dark: rgba(255, 255, 255, 0.14), light: rgba(15, 23, 42, 0.10))
-    static let appMarkTop = color(dark: hex(0x3D74FF), light: hex(0x2E66F0))
-    static let appMarkBottom = color(dark: hex(0x1A3FA8), light: hex(0x0B2A8A))
+    static let textInverse = color(dark: Palette.ink, light: Palette.pearl)
+    /// A day that cannot be chosen: before the start, or still to come.
+    static let futureDay = color(dark: hex(0x5A6788), light: hex(0xA9B2C6))
+    /// Red text: errors, delete, "Late" (5.6:1 and 7.6:1).
+    static let danger = color(dark: hex(0xFF8D7E), light: hex(0xC8281B))
+    static let dangerTint = color(dark: rgba(237, 56, 39, 0.20), light: rgba(237, 56, 39, 0.10))
 
-    // Board-derived pairings (not separate tokens in the report's table).
-    static let dayBadgeFill = color(dark: rgba(255, 255, 255, 0.12), light: rgba(31, 86, 224, 0.10))
-    static let dayBadgeText = color(dark: hex(0xFFFFFF), light: hex(0x1F56E0))
-    static let bestBadgeFill = color(dark: rgba(255, 255, 255, 0.12), light: rgba(242, 140, 40, 0.16))
-    static let bestBadgeText = color(dark: hex(0xFFFFFF), light: hex(0xB45309))
-    static let jugOutline = color(dark: hex(0xC9CFF5), light: hex(0x8A94A8))
+    // MARK: Roles kept by name
+
+    // The brand has no green and no amber: done is the accent, trouble is red.
+    static let done = accent
+    static let doneText = accent
+    static let doneTint = tint
+    static let onDone = onAccent
+    static let water = accent
+    static let accentText = accent
+    static let accentTint = tint
+    static let dangerRing = flame
+    static let hairline = separator
+    static let controlFill = surface
+    static let ringTrack = color(dark: hex(0x3A4868), light: Palette.mist)
+    /// A field's face: lighter than the ground in Light, lifted off it in Dark.
+    static let fieldFill = color(dark: hex(0x1D2946), light: hex(0xFFFFFF))
+    static let focus = accent
+    static let focusHalo = color(dark: rgba(170, 205, 255, 0.28), light: rgba(18, 60, 240, 0.18))
+
+    // The flat jug (JugDrawing), which stands in where the 3D jug cannot be drawn.
+    static let jugTop = color(dark: hex(0xAACDFF), light: hex(0x4A6BFF))
+    static let jugBottom = color(dark: hex(0x6E9BFF), light: Palette.cobalt)
+    static let jugOutline = color(dark: hex(0xB4BFD6), light: hex(0x6B7698))
     static let jugGlass = color(dark: rgba(255, 255, 255, 0.10), light: rgba(255, 255, 255, 0.6))
-
-    static var primaryGradient: LinearGradient {
-        LinearGradient(colors: [primaryTop, primaryBottom], startPoint: .top, endPoint: .bottom)
-    }
-    static var appMarkGradient: LinearGradient {
-        LinearGradient(colors: [appMarkTop, appMarkBottom], startPoint: .top, endPoint: .bottom)
-    }
     static var jugGradient: LinearGradient {
         LinearGradient(colors: [jugTop, jugBottom], startPoint: .top, endPoint: .bottom)
     }
 
-    // MARK: Type scale (SF Pro; rounded design for counts)
+    // MARK: Type (SF Pro; rounded for counts)
 
-    #if canImport(AppKit)
     enum Fonts {
+        /// The day's water: the one number that owns Today.
+        static let count = Font.system(size: 44, weight: .heavy, design: .rounded)
+        static let countUnit = Font.system(size: 20, weight: .heavy, design: .rounded)
+        /// "Day 12", "Journey", a scene's headline.
+        static let display = Font.system(size: 26, weight: .heavy)
         static let hero = Font.system(size: 32, weight: .heavy, design: .rounded)
         static let screenTitle = Font.system(size: 24, weight: .heavy)
         static let streak = Font.system(size: 22, weight: .heavy, design: .rounded)
         static let appName = Font.system(size: 16, weight: .bold)
-        static let rowLabel = Font.system(size: 16, weight: .semibold)
+        static let rowLabel = Font.system(size: 15, weight: .semibold)
+        /// A key's label.
         static let pill = Font.system(size: 15, weight: .bold)
         static let field = Font.system(size: 14, weight: .medium)
         static let link = Font.system(size: 13, weight: .bold)
         static let caption = Font.system(size: 12, weight: .semibold)
         static let badge = Font.system(size: 12, weight: .bold)
-        static let ringLabel = Font.system(size: 10, weight: .bold)
-        static let eyebrow = Font.system(size: 10, weight: .bold)
+        static let ringLabel = Font.system(size: 10, weight: .heavy)
+        static let eyebrow = Font.system(size: 11, weight: .heavy)
     }
-    #else
-    /// The same sizes at the default text size, scaled with Dynamic Type. Computed on each
-    /// use, so a view rebuilt after a text-size change picks up the new size.
-    enum Fonts {
-        static var hero: Font { scaled(32, .heavy, rounded: true, relativeTo: .largeTitle) }
-        static var screenTitle: Font { scaled(24, .heavy, relativeTo: .title2) }
-        static var streak: Font { scaled(22, .heavy, rounded: true, relativeTo: .title2) }
-        static var appName: Font { scaled(16, .bold, relativeTo: .callout) }
-        static var rowLabel: Font { scaled(16, .semibold, relativeTo: .callout) }
-        static var pill: Font { scaled(15, .bold, relativeTo: .subheadline) }
-        static var field: Font { scaled(14, .medium, relativeTo: .subheadline) }
-        static var link: Font { scaled(13, .bold, relativeTo: .footnote) }
-        static var caption: Font { scaled(12, .semibold, relativeTo: .caption1) }
-        static var badge: Font { scaled(12, .bold, relativeTo: .caption1) }
-        static var ringLabel: Font { scaled(10, .bold, relativeTo: .caption2) }
-        static var eyebrow: Font { scaled(10, .bold, relativeTo: .caption2) }
-
-        static func scaled(_ size: CGFloat, _ weight: UIFont.Weight, rounded: Bool = false,
-                           relativeTo style: UIFont.TextStyle) -> Font {
-            var font = UIFont.systemFont(ofSize: size, weight: weight)
-            if rounded, let descriptor = font.fontDescriptor.withDesign(.rounded) {
-                font = UIFont(descriptor: descriptor, size: size)
-            }
-            return Font(UIFontMetrics(forTextStyle: style).scaledFont(for: font) as CTFont)
-        }
-    }
-    #endif
 
     /// Tracking in points for the sizes above (em × size).
     enum Tracking {
+        static let count: CGFloat = -1.3
+        static let display: CGFloat = -0.5
         static let hero: CGFloat = -0.96
         static let screenTitle: CGFloat = -0.48
         static let appName: CGFloat = -0.16
-        static let ringLabel: CGFloat = 0.6
-        static let eyebrow: CGFloat = 0.8
+        static let ringLabel: CGFloat = 0.7
+        static let eyebrow: CGFloat = 0.9
     }
 
     // MARK: Spacing, radii and sizes
@@ -151,58 +145,73 @@ enum Theme {
 
     enum Size {
         static let panelWidth: CGFloat = 420
-        static let sheetRadius: CGFloat = 28
-        static let footerHeight: CGFloat = 56
-        static let footerGap: CGFloat = 12
-        /// Board shadows (CSS 0 24 60 and 0 18 40): blur and downward offset.
-        static let sheetShadowBlur: CGFloat = 60
-        static let sheetShadowY: CGFloat = 24
-        static let footerShadowBlur: CGFloat = 40
-        static let footerShadowY: CGFloat = 18
-        /// Transparent room around the sheet in the popup window for its shadow.
+        static let sheetRadius: CGFloat = 26
+        /// The slab's edge and every rule inside it.
+        static let rule: CGFloat = 2
+        /// How far the slab's lip shows under its face.
+        static let slabLip: CGFloat = 6
+        /// The lip under a key, and under a round stop.
+        static let keyLip: CGFloat = 4
+        static let stopLip: CGFloat = 8
+        static let keyRadius: CGFloat = 13
+        /// The tab bar at the foot of the slab, and one tab inside it.
+        static let tabBarHeight: CGFloat = 60
+        static let tab: CGFloat = 42
+        /// A day's stop on the Journey path: the face, on `pathLip`.
+        static let pathStop = CGSize(width: 52, height: 42)
+        static let pathLip: CGFloat = 7
+        /// The slab's soft shadow (blur and downward offset), drawn under its lip.
+        static let sheetShadowBlur: CGFloat = 34
+        static let sheetShadowY: CGFloat = 18
+        /// Transparent room around the slab in the popup window for that shadow.
         static let shadowMargin: CGFloat = 60
-        /// The sheet's top edge under the menu bar (Menu bar presence board).
+        /// The slab's top edge under the menu bar.
         static let menuBarGap: CGFloat = 8
-        static let headerHeight: CGFloat = 60
+        static let headerHeight: CGFloat = 64
         static let sectionHorizontal: CGFloat = 20
         static let sectionVertical: CGFloat = 16
-        static let pill: CGFloat = 42
-        static let largePill: CGFloat = 48
+        /// A key's whole height, lip included.
+        static let pill: CGFloat = 44
+        static let largePill: CGFloat = 50
         static let field: CGFloat = 46
         static let segmentTrack: CGFloat = 36
         static let segmentCell = CGSize(width: 44, height: 30)
         static let appearanceTrack: CGFloat = 34
         static let appearanceCell = CGSize(width: 40, height: 28)
-        static let toggle = CGSize(width: 52, height: 30)
-        static let toggleKnob: CGFloat = 26
+        static let toggle = CGSize(width: 48, height: 28)
+        static let toggleKnob: CGFloat = 20
         static let badge: CGFloat = 24
         static let iconChip: CGFloat = 32
+        /// A goal's stop on Today: the face, on `stopLip`.
+        static let stop = CGSize(width: 58, height: 47)
         static let ring: CGFloat = 64
         static let ringStroke: CGFloat = 6
         static let jug = CGSize(width: 88, height: 112)
-        static let calendarDay: CGFloat = 30
-        /// History and Account share one content height (report §5), so switching
-        /// between them never resizes; Today is shorter.
-        static let wideSectionHeight: CGFloat = 600
+        static let calendarDay: CGFloat = 26
+        /// Journey and Me share one content height, so switching between them never
+        /// resizes; Today sizes to its content.
+        static let wideSectionHeight: CGFloat = 596
     }
 
+    /// Timings measured from the direction's reference (the ios-design-direction skill).
     enum Motion {
-        static let sectionResize = Animation.easeInOut(duration: 0.28)
+        /// An object flying to a new home: straight line, half way in about 55 ms, no overshoot.
+        static let fly = Animation.timingCurve(0.16, 1, 0.3, 1, duration: 0.25)
+        /// The three beats of a scene change: swell, tuck away, wipe.
+        static let swell = Animation.easeOut(duration: 0.4)
+        static let tuck = Animation.easeIn(duration: 0.2)
+        static let wipe = Animation.linear(duration: 0.12)
+        /// The slab's height following its content.
+        static let sectionResize = Animation.timingCurve(0.16, 1, 0.3, 1, duration: 0.25)
         static let reducedResize = Animation.linear(duration: 0.12)
-        static let crossFade = Animation.easeInOut(duration: 0.2)
-        /// The segmented indicator sliding to a new cell, in step with the section resize.
-        static let selection = Animation.easeInOut(duration: 0.28)
+        static let crossFade = Animation.easeInOut(duration: 0.12)
         static let ring = Animation.easeInOut(duration: 0.35)
-        static let band = Animation.easeOut(duration: 0.4)
-        /// How long a shrinking window keeps its old height so the glass can animate.
-        static let resizeHold: Duration = .milliseconds(320)
+        /// How long a shrinking window keeps its old height so the slab can animate.
+        static let resizeHold: Duration = .milliseconds(300)
     }
 
     // MARK: Helpers
 
-    // The tokens above are shared with the iPhone app (iOS/project.yml); only these
-    // helpers differ, resolving each pair against the platform's own appearance.
-    #if canImport(AppKit)
     static func isDark(_ appearance: NSAppearance) -> Bool {
         appearance.bestMatch(from: [.aqua, .darkAqua, .accessibilityHighContrastAqua, .accessibilityHighContrastDarkAqua])
             .map { $0 == .darkAqua || $0 == .accessibilityHighContrastDarkAqua } ?? false
@@ -219,17 +228,4 @@ enum Theme {
     static func hex(_ value: Int) -> NSColor {
         rgba((value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF)
     }
-    #else
-    static func color(dark: UIColor, light: UIColor) -> Color {
-        Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? dark : light })
-    }
-
-    static func rgba(_ red: Int, _ green: Int, _ blue: Int, _ alpha: CGFloat = 1) -> UIColor {
-        UIColor(red: CGFloat(red) / 255, green: CGFloat(green) / 255, blue: CGFloat(blue) / 255, alpha: alpha)
-    }
-
-    static func hex(_ value: Int) -> UIColor {
-        rgba((value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF)
-    }
-    #endif
 }

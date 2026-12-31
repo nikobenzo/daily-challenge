@@ -39,12 +39,11 @@ struct AppearanceTests {
 
     /// Uses the production root and native application appearance, NOT a test-added
     /// solid background or a forced SwiftUI colorScheme. No real auth/data access.
-    /// These never-shown windows draw Liquid Glass controls flat (`trackerLiquidGlassOverride`):
-    /// cacheDisplay cannot draw the glass and drops everything it samples.
-    /// The popup is a glass sheet plus a detached footer in a transparent window: the
-    /// sheet must carry the adaptive glass tint (legible without any desktop blur) and
-    /// everything outside the glass must be fully transparent, never a half-filled band.
-    @Test func productionPopupSurfacesHaveAdaptiveGlass() throws {
+    /// The popup is one solid slab in a transparent window, with the tab bar at its foot once
+    /// signed in: the slab's face must be the opaque ground of the appearance (Pearl in Light,
+    /// Ink in Dark), so no desktop shows through, and everything outside the slab must be
+    /// transparent apart from its lip and its soft shadow, never a half-filled band.
+    @Test func productionPopupSurfacesStandOnAnOpaqueAdaptiveSlab() throws {
         try withPreferences { appearance, _ in
             let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
             defer { try? FileManager.default.removeItem(at: directory) }
@@ -72,24 +71,30 @@ struct AppearanceTests {
                     model.addWater()
                     model.addWater()
                 }
-                for section in TrackerSection.allCases where !setup || section == .today {
-                    if section == .history { model.selectHistoryDay(now) }
+                // Setup stands where Today will; Journey is drawn in each of its three views.
+                let screens: [(section: TrackerSection, journey: JourneyMode, name: String)] = setup
+                    ? [(.today, .path, "setup")]
+                    : [(.today, .path, "today"), (.journey, .path, "journey"), (.journey, .calendar, "journey-calendar"),
+                       (.journey, .badges, "journey-badges"), (.me, .path, "me")]
+                for screen in screens {
+                    if screen.section == .journey { model.selectHistoryDay(now) }
                     let encoder = JSONEncoder()
                     encoder.outputFormatting = .sortedKeys
                     let before = try encoder.encode(model.challenge)
                     try renderLiveModes(
-                        TrackerPopup(model: model, auth: auth, appearance: appearance, section: section),
-                        name: setup ? "setup" : section.rawValue.lowercased(), appearance: appearance
+                        TrackerPopup(model: model, auth: auth, appearance: appearance, section: screen.section, journey: screen.journey),
+                        name: screen.name, appearance: appearance
                     )
                     #expect(try encoder.encode(model.challenge) == before)
                 }
             }
-            // Enough activity that History's capped Activity list scrolls.
+            // Enough activity that the Activity list under Journey's calendar scrolls.
             model.showToday()
             for _ in 0..<4 { model.addWater() }
             try renderRetainedWindowTransitions(model: model, auth: auth, appearance: appearance)
             model.enableCorrections()
-            try renderLiveModes(TrackerPopup(model: model, auth: auth, appearance: appearance, section: .history), name: "history-editing", appearance: appearance)
+            try renderLiveModes(TrackerPopup(model: model, auth: auth, appearance: appearance, section: .journey, journey: .calendar),
+                                name: "journey-calendar-editing", appearance: appearance)
             model.showToday()
             model.addCustomWater("3600")
             try renderLiveModes(TrackerPopup(model: model, auth: auth, appearance: appearance), name: "today-overflow", appearance: appearance)
@@ -101,9 +106,10 @@ struct AppearanceTests {
 
     /// Today's Extras section on the production root in Light and Dark: with no extras the
     /// slim "Add your own to-dos" row, collapsed and with its add field dropped down; with
-    /// them the section under the rings (collapsible); plus History's extras pill and the
+    /// them the checklist under the goal stops (collapsible, its add field away until the plus
+    /// key asks for it); plus the extras key on the day card of Journey's calendar and the
     /// Manage extras popover, empty, in use and at the cap.
-    @Test func extrasSectionHasAdaptiveGlassInBothAppearances() throws {
+    @Test func extrasSectionStandsOnTheSlabInBothAppearances() throws {
         try withPreferences { appearance, _ in
             let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
             defer { try? FileManager.default.removeItem(at: directory) }
@@ -118,7 +124,6 @@ struct AppearanceTests {
             /// The row is toggled exactly as a click does, through the probe notification.
             @MainActor func todayHeight(extrasRowToggled: Bool = false) -> CGFloat {
                 let host = NSHostingView(rootView: TodayTrackerView(model: model)
-                    .environment(\.trackerLiquidGlassOverride, false)
                     .environment(\.trackerReduceMotionOverride, true))
                 let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 420, height: 640), styleMask: .borderless, backing: .buffered, defer: false)
                 window.isReleasedWhenClosed = false
@@ -128,7 +133,7 @@ struct AppearanceTests {
                 if extrasRowToggled { Self.toggleExtrasRow() }
                 return host.fittingSize.height
             }
-            // Empty state: one slim collapsed row under the rings, a button that drops the add field down.
+            // Empty state: one slim collapsed row under the goal stops, a button that drops the add field down.
             let without = todayHeight()
             let emptyExpanded = todayHeight(extrasRowToggled: true)
             #expect(emptyExpanded > without + Theme.Size.field, "The add field drops down under the row (\(without), \(emptyExpanded))")
@@ -144,7 +149,6 @@ struct AppearanceTests {
             // Adding the first extra from the dropped-down field turns the row into the checklist.
             do {
                 let host = NSHostingView(rootView: TodayTrackerView(model: model)
-                    .environment(\.trackerLiquidGlassOverride, false)
                     .environment(\.trackerReduceMotionOverride, true))
                 host.layoutSubtreeIfNeeded()
                 Self.toggleExtrasRow()
@@ -152,7 +156,9 @@ struct AppearanceTests {
                 #expect(model.addExtra("Stretch for ten minutes") == nil)
                 RunLoop.main.run(until: Date().addingTimeInterval(0.3))
                 let list = host.fittingSize.height
-                #expect(list > without + 60, "The checklist retains a quick-add field (\(without), \(editor), \(list))")
+                // One row and the field it was typed in, which stays for the next extra.
+                #expect(list > without + ExtrasChecklist.rowHeight + Theme.Size.field,
+                        "The checklist retains a quick-add field (\(without), \(editor), \(list))")
                 #expect(model.archiveExtra(model.activeExtras[0].id) == nil)
                 RunLoop.main.run(until: Date().addingTimeInterval(0.3))
                 #expect(host.fittingSize.height == without, "Archiving the last extra returns the collapsed row")
@@ -161,17 +167,20 @@ struct AppearanceTests {
             #expect(model.summary?.extrasTotal == 3 && model.summary?.extrasDone == 1)
             #expect(model.summary?.isComplete == false)
             let with = todayHeight()
-            #expect(with > without + 3 * 30, "Three extra rows and the section header appear under the rings")
+            #expect(with >= without + 3 * ExtrasChecklist.rowHeight, "Three extra rows and the section header appear under the goal stops")
             let collapsed = NSHostingView(rootView: VStack(spacing: 0) { ExtrasSection(model: model, expanded: false) }
                 .frame(width: 380)).fittingSize.height
             let expanded = NSHostingView(rootView: VStack(spacing: 0) { ExtrasSection(model: model) }
                 .frame(width: 380)).fittingSize.height
-            #expect(collapsed < 50 && expanded > collapsed + 3 * 30, "Collapsed shows only the header (\(collapsed), \(expanded))")
+            #expect(collapsed < 50 && expanded >= collapsed + 3 * ExtrasChecklist.rowHeight,
+                    "Collapsed shows only the header (\(collapsed), \(expanded))")
+            #expect(expanded - collapsed < 3 * ExtrasChecklist.rowHeight + Theme.Size.field,
+                    "With extras the add field stays away until the plus key asks for it (\(collapsed), \(expanded))")
             try renderLiveModes(TrackerPopup(model: model, auth: auth, appearance: appearance), name: "today-extras", appearance: appearance)
             try renderLiveModes(ManageExtrasView(model: model), name: "manage-extras", appearance: appearance, surface: .opaque)
             model.selectHistoryDay(now)
-            try renderLiveModes(TrackerPopup(model: model, auth: auth, appearance: appearance, section: .history),
-                                name: "history-extras", appearance: appearance)
+            try renderLiveModes(TrackerPopup(model: model, auth: auth, appearance: appearance, section: .journey, journey: .calendar),
+                                name: "journey-calendar-extras", appearance: appearance)
             model.showToday()
             while model.canAddExtra { #expect(model.addExtra("Extra \(model.activeExtras.count + 1)") == nil) }
             try renderLiveModes(ManageExtrasView(model: model), name: "manage-extras-full", appearance: appearance, surface: .opaque)
@@ -183,8 +192,9 @@ struct AppearanceTests {
     }
 
     /// Carry-over on the production root in Light and Dark (the probe's `today-carryover`
-    /// fixture): Today with two late extras and one done today, History's pill and its day
-    /// popover the day after (still late, the one done earlier gone) and on the first day.
+    /// fixture): Today with two late extras and one done today, the extras key on the day card
+    /// of Journey's calendar and its day popover the day after (still late, the one done
+    /// earlier gone) and on the first day.
     @Test func carriedOverExtrasShowLateAndCompletedOnesLeaveLaterDays() throws {
         try withPreferences { appearance, _ in
             let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -214,13 +224,13 @@ struct AppearanceTests {
                                 appearance: appearance)
             model.selectHistoryDay(today.addingTimeInterval(-86_400))
             #expect(rows() == ["Stretch for ten minutes late", "Journal one page late"])
-            try renderLiveModes(TrackerPopup(model: model, auth: auth, appearance: appearance, section: .history),
-                                name: "history-extras-carryover", appearance: appearance)
-            try renderLiveModes(dayPopover(), name: "history-extras-day-carryover", appearance: appearance,
+            try renderLiveModes(TrackerPopup(model: model, auth: auth, appearance: appearance, section: .journey, journey: .calendar),
+                                name: "journey-calendar-extras-carryover", appearance: appearance)
+            try renderLiveModes(dayPopover(), name: "journey-calendar-extras-day-carryover", appearance: appearance,
                                 surface: .opaque)
             model.selectHistoryDay(PopupProbe.carryOverStart(today))
             #expect(rows() == ["Stretch for ten minutes", "Journal one page", "Call the dentist ✓"])
-            try renderLiveModes(dayPopover(), name: "history-extras-day-first", appearance: appearance,
+            try renderLiveModes(dayPopover(), name: "journey-calendar-extras-day-first", appearance: appearance,
                                 surface: .opaque)
         }
     }
@@ -233,7 +243,7 @@ struct AppearanceTests {
 
     /// Every signed-out auth screen on the production root, Light and Dark. Offline
     /// fixtures only: no SDK client, Keychain, network or real account.
-    @Test func signedOutAuthScreensHaveAdaptiveGlass() throws {
+    @Test func signedOutAuthScreensStandOnTheSlab() throws {
         try withPreferences { appearance, _ in
             let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
             defer { try? FileManager.default.removeItem(at: directory) }
@@ -282,10 +292,10 @@ struct AppearanceTests {
         }
     }
 
-    /// The header switcher marks the selected section, and only it, in Light and Dark: its
-    /// cell is lighter than the translucent track under the other cells. Production root,
-    /// drawn with the flat fallback, since cacheDisplay cannot draw Liquid Glass.
-    @Test func sectionSwitcherMarksTheSelectedSection() throws {
+    /// The tab bar marks the selected section, and only it, in Light and Dark: its tab wears
+    /// the pale accent inside an accent edge, and the other two show the bare ground.
+    /// Production root.
+    @Test func tabBarMarksTheSelectedSection() throws {
         try withPreferences { appearance, _ in
             let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
             defer { try? FileManager.default.removeItem(at: directory) }
@@ -295,21 +305,15 @@ struct AppearanceTests {
             model.activate(ownerID: owner)
             model.startChallenge(on: now)
             let auth = ProofModel(fixtureOwnerID: owner, directory: directory)
-            // The track's right edge sits at the header's right padding; cells are 44 pt
-            // with 2 pt gaps inside 3 pt of track padding. Sample beside each glyph.
-            let cell = Theme.Size.segmentCell
-            let inset = (Theme.Size.segmentTrack - cell.height) / 2
+            // A tab's glyph and name are centred, so a point near its leading edge shows its
+            // fill and the middle of its top edge shows its border.
             let sections = TrackerSection.allCases
-            let trackWidth = CGFloat(sections.count) * cell.width + CGFloat(sections.count - 1) * 2 + 2 * inset
-            let trackMinX = Theme.Size.panelWidth - Theme.Size.sectionHorizontal - trackWidth
-            func samplePoint(_ index: Int) -> CGPoint {
-                CGPoint(x: trackMinX + inset + CGFloat(index) * (cell.width + 2) + 9, y: Theme.Size.headerHeight / 2 + 8)
-            }
             for preference in [AppearancePreference.light, .dark] {
                 appearance.preference = preference
+                let dark = preference == .dark
+                let ground = SlabChecks.resolved(Theme.ground, dark: dark)
                 for (selectedIndex, section) in sections.enumerated() {
-                    let host = NSHostingView(rootView: TrackerPopup(model: model, auth: auth, appearance: appearance, section: section)
-                        .environment(\.trackerLiquidGlassOverride, false))
+                    let host = NSHostingView(rootView: TrackerPopup(model: model, auth: auth, appearance: appearance, section: section))
                     host.sizingOptions = [.intrinsicContentSize]
                     let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 420, height: 640), styleMask: .borderless, backing: .buffered, defer: false)
                     window.isReleasedWhenClosed = false
@@ -318,36 +322,40 @@ struct AppearanceTests {
                     window.setContentSize(host.fittingSize)
                     host.layoutSubtreeIfNeeded()
                     RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+                    window.setContentSize(host.fittingSize)
+                    host.layoutSubtreeIfNeeded()
                     let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
                     host.cacheDisplay(in: host.bounds, to: bitmap)
-                    let scale = CGFloat(bitmap.pixelsWide) / host.bounds.width
-                    let brightness = try sections.indices.map { index in
-                        let point = samplePoint(index)
-                        let pixel = try #require(bitmap.colorAt(x: Int(point.x * scale), y: Int(point.y * scale))?.usingColorSpace(.deviceRGB))
-                        return (pixel.redComponent + pixel.greenComponent + pixel.blueComponent) / 3
-                    }
+                    let face = try #require(SlabChecks.face(in: host))
                     let name = "\(section.rawValue)-\(preference.rawValue)"
-                    for index in sections.indices where index != selectedIndex {
-                        #expect(brightness[selectedIndex] > brightness[index] + 0.03,
-                                "\(name): the selected cell must carry the indicator, not cell \(index) (\(brightness))")
+                    for index in sections.indices {
+                        let frame = SlabChecks.tab(index, on: face)
+                        let fill = try #require(SlabChecks.pixel(bitmap, at: CGPoint(x: frame.minX + 10, y: frame.midY), in: host))
+                        let edge = try #require(SlabChecks.pixel(bitmap, at: CGPoint(x: frame.midX, y: frame.minY + 1), in: host))
+                        if index == selectedIndex {
+                            #expect(SlabChecks.distance(fill, SlabChecks.resolved(Theme.tint, dark: dark)) < SlabChecks.tolerance,
+                                    "\(name): the selected tab wears the pale accent (\(SlabChecks.describe(fill)))")
+                            #expect(SlabChecks.distance(edge, SlabChecks.resolved(Theme.accent, dark: dark)) < SlabChecks.tolerance,
+                                    "\(name): the selected tab has an accent edge (\(SlabChecks.describe(edge)))")
+                            #expect(SlabChecks.distance(fill, ground) > 2 * SlabChecks.tolerance,
+                                    "\(name): the selected tab must stand out from the ground")
+                        } else {
+                            #expect(SlabChecks.distance(fill, ground) < SlabChecks.tolerance,
+                                    "\(name): tab \(index) is not selected and shows only the ground (\(SlabChecks.describe(fill)))")
+                            #expect(SlabChecks.distance(edge, ground) < SlabChecks.tolerance,
+                                    "\(name): tab \(index) is not selected and has no edge (\(SlabChecks.describe(edge)))")
+                        }
                     }
-                    let others = sections.indices.filter { $0 != selectedIndex }.map { brightness[$0] }
-                    #expect(abs(others[0] - others[1]) < 0.02, "\(name): unselected cells show only the track (\(brightness))")
                 }
             }
         }
     }
 
-    @Test func switcherIndicatorUsesLiquidGlassUnlessTransparencyIsReduced() {
-        typealias Indicator = IconSegmented<TrackerSection>.Indicator
-        #expect(Indicator.resolve(liquidGlassAvailable: true, reduceTransparency: false, liquidGlassOverride: nil) == .glass)
-        #expect(Indicator.resolve(liquidGlassAvailable: true, reduceTransparency: true, liquidGlassOverride: nil) == .opaque)
-        #expect(Indicator.resolve(liquidGlassAvailable: false, reduceTransparency: false, liquidGlassOverride: nil) == .opaque)
-        #expect(Indicator.resolve(liquidGlassAvailable: true, reduceTransparency: false, liquidGlassOverride: false) == .flat)
-        #expect(Indicator.resolve(liquidGlassAvailable: true, reduceTransparency: true, liquidGlassOverride: false) == .opaque)
-    }
+    private enum Surface { case slab, opaque }
 
-    private enum Surface { case glass, opaque }
+    /// How far below its face the slab's soft shadow can reach: its blur under the offset it is
+    /// drawn at (AnimatedPopupStack). Past that the window holds nothing.
+    private static let shadowReach = Theme.Size.sheetShadowBlur + Theme.Size.sheetShadowY + Theme.Size.slabLip
 
     private func assertFilledEdges(_ bitmap: NSBitmapImageRep, name: String) {
         // Standalone popovers keep an opaque themed surface to every edge.
@@ -359,27 +367,45 @@ struct AppearanceTests {
         }
     }
 
-    /// A point on the glass inside the sheet: left padding, just under the header hairline.
-    private func glassPixel(_ bitmap: NSBitmapImageRep, host: NSView) throws -> NSColor {
+    /// The slab as a render shows it: its face is the opaque ground of the appearance, its lip
+    /// shows under the face, and past its 26 pt corner there is no more than its soft shadow.
+    private func assertSlab(_ bitmap: NSBitmapImageRep, host: NSView, name: String, dark: Bool) throws {
+        let face = try #require(SlabChecks.face(in: host), "\(name): the production root must draw the slab")
+        let ground = try #require(SlabChecks.pixel(bitmap, at: SlabChecks.groundPoint(face), in: host))
+        #expect(ground.alphaComponent > 0.99, "\(name): the slab must be opaque, so no desktop shows through")
+        #expect(SlabChecks.distance(ground, SlabChecks.resolved(Theme.ground, dark: dark)) < SlabChecks.tolerance,
+                "\(name): \(dark ? "Dark" : "Light") ground (\(SlabChecks.describe(ground)))")
+        let lip = try #require(SlabChecks.pixel(bitmap, at: CGPoint(x: face.midX, y: face.maxY + Theme.Size.slabLip / 2), in: host))
+        #expect(lip.alphaComponent > 0.99, "\(name): the lip under the face is solid")
+        #expect(SlabChecks.distance(lip, SlabChecks.resolved(Theme.slabLip, dark: dark)) < SlabChecks.tolerance,
+                "\(name): the slab stands on its lip (\(SlabChecks.describe(lip)))")
+        // Outside the corner only the slab's soft shadow shows (dark, faint), never the ground
+        // or a system material.
+        let corner = try #require(SlabChecks.pixel(bitmap, at: CGPoint(x: face.minX, y: face.minY), in: host))
+        #expect(corner.alphaComponent < 0.25, "\(name): outside the 26 pt corner is no more than shadow")
+        #expect(corner.alphaComponent < 0.01 || corner.redComponent < 0.4, "\(name): outside the 26 pt corner is no ground")
+    }
+
+    /// Below the slab a retained or oversized window is invisible, never a band: under the lip
+    /// there is no more than the slab's soft shadow, and past the shadow's reach, where the
+    /// host is tall enough to show it (`pastShadow`), nothing at all.
+    private func assertTransparentBelowSlab(_ bitmap: NSBitmapImageRep, host: NSView, name: String, dark: Bool,
+                                            pastShadow: Bool = true) throws {
+        let face = try #require(SlabChecks.face(in: host), "\(name): the production root must draw the slab")
         let scale = CGFloat(bitmap.pixelsWide) / host.bounds.width
-        return try #require(bitmap.colorAt(x: Int(10 * scale), y: Int(66 * scale))?.usingColorSpace(.deviceRGB))
-    }
-
-    private func assertGlass(_ bitmap: NSBitmapImageRep, host: NSView, name: String, preference: AppearancePreference) throws {
-        let pixel = try glassPixel(bitmap, host: host)
-        // The tint alone (0.62 Dark, 0.66 Light) keeps text legible over any desktop.
-        #expect(pixel.alphaComponent > 0.6, "\(name): the sheet must carry the glass tint")
-        if preference == .light { #expect(pixel.redComponent > 0.75, "\(name): Light glass") }
-        if preference == .dark { #expect(pixel.redComponent < 0.3, "\(name): Dark glass") }
-        // Outside the 28 pt corner only the board's soft sheet shadow shows (dark, faint),
-        // never the glass tint or a system material.
-        let corner = try #require(bitmap.colorAt(x: 0, y: 0)?.usingColorSpace(.deviceRGB))
-        #expect(corner.alphaComponent < 0.25, "\(name): outside the 28 pt corner is no more than shadow")
-        #expect(corner.alphaComponent < 0.01 || corner.redComponent < 0.4, "\(name): outside the 28 pt corner is no glass")
-    }
-
-    /// Below the footer, a retained or oversized window is invisible, never a band.
-    private func assertTransparentBelowContent(_ bitmap: NSBitmapImageRep, name: String) {
+        // The shadow is never darker than its own colour; a filled band would be solid.
+        let shadow = SlabChecks.resolved(Theme.slabShadow, dark: dark).alphaComponent + 0.03
+        let firstRow = Int((face.maxY + Theme.Size.slabLip + 2) * scale)
+        var darkest: CGFloat = 0
+        for y in stride(from: firstRow, to: bitmap.pixelsHigh, by: 3) {
+            for x in stride(from: 0, to: bitmap.pixelsWide, by: 4) {
+                darkest = max(darkest, bitmap.colorAt(x: x, y: y)?.alphaComponent ?? 1)
+            }
+        }
+        #expect(darkest <= shadow, "\(name): under the lip there is no more than the slab's shadow (\(darkest))")
+        guard pastShadow else { return }
+        #expect(host.bounds.height > face.maxY + Self.shadowReach,
+                "\(name): the host must reach past the shadow to show what is below it (\(host.bounds.height), \(face.maxY))")
         let row = bitmap.pixelsHigh - 1
         let clear = (0..<bitmap.pixelsWide).allSatisfy { x in (bitmap.colorAt(x: x, y: row)?.alphaComponent ?? 1) < 0.01 }
         #expect(clear, "\(name): retained window space must be transparent")
@@ -388,25 +414,28 @@ struct AppearanceTests {
     private func renderRetainedWindowTransitions(model: TrackerModel, auth: ProofModel, appearance: AppAppearance) throws {
         let host = NSHostingView(rootView: AnyView(EmptyView()))
         host.sizingOptions = [.intrinsicContentSize]
-        // Measured failing native sequence: History 653 pt -> Account 623 pt.
-        // Keep that same window throughout; never fit it to the new section.
-        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 420, height: 653), styleMask: .borderless, backing: .buffered, defer: false)
+        // The failing native sequence was a window kept at the height of a taller section
+        // while a shorter one was shown. Journey and Me share one slab height (their section,
+        // the tab bar under its rule, and the lip), taller than this fixture's Today. Keep
+        // that same window throughout; never fit it to the new section.
+        let retained = Theme.Size.wideSectionHeight + Theme.Size.rule + Theme.Size.tabBarHeight + Theme.Size.slabLip
+        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 420, height: retained), styleMask: .borderless, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.contentView = host
         defer { window.close() }
+        let screens: [(section: TrackerSection, journey: JourneyMode)] = [(.journey, .calendar), (.me, .path), (.today, .path), (.me, .path)]
         for preference in AppearancePreference.allCases {
             appearance.preference = preference
-            for section in [TrackerSection.history, .account, .today, .account] {
+            for screen in screens {
                 host.rootView = AnyView(
-                    TrackerPopup(model: model, auth: auth, appearance: appearance, section: section)
-                        .id(section)
-                        .environment(\.trackerLiquidGlassOverride, false)
+                    TrackerPopup(model: model, auth: auth, appearance: appearance, section: screen.section, journey: screen.journey)
+                        .id(screen.section)
                 )
                 RunLoop.main.run(until: Date().addingTimeInterval(0.05))
                 host.layoutSubtreeIfNeeded()
-                #expect(host.bounds.height == 653, "Retain the measured native window, not a content-sized test render")
-                if section == .history {
-                    // Exercise History's scrolled Activity list, not just its first
+                #expect(host.bounds.height == retained, "Retain the taller window, not a content-sized test render")
+                if screen.section == .journey {
+                    // Exercise the calendar's scrolled Activity list, not just its first
                     // rows; no screen events or OS settings are changed.
                     var didScroll = false
                     func scrollToEnd(_ view: NSView) {
@@ -419,14 +448,20 @@ struct AppearanceTests {
                     }
                     scrollToEnd(host)
                     host.layoutSubtreeIfNeeded()
-                    #expect(didScroll, "History fixture must exercise a scrolled viewport")
+                    #expect(didScroll, "The calendar fixture must exercise a scrolled viewport")
                 }
                 let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
                 host.cacheDisplay(in: host.bounds, to: bitmap)
-                let name = "retained-\(section.rawValue)-\(preference.rawValue)"
-                if preference != .system { try assertGlass(bitmap, host: host, name: name, preference: preference) }
-                // Today is far shorter than the retained 653 pt: the rest stays invisible.
-                if section == .today { assertTransparentBelowContent(bitmap, name: name) }
+                let name = "retained-\(screen.section.rawValue)-\(preference.rawValue)"
+                let dark = Theme.isDark(window.effectiveAppearance)
+                try assertSlab(bitmap, host: host, name: name, dark: dark)
+                // Today is shorter than the retained window: what is left under its lip holds
+                // only the slab's shadow, which reaches further than the window does here.
+                if screen.section == .today {
+                    let face = try #require(SlabChecks.face(in: host))
+                    #expect(face.maxY + Theme.Size.slabLip < retained - 8, "\(name): Today must leave retained space to check (\(face.maxY))")
+                    try assertTransparentBelowSlab(bitmap, host: host, name: name, dark: dark, pastShadow: false)
+                }
             }
         }
     }
@@ -434,10 +469,10 @@ struct AppearanceTests {
     /// `prepare` runs once the content is hosted, before the renders: an interaction such
     /// as the probe's Extras-row toggle, which needs the live view to receive it.
     private func renderLiveModes<Content: View>(_ content: Content, name: String, appearance: AppAppearance,
-                                                surface: Surface = .glass, prepare: (@MainActor () -> Void)? = nil) throws {
+                                                surface: Surface = .slab, prepare: (@MainActor () -> Void)? = nil) throws {
         // Changing preference on a retained window tests native live propagation.
         do {
-            let host = NSHostingView(rootView: content.environment(\.trackerLiquidGlassOverride, false)
+            let host = NSHostingView(rootView: content
                 .environment(\.trackerReduceMotionOverride, prepare == nil ? nil : true))
             // MenuBarExtra's retained native size must not be silently clamped
             // to this test host's inferred maximum content size.
@@ -453,10 +488,11 @@ struct AppearanceTests {
             for preference in [AppearancePreference.light, .dark, .system] {
                 appearance.preference = preference
                 let size = host.fittingSize
-                // Reproduce a host taller than the content. Do NOT resize to
-                // fittingSize: that hid MenuBarExtra's retained-height bands.
-                let oversized = surface == .glass
-                let hostHeight = ceil(size.height) + (oversized ? 64 : 0)
+                // Reproduce a host taller than the content, by more than the slab's shadow
+                // reaches. Do NOT resize to fittingSize: that hid MenuBarExtra's
+                // retained-height bands.
+                let oversized = surface == .slab
+                let hostHeight = ceil(size.height) + (oversized ? ceil(Self.shadowReach) + 12 : 0)
                 window.setContentSize(NSSize(width: size.width, height: hostHeight))
                 host.layoutSubtreeIfNeeded()
                 RunLoop.main.run(until: Date().addingTimeInterval(0.1))
@@ -469,16 +505,18 @@ struct AppearanceTests {
                 #expect(window.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == NSApplication.shared.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]))
                 let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
                 host.cacheDisplay(in: host.bounds, to: bitmap)
+                // System follows this Mac: whichever appearance it resolved to must be drawn.
+                let dark = Theme.isDark(window.effectiveAppearance)
                 switch surface {
-                case .glass:
-                    if preference != .system { try assertGlass(bitmap, host: host, name: name, preference: preference) }
-                    assertTransparentBelowContent(bitmap, name: name)
+                case .slab:
+                    try assertSlab(bitmap, host: host, name: name, dark: dark)
+                    try assertTransparentBelowSlab(bitmap, host: host, name: name, dark: dark)
                 case .opaque:
                     assertFilledEdges(bitmap, name: name)
-                    let pixel = try #require(bitmap.colorAt(x: 2, y: 2)?.usingColorSpace(.deviceRGB))
+                    let pixel = try #require(SlabChecks.pixel(bitmap, at: CGPoint(x: 1, y: 1), in: host))
                     #expect(pixel.alphaComponent > 0.99, "\(name): popover surface must be opaque")
-                    if preference == .light { #expect(pixel.redComponent > 0.75, "\(name): Light surface") }
-                    if preference == .dark { #expect(pixel.redComponent < 0.3, "\(name): Dark surface") }
+                    #expect(SlabChecks.distance(pixel, SlabChecks.resolved(Theme.ground, dark: dark)) < SlabChecks.tolerance,
+                            "\(name): \(dark ? "Dark" : "Light") surface (\(SlabChecks.describe(pixel)))")
                 }
                 if preference != .system, let output = ProcessInfo.processInfo.environment["DAILY_CHALLENGE_SNAPSHOT_DIR"] {
                     let directory = URL(fileURLWithPath: output)
@@ -488,5 +526,77 @@ struct AppearanceTests {
                 }
             }
         }
+    }
+}
+
+/// What the suites that draw the production root read off a render of the slab.
+@MainActor
+enum SlabChecks {
+    /// How far a sampled pixel may be from a theme colour, per channel: the render passes
+    /// through the display's colour space, in eight bits, on its way back to sRGB.
+    static let tolerance: CGFloat = 0.02
+
+    /// The slab's face, without its lip, in `root`'s coordinates from its top left: found by
+    /// the marker the production slab carries (`SlabMarkerView`), or nil where none is drawn.
+    static func face(in root: NSView) -> CGRect? {
+        var found: CGRect?
+        func walk(_ view: NSView) {
+            if found == nil, view is SlabMarkerView { found = view.convert(view.bounds, to: root) }
+            view.subviews.forEach(walk)
+        }
+        walk(root)
+        guard let found, !root.isFlipped else { return found }
+        return CGRect(x: found.minX, y: root.bounds.height - found.maxY, width: found.width, height: found.height)
+    }
+
+    /// A point on the bare ground of every screen: in the header's leading padding, clear of
+    /// the slab's edge and its corner.
+    static func groundPoint(_ face: CGRect) -> CGPoint {
+        CGPoint(x: face.minX + Theme.Size.sectionHorizontal / 2, y: face.minY + Theme.Size.headerHeight / 2)
+    }
+
+    /// One of the tab bar's tabs on a signed-in slab: equal widths, Theme.Size.tab high, in
+    /// the bar at the foot of the face, 14 pt in from its sides and 8 pt apart (TabBar).
+    static func tab(_ index: Int, on face: CGRect) -> CGRect {
+        let sidePadding: CGFloat = 14, spacing: CGFloat = 8
+        let count = CGFloat(TrackerSection.allCases.count)
+        let width = (face.width - 2 * sidePadding - (count - 1) * spacing) / count
+        return CGRect(x: face.minX + sidePadding + CGFloat(index) * (width + spacing),
+                      y: face.maxY - (Theme.Size.tabBarHeight + Theme.Size.tab) / 2, width: width, height: Theme.Size.tab)
+    }
+
+    /// The pixel at a point of `root`, measured from its top left, in sRGB. cacheDisplay draws
+    /// in the display's colour space, which the bitmap names, but `colorAt` hands the values
+    /// back labelled as calibrated RGB: they are read as the bitmap's own space instead, or a
+    /// saturated colour such as the accent would come back shifted.
+    static func pixel(_ bitmap: NSBitmapImageRep, at point: CGPoint, in root: NSView) -> NSColor? {
+        let scale = CGFloat(bitmap.pixelsWide) / root.bounds.width
+        let x = min(bitmap.pixelsWide - 1, max(0, Int(point.x * scale)))
+        let y = min(bitmap.pixelsHigh - 1, max(0, Int(point.y * scale)))
+        guard let color = bitmap.colorAt(x: x, y: y), color.numberOfComponents == 4,
+              bitmap.colorSpace.numberOfColorComponents == 3 else { return nil }
+        var parts = [CGFloat](repeating: 0, count: 4)
+        color.getComponents(&parts)
+        return NSColor(colorSpace: bitmap.colorSpace, components: parts, count: 4).usingColorSpace(.sRGB)
+    }
+
+    /// A theme colour as one appearance draws it, in sRGB.
+    static func resolved(_ color: Color, dark: Bool) -> NSColor {
+        var resolved = NSColor.clear
+        NSAppearance(named: dark ? .darkAqua : .aqua)?.performAsCurrentDrawingAppearance {
+            resolved = NSColor(color).usingColorSpace(.sRGB) ?? .clear
+        }
+        return resolved
+    }
+
+    /// The largest difference between two colours' red, green and blue.
+    static func distance(_ a: NSColor, _ b: NSColor) -> CGFloat {
+        max(abs(a.redComponent - b.redComponent), abs(a.greenComponent - b.greenComponent), abs(a.blueComponent - b.blueComponent))
+    }
+
+    /// A pixel's red, green, blue and alpha, for a failure message.
+    static func describe(_ color: NSColor) -> String {
+        [color.redComponent, color.greenComponent, color.blueComponent, color.alphaComponent]
+            .map { String(format: "%.3f", Double($0)) }.joined(separator: " ")
     }
 }

@@ -1,11 +1,17 @@
 # Popup edge fill — 8 October 2026 follow-up
 
-> **Superseded by the glass redesign (9 October 2026).** The window is now transparent outside the
-> glass sheet and footer, so retained window space is invisible rather than a band, and
-> the app's own popup panel (no longer `MenuBarExtra`) fits the content with its top edge anchored; see
-> [design system](design-system.md#popup-window). The diagnosis below still explains why both
-> matter. The `account-dark-oversized-host` and `setup-light-oversized-host` renders are refreshed
-> with the new look; `account-before`/`account-after` remain the original evidence.
+> **Superseded by the glass redesign (9 October 2026).** That redesign made the window transparent
+> outside the glass sheet and footer, so retained window space is invisible rather than a band, and
+> the app's own popup panel (no longer `MenuBarExtra`) fits the content with its top edge anchored.
+> The diagnosis below still explains why both matter. The `account-dark-oversized-host` and
+> `setup-light-oversized-host` renders were refreshed with the glass look on 9 October;
+> `account-before`/`account-after` remain the original evidence.
+>
+> **The Mac's look changed again on 31 December 2026** (built, not released; see
+> [design system](design-system.md#menu-bar-icon-and-popup)). The popup is one solid slab with no
+> glass and no detached footer; the window is still transparent outside it and still fits the
+> content from a fixed top edge. This page keeps the old section names: History is now Journey's
+> Calendar and Account is now Me. None of the renders here show the new look.
 
 ## Confirmed cause
 

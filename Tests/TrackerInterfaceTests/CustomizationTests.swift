@@ -59,7 +59,7 @@ struct CustomizationTests {
         #expect(AppAppearance(defaults: defaults).customColor?.hex == 0xE83096)
         appearance.customColor = nil
         presenter.synchronize(nil)
-        #expect(AppColor(color: Color(nsColor: panel.color))?.hex == 0x3B72FF)
+        #expect(AppColor(color: Color(nsColor: panel.color))?.hex == 0x123CF0)
         #expect(appearance.customColor == nil)
         panel.orderOut(nil)
         presenter.show(for: appearance)
@@ -167,8 +167,8 @@ struct CustomizationTests {
             try DailyGoalsTests.render(TrackerPopup(model: model, auth: auth, appearance: appearance),
                                        name: "custom-today-\(hex)")
         }
-        try DailyGoalsTests.render(TrackerPopup(model: model, auth: auth, appearance: appearance, section: .account),
-                                   name: "custom-account")
+        try DailyGoalsTests.render(TrackerPopup(model: model, auth: auth, appearance: appearance, section: .me),
+                                   name: "custom-me")
         try DailyGoalsTests.render(ManageExtrasView(model: model), name: "extras-full", width: nil)
         #expect(try encoder.encode(model.challenge) == before)
     }

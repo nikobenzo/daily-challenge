@@ -1,15 +1,13 @@
-# Appearance fix — 8 October 2026
+# Appearance verification
 
-> **Superseded by the glass redesign (9 October 2026).** The popup is no longer an opaque
-> `windowBackgroundColor` surface: it is a glass sheet (system material under an adaptive tint)
-> plus a detached footer in a transparent window; see [design system](design-system.md). The tint
-> alone keeps text legible over any desktop, Reduce Transparency draws it opaque, and space outside
-> the glass is fully transparent. The regressions are now `productionPopupSurfacesHaveAdaptiveGlass`,
-> `signedOutAuthScreensHaveAdaptiveGlass` and `PopupResizeTests`. Committed fixture renders show the
-> new look; they are never-shown windows, so the material renders as its flat fallback rather than a
-> blur. Since the popup fix the window is the app's own panel, not `MenuBarExtra`
-> ([design system](design-system.md#popup-window)), and the [real-popup probe](#real-popup-probe)
-> captures the real popup. The history below records the earlier defect and fix.
+> **The Mac's look changed on 31 December 2026**: a solid slab with a tab bar at its foot, no
+> glass and no detached footer ([design system](design-system.md)). The [real-popup
+> probe](#real-popup-probe) below is current. Everything from "Evidence (October 2026)" on is
+> the record of the October appearance fix and the glass sheet that followed it; the lesson it
+> ends on still holds: an in-process render with a test-added backing can hide a defect of the
+> real popup, so render the production root (`TrackerPopup`) and say which kind of capture a
+> picture is. The regressions are now `productionPopupSurfacesStandOnAnOpaqueAdaptiveSlab`,
+> `signedOutAuthScreensStandOnTheSlab` and `PopupResizeTests`.
 
 ## Real-popup probe
 
@@ -20,6 +18,7 @@ or accessibility permission:
 ```bash
 scripts/build-proof.sh --adhoc --skip-notarize   # a placeholder .env.local is enough
 scripts/capture-real-popup.sh                    # --docs also refreshes docs/screenshots/real-popup
+SCREENS="today-streak journey me" scripts/capture-real-popup.sh   # only these screens, no steps
 ```
 
 The script copies `build/Daily Challenge.app` to `.build/real-popup-probe/` with its own bundle ID
@@ -29,37 +28,53 @@ the copy once per screen and appearance through a developer-only launch path (`P
 | Environment variable | Meaning |
 | --- | --- |
 | `DAILY_CHALLENGE_POPUP_PROBE` | Directory for fixture data and output. Required: unset, the app behaves normally; the production bundle (`app.daily-challenge.proof`) ignores it. |
-| `DAILY_CHALLENGE_POPUP_PROBE_SCREEN` | `sign-in`, `setup`, `today` (default), `today-extras` (Today with three extras, one ticked), `today-carryover` (Day 3: two extras carried over as Late, one done today), `today-goals` (Day 3 with custom daily goals from today and three repeating extras beside a Late to-do), `history` or `account`; the `welcome*` screens capture the first-run welcome window instead ([first launch](tracker-interface.md#first-launch), `scripts/test-first-launch.sh`) |
+| `DAILY_CHALLENGE_POPUP_PROBE_SCREEN` | `sign-in`, `setup`, `today` (default: Day 1, 900 ml), `today-extras` (three extras, one ticked), `today-carryover` (Day 3: two extras carried over as Late, one done today), `today-goals` (Day 3 with custom daily goals and three repeating extras beside a Late to-do), `today-streak` (Day 12 after eleven finished days: 3,150 ml, workout and diet done, three extras), `today-done` (the same day with all but the reading done; the probe then presses the reading stop, so the capture is the day-done scene), `journey`, `journey-calendar`, `journey-badges` and `me` (all on the Day 12 history); the `welcome*` screens capture the first-run welcome window instead ([first launch](tracker-interface.md#first-launch), `scripts/test-first-launch.sh`) |
 | `DAILY_CHALLENGE_POPUP_PROBE_APPEARANCE` | `light` (default) or `dark` |
-| `DAILY_CHALLENGE_POPUP_PROBE_STEPS` | Steps after the first capture: sections to switch to, such as `history,account,today`, or `extras` to click Today's empty Extras row so its add field drops down (`today-<appearance>-extras-expanded.*`) |
+| `DAILY_CHALLENGE_POPUP_PROBE_STEPS` | Steps after the first capture: tabs to switch to, such as `journey,me,today`, or `extras` to press Today's plus key so the Extras add field drops down (`today-<appearance>-extras-expanded.*`) |
+| `DAILY_CHALLENGE_POPUP_PROBE_COLOR` | A hex App colour (`3B72FF`) to tint the slab with |
+| `DAILY_CHALLENGE_POPUP_PROBE_LIMIT` | The tallest the slab may be, in points, as on a smaller screen: a taller section then scrolls inside it (`PopupRoom.slabLimit`) |
+| `DAILY_CHALLENGE_POPUP_PROBE_OPENING` | `1` also records a video of the popup being thrown out of the icon and tucked back (needs screen recording) |
 
-In probe mode the app runs on the committed renders' offline fixtures (8 October 2026 at noon, Day 1,
-900 ml) inside that directory: no Supabase client, Keychain, Sparkle, reminders or production data
-paths. It clicks its own status item (the item's own action), then writes `<screen>-<appearance>.png`
-and a `.json` report: window and status-item frames, sheet and footer frames, opacity, window
-shadow, key state, any system material behind the glass, pixel coverage and which capture was used
-(`capture`). Each step switches section the way the header control does, records the window height
-and top edge and the sheet height about every 8 ms while the height animates, and writes the
-after-switch capture as `<screen>-<appearance>-<from>-to-<to>.png`. Escape then closes the popup and
-the copy quits. It never touches the installed app, a real account or the Keychain.
+In probe mode the app runs on offline fixtures (8 October 2026 at noon) inside that directory: no
+Supabase client, Keychain, Sparkle, reminders or production data paths. It clicks its own status
+item (the item's own action), then writes `<screen>-<appearance>.png` and a `.json` report:
 
-When the terminal that runs the script may record the screen (Privacy & Security > Screen
-Recording), a capture is `screencapture -l`: the WindowServer's composite of the popup window alone,
-without the desktop, which draws the switcher's Liquid Glass (`"capture": "window-server"`). Each
-step then also records a two-second `.mov` of only the header switcher (4 pt around its track, on
-the glass) while the selection moves, or of the sheet's band below the rings while the Extras row's
-add field drops down, and with ffmpeg installed the script stacks its changing frames, top to
-bottom (a 3 × 8 grid for the Extras band), into `<…>-frames.png`. Without that permission the probe falls back to the
-window's own drawing (`cacheDisplay`, `"capture": "cacheDisplay"`), which cannot draw Liquid Glass
-and drops everything the glass samples, so the header is blank there; it also draws the
-behind-window blur as its flat fallback and Core Animation shadows upside down. Window position,
-size, transparency, clipping, corners, shadows and the resize are the real ones either way. The
-isolated copy is an unregistered bundle, so its Launch at login row reports "Login item not
-found".
+- window and status-item frames, the slab's frame (`sheet`), opacity, window shadow, key state,
+  any system material in the window (`foreignMaterials`, which must be empty: the slab is solid),
+  pixel coverage and which capture was used (`capture`);
+- `opening`: the content layer's scale, opacity and frame about every 8 ms while the popup is
+  thrown open, with the layer's anchor (`layer`); `<screen>-<appearance>-closing.json` holds
+  the same for the tuck when Escape closes it.
 
-### Evidence (macOS 27.0.1, 26A434)
+Each step switches tab the way the tab bar does, records the window height and top edge and the
+slab height about every 8 ms while the height animates, and writes the after-switch capture as
+`<screen>-<appearance>-<from>-to-<to>.png`. Escape then closes the popup and the copy quits. It
+never touches the installed app, a real account or the Keychain.
 
-[`screenshots/real-popup/`](screenshots/real-popup/) holds Setup, Today, History, Account and Sign in
+**Which capture a picture is.** When the terminal that runs the script may record the screen
+(Privacy & Security > Screen Recording), a capture is `screencapture -l`: the WindowServer's
+composite of the popup window alone (`"capture": "window-server"`), and each step also records a
+two-second `.mov` of the tab bar, or of the band above it while the Extras add field drops down;
+with ffmpeg the script stacks the changing frames into `<…>-frames.png`. Without that permission
+the probe falls back to the window's own drawing (`cacheDisplay`). The slab is solid, so that
+drawing shows it as it is, with two exceptions:
+
+- **The live jug is a Metal layer, which `cacheDisplay` leaves out.** The probe waits for the
+  jug's first frames, asks the jug's own renderer for the picture it shows
+  (`MacJugCanvasView.picture`) and lays it over the capture where the layer is, in the layer's
+  own colours (`"capture": "cacheDisplay+jug"`). The jug in such a capture is the app's drawing;
+  its place over the screen is the probe's. A jug whose screen says it cannot be seen (Today's,
+  under the day-done scene) is left out.
+- It cannot show motion: the throw, the pulse, the swell and wipe and the jug's moves are
+  judged from the `opening` samples, a WindowServer video or the real app.
+
+Window position, size, transparency, clipping, corners, the shadow and the resize are the real
+ones either way. The isolated copy is an unregistered bundle, so its Launch at login row reports
+"Login item not found".
+
+### Evidence (October 2026, macOS 27.0.1, 26A434): the glass sheet
+
+[`screenshots/real-popup/glass-2026-10/`](screenshots/real-popup/glass-2026-10/) holds Setup, Today, History, Account and Sign in
 in Light and Dark with their reports, and Today → History → Account → Today traces in both
 appearances, all from the real popup window on this Mac. In every capture the window is 540 pt wide
 (the 420 pt sheet plus 60 pt of shadow margin each side), starts at the menu bar with the sheet

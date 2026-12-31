@@ -2,11 +2,11 @@ import ChallengeCore
 import ChallengeSyncKit
 import SwiftUI
 
-/// Today's Extras section under the rings. With extras it is the collapsible checklist
+/// Today's Extras section under the goal stops. With extras it is the collapsible checklist
 /// (header badge, chevron and the Manage extras pencil). With none it is one slim row,
 /// "Extras · Add your own to-dos", that drops the add field down inline, so the first
 /// extra can be added from the main screen rather than Account › Extras. The moment one
-/// exists the checklist appears above the retained quick-add field while the glass height animates
+/// exists the checklist appears above the retained quick-add field while the slab's height animates
 /// (`AnimatedPopupStack`). Extras never count toward the five (`isComplete`).
 struct ExtrasSection: View {
     @Bindable var model: TrackerModel
@@ -14,6 +14,8 @@ struct ExtrasSection: View {
     @State private var newTitle = ""
     @State private var error: String?
     @State private var managing = false
+    /// With extras the add field stays away until the plus key asks for it.
+    @State var adding = false
     @FocusState private var focus: Bool?
     @Environment(\.trackerReduceMotionOverride) private var reduceMotionOverride
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
@@ -64,8 +66,14 @@ struct ExtrasSection: View {
                 .help(hasExtras ? "Your own daily extras. They never count toward the five or your streak."
                       : "Add extras: your own to-dos. They never count toward the five or your streak.")
                 if hasExtras {
+                    Button(action: toggleAdding) { Image(systemName: "plus") }
+                        .buttonStyle(RoundKeyStyle(look: adding && expanded ? .chosen : .grey, size: 30))
+                        .help(model.canAddExtra ? "Add an extra" : "10 open extras. Archive one in Manage extras to add another.")
+                        .accessibilityLabel("Add an extra")
+                        .accessibilityValue(adding && expanded ? "Field shown" : "Field hidden")
+                        .transition(.opacity)
                     Button { managing = true } label: { Image(systemName: "square.and.pencil") }
-                        .buttonStyle(RoundIconStyle(size: 30))
+                        .buttonStyle(RoundKeyStyle(size: 30))
                         .help("Manage extras")
                         .accessibilityLabel("Manage extras")
                         .popover(isPresented: $managing, arrowEdge: .bottom) { ManageExtrasView(model: model) }
@@ -80,15 +88,19 @@ struct ExtrasSection: View {
                             ScrollView {
                                 ExtrasChecklist(model: model)
                             }
-                            .frame(height: CGFloat(min(total, 5)) * 32)
+                            .frame(height: CGFloat(min(total, 5)) * ExtrasChecklist.rowHeight)
                             .transition(.opacity)
                         }
-                        if model.canAddExtra {
-                            editor.transition(.opacity)
+                        if !hasExtras || adding {
+                            if model.canAddExtra {
+                                editor.transition(.opacity)
+                            } else {
+                                Text("10 open extras. Archive one in Manage extras to add another.")
+                                    .font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
+                                    .padding(.bottom, 10)
+                            }
                         } else {
-                            Text("10 open extras. Archive one in Manage extras to add another.")
-                                .font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
-                                .padding(.bottom, 10)
+                            Color.clear.frame(height: 6)
                         }
                     }
                     .transition(reduceMotion || hasExtras ? .opacity : .move(edge: .top).combined(with: .opacity))
@@ -98,8 +110,11 @@ struct ExtrasSection: View {
         }
         .animation(reduceMotion ? Theme.Motion.reducedResize : Theme.Motion.sectionResize, value: hasExtras)
         .onChange(of: hasExtras) { _, has in
-            // Archiving the last extra returns the slim row, collapsed.
-            if !has { withAnimation(reduceMotion ? Theme.Motion.reducedResize : Theme.Motion.sectionResize) { expanded = false } }
+            // The first extra keeps the field it was typed in; archiving the last one
+            // returns the slim row, collapsed.
+            if has { adding = true; return }
+            adding = false
+            withAnimation(reduceMotion ? Theme.Motion.reducedResize : Theme.Motion.sectionResize) { expanded = false }
         }
         // Only the developer popup probe and the interface fixtures post this; it toggles exactly as a click does.
         .onReceive(NotificationCenter.default.publisher(for: PopupProbe.toggleExtrasRow)) { _ in toggle() }
@@ -135,6 +150,14 @@ struct ExtrasSection: View {
         }
     }
 
+    /// The plus key: shows the add field under the checklist, or puts it away again.
+    private func toggleAdding() {
+        withAnimation(reduceMotion ? Theme.Motion.reducedResize : Theme.Motion.sectionResize) {
+            if expanded { adding.toggle() } else { expanded = true; adding = true }
+        }
+        if !adding { error = nil }
+    }
+
     private func add() {
         guard Challenge.extraTitle(newTitle) != nil else { return }
         error = model.addExtra(newTitle)
@@ -147,6 +170,7 @@ struct ExtrasSection: View {
 /// after Edit this day.
 struct ExtrasChecklist: View {
     @Bindable var model: TrackerModel
+    static let rowHeight: CGFloat = 36
 
     var body: some View {
         let summary = model.summary
@@ -170,10 +194,10 @@ struct ExtrasChecklist: View {
                         }
                         Spacer(minLength: 0)
                     }
-                    .frame(height: 32)
+                    .frame(height: ExtrasChecklist.rowHeight)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressingLabelStyle())
                 .disabled(!model.canEdit)
                 .help(spoken)
                 .accessibilityLabel(spoken)
@@ -184,22 +208,11 @@ struct ExtrasChecklist: View {
     }
 }
 
-/// 22 pt round check: an empty ring, or a green disc with a check. Shape, not only colour.
+/// An extra's checkbox: the small toy key, ticked in the accent once done.
 struct ExtraCheckbox: View {
     let done: Bool
 
-    var body: some View {
-        ZStack {
-            if done {
-                Circle().fill(Theme.done)
-                Image(systemName: "checkmark").font(.system(size: 11, weight: .heavy)).foregroundStyle(Theme.onDone)
-            } else {
-                Circle().strokeBorder(Theme.textTertiary, lineWidth: 1.5)
-            }
-        }
-        .frame(width: 22, height: 22)
-        .accessibilityHidden(true)
-    }
+    var body: some View { CheckFace(checked: done) }
 }
 
 /// History's day card: a fifth pill beside the habit pills with the day's extras count,
@@ -214,17 +227,11 @@ struct ExtrasDayPill: View {
         let all = total > 0 && done == total
         Button { showing = true } label: {
             HStack(spacing: 6) {
-                Image(systemName: "checklist").font(.system(size: 15, weight: .semibold))
+                Image(systemName: "checklist").font(.system(size: 15, weight: .bold))
                 Text("\(done)/\(total)").font(Theme.Fonts.badge).monospacedDigit()
             }
-            .foregroundStyle(all ? Theme.doneText : Theme.textSecondary)
-            .frame(maxWidth: .infinity)
-            .frame(height: 44)
-            .background(Capsule(style: .circular).fill(all ? Theme.doneTint : Theme.controlFill))
-            .overlay(Capsule(style: .circular).strokeBorder(all ? Theme.done.opacity(0.55) : Theme.hairline, lineWidth: 1.5))
-            .contentShape(Capsule(style: .circular))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KeyStyle(look: all ? .chosen : .plain, height: 44, expands: true, padding: 6))
         .accessibilityLabel("Extras, \(done) of \(total) done")
         .help("Extras: \(done) of \(total) done. They never count toward the five.")
         .popover(isPresented: $showing, arrowEdge: .bottom) { ExtrasDayPopover(model: model) }
@@ -281,9 +288,9 @@ struct ExtrasAddRow<Focus: Hashable>: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            GlassField(symbol: "plus", placeholder: "New extra", text: $title, focus: focus, equals: equals, onSubmit: add)
+            InputField(symbol: "plus", placeholder: "New extra", text: $title, focus: focus, equals: equals, onSubmit: add)
             Button(action: add) { Image(systemName: "plus") }
-                .buttonStyle(RoundIconStyle(size: 36, fill: Theme.primaryTop, foreground: .white))
+                .buttonStyle(RoundKeyStyle(look: .accent, size: 40))
                 .disabled(Challenge.extraTitle(title) == nil)
                 .help("Add extra").accessibilityLabel("Add extra")
         }
@@ -360,17 +367,24 @@ struct ManageExtrasView: View {
             }
             if model.canAddExtra {
                 ExtrasAddRow(title: $newTitle, focus: $focus, equals: .new, add: add)
-                Picker("Repeat", selection: $newRepeat) {
-                    Text("Once").tag(RepeatChoice.once)
-                    Text("Every day").tag(RepeatChoice.everyDay)
-                    Text("Weekdays").tag(RepeatChoice.weekdays)
+                // The same caption and choice keys as a row's editor, not the system's segmented
+                // control. Beside the caption the three keys are 2 pt too wide for the popover.
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Repeat").font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
+                        .accessibilityHidden(true)
+                    ChipFlow(spacing: 6) {
+                        ForEach([RepeatChoice.once, .everyDay, .weekdays], id: \.self) { choice in
+                            GoalChip(title: choice.rawValue, selected: newRepeat == choice) { newRepeat = choice }
+                        }
+                    }
                 }
-                .pickerStyle(.segmented)
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Repeat")
                 .help("For chosen weekdays or every N days, edit the extra after adding it.")
             } else {
                 // Replaces the 46 pt add field; a whole-point height keeps the popover's edges crisp.
                 Label("Up to \(Challenge.maximumActiveExtras) extras. Archive one to add another.", systemImage: "info.circle")
-                    .font(Theme.Fonts.caption).foregroundStyle(Theme.amberText)
+                    .font(Theme.Fonts.caption).foregroundStyle(Theme.danger)
                     .lineLimit(2)
                     .frame(maxWidth: .infinity, minHeight: 46, alignment: .leading)
             }
@@ -390,10 +404,10 @@ struct ManageExtrasView: View {
                     .font(Theme.Fonts.caption).foregroundStyle(Theme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
-                    Button("Cancel") { confirmingArchive = nil }.buttonStyle(TintedPillStyle(height: 32))
+                    Button("Cancel") { confirmingArchive = nil }.buttonStyle(KeyStyle.plain(height: 32))
                     Spacer()
                     Button("Archive") { archive(extra) }
-                        .buttonStyle(TintedPillStyle(height: 32, fill: Theme.dangerTint, foreground: Theme.danger))
+                        .buttonStyle(KeyStyle.plain(height: 32, ink: Theme.danger))
                 }
             }
             .padding(.vertical, 8)
@@ -406,10 +420,10 @@ struct ManageExtrasView: View {
                 Text(caption).font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
                     .lineLimit(1).layoutPriority(-1)
                 Button { edit(extra) } label: { Image(systemName: "pencil") }
-                    .buttonStyle(RoundIconStyle(size: 30))
+                    .buttonStyle(RoundKeyStyle(size: 30))
                     .help("Edit name and repeat").accessibilityLabel("Edit \(extra.title), \(caption)")
                 Button { error = nil; renaming = nil; confirmingArchive = extra.id } label: { Image(systemName: "archivebox") }
-                    .buttonStyle(RoundIconStyle(size: 30))
+                    .buttonStyle(RoundKeyStyle(size: 30))
                     .help("Archive").accessibilityLabel("Archive \(extra.title)")
             }
             .frame(minHeight: 40)
@@ -427,7 +441,7 @@ struct ManageExtrasView: View {
     /// Name, the repeat chips, then the weekday toggles or the N stepper when they apply.
     private func editor(_ extra: Challenge.Extra) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            GlassField(symbol: "pencil", placeholder: "Name", text: $renameTitle,
+            InputField(symbol: "pencil", placeholder: "Name", text: $renameTitle,
                        focus: $focus, equals: .rename, onSubmit: { saveRename(extra) })
             Text("Repeat").font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
                 .accessibilityAddTraits(.isHeader)
@@ -448,9 +462,7 @@ struct ManageExtrasView: View {
                         Button { if on { repeatDays.remove(day) } else { repeatDays.insert(day) } } label: {
                             Text(ExtraRepeat.weekdayInitials[day - 1]).font(Theme.Fonts.badge)
                         }
-                        .buttonStyle(RoundIconStyle(size: 32, fill: on ? Theme.accentTint : Theme.controlFill,
-                                                    foreground: on ? Theme.accentText : Theme.textPrimary,
-                                                    border: on ? Theme.accentText.opacity(0.6) : .clear))
+                        .buttonStyle(RoundKeyStyle(look: on ? .chosen : .plain, size: 34))
                         .help(ExtraRepeat.weekdayNames[day - 1])
                         .accessibilityLabel(ExtraRepeat.weekdayNames[day - 1])
                         .accessibilityAddTraits(on ? .isSelected : [])
@@ -474,10 +486,10 @@ struct ManageExtrasView: View {
                 .font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
-                Button("Cancel") { renaming = nil; error = nil }.buttonStyle(TintedPillStyle(height: 32))
+                Button("Cancel") { renaming = nil; error = nil }.buttonStyle(KeyStyle.plain(height: 32))
                 Spacer()
                 Button("Save") { saveRename(extra) }
-                    .buttonStyle(PrimaryPillStyle(height: 32, expands: false))
+                    .buttonStyle(KeyStyle.primary(height: 32, expands: false))
                     .disabled(Challenge.extraTitle(renameTitle) == nil || chosenSchedule == nil)
             }
         }

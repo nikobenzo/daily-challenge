@@ -266,7 +266,7 @@ import Testing
         for fullSettings in [false, true] {
             let content = fullSettings
                 ? AnyView(WaterReminderSettingsView(model: f.model).padding().frame(width: 420).trackerSurface())
-                : AnyView(TrackerPopup(model: tracker, auth: auth, appearance: appearance, section: .account))
+                : AnyView(TrackerPopup(model: tracker, auth: auth, appearance: appearance, section: .me))
             let host = NSHostingView(rootView: content)
             let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 420, height: 640), styleMask: .borderless, backing: .buffered, defer: false)
             window.isReleasedWhenClosed = false
@@ -278,7 +278,7 @@ import Testing
             let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
             host.cacheDisplay(in: host.bounds, to: bitmap)
             let png = try #require(bitmap.representation(using: .png, properties: [:]))
-            try png.write(to: outputDirectory.appendingPathComponent("water-\(fullSettings ? "settings" : "account")-\(denied ? "denied" : "allowed").png"))
+            try png.write(to: outputDirectory.appendingPathComponent("water-\(fullSettings ? "settings" : "me")-\(denied ? "denied" : "allowed").png"))
         }
         try transcript.joined(separator: "\n").write(to: outputDirectory.appendingPathComponent("midnight-fixture.txt"), atomically: true, encoding: .utf8)
     }

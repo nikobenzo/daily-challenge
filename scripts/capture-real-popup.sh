@@ -7,9 +7,12 @@
 # offline fixtures inside .build/real-popup-probe: never the installed app, a real
 # account, the Keychain or ~/Library/Application Support/DailyChallenge*.
 # When this terminal may record the screen, each PNG is the WindowServer's image of the
-# popup window alone (it draws Liquid Glass), and each section switch is also recorded as
-# a video of the header switcher (and Today's Extras row while its add field drops down);
-# with ffmpeg, the changing frames become a frame sheet.
+# popup window alone, and each section switch is also recorded as a video of the tab bar
+# (and Today's Extras row while its add field drops down); with ffmpeg, the changing frames
+# become a frame sheet.
+#   SCREENS="today-streak journey me"   capture only these screens (no steps)
+#   DAILY_CHALLENGE_POPUP_PROBE_LIMIT=600   as on a screen with room for a 600 pt slab: a
+#            taller section scrolls inside it (use with SCREENS)
 #   --docs   also copy the PNGs, their geometry reports, the resize traces, the switch
 #            videos and frame sheets into docs/screenshots/real-popup/
 set -euo pipefail
@@ -66,8 +69,12 @@ run() { # screen appearance [steps]
   fi
 }
 for appearance in light dark; do
-  for screen in setup today today-extras today-carryover today-goals history account sign-in; do run "$screen" "$appearance"; done
-  run today "$appearance" history,account,today
+  if [[ -n "${SCREENS:-}" ]]; then
+    for screen in $SCREENS; do run "$screen" "$appearance"; done
+    continue
+  fi
+  for screen in setup today today-extras today-carryover today-goals today-streak today-done journey journey-calendar journey-badges me sign-in; do run "$screen" "$appearance"; done
+  run today-streak "$appearance" journey,me,today
   # Today with no extras: the slim Extras row, then its add field dropped down.
   run today "$appearance" extras
 done
@@ -89,10 +96,10 @@ if (( DOCS )); then
   DEST=docs/screenshots/real-popup
   mkdir -p "$DEST"
   for appearance in light dark; do
-    for screen in setup today today-extras today-carryover today-goals history account sign-in; do
+    for screen in setup today today-extras today-carryover today-goals today-streak today-done journey journey-calendar journey-badges me sign-in; do
       cp "$OUT/$screen-$appearance.png" "$OUT/$screen-$appearance.json" "$DEST/"
     done
-    for step in "$OUT"/today-"$appearance"-*-to-*.json "$OUT"/today-"$appearance"-extras-expanded.json; do
+    for step in "$OUT"/today-streak-"$appearance"-*-to-*.json "$OUT"/today-"$appearance"-extras-expanded.json; do
       [[ -e "$step" ]] || continue
       cp "${step%.json}".* "$DEST/" 2>/dev/null || true
       cp "${step%.json}"-frames.png "$DEST/" 2>/dev/null || true

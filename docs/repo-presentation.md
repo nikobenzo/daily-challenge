@@ -41,7 +41,7 @@ Derived images live in `docs/assets/`. Each was resized with Pillow from a commi
 | --- | --- | --- |
 | `hero.jpg` | header 3840 × 1646 | 1600 px wide JPEG |
 | `iphone/*.jpg` | `marketing/iphone-6.9/*.png` | 600 px wide JPEG |
-| `mac/*.png` | `screenshots/real-popup/*.png` | 720 px wide PNG, transparency kept |
+| `mac/*.png` | `screenshots/real-popup/today-streak-*.png` and `journey-*.png` | Cropped to the slab, 720 px wide PNG, transparency kept (remade with ffmpeg on 31 December 2026 for the Mac redesign) |
 | `social-preview.png` | header 3840 × 1646 | 1280 × 640 PNG for GitHub's social preview; sides trimmed, top and bottom padded with the background edge |
 
 GitHub only accepts the social preview through the repository's web settings (Settings, General, Social preview), so `social-preview.png` must be uploaded there by hand.

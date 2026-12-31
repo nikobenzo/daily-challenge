@@ -30,7 +30,7 @@ struct WaterReminderSettingsView: View {
                 }
                 .foregroundStyle(Theme.textPrimary)
             }
-            .toggleStyle(GlassToggleStyle())
+            .toggleStyle(ToyToggleStyle())
             .frame(minHeight: 44)
             .accessibilityLabel("Water reminders on this Mac")
             HStack {
@@ -43,7 +43,7 @@ struct WaterReminderSettingsView: View {
                     Label("\(Self.clock(model.settings.startMinute)) to \(Self.clock(model.settings.endMinute))", systemImage: "clock")
                         .monospacedDigit()
                 }
-                .buttonStyle(TintedPillStyle(height: Theme.Size.segmentTrack))
+                .buttonStyle(KeyStyle.plain(height: Theme.Size.segmentTrack))
                 .help("Reminder hours, \(ChallengeDates.city(model.timeZone)) time")
                 .accessibilityLabel("Reminder hours")
                 .accessibilityValue("From \(Self.clock(model.settings.startMinute)) until \(Self.clock(model.settings.endMinute))")

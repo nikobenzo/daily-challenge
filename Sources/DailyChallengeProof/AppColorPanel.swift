@@ -18,7 +18,7 @@ final class AppColorPanel: NSObject {
         self.appearance = appearance
         panel.setTarget(nil)
         panel.setAction(nil)
-        panel.color = NSColor(appearance.customColor?.color ?? Color(nsColor: Theme.hex(0x3B72FF)))
+        panel.color = NSColor(appearance.customColor?.color ?? Color(nsColor: Theme.Palette.cobalt))
         panel.showsAlpha = false
         panel.isContinuous = true
         panel.title = "App colour"
@@ -35,7 +35,7 @@ final class AppColorPanel: NSObject {
 
     func synchronize(_ color: AppColor?) {
         guard panel.isVisible else { return }
-        let selected = NSColor(color?.color ?? Color(nsColor: Theme.hex(0x3B72FF)))
+        let selected = NSColor(color?.color ?? Color(nsColor: Theme.Palette.cobalt))
         guard panel.color != selected else { return }
         // NSColorPanel sends its action even for programmatic assignments. A Reset
         // must stay nil rather than turning the default swatch into a custom colour.

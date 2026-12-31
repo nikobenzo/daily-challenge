@@ -274,9 +274,12 @@ private struct MotionTestSurface: View {
     for habit in Challenge.Habit.allCases { model.toggle(habit) }
     model.setDiet(.clean)
     #expect(model.celebration?.kind == .daily)
-    try await capture("daily")
+    // The fifth goal swells and tucks away before the day-done scene wipes in over Today
+    // (DayDonePresenter: about 0.8 s in all), so this capture waits for the scene.
+    try await capture("daily", wait: 1)
     policy.reduced = true
     try await capture("reduce-motion")
+    // Hiding the popup puts the scene away: Today is back when it reopens.
     policy.visible = false
     try await capture("hidden")
     policy.visible = true

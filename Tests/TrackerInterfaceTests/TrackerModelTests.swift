@@ -32,10 +32,11 @@ private func date(_ string: String) -> Date { ISO8601DateFormatter().date(from: 
         model.setDiet(.clean)
         let output = ProcessInfo.processInfo.environment["DAILY_CHALLENGE_SNAPSHOT_DIR"]
         for dark in [false, true] {
-            for history in [false, true] {
-                if history { model.selectHistoryDay(clock.now) } else { model.showToday() }
+            for calendar in [false, true] {
+                if calendar { model.selectHistoryDay(clock.now) } else { model.showToday() }
                 let content = Group {
-                    if history { HistoryTrackerView(model: model) }
+                    // The calendar, day card and Activity stand under Journey's header.
+                    if calendar { JourneyView(model: model, mode: .constant(.calendar)) }
                     else { TodayTrackerView(model: model) }
                 }.padding(16).frame(width: 420)
                     .background(Color(nsColor: .windowBackgroundColor))
@@ -46,8 +47,9 @@ private func date(_ string: String) -> Date { ISO8601DateFormatter().date(from: 
                 host.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
                 let size = host.fittingSize
                 #expect(size.width == 420)
-                // History is fixed to the shared History/Account height; Today is shorter.
-                #expect(size.height <= Theme.Size.wideSectionHeight + 32)
+                // Journey is fixed to the height it shares with Me. Today sizes to its content:
+                // here, the day after a missed one, its note makes it the taller of the two.
+                if calendar { #expect(abs(size.height - (Theme.Size.wideSectionHeight + 32)) < 0.5) }
                 let window = NSWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: .borderless, backing: .buffered, defer: false)
                 window.isReleasedWhenClosed = false
                 window.contentView = host
@@ -64,7 +66,7 @@ private func date(_ string: String) -> Date { ISO8601DateFormatter().date(from: 
                     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
                     let bitmap = NSBitmapImageRep(cgImage: image)
                     let data = try #require(bitmap.representation(using: .png, properties: [:]))
-                    try data.write(to: directory.appendingPathComponent("\(history ? "history" : "today")-\(dark ? "dark" : "light").png"))
+                    try data.write(to: directory.appendingPathComponent("\(calendar ? "journey-calendar" : "today")-\(dark ? "dark" : "light").png"))
                 }
             }
         }

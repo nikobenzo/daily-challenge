@@ -154,7 +154,7 @@ struct WaterGoalEditor: View {
                     .accessibilityLabel("Other glass size")
             }
             if other {
-                GlassField(symbol: "drop", placeholder: "Glass size in ml", text: $otherText, focus: $focus, equals: true,
+                InputField(symbol: "drop", placeholder: "Glass size in ml", text: $otherText, focus: $focus, equals: true,
                            onSubmit: done)
             }
             if let size = chosenGlass, problem == nil {
@@ -244,7 +244,7 @@ struct TargetEditor: View {
                     custom = true; name = ""; error = nil; focus = .name
                 }
             }
-            GlassField(symbol: "character.cursor.ibeam", placeholder: "Name", text: $name,
+            InputField(symbol: "character.cursor.ibeam", placeholder: "Name", text: $name,
                        invalid: !name.isEmpty && Goals.nameProblem(name) != nil, focus: $focus, equals: .name, onSubmit: done)
                 .onChange(of: name) { _, _ in error = nil }
                 .accessibilityLabel("Name")
@@ -266,9 +266,7 @@ struct TargetEditor: View {
             ForEach(Goals.iconChoices, id: \.self) { id in
                 let selected = (icon ?? Goals.defaultIcon(slot)) == id
                 Button { icon = id } label: { Image(systemName: Goals.symbols[id]!) }
-                    .buttonStyle(RoundIconStyle(size: 32, fill: selected ? Theme.accentTint : Theme.controlFill,
-                                                foreground: selected ? Theme.accentText : Theme.textPrimary,
-                                                border: selected ? Theme.accentText.opacity(0.6) : .clear))
+                    .buttonStyle(RoundKeyStyle(look: selected ? .chosen : .plain, size: 34))
                     .help(id.capitalized)
                     .accessibilityLabel("Icon: \(id)")
                     .accessibilityAddTraits(selected ? .isSelected : [])
@@ -282,14 +280,14 @@ struct TargetEditor: View {
             HStack(spacing: 8) {
                 if hasAmount {
                     Button { nudge(-1) } label: { Image(systemName: "minus") }
-                        .buttonStyle(RoundIconStyle(size: 28)).help("Decrease").accessibilityLabel("Decrease amount")
-                    GlassField(symbol: "number", placeholder: "Amount", text: $amountText,
+                        .buttonStyle(RoundKeyStyle(size: 28)).help("Decrease").accessibilityLabel("Decrease amount")
+                    InputField(symbol: "number", placeholder: "Amount", text: $amountText,
                                invalid: problem != nil && Goals.nameProblem(name) == nil, focus: $focus, equals: .amount,
                                onSubmit: done)
                         .frame(width: 112)
                         .accessibilityLabel("Amount in \(Goals.unitTitle(unit))")
                     Button { nudge(1) } label: { Image(systemName: "plus") }
-                        .buttonStyle(RoundIconStyle(size: 28)).help("Increase").accessibilityLabel("Increase amount")
+                        .buttonStyle(RoundKeyStyle(size: 28)).help("Increase").accessibilityLabel("Increase amount")
                 }
                 Menu {
                     ForEach(Challenge.TargetUnit.allCases, id: \.self) { choice in
@@ -381,10 +379,10 @@ private struct EditorButtons: View {
 
     var body: some View {
         HStack {
-            Button("Cancel", action: cancel).buttonStyle(TintedPillStyle(height: 36))
+            Button("Cancel", action: cancel).buttonStyle(KeyStyle.plain(height: 36))
                 .keyboardShortcut(.cancelAction)
             Spacer()
-            Button("Done", action: done).buttonStyle(PrimaryPillStyle(height: 36, expands: false))
+            Button("Done", action: done).buttonStyle(KeyStyle.primary(height: 36, expands: false))
                 .keyboardShortcut(.defaultAction)
                 .disabled(!canSave)
         }
@@ -392,24 +390,16 @@ private struct EditorButtons: View {
     }
 }
 
-/// A preset capsule: tinted when selected (shape too: a border), plain otherwise.
+/// A preset: one of a few choice keys, the chosen one in the pale accent with an accent edge.
 struct GoalChip: View {
     let title: String
     let selected: Bool
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            Text(title).font(Theme.Fonts.field).lineLimit(1)
-                .foregroundStyle(selected ? Theme.accentText : Theme.textPrimary)
-                .padding(.horizontal, 12)
-                .frame(height: 30)
-                .background(Capsule(style: .circular).fill(selected ? Theme.accentTint : Theme.controlFill))
-                .overlay(Capsule(style: .circular).strokeBorder(selected ? Theme.accentText.opacity(0.6) : .clear, lineWidth: 1.5))
-                .contentShape(Capsule(style: .circular))
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        Button(title, action: action)
+            .buttonStyle(KeyStyle.choice(selected, height: 32))
+            .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
@@ -495,7 +485,7 @@ struct DailyGoalsSettings: View {
                 if model.syncError == ChallengeSyncError.serverNeedsCustomGoalsUpdate.errorDescription {
                     Label("Saved on this Mac. The server needs an update before goal changes can sync; they upload once it is applied.",
                           systemImage: "exclamationmark.icloud")
-                        .font(Theme.Fonts.caption).foregroundStyle(Theme.amberText)
+                        .font(Theme.Fonts.caption).foregroundStyle(Theme.danger)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

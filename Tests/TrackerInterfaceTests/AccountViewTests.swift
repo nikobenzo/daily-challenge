@@ -175,8 +175,8 @@ struct AccountViewTests {
         try render(updateWaiting, name: "account-tab-update-available", appearance: appearance)
         auth.newPassword = ""
         auth.passwordConfirmation = ""
-        try render(TrackerPopup(model: model, auth: auth, appearance: appearance, section: .account).environment(updates),
-                   name: "account-tab-popup", appearance: appearance, glass: true)
+        try render(TrackerPopup(model: model, auth: auth, appearance: appearance, section: .me).environment(updates),
+                   name: "account-tab-popup", appearance: appearance, slab: true)
     }
 
     private static func shippedVersion() throws -> String {
@@ -187,11 +187,11 @@ struct AccountViewTests {
         return String(try #require(line).split(separator: "=")[1])
     }
 
-    /// Standalone renders sit on the opaque themed surface; the popup root is glass, so it
-    /// is sampled on the sheet (under the header) rather than at the transparent corner.
-    /// Liquid Glass controls draw flat: cacheDisplay cannot draw the glass and drops what it samples.
-    private func render<Content: View>(_ content: Content, name: String, appearance: AppAppearance, glass: Bool = false) throws {
-        let host = NSHostingView(rootView: content.environment(\.trackerLiquidGlassOverride, false))
+    /// Standalone renders sit on the opaque themed surface and are sampled at their corner.
+    /// The popup root is the slab in a transparent host: it is sampled on the slab's face,
+    /// which must be the opaque ground of the appearance (Pearl in Light, Ink in Dark).
+    private func render<Content: View>(_ content: Content, name: String, appearance: AppAppearance, slab: Bool = false) throws {
+        let host = NSHostingView(rootView: content)
         host.sizingOptions = [.intrinsicContentSize]
         let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 420, height: 640), styleMask: .borderless, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
@@ -206,12 +206,11 @@ struct AccountViewTests {
             window.displayIfNeeded()
             let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
             host.cacheDisplay(in: host.bounds, to: bitmap)
-            let scale = CGFloat(bitmap.pixelsWide) / host.bounds.width
-            let sample = glass ? (x: Int(10 * scale), y: Int(66 * scale)) : (x: 2, y: 2)
-            let pixel = try #require(bitmap.colorAt(x: sample.x, y: sample.y)?.usingColorSpace(.deviceRGB))
-            #expect(pixel.alphaComponent > (glass ? 0.6 : 0.99), "\(name): backing")
-            if preference == .light { #expect(pixel.redComponent > 0.75, "\(name): Light backing") }
-            if preference == .dark { #expect(pixel.redComponent < 0.3, "\(name): Dark backing") }
+            let point = slab ? SlabChecks.groundPoint(try #require(SlabChecks.face(in: host), "\(name): no slab")) : CGPoint(x: 1, y: 1)
+            let pixel = try #require(SlabChecks.pixel(bitmap, at: point, in: host))
+            #expect(pixel.alphaComponent > 0.99, "\(name): backing")
+            #expect(SlabChecks.distance(pixel, SlabChecks.resolved(Theme.ground, dark: preference == .dark)) < SlabChecks.tolerance,
+                    "\(name): \(preference.title) backing is the ground")
             guard let output = ProcessInfo.processInfo.environment["DAILY_CHALLENGE_SNAPSHOT_DIR"] else { continue }
             let directory = URL(fileURLWithPath: output)
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

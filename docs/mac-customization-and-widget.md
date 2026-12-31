@@ -3,13 +3,19 @@
 Implemented 7 November 2026. The existing glass layout and default palette stay intact.
 No records, identity identifiers, Keychain names or production storage paths change.
 
+The Mac's look changed on 31 December 2026 (built, not released; see
+[design system](design-system.md)). The first two sections describe that build: the glass is
+gone and these settings are in **Me**. The dated results and pictures further down are from
+the look before it, where Me was Account and Journey's Calendar was History.
+
 ## Appearance
 
-Account → **App colour** opens the native macOS colour picker. Any opaque sRGB colour can be
-chosen, is applied immediately to the glass sheet, footer and popover surfaces, and is saved
-locally as `customAppColor`. Reset removes it and restores the original palette. System,
-Light and Dark remain separate. Colours are mixed into light/dark surfaces to preserve text
-contrast; success, warning, error and water colours retain their meanings. No colour is synced.
+Me → **App colour** opens the native macOS colour picker. Any opaque sRGB colour can be
+chosen, is applied immediately to the slab (its ground, lip and edge) and to popover surfaces,
+and is saved locally as `customAppColor`. Reset removes it and restores the original palette.
+System, Light and Dark remain separate. Colours are mixed into light/dark surfaces to preserve
+text contrast; the accent, the streak's flame and the red for errors keep their own colours.
+No colour is synced.
 
 The setting flows from the production `TrackerPopup` root through the view environment.
 Tests use an isolated preferences suite. The probe accepts
@@ -17,7 +23,8 @@ Tests use an isolated preferences suite. The probe accepts
 
 ## Extras
 
-Today retains its quick-add field after the first extra. Return adds the item, clears the
+Today's quick-add field stays open after the first extra is added; on a later visit it is
+behind the plus key in the Extras header. Return adds the item, clears the
 field and keeps focus for the next item; rejected input keeps its text and shows the save
 error. At the ten-open limit it explains how to archive an item. The checklist scrolls after
 five rows, keeping the popup bounded.
@@ -124,7 +131,7 @@ App Group access.
    signed app in Applications, launch it, right-click the desktop → Edit Widgets → Daily
    Challenge. Place all three sizes.
 2. On the disposable account, add water, tick a habit and add/complete an extra. Verify
-   each appears in the widget; click while History is selected and confirm Today opens.
+   each appears in the widget; click while Journey is selected and confirm Today opens.
 3. Sign out and switch accounts. Confirm old content disappears and no old record returns.
 4. Check the next challenge-zone midnight, a relaunch, and an offline edit/reconnect.
 5. Exercise the native colour picker (including black, white and bright colours), Reset,

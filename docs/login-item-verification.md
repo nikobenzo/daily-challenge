@@ -16,7 +16,7 @@ Cleanup succeeded: the fixture was unregistered. The probe never launched or reg
 
 ## Owner acceptance on each permitted Mac
 
-1. Use the intended installed bundle. In Account, confirm launch at login is off before opting in (unless already enabled through macOS). Merely opening Account or relaunching must not register it.
+1. Use the intended installed bundle. In Me, confirm launch at login is off before opting in (unless already enabled through macOS). Merely opening Me or relaunching must not register it.
 2. Toggle on. Confirm the actual state is enabled, or follow the displayed approval guidance in System Settings > General > Login Items. Ad-hoc signing may require approval. Never bypass company restrictions or disable security controls.
 3. After approval, return to the app and confirm status refreshes. At the next normal login, verify the menu-bar app starts and existing data is retained. Automated checks do not perform logout/login.
 4. Toggle off; confirm off in the app and no launch at the next normal login. Pending approval can also be cancelled with the switch.

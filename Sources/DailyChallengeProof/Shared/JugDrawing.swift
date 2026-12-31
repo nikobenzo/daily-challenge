@@ -25,7 +25,7 @@ struct JugDrawing: View {
                 .frame(width: 30, height: 44)
                 .offset(x: 56, y: 42)
             ZStack {
-                JugVessel().fill(reduceTransparency ? Theme.solidGlass : Theme.jugGlass)
+                FlatJugVessel().fill(reduceTransparency ? Theme.ground : Theme.jugGlass)
                 Group {
                     if framedWater {
                         Rectangle().fill(Theme.jugGradient)
@@ -34,8 +34,8 @@ struct JugDrawing: View {
                         JugWater(level: level, slosh: slosh).fill(Theme.jugGradient)
                     }
                 }
-                .clipShape(JugVessel())
-                JugVessel().stroke(outline, lineWidth: 2.5)
+                .clipShape(FlatJugVessel())
+                FlatJugVessel().stroke(outline, lineWidth: 2.5)
                 Capsule(style: .circular).fill(.white.opacity(0.35)).frame(width: 4, height: 54).offset(x: -21, y: 14)
             }
             .frame(width: 66, height: 100)
@@ -65,7 +65,7 @@ struct JugDrawing: View {
     }
 }
 
-struct JugVessel: Shape {
+struct FlatJugVessel: Shape {
     func path(in rect: CGRect) -> Path {
         let w = rect.width, h = rect.height
         return Path { path in

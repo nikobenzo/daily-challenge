@@ -2,7 +2,9 @@
 
 The iPhone app and its widgets wear the "Soft 3D" brand: six colours, Apple system type, flat
 shapes, and one soft 3D character (the jug). This page is the reference for anyone building a
-screen or a widget. The Mac app and the Android app do not use it.
+screen or a widget. The Android app does not use it. The Mac app compiles none of it, but since
+its redesign of 31 December 2026 (built, not released) it wears the same six colours and the
+same artwork through its own `Theme`; see the [Mac design system](design-system.md).
 
 ## Where it lives
 
@@ -19,7 +21,11 @@ screen or a widget. The Mac app and the Android app do not use it.
 The app and the widget extension both compile `iOS/Shared`, so everything in `Brand/` and
 `Brand.xcassets` is available to both. The Mac target compiles none of it: it keeps
 `Sources/DailyChallengeProof/Shared/Theme.swift` and `SharedComponents.swift`, which the iPhone
-targets no longer compile (see `iOS/project.yml`).
+targets no longer compile (see `iOS/project.yml`). `Theme.swift` repeats the six palette values,
+so a colour changed here must be changed there too. The pictures are kept once:
+`scripts/build-proof.sh` copies `BrandMark`, the nine badges and the jug's stills out of
+`Brand.xcassets` into the Mac app when it builds, and stops if one is missing. Renaming or
+removing one of those pictures therefore breaks the Mac build.
 
 ## Colours
 

@@ -1,5 +1,14 @@
 # Bounded motion and celebrations — 8 October 2026
 
+> **The Mac's look changed on 31 December 2026** (built, not released; see
+> [design system](design-system.md)). In the popup, Today's jug is now the 3D character, which
+> has an idle loop ([the jug on the Mac](jug-character.md#on-the-mac)), and finishing the five
+> goals opens the day-done scene instead of the badge and sparkles. Only "All extras done!"
+> still uses the small effect described here. `WaterJugView` remains in the motion fixture and as
+> a last stand-in, so the implementation notes and the CPU measurements below are for the flat
+> jug of 8 October. The celebration ledger and its once-only rules are unchanged. No energy
+> measurement is recorded for the new motion.
+
 ## Implementation
 
 - `WaterJugView` draws a 1.2-second eased rise/fall and damped slosh. Increasing water beyond 4,000 ml adds transient droplets within its clipped 190-point surface. Interrupted pours/undo start from the last displayed interpolated level; overflow eligibility still compares saved amounts. The actual ml label and jug accessibility value always use the saved amount, not the interpolated level. Excess water is never discarded.
@@ -84,9 +93,9 @@ Per supervisor direction, profiling stopped after that corrective pass rather th
 Use a correctly configured rebuilt app only when personally ready to replace the running version. Do not reset existing data or add artificial production entries solely to test.
 
 1. On normal future pours/undo, confirm a short rise/fall and settling slosh; the actual ml count stays correct immediately. Overflow droplets stay inside the popup and never block controls. Custom pours, rapid pours and undo still work.
-2. Close the popup during a pour or celebration. Reopen after settling, then switch Today → History → Account → Today. Effects must not replay or continue while hidden. Verify this on both Macs when available.
-3. On a natural future daily completion, confirm a short silent celebration, once. Undo/recomplete, reopening, relaunch and synced completion must not replay it. Use **isolated fixtures**, not production history edits, for 75-day and historical-correction scenarios.
-4. Personally exercise live Reduce Motion when convenient: static water, no slosh/particles, only a subtle completion badge. Check Light/Dark/System and Increase Contrast; no system settings were changed by the worker.
+2. Close the popup during a pour or celebration. Reopen after settling, then switch Today → Journey → Me → Today. Effects must not replay or continue while hidden. Verify this on both Macs when available.
+3. On a natural future daily completion, confirm the silent day-done scene, once; **Done**, closing the popup or changing tab returns to Today. Undo/recomplete, reopening, relaunch and synced completion must not replay it. Use **isolated fixtures**, not production history edits, for 75-day and historical-correction scenarios.
+4. Personally exercise live Reduce Motion when convenient: the jug stands still, the level changes at once and no water flies; the day-done scene is simply there, with the jug's still cheering picture and nothing moving. Check Light/Dark/System and Increase Contrast; no system settings were changed by the worker.
 5. Confirm the full-window backing, retained-height edges and native rounded corners remain filled across section changes. Follow [popup-edge checks](popup-edges.md#captains-rebuilt-popup-checklist-include-in-the-pr).
 6. Check VoiceOver's actual water amount and requirement states, keyboard focus and control activation during effects. Both actual Macs/scales and actual popup compositing over the desktop remain unverified.
 7. Complete the outstanding fixture CPU comparison above, then assess whole-app hidden/idle/animation energy separately from existing network/reminder polling.

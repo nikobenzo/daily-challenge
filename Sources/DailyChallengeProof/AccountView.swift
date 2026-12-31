@@ -1,9 +1,10 @@
+import AppKit
 import ChallengeCore
 import ChallengeSyncKit
 import SwiftUI
 
-/// The signed-in Account tab: profile and sync, device settings, your data and account,
-/// then About, separated by hairlines. Sign-in itself stays in `ProofView`.
+/// Me: who is signed in and the state of sync, this Mac's settings, your data and account,
+/// Sign out, then About, separated by rules. Quit is the round key at the top. Sign-in itself stays in `ProofView`.
 struct AccountView: View {
     @Bindable var auth: ProofModel
     let tracker: TrackerModel
@@ -43,6 +44,10 @@ struct AccountView: View {
             .padding(.horizontal, Theme.Size.sectionHorizontal)
             .padding(.vertical, 10)
             HairlineDivider()
+            leave
+                .padding(.horizontal, Theme.Size.sectionHorizontal)
+                .padding(.vertical, Theme.Space.s)
+            HairlineDivider()
             about
                 .padding(.horizontal, Theme.Size.sectionHorizontal)
                 .padding(.vertical, Theme.Space.s)
@@ -62,29 +67,25 @@ struct AccountView: View {
     }
 
     private var you: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
-                Text(initial)
-                    .font(.system(size: 18, weight: .heavy)).foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
-                    .background(Circle().fill(Theme.appMarkGradient))
-                    .shadow(color: Theme.primaryShadow, radius: 6, y: 3)
-                    .accessibilityHidden(true)
+                AppMark(size: 44)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(auth.signedInEmail ?? "Signed in").font(Theme.Fonts.pill).foregroundStyle(Theme.textPrimary)
+                    Text(auth.signedInEmail ?? "Signed in").font(Theme.Fonts.appName).foregroundStyle(Theme.textPrimary)
                         .lineLimit(1).truncationMode(.middle)
                         .textSelection(.enabled)
-                    Label(progress, systemImage: "calendar")
+                    Text(progress)
                         .font(Theme.Fonts.caption).foregroundStyle(Theme.textSecondary)
                         .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityElement(children: .combine)
                 Spacer(minLength: 4)
-                sync
+                QuitKey()
             }
+            sync
             if let warning = tracker.syncState.clockWarningText {
                 Label(warning, systemImage: "clock.badge.exclamationmark")
-                    .font(Theme.Fonts.caption).foregroundStyle(Theme.amberText)
+                    .font(Theme.Fonts.caption).foregroundStyle(Theme.danger)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let skipped = tracker.skippedNotice {
@@ -93,10 +94,6 @@ struct AccountView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-    }
-
-    private var initial: String {
-        auth.signedInEmail?.first(where: \.isLetter).map { String($0).uppercased() } ?? "?"
     }
 
     private var progress: String {
@@ -113,25 +110,46 @@ struct AccountView: View {
         return "Day \(day)\(bestStreak >= 75 ? " · 75 reached" : "") · \(started)"
     }
 
-    /// Sync pill (state glyph + time or short word) and the Sync now icon button.
+    /// The state of sync in words, on a quiet tile, and the Sync now key.
     private var sync: some View {
         let state = tracker.syncState
-        let synced = if case .synced(_, false) = state { true } else { false }
         let failing = if case .unavailable = state { true } else { false }
-        return HStack(spacing: 8) {
-            Badge(symbol: SyncFooterItem.symbol(state), text: SyncFooterItem.shortText(state),
-                  fill: synced ? Theme.doneTint : failing ? Theme.amberTint : Theme.controlFill,
-                  foreground: synced ? Theme.doneText : failing ? Theme.amberText : Theme.textSecondary, height: 32)
-                .help(errorDetail(state) ?? "\(state.plainText). Your entries are saved on this Mac first, then copied to the server.")
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(state.plainText)
+        return HStack(spacing: 10) {
+            Image(systemName: Self.syncSymbol(state)).font(.system(size: 15, weight: .bold))
+                .foregroundStyle(failing ? Theme.danger : Self.syncDone(state) ? Theme.accent : Theme.greyInk)
+                .frame(width: 22)
+                .accessibilityHidden(true)
+            Text(state.plainText).font(Theme.Fonts.link).monospacedDigit()
+                .foregroundStyle(failing ? Theme.danger : Theme.textPrimary)
+                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+            Spacer(minLength: 4)
             if tracker.syncActive {
-                Button { Task { await tracker.sync(force: true) } } label: { Image(systemName: "arrow.triangle.2.circlepath") }
-                    .buttonStyle(RoundIconStyle(size: 36))
+                Button("Sync now") { Task { await tracker.sync(force: true) } }
+                    .buttonStyle(KeyStyle.plain(height: 32))
                     .disabled(tracker.isSyncing)
-                    .help("Sync now").accessibilityLabel("Sync now")
+                    .help("Sync your challenge now")
             }
         }
+        .padding(.leading, 12).padding(.trailing, 8)
+        .frame(minHeight: 46)
+        .background(RoundedRectangle(cornerRadius: Theme.Size.keyRadius, style: .continuous).fill(Theme.surface))
+        .help(errorDetail(state) ?? "\(state.plainText). Your entries are saved on this Mac first, then copied to the server.")
+    }
+
+    static func syncSymbol(_ state: SyncState) -> String {
+        switch state {
+        case .synced(_, true): "clock.badge.exclamationmark"
+        case .synced: "checkmark.icloud.fill"
+        case .checking, .savedLocally: "icloud.and.arrow.up"
+        case .awaitingCheck: "icloud"
+        case .unavailable: "exclamationmark.icloud.fill"
+        case .localOnly: "icloud.slash"
+        }
+    }
+
+    static func syncDone(_ state: SyncState) -> Bool {
+        if case .synced(_, false) = state { true } else { false }
     }
 
     private func errorDetail(_ state: SyncState) -> String? {
@@ -159,20 +177,21 @@ struct AccountView: View {
             .accessibilityHint(changingPassword ? "Hides the new password form" : "Shows a form to choose a new password")
             .help("Choose a new password for this account. Your other Macs stay signed in.")
             if changingPassword { passwordForm }
+        }
+    }
+
+    /// Sign out: the way out of the account, never of the app (Quit is at the top of Me).
+    private var leave: some View {
+        VStack(alignment: .leading, spacing: 8) {
             Button {
                 Task {
                     await auth.signOut()
                     if auth.ownerID != nil { signOutError = auth.errorMessage }
                 }
-            } label: {
-                SettingRow(symbol: "rectangle.portrait.and.arrow.right", title: "Sign out on this Mac", tint: Theme.danger) {
-                    EmptyView()
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(auth.isBusy)
-            .help("Your other Macs stay signed in. Nothing is deleted.")
+            } label: { Label("Sign out on this Mac", systemImage: "rectangle.portrait.and.arrow.right") }
+                .buttonStyle(KeyStyle.plain(height: 40, ink: Theme.danger, expands: true))
+                .disabled(auth.isBusy)
+                .help("Your other Macs stay signed in. Nothing is deleted.")
             if let signOutError {
                 FieldError(text: "Couldn't sign out. \(signOutError)")
             }
@@ -184,9 +203,9 @@ struct AccountView: View {
 
     private var passwordForm: some View {
         VStack(alignment: .leading, spacing: 10) {
-            GlassField(symbol: "lock", placeholder: "New password", text: $auth.newPassword, secure: true,
+            InputField(symbol: "lock", placeholder: "New password", text: $auth.newPassword, secure: true,
                        contentType: .newPassword, focus: $passwordFocus, equals: .new) { passwordFocus = .repeated }
-            GlassField(symbol: "lock.shield", placeholder: "Repeat password", text: $auth.passwordConfirmation, secure: true,
+            InputField(symbol: "lock.shield", placeholder: "Repeat password", text: $auth.passwordConfirmation, secure: true,
                        invalid: !auth.passwordConfirmation.isEmpty && auth.newPassword != auth.passwordConfirmation,
                        contentType: .newPassword, focus: $passwordFocus, equals: .repeated, onSubmit: savePassword)
             if !auth.passwordConfirmation.isEmpty, auth.newPassword != auth.passwordConfirmation {
@@ -197,11 +216,11 @@ struct AccountView: View {
                 FieldError(text: passwordError)
             }
             HStack {
-                Button("Cancel", action: closePasswordForm).buttonStyle(TintedPillStyle(height: 36))
+                Button("Cancel", action: closePasswordForm).buttonStyle(KeyStyle.plain(height: 36))
                 Spacer()
                 if auth.isBusy { ProgressView().controlSize(.small) }
                 Button("Save password", action: savePassword)
-                    .buttonStyle(PrimaryPillStyle(height: 36, expands: false))
+                    .buttonStyle(KeyStyle.primary(height: 36, expands: false))
                     .keyboardShortcut(.defaultAction)
                     .disabled(!canSavePassword)
             }
@@ -223,8 +242,7 @@ struct AccountView: View {
             Button {
                 withAnimation(reduceMotion ? nil : .default) { showsAdvanced.toggle() }
             } label: { Image(systemName: "wrench.and.screwdriver") }
-                .buttonStyle(RoundIconStyle(size: 36, fill: showsAdvanced ? Theme.amberTint : Theme.controlFill,
-                                            foreground: showsAdvanced ? Theme.amberText : Theme.textPrimary))
+                .buttonStyle(RoundKeyStyle(look: showsAdvanced ? .chosen : .plain, size: 36))
                 .help("Advanced: sync diagnostics for troubleshooting")
                 .accessibilityLabel("Advanced")
                 .accessibilityValue(showsAdvanced ? "Expanded" : "Collapsed")

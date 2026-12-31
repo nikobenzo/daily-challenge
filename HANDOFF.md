@@ -2,6 +2,68 @@
 
 Updated: 31 December 2026. Project: the owner's clone of this repository.
 
+## Mac redesign: a toy on a still stage · 31 December 2026
+
+**Built on branch `mac-toy-direction`, awaiting the owner's approval, not released.** The work is
+uncommitted in the working tree. `VERSION` is still 1.2.1 (21), nothing is notarized or published,
+and the public Mac release keeps the October look until the owner approves this one.
+
+The Mac popup is redrawn to the [Mac design system](docs/design-system.md): solid keys that sink
+when pressed, a still screen around them, colour only for done or next. Only the Mac app target
+(`Sources/DailyChallengeProof/`), its tests, four scripts (the build, the popup probe and the two
+fixture builds that compile the new `Toy.swift`) and the docs changed. `ChallengeCore`,
+`ChallengeSyncKit`, the iPhone app, Android and the server are untouched, so records, sync,
+sign-in and the legacy identifiers below are as they were.
+
+What a person now sees ([screens](docs/tracker-interface.md#what-is-built)):
+
+- **Menu bar:** the jug's outline, filled to one of nine levels with the day's water. A click
+  throws the popup out of the icon; Escape or a click outside tucks it back.
+- **One solid slab** with a tab bar at its foot: **Today**, **Journey**, **Me**. No glass, no
+  detached footer. Journey is locked until a challenge exists.
+- **Today:** "Day 12 of 75" with the date and the streak's flame, this week as seven days, the
+  live 3D jug beside the day's water with the pour key, Undo and a custom pour, a "Next up" line,
+  the five goals as round stops, then the extras.
+- **Journey:** **Path** (five stages, each day a stop, the jug standing on today), **Calendar**
+  (the month, the chosen day, **Edit** and the Activity audit: the old History screen) and
+  **Badges**.
+- **Me:** the old Account screen, with Quit as a round key at the top and the sync state with
+  **Sync now** under it.
+- **Day is done:** when the fifth goal is met a scene wipes up over Today with the cheering jug.
+- **The jug** is the iPhone's 3D character, ported as `MacJugView`
+  ([on the Mac](docs/jug-character.md#on-the-mac)). The colours are the brand's six and the
+  pictures are read from the iPhone's asset catalogue at build time ([brand](docs/brand.md)).
+
+Sections below dated before 31 December describe the Mac as it looked then. Where they say
+History, read Journey's Calendar; where they say Account, read Me; the sync footer is now the
+sync row at the top of Me; the menu-bar drop is now the jug.
+
+**Checked so far.** `swift build` is clean. `scripts/build-proof.sh --adhoc --skip-notarize`
+builds the bundle. The [real-popup probe](docs/appearance-verification.md#real-popup-probe)
+captured every screen in Light and Dark from the real popup window; this terminal has no Screen
+Recording permission, so each picture is the window's own drawing with the live jug laid in from
+its own renderer (`"capture": "cacheDisplay+jug"`). The probe measured the popup's throw (scale
+0.43 to 1 in about 0.25 s) and its tuck (back to 0.45 with a fade in about 0.2 s); the window's
+top edge does not move.
+
+**Tests.** `swift test` on 31 December 2026: all passed with no known issues. The interface
+target ran 109 tests in 7 suites; the other targets ran 39, 5, 9, 90 and 99.
+
+**Not verified.** WindowServer screenshots or videos of the popup. Reduce Motion and VoiceOver by
+a person. macOS 14 at run time, where the jug is its still picture. A Developer ID or notarized
+build. The jug's [known gaps against the iPhone](docs/jug-character.md#on-the-mac).
+
+**Pictures.** `docs/screenshots/real-popup/`, `docs/screenshots/onboarding/` and
+`docs/assets/mac/` (the README's two Mac pictures) were remade from this branch on 31 December
+2026; the October captures of the first two are kept in their `glass-2026-10/`. **Still showing the
+October look:** `docs/screenshots/sign-up/`, `time-zone/`, `account-tab/`,
+`appearance-fixtures/`, `popup-edges/` and the popup pictures in `mac-customization/`, the
+README's `hero.jpg`, and the site. The README and the friends guide already use this branch's
+words (the jug icon, Journey, Me), so they should reach `main` with the release, not before.
+
+**Owner next:** look at the build and approve or ask for changes. To release it afterwards, raise
+`VERSION` (build 22 or higher) and follow [releases](docs/releases.md).
+
 ## Mac and iPhone stay separate · 31 December 2026
 
 **Owner decision:** the Mac is the menu bar app with its popup (`app.daily-challenge.proof`, from
@@ -254,7 +316,9 @@ Roadmap phase 7, Mac only (the iPhone app adopts the same events later). Persona
 
 ## Visual redesign (9 October)
 
-Every screen now follows the captain-approved Paper design system: a 420 pt glass sheet with hairline sections, a detached footer capsule, five ring gauges on Today, an icon-only section switcher, icon-first controls with tooltips, and animated (never cut) height changes; History and Account share one height. [Design system](docs/design-system.md) lists the tokens (`Theme.swift`), components, window-height policy and the board ambiguities decided in code. Presentation only: behaviour, sync, auth, reminders, backups, updates and timezone logic are unchanged. Regressions: `productionPopupSurfacesHaveAdaptiveGlass`, `signedOutAuthScreensHaveAdaptiveGlass`, `PopupResizeTests`. **Popup fix (9 October):** on macOS 27 the `MenuBarExtra` window was 298 pt wide, kept stale heights and drew a system backdrop, so the captain saw a cut, banded popup. The popup is now the app's own status item and transparent panel (`PopupWindow.swift`; [decision](docs/design-system.md#popup-window)), with the boards' sheet and footer shadows. `scripts/capture-real-popup.sh` opens and captures the real popup of an isolated copy without a click ([probe](docs/appearance-verification.md#real-popup-probe)); captures of every screen in both appearances and the animated resize traces are in `docs/screenshots/real-popup/`. Remaining captain checks: blur over the real desktop, outside-click/Escape closing, typing, popovers, a second display.
+The Mac's look changed on 31 December 2026 (see [design system](docs/design-system.md), which now describes the new look, and [the section above](#mac-redesign-a-toy-on-a-still-stage--31-december-2026)). This section records the glass sheet it replaced; the app's own status item and panel stay.
+
+Every screen now follows the captain-approved Paper design system: a 420 pt glass sheet with hairline sections, a detached footer capsule, five ring gauges on Today, an icon-only section switcher, icon-first controls with tooltips, and animated (never cut) height changes; History and Account share one height. [Design system](docs/design-system.md) lists the tokens (`Theme.swift`), components, window-height policy and the board ambiguities decided in code. Presentation only: behaviour, sync, auth, reminders, backups, updates and timezone logic are unchanged. Regressions: `productionPopupSurfacesHaveAdaptiveGlass`, `signedOutAuthScreensHaveAdaptiveGlass`, `PopupResizeTests`. **Popup fix (9 October):** on macOS 27 the `MenuBarExtra` window was 298 pt wide, kept stale heights and drew a system backdrop, so the captain saw a cut, banded popup. The popup is now the app's own status item and transparent panel (`PopupWindow.swift`; [decision](docs/design-system.md#menu-bar-icon-and-popup)), with the boards' sheet and footer shadows. `scripts/capture-real-popup.sh` opens and captures the real popup of an isolated copy without a click ([probe](docs/appearance-verification.md#real-popup-probe)); captures of every screen in both appearances and the animated resize traces are in `docs/screenshots/real-popup/`. Remaining captain checks: blur over the real desktop, outside-click/Escape closing, typing, popovers, a second display.
 
 ## Per-challenge timezone (9 October)
 
@@ -290,16 +354,18 @@ Fixture tests cover validation, round trips, undo, derived recalculation, backup
 
 ## What exists now
 
-- **Native SwiftUI menu-bar app**, no normal Dock icon/main window. Running bundle: `build/Daily Challenge.app`, version **0.2.0**. Archive: `build/DailyChallenge.zip`.
-- **Setup:** authenticated account, server adoption/preflight, explicit start-date and timezone choice only when no challenge exists, all five requirements explained. Setup cannot overwrite an existing challenge.
-- **Today:** drawn 4 L jug, uncapped actual ml count, +450 ml, latest-active-pour undo, custom positive whole-ml pours; reversible workout/walk/Bible marks; pending/clean/missed diet cycle and direct context-menu selection.
-- **Streaks:** current / 75, best, and valid milestone count. Tracking continues beyond 75.
-- **Extras:** optional personal to-dos (at most 10 open) that carry over, marked Late, until done, in a collapsible Today checklist, History corrections and Manage extras; never part of a complete day.
-- **History:** monthly Monday-first calendar, day-state symbols, explicit **Edit this day** (pencil) unlock, immediate selected-day corrections, and newest-first activity audit, which scrolls inside the fixed History height. Selection is not an edit; selecting another date exits correction mode.
-- **Account:** retained email/password authentication and separate test-message sync diagnostics.
-- **Bounded motion:** procedural rise/fall, settling slosh and clipped overflow; daily/75-day celebrations consumed in a separate device-local ledger, never replayed from open/sync/import. Reduce Motion uses static levels and a brief completion badge. [Fixture CPU evidence and owner checks](docs/motion-verification.md); the final 60-second settled fixture run became occluded, so final energy and real-popup motion acceptance remain pending.
+The Mac screens below are this branch's redesign, which is not released. The public 1.2.1 (21) still has the October popup: Today with rings, History and Account, and none of Journey's Path and Badges, the week strip, the "Next up" line or the day-done scene.
 
-**Real challenge activity now has its own production queue and sync coordinator.** The footer shows pending/synced/error state and clock/delivery warnings. Until the owner deploys the schema, existing history remains locally usable with sync errors; an empty device waits for a successful server check before setup. Diagnostic test-message sync remains independent.
+- **Native SwiftUI menu-bar app**, no normal Dock icon/main window. Running bundle: `build/Daily Challenge.app`, version **0.2.0**. Archive: `build/DailyChallenge.zip`.
+- **Setup:** authenticated account, server adoption/preflight, explicit start-date and timezone choice only when no challenge exists, the daily five as rows that can be changed. Setup cannot overwrite an existing challenge.
+- **Today:** the day, the date and the streak's flame; this week as seven days; the 3D jug, full at the day's goal, beside the uncapped actual ml count, the pour key (+ 450 ml by default), Undo for the latest active pour and custom positive whole-ml pours; a "Next up" line; the five goals as round stops with reversible workout/walk/Bible marks and the pending/clean/missed diet cycle with direct context-menu selection.
+- **Streaks:** the current streak beside the flame on Today, with the best in its tooltip; finished days, best streak, drops, levels and the nine badges plus Comeback in Journey ([progress rules](docs/progress-rules.md), shared with the iPhone). The count of 75-day milestones is no longer shown. Tracking continues beyond 75.
+- **Extras:** optional personal to-dos (at most 10 open) that carry over, marked Late, until done, in a collapsible Today checklist whose add field is behind a plus key, corrections in Journey's Calendar and Manage extras; never part of a complete day.
+- **Journey:** **Path** (the 75 days as stops in five stages, the jug on today), **Calendar** (monthly Monday-first calendar, day-state discs, explicit **Edit** unlock, immediate selected-day corrections, and the newest-first Activity audit, which scrolls inside the fixed Journey height; selection is not an edit, and selecting another date exits correction mode) and **Badges**.
+- **Me:** retained email/password authentication, the sync state with **Sync now**, this Mac's settings, Quit, and separate test-message sync diagnostics behind the wrench key.
+- **Motion:** the jug idles, bounces for a glass, cheers for the goal and runs over past it ([on the Mac](docs/jug-character.md#on-the-mac)); the fifth goal brings the day-done scene, once, through the separate device-local celebration ledger, never replayed from open/sync/import. Reduce Motion shows end states. The October [fixture CPU evidence and owner checks](docs/motion-verification.md) are for the flat jug this replaced; no energy measurement is recorded for the new motion.
+
+**Real challenge activity now has its own production queue and sync coordinator.** The sync row at the top of Me shows pending/synced/error state and clock/delivery warnings. Until the owner deploys the schema, existing history remains locally usable with sync errors; an empty device waits for a successful server check before setup. Diagnostic test-message sync remains independent.
 
 ### Implementation map
 
@@ -309,22 +375,24 @@ Fixture tests cover validation, round trips, undo, derived recalculation, backup
 | `Sources/ChallengeCore/ChallengeStore.swift` | Account-scoped atomic history + pending queue, v1 backup/migration, exact acknowledgment; corrupt files throw rather than reset |
 | `Sources/ChallengeCore/ChallengeSync.swift` | Immutable challenge settings/event wire records and injected transport seam |
 | `Sources/ChallengeSyncKit/` | Platform-neutral library shared by the Mac and iPhone apps (depends on `ChallengeCore` and `supabase-swift` only); tests in `Tests/ChallengeSyncKitTests/` |
-| `Sources/DailyChallengeProof/Shared/` | The Mac's design tokens and components. The iPhone app compiles only its drawings (`JugDrawing`, `WaterJugView`, `CompletionEffect`, `TrackerEnvironment`) and the widgets only `JugDrawing`; their tokens and components are `iOS/Shared/Brand/` ([iPhone brand](docs/brand.md)) |
+| `Sources/DailyChallengeProof/Shared/` | The Mac's design tokens (`Theme.swift`), the toy's parts (`Toy.swift`) and shared components, and the flat drawn jug kept as a last stand-in (`JugDrawing`, `WaterJugView`). The iPhone app compiles only `TrackerEnvironment.swift` from here and the widgets nothing (`iOS/project.yml`); their tokens and components are `iOS/Shared/Brand/` ([iPhone brand](docs/brand.md)) |
 | `iOS/` | The iPhone app: `project.yml` (XcodeGen) and the committed `DailyChallenge.xcodeproj`, sources, unit/UI tests, `scripts/bundle-configuration.sh` and `scripts/capture-screenshots.sh` ([iPhone app](docs/ios-testflight.md)) |
 | `android/` | The Android app (`core` JVM library ported from `ChallengeCore`/`ChallengeSyncKit`, `app` Compose UI); parity vectors in `test-vectors/` ([Android app](docs/android.md)) |
 | `Sources/ChallengeSyncKit/SupabaseChallengeTransport.swift` | Authenticated insert-ignore batches, owner-scoped paginated reads; proof-style transport |
 | `Sources/ChallengeSyncKit/TrackerModel.swift` | Main-actor UI/sync coordinator and `SyncState`, account generations, backoff, setup preflight and truthful status; one active writer |
 | `Sources/ChallengeSyncKit/AuthModel.swift` | Supabase email/password auth with emailed codes, Keychain sessions under per-app names (`SessionStorage`), bundled public configuration |
 | `Sources/ChallengeSyncKit/WaterReminderController.swift`, `ChallengeDates.swift`, `TrackerMotion.swift`, `DeviceWording.swift` | Reminder reconciliation (each app drives sleep/wake), dates and zone choices in the challenge's zone, finite motion clocks and celebration ledger, per-device wording ("this Mac") |
-| `Sources/DailyChallengeProof/Shared/Theme.swift`, `Shared/SharedComponents.swift`, `Components.swift`, `PopupWindow.swift` | Design-system tokens, shared glass components, the status item and transparent popup panel with its animated height ([design system](docs/design-system.md)); `PopupProbe.swift` is the developer-only real-popup probe |
-| `Sources/DailyChallengeProof/TrackerView.swift`, `TodayView.swift`, `TimeZonePicker.swift` | Root sheet, header, footer and setup with its timezone picker; Today rings, water and streak; visible-window/midnight/wake refresh; dates in the challenge's zone |
-| `Sources/DailyChallengeProof/Shared/WaterJugView.swift`, `Shared/CompletionEffect.swift`, `PopupVisibility.swift`, `MacPlatform.swift` | Finite motion schedules, local celebration ledger, noninteractive effects and native visibility gating |
-| `Sources/DailyChallengeProof/HistoryTrackerView.swift` | Calendar, correction unlock, audit |
-| `Sources/DailyChallengeProof/ExtrasViews.swift` | Today's Extras section, History's extras pill, Manage extras popover and Account row |
-| `Sources/DailyChallengeProof/main.swift`, `DailyChallengeProofApp.swift`, `AuthView.swift` | AppKit entry with no SwiftUI `App` or scene, `AppDelegate` (models, `PopupController`; drop.circle, filled while open) and the hidden `AppMenu`; signed-out sheet (`ProofView`) and auth steps |
+| `Sources/DailyChallengeProof/Shared/Theme.swift`, `Shared/Toy.swift`, `Shared/SharedComponents.swift`, `Components.swift`, `PopupWindow.swift` | Design-system tokens; keys, stops, the press and the pulse; shared components; the slab and the brand's pictures (`BrandArt`); the status item (the jug, filled with the day's water) and the transparent popup panel with its throw, tuck and animated height ([design system](docs/design-system.md)); `PopupProbe.swift` is the developer-only real-popup probe |
+| `Sources/DailyChallengeProof/TrackerView.swift`, `TodayView.swift`, `TimeZonePicker.swift` | Root slab, tab bar (Today, Journey, Me) and setup with its timezone picker; Today's header and streak, week strip, jug and water, "Next up" line and goal stops; visible-window/midnight/wake refresh; dates in the challenge's zone |
+| `Sources/DailyChallengeProof/JourneyView.swift`, `HistoryTrackerView.swift`, `ProgressWords.swift` | Journey: the level tube and Path, Badges, and Calendar (`HistoryTrackerView`: the month, the day card, correction unlock, Activity audit); the Mac's copy of the iPhone's words for progress |
+| `Sources/DailyChallengeProof/DayDoneView.swift` | The day-done scene and the steps that bring it on (`DayDonePresenter`) |
+| `Sources/DailyChallengeProof/JugActor.swift`, `Jug/` | The 3D jug: `MacJugView` and its stage, canvas, water mesh, power and files; `JugDirector.swift`, `JugClips.swift` and `JugWater.swift` are symlinks to the iPhone's files ([on the Mac](docs/jug-character.md#on-the-mac)) |
+| `Sources/DailyChallengeProof/Shared/WaterJugView.swift`, `Shared/CompletionEffect.swift`, `PopupVisibility.swift`, `MacPlatform.swift` | The flat jug's finite motion (stand-in and motion fixture only), the "All extras done!" flourish, native visibility gating, the Mac's sync wording and reminder lifecycle |
+| `Sources/DailyChallengeProof/ExtrasViews.swift` | Today's Extras section, the Calendar day card's extras key, Manage extras popover and Me's Extras row |
+| `Sources/DailyChallengeProof/main.swift`, `DailyChallengeProofApp.swift`, `AuthView.swift` | AppKit entry with no SwiftUI `App` or scene, `AppDelegate` (models, `PopupController`, `MenuBarWater`) and the hidden `AppMenu`; signed-out screens (`ProofView`) and auth steps |
 | `Sources/DailyChallengeProof/FirstRun.swift`, `WelcomeWindow.swift`, `WelcomeView.swift`, `Confetti.swift` | First-run decision, welcome window and its finite confetti ([first launch](docs/tracker-interface.md#first-launch)) |
-| `Sources/DailyChallengeProof/AccountView.swift`, `AdvancedDiagnosticsView.swift` | Signed-in Account tab as hairline-separated settings rows; sync line rephrases `TrackerModel.syncState` (same source as the footer); test-message diagnostics moved unchanged behind a collapsed Advanced disclosure |
-| `Sources/DailyChallengeProof/SoftwareUpdates.swift` | Sparkle updater, Dock-less window activation, About-group update row |
+| `Sources/DailyChallengeProof/AccountView.swift`, `AdvancedDiagnosticsView.swift` | The Me tab as settings rows between rules, with Quit and the sync row at the top; the sync row puts `TrackerModel.syncState` in plain words (there is no footer any more); test-message diagnostics unchanged behind the Advanced (wrench) key |
+| `Sources/DailyChallengeProof/SoftwareUpdates.swift` | Sparkle updater, Dock-less window activation, the update state in Me's last row |
 | `Sources/DailyChallengeProof/ProofModel.swift` | The Mac's account object: `AuthModel` under the legacy Keychain names, plus the proof queue/polling diagnostics; not production challenge sync |
 | `Sources/ProbeCore/ProbeJournal.swift` | Durable independent test-message queue, retry IDs, validated remote acknowledgments |
 | `supabase/migrations/`, `supabase/tests/` | Proof + production append-only schema and local role/RLS/child-ownership tests |
@@ -398,5 +466,6 @@ Work in separate verifiable increments; do not treat fixture success as owner/de
 4. **Daily checklist extras — implementation complete; owner migration and acceptance pending:** apply the [extras update](docs/production-sync.md#extras-update-owner-only-once) before releasing, then on two Macs add, rename, archive and tick extras (including one ticked offline on one Mac while archived on the other) and confirm both converge and that no day's completion or streak changes.
 5. **iPhone extras and widgets built; owner TestFlight acceptance pending:** all five phases of the [implementation plan](plans/ios-widgets.md) are built (phone extras, coordinated App Group storage, three widgets, App Intents, polish/accessibility and the D-W2 Lock Screen water ring). The owner signs with the group on both App IDs, raises the build number, uploads and runs the [real-phone checklist](docs/ios-testflight.md#widget-release-owner-steps-and-real-phone-acceptance).
 6. **Custom daily goals and recurring extras: shared rules built (P1a, P1b), no UI yet:** next P2 (each platform shows the day's targets and recurring extras, writes nothing new), then the owner applies the [custom goals update](docs/production-sync.md#custom-goals-update-owner-only-once) (P3) before P4 editors and P5 repeat picker; public text last (P6). **Mac: P2, P4 and P5 built** ([above](#custom-daily-goals-and-repeating-extras-on-the-mac-12-october)); apply the update before releasing that Mac build.
+7. **Mac redesign built on branch `mac-toy-direction`; the owner's approval and release pending:** nothing is committed, notarized or published ([above](#mac-redesign-a-toy-on-a-still-stage--31-december-2026)). Still to do before a release: the owner's look at the real popup, WindowServer captures, Reduce Motion and VoiceOver by a person, a run on macOS 14, a Developer ID build, and fresh public screenshots. Item 3's energy evidence is for the flat jug and does not cover the 3D jug.
 
 For UI/storage details, read [tracker interface](docs/tracker-interface.md) and [local foundation](docs/local-foundation.md). Before sync work, read [sync/storage plan](plans/sync-and-storage.md) and [Supabase instructions](supabase/README.md). Before reminder or distribution work, read the corresponding documents under [the overall plan](PLAN.md). These describe intended scope; this handoff records the latest user report and immediate priority.

@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var welcome: WelcomeController?
     private var widgetPublisher: MacWidgetPublisher?
     private var reminderLifecycle: MacReminderLifecycle?
+    private var menuBarWater: MenuBarWater?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // No Dock icon, also when run without the bundle's LSUIElement.
@@ -17,9 +18,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let probe = PopupProbe.current {
             let models = probe.models()
             let popup = PopupController(content: TrackerPopup(model: models.tracker, auth: models.auth,
-                                                              appearance: models.appearance, section: probe.section)
+                                                              appearance: models.appearance, section: probe.section,
+                                                              journey: probe.journey)
                 .environment(SoftwareUpdates(fixtureAvailableVersion: nil)))
             self.popup = popup
+            popup.reduceMotionOverride = probe.reduceMotion
+            menuBarWater = MenuBarWater(tracker: models.tracker, auth: models.auth, popup: popup)
             if probe.screen.isWelcome {
                 welcome = WelcomeController(auth: models.auth, tracker: models.tracker, popup: popup,
                                             firstRun: FirstRunStore(defaults: models.defaults),
@@ -50,6 +54,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let popup = PopupController(content: TrackerPopup(model: tracker, auth: auth, appearance: appearance)
             .environment(updates))
         self.popup = popup
+        menuBarWater = MenuBarWater(tracker: tracker, auth: auth, popup: popup)
         popup.acknowledge = { [weak reminders] in reminders?.acknowledgeReminders() }
         // An alert left by an earlier run or build is out of date as soon as the app starts.
         reminders.acknowledgeReminders()

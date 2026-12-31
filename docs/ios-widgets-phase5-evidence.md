@@ -22,8 +22,8 @@ No new widget kind, Lock Screen extras or requirements, upload, signing or Mac U
 
 Compare the placed widgets with the app's Today ([today-light](screenshots/ios/today-light.png),
 [today-dark](screenshots/ios/today-dark.png)) and the Mac popup
-([today-light](screenshots/real-popup/today-light.png),
-[today-extras-dark](screenshots/real-popup/today-extras-dark.png)):
+([today-light](screenshots/real-popup/glass-2026-10/today-light.png),
+[today-extras-dark](screenshots/real-popup/glass-2026-10/today-extras-dark.png)):
 
 | Element | App / Mac | Widget (placed: [Light](screenshots/ios/widgets/home-placed-a-partial-light.png), [Dark](screenshots/ios/widgets/home-placed-a-partial-dark.png)) |
 | --- | --- | --- |

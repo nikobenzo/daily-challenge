@@ -97,6 +97,42 @@ for bundle in "$BIN"/*.bundle; do
   [[ -d "$bundle" ]] || continue
   ditto "$bundle" "$APP/Contents/Resources/$(basename "$bundle")"
 done
+# The brand's pictures (the mark and the nine badges) come from the iPhone's asset catalogue,
+# so the Mac keeps no second copy (BrandArt in Components.swift). Never ship without any of them.
+ART="$APP/Contents/Resources/Art"
+CATALOG="$ROOT/iOS/Shared/Brand.xcassets"
+mkdir -p "$ART"
+ART_FILES=("$CATALOG/BrandMark.imageset/mark@3x.png:BrandMark.png")
+for badge in 1 3 7 14 21 30 45 60 75; do
+  ART_FILES+=("$CATALOG/Badge$badge.imageset/Badge$badge@3x.png:Badge$badge.png")
+done
+for entry in "${ART_FILES[@]}"; do
+  file="${entry%%:*}"
+  if [[ ! -s "$file" ]]; then
+    echo "Missing or empty brand picture: $file; refusing to build a bundle without its artwork." >&2
+    exit 1
+  fi
+  cp "$file" "$ART/${entry##*:}"
+done
+# The 3D jug: its model, its moves and the still pictures that stand in for it, light and dark.
+# They are kept once, in the iPhone's folders; the Mac reads them from Contents/Resources/Jug
+# (Sources/DailyChallengeProof/Jug/MacJugAssets.swift). Never ship without any of them.
+JUG="$APP/Contents/Resources/Jug"
+mkdir -p "$JUG"
+JUG_FILES=("$ROOT/iOS/DailyChallenge/Jug/Jug.usdz" "$ROOT/iOS/DailyChallenge/Jug/JugClips.bin")
+for still in JugFill0 JugFill1 JugFill2 JugFill3 JugFill4 JugFill5 JugFill6 JugFill7 JugFill8 \
+             JugCheer JugHappy JugHello JugJump JugSleep; do
+  for look in '' '-dark'; do
+    JUG_FILES+=("$CATALOG/$still.imageset/$still$look@3x.png")
+  done
+done
+for file in "${JUG_FILES[@]}"; do
+  if [[ ! -s "$file" ]]; then
+    echo "Missing or empty jug file: $file; refusing to build a bundle without its jug." >&2
+    exit 1
+  fi
+  cp "$file" "$JUG/"
+done
 python3 - "$ROOT" "$APP" <<'PY'
 from pathlib import Path
 from urllib.parse import urlparse

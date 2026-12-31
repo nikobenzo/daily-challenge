@@ -2,6 +2,8 @@
 
 Recorded 9 October 2026 on Apple silicon, macOS 27.0.1 (26A434), Xcode 27, Sparkle 2.10.0. Owner steps are in [releases](releases.md).
 
+The Mac's look changed on 31 December 2026 (built, not released; see [design system](design-system.md)): Account is now **Me**, and its About row is the last row of Me. The evidence below keeps the names it was recorded with.
+
 **Scope and limits.** The worker used a throwaway EdDSA key held only in a file under the ignored `build/` folder, a placeholder feed URL (`https://updates.invalid/daily-challenge/appcast.xml`) for the real app, and a feed served from `127.0.0.1` for the fixture. No key was added to any keychain (Sparkle's `generate_keys` always uses the login keychain, even with `-f`, so it was not run; the key is a CryptoKit Ed25519 seed in Sparkle's key-file format). Nothing was uploaded except the build to Apple's notary service. The running `/Applications/Daily Challenge.app` was not quit, replaced or launched, and no real account, Keychain session or challenge file was read. **The real Daily Challenge app has not yet updated itself from a hosted feed:** that needs the feed host decision and is owner acceptance below.
 
 ## 1. Notarized build with Sparkle embedded
@@ -94,7 +96,7 @@ This shows four things:
 
 1. Choose the feed host, run `generate_keys`, and set `SPARKLE_FEED_URL`/`SPARKLE_PUBLIC_ED_KEY`.
 2. Build and install version N on a Mac by hand, then build N+1 and run `scripts/release.sh`. Upload the zip, then `appcast.xml`.
-3. On the Mac with N: click **Account › About › Check for updates**. The Software Update window should come to the front. Click **Install Update**; the app relaunches as N+1, still signed in, with history intact, and Launch at login still works.
-4. Leave N installed past a daily check, and confirm the window at launch, or the About row's "Version X is available" for a check that finds an update later. The gentle-reminder About row has only been rendered, not triggered natively.
+3. On the Mac with N: open **Me** and click the **Check for updates** key in its last row, next to the version. The Software Update window should come to the front. Click **Install Update**; the app relaunches as N+1, still signed in, with history intact, and Launch at login still works.
+4. Leave N installed past a daily check, and confirm the window at launch, or "Version X is available" in Me's last row for a check that finds an update later. That gentle reminder has only been rendered, not triggered natively.
 
 `generate_appcast` keeps its own extraction cache in `~/Library/Caches/Sparkle_generate_appcast`. It was left in place because it is the tool's shared cache.

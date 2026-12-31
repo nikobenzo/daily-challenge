@@ -1,134 +1,173 @@
-# Daily Challenge design system
+# Daily Challenge design system (Mac)
 
-The app's visual language, implemented 9 October 2026 from the captain-approved Paper
-file **"Daily Challenge · Design System"**
-(<https://app.paper.design/file/01M4F3ESNYB6KERQPN1A0XZKYS/p-1-0>; its design tokens are saved
-in that file too). The code is the source of truth for values:
+The Mac app's look and motion: **a toy on a still stage**. Controls are solid objects that sink
+when pressed; the screen around them stands still; colour means done or next. The redesign of
+31 December 2026 replaced the glass sheet of October 2026. The iPhone has its own layer
+([iPhone brand](brand.md)); the two share the brand's six colours, its artwork and the jug,
+nothing else.
+
+The code is the source of truth for values:
 
 | What | Where |
 | --- | --- |
-| Tokens: dark/light palette, type scale, spacing, radii, sizes, motion | `Sources/DailyChallengeProof/Shared/Theme.swift` |
-| Shared components | `Sources/DailyChallengeProof/Shared/SharedComponents.swift`, Mac-only ones in `Components.swift` |
-| iPhone screens | Not this system: since 28 December 2026 the iPhone app and its widgets have their own brand, tokens and components ([iPhone brand](brand.md)) |
-| The status item, the popup panel and the animated height | `Sources/DailyChallengeProof/PopupWindow.swift` |
-| Screens | `TrackerView.swift` (root, header, footer, setup), `TodayView.swift`, `HistoryTrackerView.swift`, `AccountView.swift`, `AuthView.swift` |
+| Tokens: palette, type scale, sizes, motion | `Sources/DailyChallengeProof/Shared/Theme.swift` |
+| The toy's parts: keys, stops, the press, the pulse, the tube, the floor | `Shared/Toy.swift` |
+| Shared components | `Shared/SharedComponents.swift`, Mac-only ones in `Components.swift` |
+| The jug | `JugActor.swift` over `Jug/MacJugView.swift` ([jug character](jug-character.md)) |
+| The status item, the popup panel, its throw and its height | `PopupWindow.swift` |
+| Screens | `TrackerView.swift` (root, tab bar, setup), `TodayView.swift`, `JourneyView.swift`, `HistoryTrackerView.swift` (Journey's calendar), `DayDoneView.swift`, `AccountView.swift` (Me), `AuthView.swift`, `WelcomeView.swift` |
+| The words for progress | `ProgressWords.swift` (the Mac's own copy of the iPhone's wording) |
 
-## Principles
+## The ten rules
 
-- **One glass sheet.** A 420 pt sheet with 28 pt corners: an `NSVisualEffectView` (`.hudWindow` in
-  Dark, `.popover` in Light) under a tint (`Theme.glass`), 1 pt border and inner top highlight.
-  Sections are separated by hairlines, never boxed cards. A detached 420 × 56 footer capsule sits
-  12 pt below it: sync state on the left, power + Quit on the right. Both cast the boards' soft
-  shadows (`0 24 60` `sheetShadow`, `0 18 40` `footerShadow`) through `OuterShadow`.
-- **Icons first.** When a glyph is unambiguous it stands alone with a tooltip (`.help`) and an
-  accessibility label. Words remain only where an action is destructive or irreversible
-  ("Sign out on this Mac", "Start challenge") or where a value is shown. Long helper sentences
-  live in tooltips or a help popover, never inline.
-- **Every state has a shape.** Rings and pills show a dash, percentage, check or ×; calendar days
-  are a filled disc, a ring, a ring with a halo, an ink disc or a faint numeral. Colour is never
-  the only signal.
-- **Appearance.** Every colour is one dynamic token that resolves against the drawing appearance,
-  so the device-local System / Light / Dark setting, popovers and renders all follow it.
-  Reduce Transparency draws the tint opaque; Increase Contrast strengthens borders.
-- **Motion.** Section changes cross-fade (0.2 s) while the glass height animates (ease-in-out
-  0.28 s) and the switcher's glass capsule slides to the new cell (ease-in-out 0.28 s); rings ease 0.35 s and pop 1.06 when done; the completion band slides in 0.4 s. Reduce
-  Motion uses opacity only and a short linear resize. The jug keeps its bounded, finite motion
-  engine (`TrackerMotion.swift`), whose energy behaviour is measured in `motion-verification.md`.
+1. **Solid.** Depth is a hard lip under a flat face: the same hue at 80% brightness
+   (`accentLip`, `greyLip`, `line`), 4 pt under a key (`Size.keyLip`), 8 pt under a round stop
+   (`Size.stopLip`), 6 pt under the slab itself. No gradients, no glass, no shadow on any
+   control. The one soft shadow in the app lifts the slab off the desktop (`slabShadow`).
+2. **A press sinks.** The face drops by the lip's depth in one frame and the bottom edge stays
+   where it was (`KeyStyle`, `RoundKeyStyle`, `PressingLabelStyle` with `StopFace`), with a light
+   haptic on a trackpad that has one (`pressFeedback`).
+3. **State flips.** Chosen, done, locked and the section shown change in one frame
+   (`.transition(.identity)`, `transaction { $0.animation = nil }`). Animation is only for things
+   that travel or live.
+4. **Travel is a throw.** `Motion.fly`: `timingCurve(0.16, 1, 0.3, 1)` over 0.25 s, no bounce.
+   The popup, the slab's height and the day-done confetti use it.
+5. **One pulse, and none on Today.** At most one control on a screen breathes (`PulseRing`):
+   today's stop on the Journey path and "Start challenge" in setup. Nothing on Today pulses
+   (the owner's choice, 31 December 2026): its "Next up" line names the next thing to do. The
+   ring is the control's own outline at a constant 6 pt stroke, opening a gap from -0.75 pt to
+   6.5 pt in 1 s and closing in 1 s, while its opacity runs 65% to 100% in 0.5 s and back over
+   1.5 s. On the path its segments show how many of the day's five goals are met.
+6. **One actor.** At most one character on a screen, and it is the jug (`JugActor`): Today's
+   hero, the stop it stands on in Journey, the day-done scene, the welcome window. Under the
+   day-done scene Today's jug is told it cannot be seen, so the scene's jug is the only one.
+7. **Big changes are announced.** Finishing the day (`DayDonePresenter`): the stop that was
+   pressed swells to 1.18 (ease-out 0.4 s), tucks to 0.41 (ease-in 0.2 s), an 80 ms beat, then
+   the scene wipes up over Today (linear 0.12 s).
+8. **Unearned is grey.** An open goal, a day to come, a locked stage or badge and a disabled key
+   are `grey` on `greyLip`. Colour is `accent` (done, chosen, next) or `flame` (the streak and a
+   miss). The brand has no green and no amber.
+9. **Reduce Motion** shows end states: no pulse, no swell or wipe, the popup fades in 0.12 s, the
+   jug is its still picture in a pose. Presses and haptics stay.
+10. **Readable.** Text on a coloured face is at least 4.5:1 (3:1 from 24 pt, or 19 pt bold);
+    `greyInk` and `flame` are for glyphs only. The ratios are in the token comments.
+
+Colour is never the only signal: a done stop carries a check, a missed day a ring, a locked
+stage a lock, a chosen key an edge.
+
+## The stage
+
+One **slab**, 420 pt wide with 26 pt corners: the `ground` colour (Pearl, Ink in Dark, or the
+user's App colour mixed into it), a 2 pt edge (`SlabEdge`, drawn over the content so a scene
+that fills the slab keeps it) and a 6 pt lip. Sections are separated by 2 pt rules
+(`HairlineDivider`), never boxed. `View.slab()` puts all of it on.
+
+Signed in, the slab's foot is the **tab bar** (`TabBar`, 60 pt): Today, Journey, Me. The
+chosen tab is a pale accent key with an accent edge; Journey is locked until a challenge
+exists. Sync's state is said in full only on Me, so while sync is failing or the clocks
+disagree Me's tab carries a red dot (`SyncMarkedTabBar`), with the reason in its tooltip and
+its VoiceOver value. Signed out, checking and setup show `BrandHeader` (the mark and the app's name) with
+`QuitKey` or the rules key at the right.
+
+- **Today**: the day and the streak's flame, this week as seven days, the jug beside the
+  day's water with the pour key, Undo and "more", the "Next up" line, the five goals as round
+  stops, then the extras checklist.
+- **Journey** (596 pt, `Size.wideSectionHeight`): Path (the level tube, stages as banners,
+  days as stops on a winding track, the jug standing on today), Calendar (the month, the
+  chosen day's marks and corrections) or Badges (three numbers, the next badge, the nine
+  badges and Comeback).
+- **Me** (596 pt, scrolls): the mark, the email and Quit; sync; goals, extras, reminders,
+  appearance, updates, backup; "Sign out on this Mac".
+- **Day is done** (`DayDoneScene`): over Today when the fifth goal is met.
 
 ## Components
 
-Buttons (`PrimaryPillStyle`, `TintedPillStyle`, `RoundIconStyle`, `LinkStyle`) draw the focus
-ring + halo themselves (`focusHalo`); the popup root disables the system focus effect, which on
-custom shapes renders as a stray rectangle. Toggles use `GlassToggleStyle` (52 × 30, knob 26).
-`IconSegmented` is the section switcher (36 pt track, 44 × 30 cells) and the Appearance control
-(34 pt track, 40 × 28 cells). On macOS 26 and later its selected cell is one Liquid Glass capsule
-(`.regular` glass in a `GlassEffectContainer`, tinted with `segmentGlassTint`) over the translucent
-`controlFill` track, and it slides to the new cell; Reduce Transparency draws the opaque
-`segmentSelected` pill, Reduce Motion cross-fades, and earlier systems slide the opaque pill.
-In-process renders draw it as a flat translucent capsule (`trackerLiquidGlassOverride`), since
-cacheDisplay cannot draw Liquid Glass and drops everything the glass samples. `PillStepper`, `Badge`, `AppMark`, `HeroIcon`, `SettingRow`,
-`Eyebrow`, `GlassField` (46 pt, focus / error / valid / password reveal), `FieldError`,
-`RingGauge` (64 pt, stroke 6), `RuleChips` and `CodeBoxes` complete the set.
+Keys are `KeyStyle`: `.primary` (accent), `.plain` (ground with a `line` edge and lip),
+`.choice(chosen)` (pale accent with an accent edge when chosen); `RoundKeyStyle` for icon keys.
+A disabled key is flat, down and grey; a key that shows a state rather than offers an action
+keeps its colours (`keepsLookWhenDisabled`). Round stops are `StopFace` (an ellipse, a gloss
+band, an 8 pt lip) inside a button with `PressingLabelStyle`, which hands `\.toyPressed` to its
+label. `StillStyle` is for a button that must not dim or move (the week's days).
 
-Use `Capsule(style: .circular)` and circular corners whenever the radius is half the height: on
-macOS 27, continuous corners at that radius draw flattened ends and stray stroke segments.
+`CheckFace` (checkbox), `ToyToggleStyle` (48 × 28), `IconSegmented` (choice keys in a row),
+`PillStepper`, `InputField` (46 pt, focus / error / valid / password reveal), `TubeBar`
+(progress), `ToyFloor` (the flat disc the jug stands on), `Badge`, `HeroIcon`, `SettingRow`,
+`Eyebrow`, `FieldError`, `LinkStyle`, `CodeBoxes` and `RuleChips` complete the set. Every
+control draws its own focus ring and halo (`focusHalo`); the popup root disables the system
+focus effect, which on custom shapes renders as a stray rectangle.
 
-## Window height
+Corners never take half the height as a continuous radius: on macOS 27 that draws flattened
+ends. `KeyStyle` caps its radius at 0.36 of the face; true capsules use `Capsule(style: .circular)`.
 
-History and Account share one content height (`Theme.Size.wideSectionHeight`, 600 pt): History's
-Activity list fills the remainder and scrolls inside, and Account scrolls if a form or the
-Advanced diagnostics make it longer. Today is shorter; setup and the auth steps size to their
-content. `AnimatedPopupStack` animates the visible glass to each new height; the transparent
-window grows before an animation and shrinks only after it, its top edge fixed under the menu bar.
+Type is the system font in sentence case, heavy for numbers and titles. Icons are SF Symbols.
+Pictures (the mark, the nine badges, the jug's stills and model) are the iPhone's, read from
+the app's `Resources/Art` and `Resources/Jug`, which `scripts/build-proof.sh` fills from
+`iOS/Shared/Brand.xcassets` and `iOS/DailyChallenge/Jug`; the Mac keeps no second copy
+(`BrandArt`, `MacJugAssets`). A badge not yet earned is its own silhouette in grey with its
+number (`BadgePicture`).
 
-## Popup window
+## Menu bar icon and popup
 
-The popup is the app's own status item (`drop.circle`, filled and highlighted while open)
-toggling `PopupPanel`, a borderless, non-activating, transparent `NSPanel` hosting `TrackerPopup`
-(`PopupController` in `PopupWindow.swift`). The window starts at the menu bar; the sheet sits
-8 pt below it (Menu bar presence board) with its left edge under the item, kept 8 pt inside the
-screen, and with a menu bar on several displays it opens under the copy that was clicked. It
-closes on Escape, the status item, a click outside the glass or in another app, another app
-activating, or a Space change; clicks in its own popovers keep it open. The window has no shadow
-of its own: 60 pt of transparent margin at the sides and bottom hold the sheet's and footer's
-shadows, which are pre-rendered images (`OuterShadow`) so they move with the animating glass and
-look the same on screen, in renders and in popup captures (cacheDisplay draws Core Animation
-shadow offsets upside down).
+The status item is the jug's outline as a template image, filled to one of nine levels with
+the day's water (`MenuBarJug`, kept current by `MenuBarWater`, which also refreshes it at
+midnight). Clicking it toggles `PopupPanel`, a borderless, non-activating, transparent `NSPanel`
+hosting `TrackerPopup` (`PopupController`).
+
+**Opening is a throw out of the icon, closing a tuck back into it.** The content layer scales
+from 0.41 to 1 over 0.25 s on `(0.16, 1, 0.3, 1)` about the point under the status item, with
+opacity 0 to 1 in 0.08 s; closing scales to 0.41 with ease-in over 0.2 s while fading, then
+orders the window out. The window's top edge never moves. With Reduce Motion both are a 0.12 s
+fade.
+
+The window starts at the menu bar; the slab sits 8 pt below it with its left edge under the
+item, kept 8 pt inside the screen, and with a menu bar on several displays it opens under the
+copy that was clicked. It closes on Escape, the status item, a click outside the slab or in
+another app, another app activating, or a Space change; clicks in its own popovers keep it
+open. The window has no shadow of its own: 60 pt of transparent margin at the sides and bottom
+hold the slab's shadow, a pre-rendered image (`OuterShadow`) so it moves with the slab and
+looks the same on screen and in captures.
+
+`AnimatedPopupStack` animates the slab to each new height with `Motion.sectionResize`; the
+transparent window grows before an animation and shrinks only after it. Journey and Me share
+one height so switching between them moves nothing, and setup is no taller than they are.
+
+Today is the tall one: about 624 pt with no extras, 744 pt with three, and more after a missed
+day or with its add field open. The slab is never taller than the screen has room for
+(`PopupRoom.slabLimit`: from the menu bar to 8 pt above the bottom of the usable area, where
+the Dock may be). A taller section is held at that height and scrolls inside the slab, so
+the tab bar stays on screen.
 
 **Decision (9 October 2026), not SwiftUI's `MenuBarExtra(.window)`.** Measured on the real popup
 on macOS 27.0.1 with the developer probe ([evidence](appearance-verification.md#real-popup-probe)),
-macOS 27 presents `MenuBarExtra(.window)` through a system scene session (`NSSceneStatusItem`
-with an expanded-interface delegate), which:
-
-1. sizes the window from the root's *minimum* size, clamped to 298 × 10 pt, so a root without a
-   minimum width (`.frame(minWidth: 0, …)`) got a 298 pt window that cut the 420 pt sheet on both
-   sides; with the minimum restored it still jumps to each new height in one frame and never
-   shrinks, centring shorter content in the retained height (the band above the sheet);
-2. fills the window with its own Liquid Glass backdrop (`CABackdropLayer` and `CAChameleonLayer`
-   inside the hosting view, not an `NSVisualEffectView`), which `.containerBackground(.clear,
-   for: .window)` does not remove and which shows in the 12 pt gap and outside the 28 pt corners;
-3. opens only on a click relayed by the system, so nothing in-process could open it to verify it.
-
-Owning the window removes all three. `TrackerPopup` still reports the sheet's 420 pt minimum
-width (`popupRootReportsTheSheetWidth`), so no host can squeeze it again.
+macOS 27 presents `MenuBarExtra(.window)` through a system scene session, which sizes the
+window from the root's minimum size and never shrinks it, fills it with its own Liquid Glass
+backdrop that cannot be removed, and opens only on a click relayed by the system, so nothing
+in-process could open it to verify it. Owning the window removes all three. `TrackerPopup`
+still reports the slab's 420 pt minimum width (`popupRootReportsTheSheetWidth`), so no host can
+squeeze it.
 
 ## Welcome window
 
 The first-run window (`WelcomeView.swift`, [first launch](tracker-interface.md#first-launch)) is
-the one ordinary window: 460 pt wide, titled with a transparent title bar, on the same glass
-(system blur under `Theme.glass`, `solidGlass` with Reduce Transparency). A menu-bar sketch with
-the real `drop.circle` glyph and a "lives here" callout comes first; three finite pulses mark the
-icon (none with Reduce Motion). The steps are 28 pt discs: green check (done), blue gradient
-numeral (current, on an `accentTint` row) or a ring (to come). One `PrimaryPillStyle` action and
-one `LinkStyle` link. Starting the challenge swaps in a green check disc and one seeded 3.2 s
-confetti burst in the meaning colours (`Confetti.swift`), only while the window is on screen and
-never under Reduce Motion. It sits under the menu bar, left of where the popup opens.
+the one ordinary window: 460 pt wide, titled with a transparent title bar, on the solid
+ground. A flat sketch of the menu bar with the real jug glyph and a "lives here" callout comes
+first. The steps are discs: accent with a check (done), accent with a numeral (current) or grey
+(to come). One primary key and one link. Starting the challenge brings the jug on, cheering,
+with one seeded confetti burst in the brand's colours (`Confetti.swift`), only while the
+window is on screen and never under Reduce Motion.
 
-## Decisions where the boards were ambiguous
+## Decisions
 
-- Selected segmented cell, Day badge, Today pill, best-streak badge, jug outline and the numerals on
-  a green day disc use board-derived pairings (`dayBadgeFill`, `bestBadgeFill`, `segmentSelected`,
-  `jugOutline`, `onDone`, `accentTint`) rather than tokens from the report's table.
-- **Switcher glass (9 October 2026), measured on screen on macOS 27.0.1** with the real-popup
-  probe's switch videos: handing a `glassEffectID` from cell to cell made the glass jump instead
-  of moving, so the capsule is one view offset to the selected cell; `.interactive()` lifted the
-  glass over the icons while moving (and the buttons above take the clicks), so it is off; glass
-  inside the cells' own container covered the selected icon, so the glass row sits under the
-  icons. While it moves the glass still covers the glyph it passes for a few frames (about 4 of
-  16 at 60 Hz); at rest every icon is above it.
-- Setup keeps the section switcher so Account (and Sign out) stays reachable before a challenge
-  exists; the Setup board omits it.
-- The calendar's "past open" disc maps to a selectable day that is neither complete nor missed;
-  days before the start date use the future style.
-- Today shows overflow with droplets under the jug, as on the Today complete board; the amber
-  "+N" chip from the Components board is not shown.
-- The jug keeps the existing finite fill/slosh motion instead of the spring in the Components
-  note, so the measured idle-energy behaviour is unchanged.
-- The update row shows "Up to date" only implicitly (a check-for-updates icon): the app does not
-  know it is current until a check runs. An available update shows the amber version chip and
-  Install; development builds show "Updates off".
-- Account's day line keeps the existing wording ("Day 12 of 75 · started Sun 27 Sep") rather than
-  the board's "Day 12 / 75 · since 27 Sep".
-- The code screens show one navigation link each, as drawn: "Different email" on the sign-up code
-  screen (its next screen has "Back to sign in") and "Back to sign in" on the reset screen (from
-  which "Forgot password?" takes a different email). Each former link is one click further away.
+- **The slab keeps one soft shadow.** "No shadows" is about controls; a window that floats over
+  any desktop needs to be told apart from it, and the system does the same for every popup.
+- **The jug has no shadow of its own on the Mac.** `MacJugView`'s soft contact shadow is the
+  iPhone's; here the jug stands on the flat `ToyFloor`, so `JugActor` turns it off.
+- **Tabs, not a switcher in the header.** Three destinations that are always reachable belong
+  at the foot, as on the iPhone; the header is free for the day and the streak.
+- **Quit is a round key at the top of Me** (and of the signed-out header), because Me scrolls
+  and Quit must never be below the fold.
+- **Extras' add field is behind the plus key**, so Today is not taller than it needs to be.
+- **The update row** shows "Up to date" only implicitly: the app does not know it is current
+  until a check runs. Development builds show "Updates off".
+- **The code screens show one navigation link each**: "Different email" on the sign-up code
+  screen and "Back to sign in" on the reset screen.

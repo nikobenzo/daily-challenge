@@ -26,6 +26,8 @@ struct WelcomeView: View {
         }
         .frame(width: 460)
         .fixedSize(horizontal: false, vertical: true)
+        // The keys draw the design's own focus line (focusHalo); the system's is a stray rectangle.
+        .focusEffectDisabled()
         .background { WelcomeBackground().ignoresSafeArea() }
         .overlay {
             if let confettiStarted { ConfettiView(started: confettiStarted).ignoresSafeArea() }
@@ -81,13 +83,13 @@ struct WelcomeView: View {
     private var actions: some View {
         if model.step == .startDate {
             Button { model.openPopup(nil) } label: { Label("Choose your start date", systemImage: "calendar") }
-                .buttonStyle(PrimaryPillStyle(height: Theme.Size.largePill, font: Theme.Fonts.appName))
+                .buttonStyle(KeyStyle.primary(height: Theme.Size.largePill, font: Theme.Fonts.appName))
                 .keyboardShortcut(.defaultAction)
                 .help("Opens Daily Challenge under its menu bar icon")
         } else {
             VStack(spacing: 14) {
                 Button { model.openPopup(.createAccount) } label: { Label("Create an account", systemImage: "person.badge.plus") }
-                    .buttonStyle(PrimaryPillStyle(height: Theme.Size.largePill, font: Theme.Fonts.appName))
+                    .buttonStyle(KeyStyle.primary(height: Theme.Size.largePill, font: Theme.Fonts.appName))
                     .keyboardShortcut(.defaultAction)
                     .help("Opens Daily Challenge under its menu bar icon")
                 Button("I already have an account") { model.openPopup(.signIn) }
@@ -101,10 +103,10 @@ struct WelcomeView: View {
 
     private var celebration: some View {
         VStack(spacing: 12) {
-            Circle().fill(Theme.done)
-                .frame(width: 64, height: 64)
-                .overlay { Image(systemName: "checkmark").font(.system(size: 28, weight: .heavy)).foregroundStyle(Theme.onDone) }
-                .shadow(color: Theme.done.opacity(0.4), radius: 12, y: 6)
+            // The window's one actor: the jug, cheering once the challenge has started.
+            JugActor(millilitres: Challenge.Targets.standard.water.goal, height: 150, pose: .cheer)
+                // The jug moves only where it is told it can be seen; this window is in plain sight.
+                .environment(\.trackerPopupVisible, true)
                 .accessibilityHidden(true)
             Text("You're all set").font(Theme.Fonts.screenTitle).tracking(Theme.Tracking.screenTitle)
                 .foregroundStyle(Theme.textPrimary)
@@ -114,7 +116,7 @@ struct WelcomeView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             Button("Done") { model.close() }
-                .buttonStyle(PrimaryPillStyle(height: Theme.Size.largePill, font: Theme.Fonts.appName))
+                .buttonStyle(KeyStyle.primary(height: Theme.Size.largePill, font: Theme.Fonts.appName))
                 .keyboardShortcut(.defaultAction)
                 .padding(.top, Theme.Space.xs)
         }
@@ -124,7 +126,7 @@ struct WelcomeView: View {
     }
 }
 
-/// One numbered step: done (green check), current (blue, highlighted) or still to come.
+/// One numbered step: done (accent, a tick), current (accent, its number, on the pale accent) or still to come (grey).
 struct WelcomeStepRow: View {
     let step: WelcomeStep
     let current: WelcomeStep
@@ -156,14 +158,14 @@ struct WelcomeStepRow: View {
     private var disc: some View {
         ZStack {
             if done {
-                Circle().fill(Theme.done)
-                Image(systemName: "checkmark").font(.system(size: 13, weight: .heavy)).foregroundStyle(Theme.onDone)
+                Circle().fill(Theme.accent)
+                Image(systemName: "checkmark").font(.system(size: 13, weight: .black)).foregroundStyle(Theme.onAccent)
             } else if isCurrent {
-                Circle().fill(Theme.primaryGradient)
-                Text("\(step.rawValue + 1)").font(Theme.Fonts.badge).foregroundStyle(.white)
+                Circle().fill(Theme.accent)
+                Text("\(step.rawValue + 1)").font(Theme.Fonts.badge).foregroundStyle(Theme.onAccent)
             } else {
-                Circle().strokeBorder(Theme.ringTrack, lineWidth: 2)
-                Text("\(step.rawValue + 1)").font(Theme.Fonts.badge).foregroundStyle(Theme.textSecondary)
+                Circle().fill(Theme.grey)
+                Text("\(step.rawValue + 1)").font(Theme.Fonts.badge).foregroundStyle(Theme.greyInk)
             }
         }
         .frame(width: 28, height: 28)
@@ -175,16 +177,16 @@ struct WelcomeStepRow: View {
         return HStack(spacing: 8) {
             ForEach(Array(symbols.enumerated()), id: \.offset) { index, symbol in
                 Image(systemName: symbol).font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(index == 0 ? Theme.water : Theme.textSecondary)
+                    .foregroundStyle(Theme.greyInk)
                     .frame(width: 26, height: 26)
-                    .background(Circle().fill(Theme.controlFill))
+                    .background(Circle().fill(Theme.grey))
             }
         }
     }
 
     static func title(_ step: WelcomeStep) -> String {
         switch step {
-        case .menuBar: "Find the drop in your menu bar"
+        case .menuBar: "Find the jug in your menu bar"
         case .account: "Create an account or sign in"
         case .startDate: "Choose your daily five and a start date"
         case .logDay: "Log your day"
@@ -193,7 +195,7 @@ struct WelcomeStepRow: View {
 
     static func detail(_ step: WelcomeStep, targets: Challenge.Targets = .standard) -> String {
         switch step {
-        case .menuBar: "Daily Challenge has no Dock icon. Click the drop near the clock to open it."
+        case .menuBar: "Daily Challenge has no Dock icon. Click the jug near the clock to open it."
         case .account: "Your account keeps your challenge in sync on every device."
         case .startDate: "The standard five are filled in; change any of them. Day 1 and your time zone stay fixed once you start."
         case .logDay:
@@ -203,14 +205,14 @@ struct WelcomeStepRow: View {
         }
     }
 
-    /// The celebration: "Day 1 is Mon 12 Oct. Click the drop in the menu bar each day to log …".
+    /// The celebration: "Day 1 is Mon 12 Oct. Click the jug in the menu bar each day to log …".
     static func started(startLabel: String, targets: Challenge.Targets) -> String {
         let opening = startLabel.isEmpty ? "Your challenge has started." : "Day 1 is \(startLabel)."
-        return "\(opening) Click the drop in the menu bar each day to log \(Goals.sentence(targets))."
+        return "\(opening) Click the jug in the menu bar each day to log \(Goals.sentence(targets))."
     }
 }
 
-/// A sketch of the top of the screen: the menu bar with the app's drop icon picked out
+/// A sketch of the top of the screen: the menu bar with the app's jug icon picked out
 /// and a callout under it. A menu-bar app is easy to miss, so this comes first.
 struct MenuBarIllustration: View {
     /// Pulse the icon a few times; never more, so nothing keeps moving.
@@ -219,16 +221,15 @@ struct MenuBarIllustration: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: 18, style: .continuous)
-            .fill(LinearGradient(colors: [Theme.jugTop.opacity(0.45), Theme.primaryBottom.opacity(0.30)],
-                                 startPoint: .topLeading, endPoint: .bottomTrailing))
+            .fill(Theme.surface)
             .frame(height: 112)
             .overlay(alignment: .top) { menuBar }
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.glassBorder, lineWidth: 1)
+                RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.separator, lineWidth: Theme.Size.rule)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Illustration: the Daily Challenge icon, a drop in a circle, in the menu bar near the clock.")
+            .accessibilityLabel("Illustration: the Daily Challenge icon, a small jug, in the menu bar near the clock.")
             .task(id: animate) {
                 // Three pulses once per window, not again after a visibility flicker.
                 guard animate, pulse == 0 else { return }
@@ -241,49 +242,47 @@ struct MenuBarIllustration: View {
 
     private var menuBar: some View {
         HStack(spacing: 12) {
-            Circle().fill(Theme.textPrimary.opacity(0.55)).frame(width: 11, height: 11)
+            Circle().fill(Theme.greyInk).frame(width: 11, height: 11)
             ForEach([34.0, 26, 30, 40], id: \.self) { width in
-                Capsule(style: .circular).fill(Theme.textPrimary.opacity(0.22)).frame(width: width, height: 7)
+                Capsule(style: .circular).fill(Theme.line).frame(width: width, height: 7)
             }
             Spacer(minLength: 0)
-            dropIcon
-            Image(systemName: "wifi").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.textPrimary.opacity(0.45))
-            Image(systemName: "battery.75percent").font(.system(size: 13, weight: .regular)).foregroundStyle(Theme.textPrimary.opacity(0.45))
-            Text("9:41").font(.system(size: 12, weight: .semibold)).monospacedDigit().foregroundStyle(Theme.textPrimary.opacity(0.55))
+            jugIcon
+            Image(systemName: "wifi").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.greyInk)
+            Image(systemName: "battery.75percent").font(.system(size: 13, weight: .regular)).foregroundStyle(Theme.greyInk)
+            Text("9:41").font(.system(size: 12, weight: .semibold)).monospacedDigit().foregroundStyle(Theme.greyInk)
         }
         .padding(.horizontal, 14)
         .frame(height: 30)
-        .background(Theme.glass)
+        .background(Theme.ground)
     }
 
-    private var dropIcon: some View {
-        Image(systemName: "drop.circle.fill")
-            .font(.system(size: 16, weight: .semibold))
-            .foregroundStyle(Theme.accentText)
-            .frame(width: 26, height: 22)
+    private var jugIcon: some View {
+        Image(nsImage: MenuBarJug.image(fill: 0.5)).renderingMode(.template)
+            .foregroundStyle(Theme.accent)
+            .frame(width: 28, height: 22)
             .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Theme.accentTint))
             .background {
-                PulseRing(count: pulse)
+                LocatorRing(count: pulse)
             }
             .overlay(alignment: .top) { callout.offset(y: 30) }
     }
 
     private var callout: some View {
         VStack(spacing: 0) {
-            Triangle().fill(Theme.primaryTop).frame(width: 14, height: 7)
+            Triangle().fill(Theme.accent).frame(width: 14, height: 7)
             Label("Daily Challenge lives here", systemImage: "arrow.up")
                 .labelStyle(.titleOnly)
-                .font(Theme.Fonts.link).foregroundStyle(.white)
+                .font(Theme.Fonts.link).foregroundStyle(Theme.onAccent)
                 .padding(.horizontal, 12).frame(height: 30)
-                .background(Capsule(style: .circular).fill(Theme.primaryGradient))
-                .shadow(color: Theme.primaryShadow, radius: 6, y: 3)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.accent))
         }
         .fixedSize()
     }
 }
 
 /// An expanding ring behind the icon, once per increment of `count`.
-private struct PulseRing: View {
+private struct LocatorRing: View {
     let count: Int
     @State private var expanded = false
 
@@ -311,19 +310,7 @@ private struct Triangle: Shape {
     }
 }
 
-/// The window's glass: the system blur under the design's tint, opaque with Reduce Transparency.
+/// The window's ground: solid, like the popup's slab.
 private struct WelcomeBackground: View {
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-
-    var body: some View {
-        if reduceTransparency {
-            Theme.solidGlass
-        } else {
-            ZStack {
-                VisualEffectBlur(material: scheme == .dark ? .hudWindow : .popover)
-                Theme.glass
-            }
-        }
-    }
+    var body: some View { Theme.ground }
 }

@@ -3,7 +3,8 @@
 On the iPhone the water jug is a 3D character. It stands and breathes, glances about and blinks,
 and its water shows how much of the day's goal has been drunk. Today, the welcome screens and Day
 is done draw it live; the [iPhone widgets](ios-widgets-look.md) and Journey use still pictures of
-it. The Mac keeps its flat jug (`WaterJugView`, `JugDrawing`).
+it. The Mac draws the same character ([On the Mac](#on-the-mac)); its flat jug (`WaterJugView`,
+`JugDrawing`) is only a last stand-in there now.
 
 ## What it does
 
@@ -471,3 +472,57 @@ the simulator's home indicator, which the older pictures of the other screens do
   been run since it was changed (no Blender on the Mac this was written on). The app's files were
   brought up to date by `export_water.py` and `strip_app_water.py`.
 - `level_ladder.py measure` reads Light captures only.
+
+## On the Mac
+
+The Mac's redesign of 31 December 2026 ([design system](design-system.md)) brings the same jug to
+the menu-bar popup. It is built on branch `mac-toy-direction` and not released.
+
+**What is shared.** `Sources/DailyChallengeProof/Jug/JugDirector.swift`, `JugClips.swift` and
+`JugWater.swift` are relative symlinks to the iPhone's own files, so the moves, the faces, the
+water and every rule under "What it does" are one code. The model, the moves and 28 still pictures
+(`JugFill0`…`JugFill8` and the five poses `JugCheer`, `JugHappy`, `JugHello`, `JugJump` and
+`JugSleep`, each light and dark) stay in the iPhone's folders; `scripts/build-proof.sh` copies
+them into the app's `Contents/Resources/Jug/` and stops if one is missing (`MacJugAssets`).
+
+**What is the Mac's own.** `MacJugView` is the port of `JugCharacterView`, with `MacJugStage`
+(the iPhone's `JugStage`), `MacJugCanvas` (an `NSView` on a `CAMetalLayer` under the view's own
+display link), `MacJugWaterMesh` and `MacJugPower`. `JugActor` wraps it for the Mac's screens: it
+stands the jug on a flat floor disc (`ToyFloor`) and turns the soft shadow off. Today's jug is 176
+points tall and waves when clicked; the one on Journey's path is 74 points, with no floor and no
+wave; the day-done scene (216) and the welcome window (150) show it cheering.
+
+| When | The jug on the Mac |
+| --- | --- |
+| macOS 15 and later | Drawn live. |
+| macOS 14 | The still picture for the day's water, or for the pose a scene asks for. It lacks what the water is drawn with. |
+| Reduce Motion | A jug asked for a pose (day done, the welcome's celebration) is that pose's still picture. Today's jug stands still, as on the iPhone. |
+| It cannot be drawn | The still picture stays, for the same four reasons as on the iPhone. |
+| The still pictures are not found (a development run outside the source tree) | The flat drawn jug (`WaterJugView`), which otherwise remains only for the motion fixture and its tests. |
+| Low Power Mode, or the Mac is hot | Stands still and is drawn only when something changes (`MacJugPower`). |
+
+It moves only where `\.trackerPopupVisible` is true; the value is false unless a screen sets it,
+and the welcome window sets it itself. It idles at 30 frames a second and moves at 60. Its clock
+stops when nothing moves and when it cannot be seen: the popup is closed, hidden or wholly
+covered, the app is hidden, its screen says it cannot be seen, or it is scrolled out of view.
+
+VoiceOver reads the iPhone's words. The log's subsystem is `app.daily-challenge.proof`, category
+`jug`. The Mac's tests are `MacJugTests` and the opt-in `MacJugSnapshotTests` in
+`Tests/TrackerInterfaceTests/`.
+
+**Known gaps against the iPhone.**
+
+- The idle loop does not pause while its screen scrolls: `JugScroll` is not ported. A jug
+  scrolled out of view does stop.
+- Only a wholly covered or hidden window stops the clock, so a popover over the jug does not.
+  The one exception: Today's jug is told it cannot be seen under the day-done scene.
+- The fixture launch arguments (`-jug-pose`, `-jug-still`, `-jug-fault`, `-jug-low-power`) are
+  not ported. A test takes a part away through `MacJugStage.injected` instead.
+- The meter is switched on differently: start the app with `-JugMeter YES` and it logs ticks and
+  frames each second, and when and why the clock stops.
+
+**Not verified on the Mac.** A run on macOS 14. Reduce Motion and VoiceOver by a person. A
+WindowServer capture of the live jug: the [real-popup probe](appearance-verification.md#real-popup-probe)
+ran without Screen Recording permission, so its pictures hold the jug as its own renderer drew
+it, laid into the window's drawing (`"capture": "cacheDisplay+jug"`). No cost or energy
+measurement is recorded for the Mac.
