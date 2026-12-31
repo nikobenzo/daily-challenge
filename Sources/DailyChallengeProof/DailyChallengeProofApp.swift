@@ -50,6 +50,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let popup = PopupController(content: TrackerPopup(model: tracker, auth: auth, appearance: appearance)
             .environment(updates))
         self.popup = popup
+        popup.acknowledge = { [weak reminders] in reminders?.acknowledgeReminders() }
+        // An alert left by an earlier run or build is out of date as soon as the app starts.
+        reminders.acknowledgeReminders()
         // First launch: a welcome window with the steps, until signed in with a challenge.
         welcome = WelcomeController(auth: auth, tracker: tracker, popup: popup, firstRun: FirstRunStore(defaults: .standard),
                                     hasLocalHistory: FirstRunStore.hasLocalHistory(in: TrackerModel.defaultDirectory))

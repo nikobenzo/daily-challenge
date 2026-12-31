@@ -3,15 +3,18 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-// Renders the 1024 px app icon master: a white drop on a deep-blue tile, with
-// one soft glint. No ring, numerals or text (captain's revision of concept 2).
-// Run via scripts/make-app-icon.sh, which also derives Resources/AppIcon.iconset.
-// Usage: swift scripts/render-app-icon.swift [--ios] <output.png>
-// --ios draws the same tile full-bleed and opaque, as iOS requires (the system masks it).
+// Renders a 1024 px app icon master.
+// Usage: swift scripts/render-app-icon.swift --mac <artwork.png> <output.png>
+//        swift scripts/render-app-icon.swift --ios <output.png>
+// --mac puts the brand's square artwork (the iPhone's jug icon) on Apple's macOS tile. Run it
+// via scripts/make-app-icon.sh, which also derives Resources/AppIcon.iconset.
+// --ios draws the first icon, a white drop on a deep-blue tile, full-bleed and opaque. Only
+// Google Play still uses it (scripts/render-play-assets.py); the iPhone's own icon is the jug
+// and comes from iOS/scripts/brand/make-brand-assets.swift.
 let arguments = Array(CommandLine.arguments.dropFirst())
 let iOS = arguments.first == "--ios"
-guard arguments.count == (iOS ? 2 : 1) else {
-    FileHandle.standardError.write(Data("usage: render-app-icon.swift [--ios] <output.png>\n".utf8))
+guard iOS ? arguments.count == 2 : (arguments.first == "--mac" && arguments.count == 3) else {
+    FileHandle.standardError.write(Data("usage: render-app-icon.swift --mac <artwork.png> <output.png> | --ios <output.png>\n".utf8))
     exit(2)
 }
 let output = URL(fileURLWithPath: arguments[arguments.count - 1])
@@ -79,9 +82,33 @@ let tileShape = iOS ? CGPath(rect: tile, transform: nil) : continuousRoundedSqua
 context.saveGState()
 context.setShadow(offset: CGSize(width: 0, height: -10), blur: 20, color: rgb(0x000000, 0.3))
 context.addPath(tileShape)
-context.setFillColor(rgb(0x0e2463))
+context.setFillColor(iOS ? rgb(0x0e2463) : rgb(0xffffff))
 context.fillPath()
 context.restoreGState()
+
+func writeIcon() {
+    guard let image = context.makeImage(),
+          let destination = CGImageDestinationCreateWithURL(output as CFURL, UTType.png.identifier as CFString, 1, nil)
+    else { fatalError("could not create PNG destination at \(output.path)") }
+    CGImageDestinationAddImage(destination, image, nil)
+    guard CGImageDestinationFinalize(destination) else { fatalError("could not write \(output.path)") }
+    print("wrote \(output.path)")
+}
+
+if !iOS {
+    guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: arguments[1]) as CFURL, nil),
+          let artwork = CGImageSourceCreateImageAtIndex(source, 0, nil), artwork.width == artwork.height
+    else { fatalError("could not read square artwork at \(arguments[1])") }
+    context.addPath(tileShape)
+    context.clip()
+    context.interpolationQuality = .high
+    // Images draw y-up: flip back around the tile.
+    context.translateBy(x: 0, y: tile.minY + tile.maxY)
+    context.scaleBy(x: 1, y: -1)
+    context.draw(artwork, in: tile)
+    writeIcon()
+    exit(0)
+}
 
 context.saveGState()
 context.addPath(tileShape)
@@ -117,9 +144,4 @@ context.setStrokeColor(rgb(0x2b5fc9, 0.28))
 context.strokePath()
 context.restoreGState()
 
-guard let image = context.makeImage(),
-      let destination = CGImageDestinationCreateWithURL(output as CFURL, UTType.png.identifier as CFString, 1, nil)
-else { fatalError("could not create PNG destination at \(output.path)") }
-CGImageDestinationAddImage(destination, image, nil)
-guard CGImageDestinationFinalize(destination) else { fatalError("could not write \(output.path)") }
-print("wrote \(output.path)")
+writeIcon()

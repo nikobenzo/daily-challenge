@@ -1,13 +1,38 @@
 # Daily Challenge — Agent Handoff
 
-Updated: 30 December 2026. Project: the owner's clone of this repository.
+Updated: 31 December 2026. Project: the owner's clone of this repository.
+
+## Mac and iPhone stay separate · 31 December 2026
+
+**Owner decision:** the Mac is the menu bar app with its popup (`app.daily-challenge.proof`, from
+GitHub with Sparkle). The iPhone is a standalone app (`app.daily-challenge.ios`, from the App
+Store). The iPhone app must not be offered on Macs.
+
+The App Store offered it there by default, and the owner's Mac ended up with the iPhone app where
+the menu bar app had been: both bundles are named `Daily Challenge.app`. The owner turned it off in
+App Store Connect on 31 December
+([where](docs/app-store-listing.md#pricing-and-availability)); the public API has no field for it.
+The listing still offered the Mac at the time of writing, so check that "Requires macOS" has gone.
+
+**Mac 1.2.1 (21)** is the public Mac release, tag `v1.2.1`. It has the jug icon, and water alerts
+already delivered are cleared when the app starts, when its popup opens and when reminders are
+turned off. Before that, macOS showed the last one again at every wake. The rest is 1.2's Mac code
+with the shared sync and storage work the iPhone shipped in 1.2. It is signed, notarized and
+installed on the owner's Mac, where its first start removed the alert 1.2 had left. All 323 Swift
+tests and the sync reference check passed. `site/install.sh` now asks for the iPhone app to be
+moved to the Trash instead of failing halfway. The next upload of either app needs build 22 or
+higher.
+
+**Open:** the owner's iPhone still showed the old drop on alerts after updating to 1.2.1 (20). The
+shipped icons are all the jug; Apple says a restart is needed before notifications use a new icon
+([Apple's reply](https://developer.apple.com/forums/thread/808387)). Alerts less than 90 minutes
+apart after opening 1.2.1 would be a separate bug.
 
 ## iPhone 1.2.1 (20) · 30 December 2026
 
 **Submitted to App Review at 12:33 GMT.** App Store Connect returned `WAITING_FOR_REVIEW`
 for 1.2.1, both sets of six screenshots and the separate 3840 × 1646 product page header.
 Release is automatic on approval, with no phased release. 1.2 (19) was live at submission.
-The next iPhone upload needs build 21 or higher.
 
 Built from `393922e` (tag `testflight-1.2.1-20`). Apple confirmed `VALID` and
 `APP_STORE_ELIGIBLE`. The sync reference check, 321 Swift tests, 216 iPhone unit tests and

@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Regenerates the app icon master, the committed iconset and the iPhone icon from source.
-# build-proof.sh only packs the committed iconset; run this after editing render-app-icon.swift.
+# Regenerates the Mac app icon master and the committed iconset from the iPhone's jug icon, so
+# both apps carry the same logo. The iPhone icon is the source here and is never written
+# (docs/brand.md). build-proof.sh only packs the committed iconset.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+artwork=iOS/DailyChallenge/Assets.xcassets/AppIcon.appiconset/icon_1024.png
 master=Resources/AppIcon/icon_1024.png
 iconset=Resources/AppIcon.iconset
 mkdir -p "$(dirname "$master")"
-swift scripts/render-app-icon.swift "$master"
+swift scripts/render-app-icon.swift --mac "$artwork" "$master"
 rm -rf "$iconset"
 mkdir -p "$iconset"
 for size in 16 32 128 256 512; do
@@ -22,7 +24,4 @@ done
 check="$(mktemp -d)"
 trap 'rm -rf "$check"' EXIT
 iconutil -c icns "$iconset" -o "$check/AppIcon.icns"
-# The iPhone icon: the same tile full-bleed and opaque, in the iOS app's asset catalog.
-ios_icon=iOS/DailyChallenge/Assets.xcassets/AppIcon.appiconset/icon_1024.png
-swift scripts/render-app-icon.swift --ios "$ios_icon"
-echo "wrote $master, $iconset and $ios_icon"
+echo "wrote $master and $iconset"

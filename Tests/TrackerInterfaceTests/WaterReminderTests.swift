@@ -15,6 +15,7 @@ import Testing
     var authorization = WaterNotificationPermission.allowed
     var requested = 0
     var pending: [Date] = []
+    var delivered: [Date] = []
     var additions: [Date] = []
     var scheduleHook: (() -> Void)?
     var failSchedule = false
@@ -25,6 +26,10 @@ import Testing
         if failPermission { throw URLError(.noPermissionsToReadFile) }
     }
     func cancel() { pending = [] }
+    func clearDelivered() async -> Date? {
+        defer { delivered = [] }
+        return delivered.max()
+    }
     func schedule(at date: Date, timeZone: TimeZone) async throws {
         if failSchedule { throw URLError(.unknown) }
         let hook = scheduleHook; scheduleHook = nil; hook?()
@@ -189,6 +194,35 @@ import Testing
     f.center.scheduleHook = { f.model.update(.init(enabled: false)) }
     await f.enable()
     #expect(f.center.pending.isEmpty && f.model.scheduledDate == nil)
+}
+
+/// macOS keeps a delivered alert on the lock screen and shows it at every wake, so one from
+/// yesterday, or from an earlier build, must go when the app starts or its popup opens.
+@Test @MainActor func startingOrOpeningTheMacAppClearsOldAlertsAndKeepsTheNextReminder() async {
+    let f = ReminderFixture(); defer { f.cleanup() }
+    let yesterday = f.clock.now.addingTimeInterval(-86_400)
+    f.center.delivered = [yesterday]
+    f.model.acknowledgeReminders()
+    await f.model.settle()
+    #expect(f.center.delivered.isEmpty)
+    #expect(f.center.requested == 0) // opening never prompts
+    await f.enable()
+    let next = f.center.pending
+    #expect(next.count == 1)
+    f.center.delivered = [yesterday]
+    f.model.acknowledgeReminders()
+    await f.model.settle()
+    #expect(f.center.delivered.isEmpty)
+    #expect(f.center.pending == next && f.center.additions.count == 1)
+}
+
+@Test @MainActor func turningMacRemindersOffClearsTheAlertStillShowing() async {
+    let f = ReminderFixture(); defer { f.cleanup() }
+    await f.enable()
+    f.center.delivered = [f.clock.now]
+    f.model.update(.init(enabled: false))
+    await f.model.settle()
+    #expect(f.center.delivered.isEmpty && f.center.pending.isEmpty)
 }
 
 @Test @MainActor func scheduleFailureIsVisibleAndPeriodicRefreshRetriesWithoutDuplicateRequests() async {

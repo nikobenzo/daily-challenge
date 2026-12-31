@@ -152,6 +152,9 @@ coverage from its colour between the jug and the ground, so no pale fringe is le
 writes the three icons, the cut-out at three sizes and check pictures of the cut-out on Ink and on
 Pearl; look at those before copying the results into the asset catalogues.
 
+The Mac's icon is the light one on Apple's Mac tile. After the iPhone icon changes, run
+`bash scripts/make-app-icon.sh` and commit `Resources/AppIcon` and `Resources/AppIcon.iconset`.
+
 ## Checking a change
 
 Run the Debug app on fixtures (`-fixture today`, and the others in

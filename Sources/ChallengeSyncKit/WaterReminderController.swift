@@ -241,7 +241,7 @@ public final class WaterReminderController {
         guard settings.isValid else { return }
         let settings = policy.adjusted(settings)
         let enabling = settings.enabled && !self.settings.enabled
-        if policy == .queued && !settings.enabled { clearDelivered = true }
+        if !settings.enabled { clearDelivered = true }
         self.settings = settings
         defaults.set(try? JSONEncoder().encode(settings), forKey: Self.defaultsKey)
         requestAuthorization = settings.enabled && (requestAuthorization || enabling)
@@ -249,8 +249,8 @@ public final class WaterReminderController {
     }
 
     /// Seeing the app supersedes old water checks, including ones from an earlier build.
+    /// Without this, macOS keeps one on the lock screen and shows it at every wake.
     public func acknowledgeReminders() {
-        guard policy == .queued else { return }
         clearDelivered = true
         changed(cancel: false)
     }

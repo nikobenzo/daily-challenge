@@ -33,6 +33,8 @@ final class PopupController: NSObject {
     private(set) var isOpen = false
     /// Runs each time the popup opens (the welcome window ticks its first step).
     var onOpen: (() -> Void)?
+    /// Runs each time the popup opens: water alerts already delivered are out of date.
+    var acknowledge: (() -> Void)?
     var statusButton: NSStatusBarButton? { statusItem.button }
 
     @objc func toggle() {
@@ -72,6 +74,7 @@ final class PopupController: NSObject {
             MainActor.assumeIsolated { self?.close() }
         })
         updateGlyph()
+        acknowledge?()
         onOpen?()
     }
 

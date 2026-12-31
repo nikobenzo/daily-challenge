@@ -39,6 +39,10 @@ state (not determined, denied, allowed, or checking), permission/scheduling erro
 and **System Settings > Notifications > Daily Challenge** guidance. Turning on a
 toggle is not evidence that macOS authorized notification delivery.
 
+Starting the app, opening its popup or turning reminders off clears water alerts
+already delivered. macOS otherwise keeps the last one and shows it again on the lock
+screen at every wake, even one left by an earlier build.
+
 ## Scheduling and limits
 
 - Pure `ChallengeCore/WaterReminders.swift` injects a clock and computes strictly
